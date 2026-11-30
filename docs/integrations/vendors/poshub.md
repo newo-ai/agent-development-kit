@@ -7,8 +7,7 @@ Customers place, check and cancel orders by voice, SMS or chat, from a menu kept
 ## Newo side route
 
 Route: (c) registry module `poshub_integration` (Registry `production`), then (b) its settings,
-read by name. Plus (d) webhooks: PosHUB calls Newo's webhook URLs ([http-rest.md](../http-
-rest.md)). Not in the `get_integrations` list (checked 2026-11-30).
+read by name. Plus (d) webhooks: PosHUB calls Newo's webhook URLs ([http-rest.md](../http-rest.md)). Not in the `get_integrations` list (checked 2026-11-30).
 
 How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
 
