@@ -5,6 +5,14 @@
 Guests check availability, pick a dining area, book, change or cancel a reservation, by phone or
 chat.
 
+## Newo side route
+
+Route: (a) native connector `tableo`, read with `get_integrations` (in the list, checked
+2026-11-30), and (c) registry module `tableo_integration` (Registry `production`), then (b) its
+settings, read by name.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Tableo restaurant account with admin access, and its API token.
@@ -19,7 +27,7 @@ chat.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `tableo_integration`, Title `tableo_integration`, Registry `production`,
    Module `tableo_integration`, Auto update on. **Force Update Project**.

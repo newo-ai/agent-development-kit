@@ -4,6 +4,16 @@
 
 Checks free slots and books, cancels or reschedules meetings in Cal.com.
 
+## Newo side route
+
+Route: (c) registry module `cal_com_integration` (Registry `production`), then (b) its settings,
+read by name. Plus the calendar setting `project_attributes_setting_calendar_event_integration` =
+`calcom_integration` (an allowed value in
+[reference/attributes](../../../reference/attributes/4-agent-behavior.md)). Not in the
+`get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Cal.com account (free or paid) with the meeting type (event type) set up.
@@ -16,7 +26,7 @@ Checks free slots and books, cancels or reschedules meetings in Cal.com.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `calcom`, Title `calcom`, Registry `production`, Module
    `cal_com_integration`, Auto update on. **Force Update Project**.

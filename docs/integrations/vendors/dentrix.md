@@ -10,6 +10,14 @@ steps are on the [Kolla page](kolla.md); this page lists what is different.
 Checks free slots, books new and existing patients, cancels, and finds the patient by the
 caller's phone number, in the practice's Dentrix schedule.
 
+## Newo side route
+
+Route: Through Kolla: (c) registry module `kolla_integration` (Registry `production`), then (b) its
+settings, read by name, with `kolla_connector_id` = `dentrix`. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - Dentrix Core and Dentrix Enterprise, **on-premises** only. The cloud edition cannot be reached through Kolla.
@@ -25,7 +33,7 @@ The practice's administrator installs the Kolla connector on the computer where 
 ## Assistant does in Newo
 
 As on the [Kolla page](kolla.md#assistant-does-in-newo), with `kolla_connector_id` = `dentrix`.
-Read the live names with `get_integrations` first.
+Read the live values first ([Newo side route](#newo-side-route)).
 
 ## Test
 

@@ -5,6 +5,13 @@
 A customer gives a TrackB tracking number in voice or chat; the agent reads back the live
 delivery status exactly as TrackB gives it.
 
+## Newo side route
+
+Route: (c) registry module `trackb_integration` (Registry `production`), then (b) its settings,
+read by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Newo account with Builder access and the agent. No TrackB credentials: the platform manages
@@ -16,7 +23,7 @@ Nothing.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `trackb`, Title `trackb`, Registry `production`, Module
    `trackb_integration`, Auto update on. **Force Update Project**, then **Publish All**.

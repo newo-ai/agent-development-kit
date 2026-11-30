@@ -10,6 +10,14 @@ restaurant uses.
 Checks table availability, books with full guest details (matching the guest's wish to an area),
 and cancels.
 
+## Newo side route
+
+Route: (a) native connector `mozrest`, read with `get_integrations` (in the list, checked
+2026-11-30), and (c) registry module `mozrest_integration` (Registry `production`), then (b) its
+settings, read by name.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Mozrest account with API access, and the restaurant set up in Mozrest with areas.
@@ -23,7 +31,7 @@ and cancels.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `mozrest`, Title `mozrest`, Registry `production`, Module
    `mozrest_integration`, Auto update on. **Force Update Project**, **Publish All**.

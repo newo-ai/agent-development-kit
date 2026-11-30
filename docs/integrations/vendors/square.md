@@ -5,6 +5,14 @@
 Checks free appointment times, books and cancels through Square Appointments, and syncs the
 service list at the start of every conversation.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `square_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Square account (free or paid) with owner or admin access, and Square Appointments on.
@@ -37,7 +45,7 @@ service list at the start of every conversation.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. After the partner's steps: **Publish All**. The code is exchanged for tokens and

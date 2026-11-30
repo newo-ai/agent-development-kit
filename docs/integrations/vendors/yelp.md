@@ -4,6 +4,14 @@
 
 Answers reservation requests from new leads who come from the business's Yelp listing.
 
+## Newo side route
+
+Route: (a) native connector `yelp`, read with `get_integrations` (in the list, checked 2026-11-30),
+and (c) registry module `yelp_reservation` (Registry `production`), then (b) its settings, read by
+name.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - The business's **Yelp Business ID** (Yelp's support explains where to find it).
@@ -15,7 +23,7 @@ Answers reservation requests from new leads who come from the business's Yelp li
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `YelpReservation`, Title `YelpReservation`, Registry `production`, Module
    `yelp_reservation`, latest version, Auto update on. **Force Update Project**, **Publish All**.

@@ -5,6 +5,13 @@
 Checks free times, books field-service jobs (creates the customer), reschedules, cancels, looks
 up job status, and takes quote requests. Multi-site requests go to a human dispatcher.
 
+## Newo side route
+
+Route: (c) registry module `sm8_integration` (Registry `production`), then (b) its settings, read
+by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A ServiceM8 account with staff and job categories (**Settings** > **Job Categories**).
@@ -18,7 +25,7 @@ up job status, and takes quote requests. Multi-site requests go to a human dispa
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `servicem8`, Title `servicem8`, Registry `production`, Module
    `sm8_integration`, Auto update on. **Force Update Project**.

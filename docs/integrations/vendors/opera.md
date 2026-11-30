@@ -8,6 +8,14 @@ Hotel room reservations only. Restaurant bookings use other integrations, for ex
 Checks room availability by dates, guests and rooms; books (returns a reservation id); cancels;
 changes dates. Can add booking and cancellation scenarios on publish.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `opera_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 From Oracle Opera: API access, an OAuth2 Client ID and Secret, an App Key, the Enterprise ID, the
@@ -21,7 +29,7 @@ confirm). Plans and versions: not stated (to confirm).
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. Set `opera_base_url`, `opera_enterprise_id`, `opera_hotel_id`, `opera_scope`.

@@ -4,6 +4,14 @@
 
 Customers place, check and cancel orders by voice, SMS or chat, from a menu kept in sync.
 
+## Newo side route
+
+Route: (c) registry module `poshub_integration` (Registry `production`), then (b) its settings,
+read by name. Plus (d) webhooks: PosHUB calls Newo's webhook URLs ([http-rest.md](../http-
+rest.md)). Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A PosHUB account with external API access, admin or reseller credentials, and access to the
@@ -23,7 +31,7 @@ Customers place, check and cancel orders by voice, SMS or chat, from a menu kept
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article does
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article does
 not give the setting names for the credentials (to confirm).
 
 1. Add a project: Idn `poshub`, Title `poshub`, Registry `production`, Module

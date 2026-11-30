@@ -7,6 +7,13 @@
 - Orders: status, add a note, start a return, price quotes (Sales module).
 - Service requests as CRM leads: create, update, check, cancel (CRM module).
 
+## Newo side route
+
+Route: (c) registry module `odoo_integration` (Registry `production`), then (b) its settings, read
+by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - Odoo with external API access: a Custom plan on Odoo.com, or self-hosted Community or
@@ -23,7 +30,7 @@
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `odoo_integration`, Title `odoo_integration`, Registry `production`, Module
    `odoo_integration`, Auto update on. **Force Update Project**.

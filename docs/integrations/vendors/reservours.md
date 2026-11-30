@@ -6,6 +6,13 @@ Reservours connects through [Mozrest](mozrest.md). There are no Reservours-speci
 
 Checks availability, books and cancels in Reservours.
 
+## Newo side route
+
+Route: As [Mozrest](mozrest.md#newo-side-route): (a) native connector `mozrest` and (c) registry
+module `mozrest_integration`.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - Everything in [Mozrest, "Before you start"](mozrest.md#before-you-start).

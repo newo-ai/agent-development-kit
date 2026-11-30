@@ -30,18 +30,43 @@ first if it exists and compare its `Account idn`.
 
 ## 3. Read the live Newo side
 
-1. Call `get_integrations` and find the integration for this system. Use the setting names it
-   returns. If they differ from the vendor page, follow the platform, tell the partner, and mark
-   the difference for a fix to this repository
+1. **Health data, before anything else.** For a dental, medical or other patient system (the PMS
+   rows in the index), apply [Health data](../../docs/integrations/README.md#health-data) before
+   you read any setting: compliance agreed with the owner and Newo, identity checks in the
+   conversation, and no health data in chats, logs or files. Not agreed? Stop here.
+2. Take the route from the vendor page's "Newo side route" section:
+   - **(a) Native connector.** `get_integrations` lists the platform integrations; with
+     `integration_idn` it returns that integration's settings, events and commands. Checked on
+     2026-11-30, it returns the same 24 for every customer: `api`, `apify`, `cloud9`,
+     `connectwise`, `customer_intercom`, `email`, `google_calendar`, `http`, `magic_api`,
+     `magic_browser`, `mcp`, `mozrest`, `newo_chat`, `newo_sms`, `newo_voice`, `program_timer`,
+     `restaurant` (OpenTable), `sandbox`, `tableo`, `talking_head`, `telegram`, `ticketon`,
+     `twilio_messenger`, `vapi`, `yelp`. Of the vendor pages, only Google Calendar, Mozrest (and
+     Reservours), Tableo, Telegram and Yelp are in it.
+   - **(b) Settings.** Read each setting the page names with `search_customer_attributes` or
+     `get_customer_attribute`, by name. Allowed values come from the platform and
+     [reference/attributes](../../reference/attributes/index.md) (for example
+     `project_attributes_setting_calendar_event_integration`).
+   - **(c) Registry module.** Check the account's projects for the module. If the MCP cannot list
+     registry modules, use the CLI in the confirmed account's folder:
+     `newo list-registries --customer <idn>`, then
+     `newo list-registry-items <registry> --customer <idn>`, and confirm the full module ID
+     ([connect-external-systems](../../playbooks/connect-external-systems.md)).
+   - **(d) HTTP, webhooks or conversation tools**, per
+     [http-rest.md](../../docs/integrations/http-rest.md).
+   - **(to confirm)**: read what you can with (a) and (b), tell the partner the route is not
+     confirmed, and draft a request (step 7) before you change anything.
+3. **Fallback.** `get_integrations` is missing, or the vendor is not in it: read the settings by
+   name with the attribute tools. That fails too: switch to the CLI for that step
+   ([rule 11](../../AGENTS.md#3-rules-always); `newo login`, then `newo customer switch <idn>`).
+   The same step fails twice: [get-unstuck](../get-unstuck/SKILL.md).
+4. Use the names the platform returns. If they differ from the vendor page, follow the platform,
+   tell the partner, and mark the difference for a fix to this repository
    ([rule 9](../../AGENTS.md#3-rules-always)).
-2. Read the agent's current values of the settings the page names, and keep them so they can be
+5. Read the agent's current values of the settings the page names, and keep them so they can be
    put back. Show a secret setting as "set" or "empty", never its value.
-3. Check what the page says must exist first: a plan in the vendor, an admin user, a test or
+6. Check what the page says must exist first: a plan in the vendor, an admin user, a test or
    sandbox account in the vendor. Missing? Stop and tell the partner what to get.
-4. **Health data.** For a dental, medical or other patient system (the PMS rows in the index),
-   apply [Health data](../../docs/integrations/README.md#health-data) before anything else:
-   compliance agreed with the owner and Newo, identity checks in the conversation, and no health
-   data in chats, logs or files.
 
 ## 4. Do the Newo side
 
@@ -97,8 +122,8 @@ with the partner from the vendor's own help; say so, do not invent menu names.
 Draft a request with [draft-support-request](../draft-support-request/SKILL.md), to
 `partner-support@newo.ai`, when:
 
-- the page's "Needs Newo" section applies, or the integration is missing from
-  `get_integrations` for this account;
+- the page's "Needs Newo" section applies, or its route is "(to confirm)" and the module or
+  connector cannot be found for this account;
 - a step needs something enabled on the account, or a change the MCP and the Builder both refuse;
 - the same step failed twice the same way ([get-unstuck](../get-unstuck/SKILL.md)).
 

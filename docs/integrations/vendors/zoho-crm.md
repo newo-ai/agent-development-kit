@@ -5,6 +5,14 @@
 Books in the Zoho CRM Events calendar: checks free slots, books, cancels. Finds or creates the
 contact, creates leads and deals, and adds conversation notes.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `zoho_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Zoho CRM account with admin rights.
@@ -20,7 +28,7 @@ contact, creates leads and deals, and adds conversation notes.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. Set `zoho_region` (`com`, `eu`, `in`, `au`; default `com`).

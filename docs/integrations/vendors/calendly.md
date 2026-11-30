@@ -4,6 +4,18 @@
 
 Checks free slots, books and cancels meetings in Calendly.
 
+## Newo side route
+
+Route: **(to confirm)**. The article names a module `calendly_integration` (Registry `production`),
+but `calendly` is not in the `get_integrations` list (checked 2026-11-30), and
+`calendly_integration` is not an allowed value of
+`project_attributes_setting_calendar_event_integration`
+([reference/attributes](../../../reference/attributes/4-agent-behavior.md) lists `disabled`,
+`calcom_integration`, `google_integration`). Check that the module exists in the account's registry
+before you start; if it does not, draft a request.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - Calendly **Professional** plan or higher.
@@ -23,7 +35,7 @@ Checks free slots, books and cancels meetings in Calendly.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `calendly`, Title `calendly`, Registry `production`, Module
    `calendly_integration`, Auto update on. **Force Update Project**.
@@ -31,9 +43,12 @@ Names from the help article; read the live list with `get_integrations` first.
 3. After the code: **Publish All**, reload. `calendly_oauth_code` must now be empty (the code was
    exchanged). Not empty? It expired: repeat the partner's step 5.
 4. Choose `calendly_event_type_uri`. Set **Booking - Enabled**
-   (`project_attributes_setting_booking_enabled`) to `True` and
-   `project_attributes_setting_calendar_event_integration` to `calendly_integration`.
-   **Publish All**.
+   (`project_attributes_setting_booking_enabled`) to `True`. The article also sets
+   `project_attributes_setting_calendar_event_integration` to `calendly_integration`, but that is
+   not an allowed value ([reference/attributes](../../../reference/attributes/4-agent-behavior.md)
+   lists `disabled`, `calcom_integration`, `google_integration`): read the live allowed values
+   with `get_customer_attribute` and do not set a value the platform does not list (to confirm
+   with the platform team). **Publish All**.
 5. Optional (**Show Hidden**): **Calendly - Slot Window Duration** (days; default 5, max 7),
    **Calendly - Slot Duration** (minutes; default 30), and switches for availability, booking and
    cancellation (their names are not stated, to confirm).
@@ -53,8 +68,12 @@ None stated in the article.
 
 - Looks at most 7 days ahead.
 - The authorization code works once.
-- `calendly_integration` is not in the list of values in
-  [http-rest.md](../http-rest.md#2-calendar-appointments) (to confirm with the platform team).
+- `calendly_integration` is not an allowed value of
+  `project_attributes_setting_calendar_event_integration`
+  ([reference/attributes](../../../reference/attributes/4-agent-behavior.md),
+  [http-rest.md](../http-rest.md#2-calendar-appointments)), and `calendly` is not a platform
+  integration in `get_integrations` (checked 2026-11-30). How Calendly connects is to confirm with
+  the platform team.
 
 ## Source
 

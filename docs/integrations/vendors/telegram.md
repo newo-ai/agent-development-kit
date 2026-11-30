@@ -6,6 +6,13 @@ Direct Telegram bot. Telegram also works through [ManyChat](manychat.md).
 
 Customers message a Telegram bot and the agent answers in real time.
 
+## Newo side route
+
+Route: (a) native connector `telegram`, read with `get_integrations` (in the list, checked
+2026-11-30). No registry module.
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Telegram account and an existing agent.
@@ -21,7 +28,7 @@ Customers message a Telegram bot and the agent answers in real time.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Builder → **Integrations** → **+** on **Telegram Integration**. Title and Idn
    `telegram_connector` (whether the MCP can create a connector: to confirm; if not, the partner

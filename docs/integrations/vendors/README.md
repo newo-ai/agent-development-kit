@@ -17,8 +17,20 @@ How the columns read:
 - **Newo only**: what neither the partner nor the assistant can do. "None stated" means the help
   article names nothing; it does not promise there is nothing.
 
-The live setting names come from `get_integrations` at run time. Where this page and the platform
-disagree, the platform wins.
+Each vendor page has a **Newo side route**: (a) a native connector, (b) settings read by name,
+(c) a registry module, (d) HTTP, webhooks or conversation tools, or "(to confirm)". The skill's
+[step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side) says how to read
+each.
+
+`get_integrations` lists the platform integrations, the same 24 for every customer (checked on
+the live Newo MCP, 2026-11-30): `api`, `apify`, `cloud9`, `connectwise`, `customer_intercom`,
+`email`, `google_calendar`, `http`, `magic_api`, `magic_browser`, `mcp`, `mozrest`, `newo_chat`,
+`newo_sms`, `newo_voice`, `program_timer`, `restaurant` (OpenTable), `sandbox`, `tableo`,
+`talking_head`, `telegram`, `ticketon`, `twilio_messenger`, `vapi`, `yelp`. With
+`integration_idn` it returns that integration's settings, events and commands. Of the vendors
+below, only Google Calendar, Mozrest, Reservours, Tableo, Telegram and Yelp are in it; for the
+rest, read the settings by name (`search_customer_attributes`, `get_customer_attribute`). Where
+this page and the platform disagree, the platform wins.
 
 ## Calendars
 
@@ -26,7 +38,7 @@ disagree, the platform wins.
 |---|---|---|---|---|---|
 | Google Calendar | Native; Newo's own Google account, no customer sign-in (to confirm with the platform team) | Nothing in Google | Manager email, calendar setting, scenario | None stated | [google-calendar.md](google-calendar.md) |
 | Cal.com | Native module, API key | Creates the API key and an event type; pastes the key | Project, event type, booking and calendar settings, intent, scenario | None stated | [cal-com.md](cal-com.md) |
-| Calendly | Native module, OAuth app | Registers an OAuth app (Professional plan+), pastes ID, secret and code | Project, event type, booking and calendar settings, intent, scenario | None stated | [calendly.md](calendly.md) |
+| Calendly | Route to confirm: not a platform integration, and `calendly_integration` is not an allowed calendar value; OAuth app | Registers an OAuth app (Professional plan+), pastes ID, secret and code | Project, event type, booking and calendar settings, intent, scenario | None stated | [calendly.md](calendly.md) |
 
 ## CRM and field service
 

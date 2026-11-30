@@ -4,6 +4,13 @@
 
 Checks table availability, books, finds, reschedules and cancels reservations, by phone or chat.
 
+## Newo side route
+
+Route: (c) registry module `sevenrooms_integration` (Registry `production`), then (b) its settings,
+read by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A SevenRooms account with external integration access, **enabled by the SevenRooms
@@ -22,7 +29,7 @@ Checks table availability, books, finds, reschedules and cancels reservations, b
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `sevenrooms_integration`, Title `sevenrooms_integration`, Registry
    `production`, Module `sevenrooms_integration`, Auto update on. **Force Update Project**.

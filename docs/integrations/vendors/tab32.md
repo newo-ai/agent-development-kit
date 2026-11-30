@@ -9,6 +9,14 @@
 - Finds the patient by phone number and name. Converts times to the clinic's time zone.
 - With several locations, matches the caller's description to an office.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `tab32_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Tab32 account with API access and its **PDDS-Subscription-Key**.
@@ -22,7 +30,7 @@
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. The partner types into the Builder (Attributes): **Tab32 API Key** (`tab32_api_key`).

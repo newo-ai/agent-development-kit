@@ -5,6 +5,13 @@
 Schedules and cancels jobs in Housecall Pro. Checks the service area by ZIP code, offers free
 times, and assigns a technician.
 
+## Newo side route
+
+Route: (c) registry module `hcp_integration` (Registry not stated, to confirm), then (b) its
+settings, read by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Housecall Pro **MAX** subscription.
@@ -19,7 +26,7 @@ times, and assigns a technician.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `hcp`, Title `hcp`, Module `hcp_integration`, Auto update on (Registry: not
    stated, to confirm). **Force Update Project**, then **Publish All**.

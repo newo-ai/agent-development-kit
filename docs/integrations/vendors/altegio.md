@@ -5,6 +5,13 @@
 Checks free slots by service, staff and date; books through Altegio's online booking; cancels and
 reschedules appointments the agent made; finds existing appointments by phone number.
 
+## Newo side route
+
+Route: (c) registry module `AltegioIntegration` (Registry `production`), then (b) its settings,
+read by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - An Altegio account with services and staff set up.
@@ -20,7 +27,7 @@ reschedules appointments the agent made; finds existing appointments by phone nu
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `altegio_integration`, Title `altegio_integration`, Registry `production`,
    Module `AltegioIntegration`, Auto update on. **Force Update Project**.

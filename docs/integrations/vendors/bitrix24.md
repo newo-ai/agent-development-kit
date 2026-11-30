@@ -6,6 +6,14 @@
 - Creates a deal at the end of a conversation, given to the employee with the fewest open deals.
 - Creates leads from outside sources (such as Yelp), creates tasks, finds or creates contacts.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `bitrix_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Bitrix24 account (cloud or on-premises).
@@ -22,7 +30,7 @@
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. Set `bitrix_base_url` (for example `https://northfieldhvac.bitrix24.com`; on-premises works

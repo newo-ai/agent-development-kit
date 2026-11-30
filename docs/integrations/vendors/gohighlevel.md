@@ -10,6 +10,14 @@ workflow automation).
   status; moves the opportunity to a pipeline stage.
 - GoHighLevel workflows can start an outbound call or a text from the agent.
 
+## Newo side route
+
+Route: (c) registry module `ghl_integration` (Registry not stated, to confirm), or the GoHighLevel
+Marketplace app; then (b) its settings, read by name. Not in the `get_integrations` list (checked
+2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A GoHighLevel sub-account, a staff user linked to a calendar (**Settings** > **My Staff**), a
@@ -41,7 +49,7 @@ then shows "Newo" and "Newo AI Voice Receptionist". The sign-in is done; go to C
 
 ## Assistant does in Newo
 
-Names from the help articles; read the live list with `get_integrations` first. Settings are
+Names from the help articles; read the live values first ([Newo side route](#newo-side-route)). Settings are
 under **Attributes** > **GoHighLevel Settings**. **Publish All** after every change.
 
 1. Not a Marketplace agent: add a project: Idn `gohighlevel`, Title `gohighlevel`, Module
@@ -77,6 +85,12 @@ fields: **NEWO.AI API KEY** (the partner stores the key as a GoHighLevel Custom 
 (`{{contact.phone_raw}}`), **CONTACT NAME** (`{{contact.name}}`), **AGENT INSTRUCTION** ("Follow
 [Scenario Name] scenario." plus details). A retry loop on "no-answer" needs a retry limit (3 to 5):
 without one it never stops.
+
+The key in **NEWO.AI API KEY** is a Newo API key for the agent's account, created by the account
+owner in the Newo portal (the exact screen is not stated, to confirm). The partner types it only
+into the GoHighLevel Custom Value, never into the chat. Whether a Newo API key is still the
+recommended path is to confirm with the platform team: the ADK otherwise avoids keys
+([sign-in-cli](../../sop/sign-in-cli.md)).
 
 ## Test
 

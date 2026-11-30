@@ -4,6 +4,13 @@
 
 Schedules and cancels service jobs in Workiz.
 
+## Newo side route
+
+Route: (c) registry module `workiz_integration` (Registry `production`), then (b) its settings,
+read by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - An active Workiz account with at least one team member who can be dispatched.
@@ -16,7 +23,7 @@ Schedules and cancels service jobs in Workiz.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `workiz`, Title `workiz`, Registry `production`, Module
    `workiz_integration`, Auto update on. **Force Update Project**, **Publish All**.

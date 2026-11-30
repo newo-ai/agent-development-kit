@@ -7,6 +7,14 @@
 Checks free slots for one provider and facility, books (finds or creates the patient) and
 cancels, through the OpenEMR REST API.
 
+## Newo side route
+
+Route: (b) settings, read by name (the `openemr_*` names below). The article has no project step:
+whether a registry module is needed is **(to confirm)**. Not in the `get_integrations` list
+(checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - An OpenEMR instance with the REST API on, reachable over HTTPS from the internet.
@@ -25,7 +33,7 @@ cancels, through the OpenEMR REST API.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first. The article has no
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)). The article has no
 project step (to confirm whether a project from a module is needed).
 
 1. Set `openemr_base_url` (for example `https://emr.example.com`).

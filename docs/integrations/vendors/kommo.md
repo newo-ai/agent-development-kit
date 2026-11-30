@@ -5,6 +5,13 @@
 Finds or creates the contact by phone or email, finds or creates the lead, and moves it to a
 pipeline stage after the conversation, following rules you write in plain words.
 
+## Newo side route
+
+Route: (c) registry module `kommo_integration` (Registry `production`), then (b) its settings, read
+by name. Not in the `get_integrations` list (checked 2026-11-30).
+
+How to read each route: [connect-integration, step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side).
+
 ## Before you start
 
 - A Kommo account where you can create an integration under **Settings**.
@@ -24,7 +31,7 @@ pipeline stage after the conversation, following rules you write in plain words.
 
 ## Assistant does in Newo
 
-Names from the help article; read the live list with `get_integrations` first.
+Names from the help article; read the live values first ([Newo side route](#newo-side-route)).
 
 1. Add a project: Idn `KommoIntegration`, Title `KommoIntegration`, Registry `production`, Module
    `kommo_integration`, Auto update on. **Force Update Project**, **Publish All**.
