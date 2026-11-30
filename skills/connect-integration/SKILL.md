@@ -50,8 +50,12 @@ Most integrations are a project added to the agent from a module, then settings,
 
 1. Show it in plain words: what changes, the old value, the new value. Wait for a clear "yes".
 2. Make it through the MCP. If the MCP cannot make that change (for example, adding a project
-   from a module **(to confirm with the platform team: which MCP tool adds a project)**), give
-   the partner the exact steps from the vendor page to do it in the Builder, one at a time.
+   from a module **(to confirm with the platform team: which MCP tool adds a project)**), switch
+   to the CLI for that step ([rule 11](../../AGENTS.md#3-rules-always)): sign in with
+   `newo login` and `newo customer switch <idn>` (CLI 5.4.1+, no API key; a key only for an
+   account with a signed BAA or a viewer or contractor role), as in
+   [sign-in-cli](../../docs/sop/sign-in-cli.md). If neither can, give the partner the exact
+   steps from the vendor page to do it in the Builder, one at a time.
 3. Read the value back after the change.
 
 Keys, tokens, secrets and one-time codes are typed by the partner into the Newo Builder or the
@@ -96,7 +100,7 @@ Draft a request with [draft-support-request](../draft-support-request/SKILL.md),
 - the page's "Needs Newo" section applies, or the integration is missing from
   `get_integrations` for this account;
 - a step needs something enabled on the account, or a change the MCP and the Builder both refuse;
-- the same step failed twice the same way.
+- the same step failed twice the same way ([get-unstuck](../get-unstuck/SKILL.md)).
 
 Fill it with the system, the step, what you saw and when (UTC). No keys, no callers' data.
 Show it and hand it to the partner; never send it.
