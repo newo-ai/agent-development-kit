@@ -53,8 +53,9 @@ Show the plan; write the files after a "yes".
   newest conversations)**. On the CLI path: `newo session <session_id> --json` and
   `newo logs --session-id <id>`. Not `newo conversations`: it downloads the whole history. If
   more than one conversation matches, the check is not tested.
-- **Assessor** only if the account already uses it
-  ([voice tests](../../docs/testing/voice-tests.md#automated-voice-tests)).
+- **Assessor** only if the account already uses it. Run the
+  [voice readiness check](../../docs/testing/voice-tests.md#check-readiness-before-an-automated-call)
+  before scheduling, then [grade the required behavior](../../docs/testing/voice-tests.md#grade-the-required-behavior).
 - After a publish, wait 2 to 5 minutes before testing.
 
 ## 3. Judge what happened, not what was said

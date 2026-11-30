@@ -101,8 +101,23 @@ open the page for the business's industry.
    once or one by one).
 2. Change each attribute with a full-object PUT ([API reference](../reference/api.md#change)).
 3. Read each value back.
-4. If you changed working hours, time zone, languages or voice settings, publish the `naf`
-   project ([API reference](../reference/api.md#publish)) and wait 2 to 5 minutes.
+4. For a setting that the agent compiles, confirm the compiled result when one is available.
+   After a Vibe edit, wait for initialization to complete if it is in progress. For voice, read
+   `project_attributes_private_dynamic_voice_greeting_phrase` and check the required names and
+   notice. If the rebuilt value matches, test it in a new conversation. If a publish is still needed,
+   verify the target and its active link or version before choosing the
+   [publish path](../reference/api.md#publish). Wait 2 to 5 minutes after a publish.
+
+### If V2 Publish All reports 404
+
+1. Match the project ID in the error to the V2 project list. Read the customer link and versions
+   for that project using the [V2 API reference](../reference/api.md#which-designer).
+2. If the error names `default_project` and it has no link and no version, check `naf` separately.
+   Read its active link and `project_attributes_private_account_initialization_status`.
+   For a phone test, also verify that the running voice connector has the assigned test number.
+3. If these checks pass, record the publication error against the empty project and continue with
+   a new test conversation. If the active project or its initialization fails, stop before the
+   affected test and [draft a support request](../skills/draft-support-request/SKILL.md).
 
 ## 4. Test
 

@@ -9,6 +9,20 @@ change.
 First ask which tools the business uses: booking or scheduling system, calendar, CRM, a
 spreadsheet, Zapier or Make. `project_attributes_info_crm` may already say which CRM they use.
 
+## Look for a ready-made integration
+
+1. List the operations the business needs. Examples are availability, create, move and cancel.
+2. Check the account's existing projects and connectors. If the active tools cannot list registry
+   modules, use the CLI in the confirmed account's folder. Run
+   `newo list-registries --customer <idn>` and
+   `newo list-registry-items <registry> --customer <idn>` for the applicable registries.
+3. Confirm the full module ID and the required operations from the vendor or module documentation.
+   The CLI table can cut long module IDs, including with `--all`. If the account's access or the
+   exact ID is unclear, leave the recommendation pending.
+4. Recommend the existing module when it covers the agreed operations. Record the match separately
+   from the vendor test result. If no available module covers the operations, use the
+   [integration guide](../docs/integrations/README.md) to choose another supported mechanism.
+
 ## Reports to people (no integration needed)
 
 The simplest way to get every conversation to the team: email and SMS reports after each
@@ -53,10 +67,22 @@ method, headers, request and validation schemas, confirmation phrases, email and
 notifications. Industry pages describe ready-made options, for example restaurant reservation
 systems in [industries/restaurant.md](../reference/attributes/industries/restaurant.md).
 
-This is advanced: read every related description in
-[4-agent-behavior-advanced.md](../reference/attributes/4-agent-behavior-advanced.md) first, test with
-`project_attributes_setting_test_mode` set to `"True"` so no real booking is made, check the
-logs with `levels=error`, and switch test mode off only when the owner approves.
+Read the related descriptions in
+[4-agent-behavior-advanced.md](../reference/attributes/4-agent-behavior-advanced.md) first.
+Verify that the booking path supports test mode before you rely on it. For a custom HTTP tool,
+prove where its requests go before any write. Use a mock or the vendor's test account if test
+mode behavior is unknown. Follow the [test mode rules](../AGENTS.md#3-rules-always).
+
+### Prove a booking in the destination
+
+For a supported test path, use one fictional booking. Check its stored ID and slot after creating
+it. Use the same ID to move it and check the new slot. Cancel it and confirm that no active test
+booking remains. If only some of these operations are in scope, check those and record the others
+as outside the test.
+
+In the [test report](../delivery/03-test/templates/test-report.md), state which destination you
+checked: a mock, a vendor test account or an approved live test. Record each check's result and
+cleanup status.
 
 ## Email and SMS to callers during a conversation
 

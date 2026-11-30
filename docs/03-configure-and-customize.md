@@ -41,8 +41,10 @@ Follow the playbook
 
 - **Read at the start of each new conversation:** most text settings (greeting, business story,
   FAQ, products, transfer criteria). Test with a **new** conversation.
-- **Need a project publish of `naf`:** settings compiled at start, such as working hours, time
-  zone, languages, voice settings and scenarios. The agent re-initializes; wait 2 to 5 minutes.
+- **Compiled settings** include working hours, time zone, languages, voice settings and
+  scenarios. After a direct edit, follow the publish step for the setting. If you used Vibe,
+  read back the compiled result first. Vibe can rebuild some settings as part of the change.
+  See [Finish the configuration](../playbooks/finish-configuration.md#3-apply-the-changes).
 - **Flow Designer V2:** a publish activates the whole version and replaces the project's own
   attributes with the values stored in it. Save them first
   (`GET /api/v1/designer/projects/{id}/export_attributes`), compare after, and restore with
