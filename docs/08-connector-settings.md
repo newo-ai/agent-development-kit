@@ -83,10 +83,13 @@ body, the phone number included. So:
   the read-back below matters most for them.
 - **API or CLI:** always send the full list read in step 2, with your values changed. Never a
   partial body.
+- **Secrets:** when you read connector settings, never print a secret's value in the chat:
+  `client_secret`, `sip_password`, and any setting whose name contains `api_key`, `token`,
+  `password` or `secret`. Say "set" or "empty" instead. A setting whose value holds a secret
+  (for example a chat widget's script, which includes its client secret) counts too.
 - **Both:**
   1. Before the write, save a dated copy to `work/<agent>/backups/<date>-<connector>.json`.
-     Leave out secrets: `sip_password` and any setting whose name contains `api_key`, `token`,
-     `password` or `secret`.
+     For each secret, write "set" or "empty" instead of its value.
   2. After the write, read the settings back and compare every field with the copy, not only
      the one you changed.
   3. Anything else changed: put it back from the copy and tell the person.
