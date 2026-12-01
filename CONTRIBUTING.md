@@ -23,6 +23,11 @@ This repository grows from real cases. AI coding assistants and people may propo
    documentation" or "assumption". Unverified claims are fine if they are labeled.
 5. **Keep it short and plain**: one idea per section, examples over theory.
 
+## Releases
+
+Each release updates the [VERSION](VERSION) file at the repository root: one line, the release
+date (`YYYY-MM-DD`). Assistants compare it with GitHub's `main` to tell a ZIP copy is out of date.
+
 ## Review
 
 Before you open a pull request, run `python3 scripts/check.py` from the repository root. It checks

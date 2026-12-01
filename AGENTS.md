@@ -157,6 +157,12 @@ agent-development-kit/
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
+- **At the start of a session,** at most once a day and never in the middle of a change, check
+  for updates. The CLI, only when it is in use: `newo --version` against `npm view newo version`.
+  The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
+  local `VERSION` file with the one on GitHub's `main`. Either is behind: say so in one line, and
+  update only after a "yes" (`npm i -g newo`; `git pull`, or the
+  [ZIP steps](docs/quick-start-desktop.md#after-that), keeping `work/`).
 - **Account check before every change:** compare with `Account idn` in `build-notes.md` when that
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
   ([setup check, check 3](docs/setup-check.md#3-the-right-account)). On the MCP path, before any
