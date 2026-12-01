@@ -53,7 +53,7 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 
 - `PATCH` on connector settings reports success but silently ignores the settings — always
   `POST /api/v1/integrations/connectors/{id}/settings` ([08](08-connector-settings.md)).
-- Level B fields: edit in Workflow Builder / Vibe mode, never through the API; never build a
+- Level B fields: edit in the Workflow Builder, never through the API; never build a
   parallel structure next to the existing one ([07](07-health-check.md)).
 - Never answer a settings question from memory — read the live value ([08](08-connector-settings.md)).
 - No account details, personal data or secrets in public issues ([support/](support/README.md)).

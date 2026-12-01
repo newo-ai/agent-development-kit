@@ -11,8 +11,7 @@ you edited. It is the last step of the ladder before a separate project, so it i
 what nothing lower could do.
 
 **You cannot change scenarios through the API or the CLI.** Cards are edited by hand in the
-Workflow Builder (or Vibe mode) in the Newo portal, as in
-[SOP: edit a scenario](../../docs/sop/edit-a-scenario.md). A write to the canvas attribute does
+Workflow Builder in the Newo portal, as in [SOP: edit a scenario](../../docs/sop/edit-a-scenario.md). A write to the canvas attribute does
 not reach what the agent runs
 ([docs/05](../../docs/05-scenarios.md#why-not-edit-the-canvas-directly)). You find what to change
 and write the exact text; the partner makes the change in the portal; you check it.

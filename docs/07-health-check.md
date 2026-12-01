@@ -25,9 +25,8 @@ How to decide:
 4. **The existing configuration is the source of truth.** Update the existing setting or card.
    Never build a parallel structure, and never put behavior into a text field that is meant for
    facts.
-5. **Edit level B through the Workflow Builder (or Vibe mode), never through the API.** The
-   canvas attribute and its compiled forms (`…_ami_*`, `…_itm_*`) are rebuilt on publish and on
-   Newo updates. Cards you edited yourself are kept, while cards from the library are re-synced.
+5. **Edit level B through the Workflow Builder, never through the API or the CLI.** Why:
+   [05-scenarios.md, "Why not edit the canvas directly"](05-scenarios.md#why-not-edit-the-canvas-directly).
 6. **Changing NAF code is not level C.** It is outside customization and allowed only in
    exceptional cases ([04-naf-change-policy.md](04-naf-change-policy.md)).
 
