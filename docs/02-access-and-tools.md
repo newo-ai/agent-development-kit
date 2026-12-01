@@ -81,6 +81,10 @@ Useful commands:
 - `newo profile` — which account this folder opens; run it before every change.
 - `newo pull` / `newo push` — download / upload the projects and the customer attributes (the
   agent's code and settings); works for Flow Designer V2.
+- `newo pull-attributes` — download the customer attributes (scenario canvas included).
+- `newo update-attribute <attr_idn> --file <path>` — write one attribute's whole value; used only
+  in the [scenario steps of docs/05](05-scenarios.md#edit-a-scenario-through-the-cli) and for
+  settings the person approved.
 - `newo sandbox` — test chat.
 - `newo test <scenario.yaml>` — scripted chat tests.
 - `newo logs --session-id <id>` — the logs of one conversation.
