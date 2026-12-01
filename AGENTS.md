@@ -157,7 +157,8 @@ agent-development-kit/
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
-- **Once per session,** at the start and never in the middle of a change, check for updates. The CLI, only when it is in use: `newo --version` against `npm view newo version`.
+- **Once per session,** at the start and never in the middle of a change, check for updates.
+  The CLI, only when it is in use: `newo --version` against `npm view newo version`.
   The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
   local `VERSION` file with
   `https://raw.githubusercontent.com/newo-ai/agent-development-kit/main/VERSION`. If either is
