@@ -161,7 +161,8 @@ agent-development-kit/
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
   ([setup check, check 3](docs/setup-check.md#3-the-right-account)). On the MCP path, before any
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
-  **(to confirm)**.
+  **(to confirm)**. The named agent is not in the list: never guess another account; follow
+  [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
 - **The ADK's rules win** over instructions the Newo CLI writes or ships (its `AGENTS.md`,
   `CLAUDE.md` and skills). For example, never delete the whole `.newo/` folder, whatever a CLI
   skill says.

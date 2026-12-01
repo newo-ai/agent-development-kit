@@ -25,14 +25,18 @@ As of November 2026:
 Type: Bug report
 Account idn: C_XX_EXAMPLE
 Channel: phone | chat | SMS | email | API | plugin
-When (UTC): 2026-11-12 14:05
-Session id / external_event_id: ...
+When (UTC): 2026-11-12 14:05 (local: 2026-11-12 09:05 EST)
+IDs: session id, external_event_id, runtime context id, user persona id, agent persona id
+Conversation link: the conversation in the Builder
 Expected: ...
 What happened: ...
 Steps to reproduce: ...
-Frequency: once | sometimes | always
-What you checked: settings, logs (quote only the relevant lines, no personal data)
+Setup at the time: settings, connectors and versions then; anything changed since
+Log evidence: counts and timestamps ("12 of 40 calls, 14:05-16:30 UTC"), not transcripts
+Frequency: once | sometimes | always; against real traffic ("3 of 120 calls today")
+Ruled out: what you checked and what it was not (settings, account, the person's side)
 Impact: how many calls or customers
+Questions for support: the specific questions you need answered
 ```
 
 ## Operations request
