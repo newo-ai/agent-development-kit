@@ -37,7 +37,7 @@ first if it exists and compare its `Account idn`.
 2. Take the route from the vendor page's "Newo side route" section:
    - **(a) Native connector.** `get_integrations` lists the platform integrations; with
      `integration_idn` it returns that integration's settings, events and commands. Checked on
-     2026-11-30, it returns the same 24 for every customer: `api`, `apify`, `cloud9`,
+     2026-11-30, it returns the same 25 for every customer: `api`, `apify`, `cloud9`,
      `connectwise`, `customer_intercom`, `email`, `google_calendar`, `http`, `magic_api`,
      `magic_browser`, `mcp`, `mozrest`, `newo_chat`, `newo_sms`, `newo_voice`, `program_timer`,
      `restaurant` (OpenTable), `sandbox`, `tableo`, `talking_head`, `telegram`, `ticketon`,
@@ -51,7 +51,7 @@ first if it exists and compare its `Account idn`.
      registry modules, use the CLI in the confirmed account's folder:
      `newo list-registries --customer <idn>`, then
      `newo list-registry-items <registry> --customer <idn>`, and confirm the full module ID
-     ([connect-external-systems](../../playbooks/connect-external-systems.md)).
+     ([Look for a ready-made integration](../../playbooks/connect-external-systems.md#look-for-a-ready-made-integration)).
    - **(d) HTTP, webhooks or conversation tools**, per
      [http-rest.md](../../docs/integrations/http-rest.md).
    - **(to confirm)**: read what you can with (a) and (b), tell the partner the route is not

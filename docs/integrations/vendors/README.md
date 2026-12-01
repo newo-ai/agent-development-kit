@@ -18,11 +18,12 @@ How the columns read:
   article names nothing; it does not promise there is nothing.
 
 Each vendor page has a **Newo side route**: (a) a native connector, (b) settings read by name,
-(c) a registry module, (d) HTTP, webhooks or conversation tools, or "(to confirm)". The skill's
+(c) a registry module
+([Look for a ready-made integration](../../../playbooks/connect-external-systems.md#look-for-a-ready-made-integration)), (d) HTTP, webhooks or conversation tools, or "(to confirm)". The skill's
 [step 3](../../../skills/connect-integration/SKILL.md#3-read-the-live-newo-side) says how to read
 each.
 
-`get_integrations` lists the platform integrations, the same 24 for every customer (checked on
+`get_integrations` lists the platform integrations, the same 25 for every customer (checked on
 the live Newo MCP, 2026-11-30): `api`, `apify`, `cloud9`, `connectwise`, `customer_intercom`,
 `email`, `google_calendar`, `http`, `magic_api`, `magic_browser`, `mcp`, `mozrest`, `newo_chat`,
 `newo_sms`, `newo_voice`, `program_timer`, `restaurant` (OpenTable), `sandbox`, `tableo`,
