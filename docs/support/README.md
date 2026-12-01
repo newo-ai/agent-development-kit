@@ -34,7 +34,8 @@ Steps to reproduce: ...
 Setup at the time: settings, connectors and versions then; anything changed since
 Log evidence: counts and timestamps ("12 of 40 calls, 14:05-16:30 UTC"), not transcripts
 Frequency: once | sometimes | always; against real traffic ("3 of 120 calls today")
-Ruled out: what you checked and what it was not (settings, account, the person's side)
+What you checked: settings, logs (quote only the relevant lines, no personal data)
+Ruled out: what it was not, and how you know (settings, account, the person's side)
 Impact: how many calls or customers
 Questions for support: the specific questions you need answered
 ```
