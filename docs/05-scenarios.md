@@ -31,9 +31,9 @@ price question, a complaint. Each industry ships with a default scenario set.
 ## Edit a scenario through the CLI
 
 The canvas is the source; the agent runs `..._ami_compiled`. The platform compiles the canvas into
-`..._ami_template` and `..._ami_compiled` only on a Workflow Builder save or a NAF publish (its
-`gm_*` events); `newo publish` of a project version is not the trigger. A rebuild also replaces
-every card with `is_from_library: true` by its library copy.
+`..._ami_template` and `..._ami_compiled` only on a Workflow Builder save or a NAF publish;
+`newo publish` of a project version is not the trigger. A rebuild also replaces every card with
+`is_from_library: true` by its library copy.
 
 A write to the canvas alone does not change what the agent runs: tested on 2026-12-01 on a test
 account, the canvas held the new text, and `..._ami_template` and `..._ami_compiled` were
@@ -47,7 +47,10 @@ unchanged 9 seconds and again almost 3 minutes later. So these steps write all t
 2. **Custom cards only** (`is_from_library: false`). A library card: the partner edits it once in
    the Workflow Builder, which makes it a custom copy; or the whole change goes through the
    Builder ([SOP: edit a scenario](sop/edit-a-scenario.md)).
-3. **Ask once.** Show the card, the old text and the new text. One "yes" covers the three writes.
+3. **Ask once, and say it is live.** There is no publish to hold the change: it reaches callers
+   the moment it is written ([AGENTS.md, rule 8](../AGENTS.md#3-rules-always)). Ask: "This
+   changes your live agent now: <card>, old text → new text. Yes?" One "yes" covers the three
+   writes.
 4. **Find the text.** Change the same text in the canvas, `..._ami_template` and
    `..._ami_compiled`, and only if the old text appears exactly once in each. Otherwise stop and
    use the Workflow Builder.

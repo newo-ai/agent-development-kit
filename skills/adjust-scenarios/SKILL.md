@@ -62,8 +62,9 @@ For one criterion at a time:
 3. **Short text.** A few plain sentences: when, and what the agent does. Long instructions make
    the agent unstable. A partner's wording is a symptom, not the text to paste.
 4. **Show the partner:** what callers will notice, which card changes, and its old and new text.
-   For a library card, also that it will no longer receive Newo library updates. Wait for "yes":
-   on the CLI path it covers the three writes.
+   For a library card, also that it will no longer receive Newo library updates. On the CLI path
+   say that it changes the live agent at once: "This changes your live agent now: <card>, old
+   text → new text. Yes?" Wait for "yes"; on the CLI path it covers the three writes.
 
 ## 2. Make the change
 
