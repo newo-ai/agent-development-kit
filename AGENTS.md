@@ -229,11 +229,11 @@ newo logs --session-id <id>   # analytics logs for one session
 
 ## 7. Outputs
 
-- **In Claude:** next to the Markdown document, make an artifact (a readable page) for
-  requirements and acceptance criteria, the SOW, the project plan, health check results, test
-  results, the go-live checklist, and Workflow Builder changes (card, old text, new text, where to
-  click).
-- **In Codex, Cursor and other tools:** one self-contained HTML file next to the document in
-  `work/<agent>/`.
+- **In the Claude desktop app or claude.ai:** next to the Markdown document, make an artifact (a
+  readable page) for requirements and acceptance criteria, the SOW, the project plan, health
+  check results, test results, the UAT report, the go-live checklist, and Workflow Builder
+  changes (card, old text, new text, where to click).
+- **In Claude Code, Codex, Cursor and other tools:** one self-contained HTML file next to the
+  document in `work/<agent>/`.
 - The Markdown document stays the source; the artifact is the readable copy. No customer
   personal data, keys or transcripts in an artifact.
