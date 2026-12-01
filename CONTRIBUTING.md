@@ -27,6 +27,7 @@ This repository grows from real cases. AI coding assistants and people may propo
 
 Each release updates the [VERSION](VERSION) file at the repository root: one line, the release
 date (`YYYY-MM-DD`). Assistants compare it with GitHub's `main` to tell a ZIP copy is out of date.
+A release also gets a git tag `vX.Y.Z`; `VERSION` holds that release's date.
 
 ## Review
 
