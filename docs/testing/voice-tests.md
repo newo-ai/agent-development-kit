@@ -44,7 +44,10 @@ case you are in:
 
 ### Check readiness before an automated call
 
-1. **Plan and units first:** read `get_customer_usage` **(to confirm: the fields that show the plan and the units left)**. No active plan or no units left: say so before anyone dials, and who can fix it (the account owner in the portal, or Newo through [draft-support-request](../../skills/draft-support-request/SKILL.md)).
+1. **Plan and units first:** read `get_customer_usage` on the MCP path **(to confirm: the fields
+   that show the plan and the units left, and a CLI equivalent)**. No active plan or no units
+   left: say so before anyone dials, and who can fix it (the account owner in the portal, or Newo
+   through [draft-support-request](../../skills/draft-support-request/SKILL.md)).
 2. Confirm the account and the approved test scope. Read back test mode and check any booking,
    transfer, messaging or reporting paths the scenario can reach.
 3. Check that the voice connector is running and has the assigned test destination. If the account

@@ -160,8 +160,9 @@ agent-development-kit/
 - **At the start of a session,** at most once a day and never in the middle of a change, check
   for updates. The CLI, only when it is in use: `newo --version` against `npm view newo version`.
   The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
-  local `VERSION` file with the one on GitHub's `main`. Either is behind: say so in one line, and
-  update only after a "yes" (`npm i -g newo`; `git pull`, or the
+  local `VERSION` file with
+  `https://raw.githubusercontent.com/newo-ai/agent-development-kit/main/VERSION`. If either is
+  behind, say so in one line, and update only after a "yes" (`npm i -g newo`; `git pull`, or the
   [ZIP steps](docs/quick-start-desktop.md#after-that), keeping `work/`).
 - **Account check before every change:** compare with `Account idn` in `build-notes.md` when that
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
