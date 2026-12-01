@@ -9,8 +9,8 @@ Stage: [02-build](../../delivery/02-build/README.md), the whole stage. It ends a
 for testing". This skill changes the live agent, so every change waits for a clear "yes".
 
 Also make a readable copy of the health check results
-([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
-next to `build-notes.md` in other tools.
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to `build-notes.md` in other tools.
 
 ## Talk to the partner in plain words
 

@@ -11,8 +11,8 @@ you edited. It is the last step of the ladder before a separate project, so it i
 what nothing lower could do.
 
 Also make a readable copy of each card change (card, old text, new text, where to click)
-([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
-in `work/<agent-name>/` in other tools.
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file in `work/<agent-name>/` in other tools.
 
 **You cannot change scenarios through the API or the CLI.** Cards are edited in the Workflow
 Builder (or Vibe mode) in the Newo portal; the canvas attributes are rebuilt by the platform and

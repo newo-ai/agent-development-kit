@@ -11,8 +11,8 @@ Stage: [04-launch](../../delivery/04-launch/README.md), steps 3 and 4. Produces
 lives in the checklist's "Agreed with the customer" section.
 
 Also make a readable copy of `go-live-checklist.md`
-([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
-next to the document in other tools.
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
 
 A phone change affects real callers at once. Nothing on the phone line changes without the
 person's "yes" for that exact step and time ([AGENTS.md](../../AGENTS.md), rule 8).

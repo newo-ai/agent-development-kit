@@ -11,8 +11,8 @@ Stage: [01-discover](../../delivery/01-discover/README.md), steps 3 and 4. Produ
 work from this file.
 
 Also make a readable copy of `acceptance-criteria.yaml`
-([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
-next to the document in other tools.
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
 
 ## Before you start
 

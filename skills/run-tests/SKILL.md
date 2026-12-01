@@ -10,8 +10,8 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
 `work/<agent-name>/test-report.md` from [the template](../../delivery/03-test/templates/test-report.md).
 
 Also make a readable copy of `test-report.md`
-([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
-next to the document in other tools.
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
 
 ## Before you start
 
