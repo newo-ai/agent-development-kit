@@ -10,10 +10,12 @@ scenario change alters every conversation the agent has, and Newo updates no lon
 you edited. It is the last step of the ladder before a separate project, so it is used only for
 what nothing lower could do.
 
-**You cannot change scenarios through the API or the CLI.** Cards are edited in the Workflow
-Builder (or Vibe mode) in the Newo portal; the canvas attributes are rebuilt by the platform and
-are never written directly ([docs/05](../../docs/05-scenarios.md)). You find what to change and
-write the exact text; the partner makes the change in the portal; you check it.
+**You cannot change scenarios through the API or the CLI.** Cards are edited by hand in the
+Workflow Builder (or Vibe mode) in the Newo portal, as in
+[SOP: edit a scenario](../../docs/sop/edit-a-scenario.md). A write to the canvas attribute does
+not reach what the agent runs
+([docs/05](../../docs/05-scenarios.md#why-not-edit-the-canvas-directly)). You find what to change
+and write the exact text; the partner makes the change in the portal; you check it.
 
 Talk about what the caller will experience: "Before booking, the agent will ask whether it is an
 emergency", not "I'll add an intent type". Name a card only when the partner asks or has to find
@@ -34,6 +36,8 @@ it in the portal.
    ask them to confirm the portal shows that same account.
 3. **Read the canvas** and keep a dated copy: read (never write)
    `project_attributes_private_dynamic_workflow_builder_canvas` and `project_attributes_scenario`.
+   To quote or check a card, use the canvas, never the compiled prompt (`…_ami_template`,
+   `…_ami_compiled`).
    If the copy does not show which cards are library and which are custom, ask the partner to look
    in the Workflow Builder. The copy is how a card's old text is typed back; nothing restores it
    through the API.

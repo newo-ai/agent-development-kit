@@ -9,7 +9,8 @@ price question, a complaint. Each industry ships with a default scenario set.
 |---|---|---|
 | Which scenario set is used | `project_attributes_scenario`: `Default Scenario` or `Custom Scenario` | Keep `Default Scenario` unless the account really has a custom workflow. |
 | The scenario cards (intents, scenarios, procedures) | **Workflow Builder** in the Newo portal | Change them there. |
-| The compiled state | `project_attributes_private_dynamic_workflow_builder_canvas` and related `..._dynamic_...` attributes | **System-managed. Never edit them through the API.** Direct edits are overwritten when the canvas is rebuilt (on publish or on a Newo update). |
+| The cards' source text | `project_attributes_private_dynamic_workflow_builder_canvas` | **System-managed.** Read it to quote or check a card. Never write it through the API or the CLI ([why](#why-not-edit-the-canvas-directly)). |
+| What the agent runs | `project_attributes_private_dynamic_ami_template`, then `project_attributes_private_dynamic_ami_compiled` | Compiled from the canvas by the platform. The agent runs `..._ami_compiled`. Never edit, never quote as a card's text. |
 
 ## How to change a scenario
 
@@ -21,6 +22,23 @@ price question, a complaint. Each industry ships with a default scenario set.
 4. To check what the agent really received, read the logs of the next conversation
    ([debugging](debugging/README.md)): the instructions it ran with appear in the logs of that
    session.
+
+## Why not edit the canvas directly
+
+The canvas is the source; the agent runs the compiled versions. A write to the canvas attribute
+(`newo update-attribute` with the canvas file) changes the canvas but not what the agent runs:
+
+- Tested on 2026-12-01 on a test account: after the CLI write, the canvas held the new text, and
+  `..._ami_template` and `..._ami_compiled` were unchanged 9 seconds and again almost 3 minutes
+  later. The canvas was then put back.
+- The CLI has no command that compiles only the canvas. `newo publish` publishes the whole NAF
+  project version, a much larger change **(to confirm: whether it compiles a canvas written
+  through the CLI)**.
+- Until a compile, the Workflow Builder shows text the agent does not run, and the next compile
+  makes it live without anyone deciding to.
+
+So edit scenarios in the Workflow Builder, as in
+[SOP: edit a scenario](sop/edit-a-scenario.md).
 
 ## When the owner should not hear about scenarios
 
