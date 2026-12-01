@@ -9,6 +9,10 @@ Stage: [01-discover](../../delivery/01-discover/README.md), steps 1 and 2. Produ
 `work/<agent-name>/requirements.md` from
 [the template](../../delivery/01-discover/templates/requirements.md).
 
+Also make a readable copy of `requirements.md`
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
+next to the document in other tools.
+
 ## Before you start
 
 - Ask for the agent name and the industry. Read the industry page in
@@ -56,10 +60,10 @@ Stage: [01-discover](../../delivery/01-discover/README.md), steps 1 and 2. Produ
    - health data with no BAA;
    - anything only Newo can do (a number in a given country, SIP allowlisting:
      [operations request](../../docs/support/README.md#operations-request)).
-8. **Draft the call flow for the customer** from
+8. **Write the call flow for the customer** from
    [call-flow.md](../../delivery/01-discover/templates/call-flow.md): one row per reason people
    call, in plain words, no platform terms. It is how a non-technical owner checks the agent.
-9. **Show the draft.** Show the filled sections, the call flow and the open questions. Wait for a
+9. **Show the document.** Show the filled sections, the call flow and the open questions. Wait for a
    "yes" before writing the files.
 10. **Write the files** to `work/<agent-name>/requirements.md` and `work/<agent-name>/call-flow.md`,
     and offer a short confirmation email for the customer with the call flow attached

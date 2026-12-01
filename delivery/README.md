@@ -34,6 +34,19 @@ Stages 01-discover to 04-launch have skills that run each step: see [skills/](..
 3. **Finish a stage before the next one.** Each page has a "Done when" list. If something on it is
    not true, say so to the person and let them decide.
 
+## Next options
+
+After every step, end with **Next:** and the 3 or 4 options for the stage the person is in
+([AGENTS.md, rule 13](../AGENTS.md#3-rules-always)). Leave out an option that is already done.
+
+| Stage | Next: |
+|---|---|
+| 00 Setup | 1. Run the [setup check](../docs/setup-check.md) · 2. Start discovery ([gather-requirements](../skills/gather-requirements/SKILL.md)) · 3. Change my own agent, no delivery ([AGENTS.md, section 2](../AGENTS.md#2-find-your-path)) · 4. I'm stuck ([get-unstuck](../skills/get-unstuck/SKILL.md)) |
+| 01 Discover | 1. Write the acceptance criteria ([write-acceptance-criteria](../skills/write-acceptance-criteria/SKILL.md)) · 2. Check feasibility ([check-feasibility](../skills/check-feasibility/SKILL.md)) · 3. Write the SOW ([draft-sow](../skills/draft-sow/SKILL.md)) · 4. Check the discovery gate ([check-discovery-gate](../skills/check-discovery-gate/SKILL.md)) |
+| 02 Build | 1. Build the agent ([build-agent](../skills/build-agent/SKILL.md)) · 2. Connect a system ([connect-integration](../skills/connect-integration/SKILL.md)) · 3. Run the [health check](../docs/07-health-check.md) · 4. Start testing ([run-tests](../skills/run-tests/SKILL.md)) |
+| 03 Test | 1. Run the tests ([run-tests](../skills/run-tests/SKILL.md)) · 2. Fix what failed, then rerun all tests · 3. Send the customer a status email ([draft-customer-comms](../skills/draft-customer-comms/SKILL.md)) · 4. Start UAT ([run-uat](../skills/run-uat/SKILL.md)) |
+| 04 Launch | 1. Run UAT ([run-uat](../skills/run-uat/SKILL.md)) · 2. Prepare go-live ([prepare-go-live](../skills/prepare-go-live/SKILL.md)) · 3. Get sign-off ([collect-signoff](../skills/collect-signoff/SKILL.md)) · 4. Email the customer ([draft-customer-comms](../skills/draft-customer-comms/SKILL.md)) |
+
 ## Where the files go
 
 The files a stage produces belong to the partner, not to this repository.

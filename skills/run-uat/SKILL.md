@@ -9,6 +9,10 @@ Stage: [04-launch](../../delivery/04-launch/README.md), steps 1 and 2. Produces
 `work/<agent-name>/uat-report.yaml` from
 [the template](../../delivery/04-launch/templates/uat-report.yaml).
 
+Also make a readable copy of `uat-report.yaml`
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
+next to the document in other tools.
+
 ## Before you start
 
 - Read `test-report.md`. If it does not say "Ready for the customer's acceptance test: yes", stop

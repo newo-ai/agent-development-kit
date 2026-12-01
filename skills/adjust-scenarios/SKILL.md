@@ -10,6 +10,10 @@ scenario change alters every conversation the agent has, and Newo updates no lon
 you edited. It is the last step of the ladder before a separate project, so it is used only for
 what nothing lower could do.
 
+Also make a readable copy of each card change (card, old text, new text, where to click)
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in Claude, or one HTML file
+in `work/<agent-name>/` in other tools.
+
 **You cannot change scenarios through the API or the CLI.** Cards are edited in the Workflow
 Builder (or Vibe mode) in the Newo portal; the canvas attributes are rebuilt by the platform and
 are never written directly ([docs/05](../../docs/05-scenarios.md)). You find what to change and
