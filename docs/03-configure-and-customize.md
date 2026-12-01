@@ -42,8 +42,7 @@ Follow the playbook
 - **Read at the start of each new conversation:** most text settings (greeting, business story,
   FAQ, products, transfer criteria). Test with a **new** conversation.
 - **Compiled settings** include working hours, time zone, languages, voice settings and
-  scenarios. After a direct edit, follow the publish step for the setting. If you used Vibe,
-  read back the compiled result first. Vibe can rebuild some settings as part of the change.
+  scenarios. After a direct edit, follow the publish step for the setting.
   See [Finish the configuration](../playbooks/finish-configuration.md#3-apply-the-changes).
 - **Flow Designer V2:** a publish activates the whole version and replaces the project's own
   attributes with the values stored in it. Save them first

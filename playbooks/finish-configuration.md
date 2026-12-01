@@ -102,9 +102,9 @@ open the page for the business's industry.
 2. Change each attribute with a full-object PUT ([API reference](../reference/api.md#change)).
 3. Read each value back.
 4. For a setting that the agent compiles, confirm the compiled result when one is available.
-   After a Vibe edit, wait for initialization to complete if it is in progress. For voice, read
-   `project_attributes_private_dynamic_voice_greeting_phrase` and check the required names and
-   notice. If the rebuilt value matches, test it in a new conversation. If a publish is still needed,
+   For voice, read `project_attributes_private_dynamic_voice_greeting_phrase` and check the
+   required names and notice. If the rebuilt value matches, test it in a new conversation.
+   If a publish is still needed,
    verify the target and its active link or version before choosing the
    [publish path](../reference/api.md#publish). Wait 2 to 5 minutes after a publish.
 

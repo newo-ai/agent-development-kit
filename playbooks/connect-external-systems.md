@@ -13,7 +13,8 @@ spreadsheet, Zapier or Make. `project_attributes_info_crm` may already say which
 
 1. List the operations the business needs. Examples are availability, create, move and cancel.
 2. Check the account's existing projects and connectors. If the active tools cannot list registry
-   modules, use the CLI in the confirmed account's folder. Run
+   modules, follow the [CLI sign-in SOP](../docs/sop/sign-in-cli.md). Sign in with `newo login`,
+   then run `newo customer switch <idn>` in the agent's folder. Run
    `newo list-registries --customer <idn>` and
    `newo list-registry-items <registry> --customer <idn>` for the applicable registries.
 3. Confirm the full module ID and the required operations from the vendor or module documentation.
