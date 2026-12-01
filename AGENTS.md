@@ -100,7 +100,8 @@ agent-development-kit/
    words and wait for a clear "yes". Reading needs no permission.
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
-3. **Keep the old value** of anything you change, so it can be put back.
+3. **Keep the old value** of anything you change, so it can be put back. Connector settings:
+   [docs/08, "Change one setting"](docs/08-connector-settings.md#change-one-setting-without-resetting-the-others).
 4. **Secrets never go through a chat.** Do not ask a person to paste an API key, SIP password or
    token into a chat window. In a terminal, keep keys in environment variables or a `.env` file
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.

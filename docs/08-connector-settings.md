@@ -58,9 +58,10 @@ Content-Type: application/json
 
 - The body is a JSON **array** of `{"idn", "value"}` pairs. Values are strings, including
   `"True"`, `"False"` and `"None"`.
+- The example shows only the two pairs that change. The body you send holds every setting read in
+  step 2 ([below](#change-one-setting-without-resetting-the-others)).
 - This is the request the portal's own **Edit Settings** form sends (seen in the portal code on
-  2026-11-12). The form sends every setting of the connector. Sending the full list read in
-  step 2, with your values changed, is the safest form.
+  2026-11-12). The form sends every setting of the connector.
 - **Do not use** `PATCH /api/v1/integrations/connectors/{connector_id}` for settings. It changes
   only the connector's title and idn (`connector_idn`); a connector's status (running or stopped)
   is changed only by the `run` and `stop` requests (section 4). Settings sent to PATCH are
@@ -70,6 +71,28 @@ Content-Type: application/json
 - The voice model itself (Gemini, Grok or OpenAI) is chosen by `v2v_mode`. On a NAF agent, change
   it through the setting `project_attributes_setting_voice_integration_service_voice_to_voice_provider`
   (values `genai`, `grok`, `openai`) and publish, not on the connector; see section 5.
+
+### Change one setting without resetting the others
+
+On a test account, one setting sent alone to this `POST` reset every setting left out of the
+body, the phone number included. So:
+
+- **MCP:** `update_connector` with only the setting you change. Tested on 2026-12-01 on a test
+  account's chat connector: one setting changed, the other 25 kept their values. Phone and SMS
+  connectors pass the change on to their provider **(to confirm: the same behaviour there)**, so
+  the read-back below matters most for them.
+- **API or CLI:** always send the full list read in step 2, with your values changed. Never a
+  partial body.
+- **Both:**
+  1. Before the write, save a dated copy to `work/<agent>/backups/<date>-<connector>.json`.
+     Leave out secrets: `sip_password` and any setting whose name contains `api_key`, `token`,
+     `password` or `secret`.
+  2. After the write, read the settings back and compare every field with the copy, not only
+     the one you changed.
+  3. Anything else changed: put it back from the copy and tell the person.
+- **A secret that can't be read back** (it comes back masked or empty): don't make a full write,
+  which would overwrite it. Stop and draft a support request with
+  [draft-support-request](../skills/draft-support-request/SKILL.md).
 
 ## 4. Check the result
 
