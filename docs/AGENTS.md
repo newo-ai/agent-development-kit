@@ -9,7 +9,7 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 - `02-access-and-tools.md` — which path, CLI sign-in, plugin, Knowledge Studio, Customer MCP, secrets
 - `03-configure-and-customize.md` — customization ladder, when a change takes effect
 - `04-naf-change-policy.md` — exceptional framework changes: alternatives, consent, notice
-- `05-scenarios.md` — Workflow Builder scenarios, system-managed compiled state
+- `05-scenarios.md` — Workflow Builder scenarios; edit them through the CLI with guardrails
 - `06-knowledge.md` — AKB, Knowledge Studio, search services, personal-data rules
 - `07-health-check.md` — level A/B review procedure and reporting
 - `08-connector-settings.md` — read, write and verify connector settings
@@ -53,7 +53,8 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 
 - `PATCH` on connector settings reports success but silently ignores the settings — always
   `POST /api/v1/integrations/connectors/{id}/settings` ([08](08-connector-settings.md)).
-- Level B fields: edit in the Workflow Builder, never through the API; never build a
+- Level B fields: edit through the CLI steps in [05](05-scenarios.md#edit-a-scenario-through-the-cli)
+  or in the Workflow Builder; never write `…_ami_compiled` alone; never build a
   parallel structure next to the existing one ([07](07-health-check.md)).
 - Never answer a settings question from memory — read the live value ([08](08-connector-settings.md)).
 - No account details, personal data or secrets in public issues ([support/](support/README.md)).

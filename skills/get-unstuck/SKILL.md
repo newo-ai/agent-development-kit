@@ -41,7 +41,7 @@ first, so a step that failed twice never comes back to "retry once".
 | A task needs the CLI and the person is not signed in (`newo auth status` exits 1) | `newo login`, then `newo customer switch <idn>` in the agent's folder: [SOP: sign in to the CLI](../../docs/sop/sign-in-cli.md) |
 | A command or tool fails for the first time | Read the error, then the [setup check](../../docs/setup-check.md) or the [debugging pages](../../docs/debugging/README.md). Retry once with the fix |
 | Only Newo can do it (a phone number, porting, SIP allowlisting, a platform bug) | [draft-support-request](../draft-support-request/SKILL.md) |
-| A scenario card must change | [SOP: edit a scenario](../../docs/sop/edit-a-scenario.md) |
+| A scenario card must change | [adjust-scenarios](../adjust-scenarios/SKILL.md): the CLI for a custom card; otherwise [SOP: edit a scenario](../../docs/sop/edit-a-scenario.md) |
 | A delivery is under way | The skill for the stage the work is in ([skills/README.md](../README.md)) |
 | The person wants a change to their own agent, no delivery | [AGENTS.md, section 2](../../AGENTS.md#2-find-your-path) |
 | Nothing above fits | Ask one question: "What should the agent do that it does not do now?" Then route the answer through [AGENTS.md, section 2](../../AGENTS.md#2-find-your-path) |

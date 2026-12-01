@@ -22,7 +22,7 @@ Do not ask the person to choose a tool. Pick it from this table, say which one y
 | Work without a sign-in (scripts, automation) | the CLI or the HTTP API with an API key; key sign-in is deprecated, use it only where `newo login` is refused | [A](#a-terminal-assistants) |
 | An agent the older Newo plugin created in that same chat | the older **Newo plugin** | [B](#b-the-older-newo-plugin) |
 | Phone numbers, porting, SIP allowlist | Newo only: [draft-support-request](../skills/draft-support-request/SKILL.md) | [support](support/README.md) |
-| Edit a scenario card | neither: the person, by hand in the Workflow Builder ([SOP](sop/edit-a-scenario.md)) | [05](05-scenarios.md) |
+| Edit a scenario card | the CLI, custom cards only, with guardrails; otherwise the person in the Workflow Builder ([SOP](sop/edit-a-scenario.md)) | [05](05-scenarios.md#edit-a-scenario-through-the-cli) |
 
 MCP rows: checked against the live tool list on: **(to confirm)**. Until a date is here, treat each
 MCP row as a plan, not a fact. Section [D](#d-newo-customer-mcp-server) lists what the server is

@@ -1,8 +1,11 @@
 # SOP: edit a scenario
 
-A scenario is what the agent does for one kind of request: booking, an order, a complaint. You
-edit scenarios by hand in the Newo **Workflow Builder**. Your assistant cannot do it for you. It
-tells you what to change, and it tests the result. Background: [docs/05](../05-scenarios.md).
+A scenario is what the agent does for one kind of request: booking, an order, a complaint. Your
+assistant can change a custom card's text through the CLI
+([docs/05](../05-scenarios.md#edit-a-scenario-through-the-cli)). Use these steps in the Newo
+**Workflow Builder** when that is not possible: a library card, text it cannot find exactly once,
+no CLI, or you prefer the Builder. Your assistant tells you what to change, and it tests the
+result.
 
 Steps marked **(to confirm)** have not been checked click by click yet. If the screen looks
 different, tell your assistant what you see.
