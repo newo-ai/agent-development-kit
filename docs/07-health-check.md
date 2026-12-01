@@ -92,7 +92,7 @@ Save to a local file:
 | Transfer to nowhere | `…_transfer_call_enabled` = True, but the escalation phone for the current time and the exception numbers are all empty |
 | Broken routing | an intent type routes to a scenario that does not exist in the canvas |
 | Leftover template tokens | `{{…}}` or `<||…||>` in spoken text |
-| Voice without greeting | voice is on and the greeting is empty |
+| Voice without a complete greeting | voice is on and the greeting is empty or lacks a required business or agent name. Read the generated greeting when available and confirm the opening and any approved notice in a new call |
 | Booking without a target | booking or availability check enabled, but the URL or schema is empty |
 | Language conflict | the primary language is in the restricted list |
 | Test mode in production | `…_setting_test_mode` = True: bookings, SMS and email are mocked |
