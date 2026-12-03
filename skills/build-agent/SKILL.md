@@ -57,8 +57,8 @@ for each task. Never ask the person which tool.
   them through the MCP (settings and project files) **(to confirm)**. If the CLI is set up for
   another task, `newo pull` helps too, but a later pull overwrites its files: copy them into the
   dated folder and never pull over it. Save the connector settings too
-  ([docs/08](../../docs/08-connector-settings.md)); `newo pull` does not include them. This copy is
-  how you put any value back.
+  ([docs/08](../../docs/08-connector-settings.md#change-one-setting-without-resetting-the-others));
+  `newo pull` does not include them. This copy is how you put any value back.
 - Read the [industry page](../../industries/README.md). If the agent's industry does not match the
   business, stop and tell the partner: the industry is changed only with Newo support.
 - Copy [the build-notes template](../../delivery/02-build/templates/build-notes.md) to
