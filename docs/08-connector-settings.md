@@ -80,19 +80,27 @@ body, the phone number included. So:
 - **MCP:** `update_connector` with only the setting you change. Tested on 2026-12-01 on a test
   account's chat connector: one setting changed, the other 25 kept their values. Phone and SMS
   connectors pass the change on to their provider **(to confirm: the same behaviour there)**, so
-  the read-back below matters most for them.
-- **API or CLI:** always send the full list read in step 2, with your values changed. Never a
-  partial body.
+  the read-back below matters most for them. Until that is confirmed, change a phone or SMS
+  connector only in a time agreed with the person (AGENTS.md rule 8): real callers and texts
+  use it at once.
+- **API:** always send the full list read in step 2, with your values changed. Never a partial
+  body. The CLI does not write connector settings ([docs/02](02-access-and-tools.md)).
 - **Secrets:** when you read connector settings, never print a secret's value in the chat:
-  `client_secret`, `sip_password`, and any setting whose name contains `api_key`, `token`,
-  `password` or `secret`. Say "set" or "empty" instead. A setting whose value holds a secret
-  (for example a chat widget's script, which includes its client secret) counts too.
+  `client_secret`, `sip_password`, and any setting whose name contains `api_key`, `auth_header`,
+  `token`, `password`, `secret` or `key` (the list in
+  [docs/02, "Secrets: the short version"](02-access-and-tools.md#secrets-the-short-version)).
+  Say "set" or "empty" instead. A setting whose value holds a secret (for example a chat
+  widget's script, which includes its client secret) counts too.
 - **Both:**
   1. Before the write, save a dated copy to `work/<agent>/backups/<date>-<connector>.json`.
-     For each secret, write "set" or "empty" instead of its value.
+     For each secret, write "set" or "empty" instead of its value. So the copy is for comparing
+     the non-secret fields. Never build a write body from it: a `POST` from the copy would
+     overwrite `sip_password` or `client_secret` with the word "set".
   2. After the write, read the settings back and compare every field with the copy, not only
      the one you changed.
-  3. Anything else changed: put it back from the copy and tell the person.
+  3. Anything else changed: put back only the non-secret fields from the copy, and tell the
+     person. A secret that was wiped is entered again by the owner in the Newo portal
+     (Integrations) or by Newo support, never through the chat.
 - **A secret that can't be read back** (it comes back masked or empty): don't make a full write,
   which would overwrite it. Stop and draft a support request with
   [draft-support-request](../skills/draft-support-request/SKILL.md).
@@ -107,7 +115,9 @@ body, the phone number included. So:
    it again: `POST /api/v1/integrations/connectors/{connector_id}/stop`, then `.../run`.
    (Assumption: not needed in most cases. Report it in a learning if it was.)
 
-Tell the person how to undo: the same request with the old values.
+Tell the person how to undo: read the settings again, put the old values back from the copy
+(non-secret fields only), and send the same request with the full list of settings
+([Change one setting](#change-one-setting-without-resetting-the-others)).
 
 ## 5. Settings that NAF writes back
 
