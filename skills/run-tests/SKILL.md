@@ -47,6 +47,11 @@ Show the plan; write the files after a "yes".
   `newo test tests/<file>.yaml --json`. Read the JSON, not only the exit code: exit 1 covers a
   failed turn, a timeout, skipped turns and a setup error alike. Do not save the JSON in `work/`:
   it holds the conversation text.
+- **Before any call** (manual or Assessor): read `get_customer_usage` on the MCP path: the plan is
+  `subscription`, the units left are `unit_balance`. The CLI has no equivalent; on the CLI path the
+  account owner reads the billing page in the Newo portal. Empty `subscription`, no units left, or
+  "no current billing cycle": say so before anyone dials, and who can fix it (the account owner in
+  the portal, or Newo through [draft-support-request](../draft-support-request/SKILL.md)).
 - **Calls:** you cannot call. Give the person each call check's `steps`, ask when and from which
   number they called, then find that conversation among the newest ones with
   `search_conversations` and read its logs with `search_logs` **(to confirm: the filters for the

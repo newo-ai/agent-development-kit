@@ -27,6 +27,12 @@ request yourself: [skills/github-workflow](skills/github-workflow/SKILL.md), sec
    documentation" or "assumption". Unverified claims are fine if they are labeled.
 5. **Keep it short and plain**: one idea per section, examples over theory.
 
+## Releases
+
+The [VERSION](VERSION) file at the repository root is one line: a date (`YYYY-MM-DD`).
+Assistants compare it with GitHub's `main` to tell that a ZIP copy or an `adk/` copy is out of
+date. When a release merges, the maintainer sets `VERSION` to the merge date.
+
 ## Review
 
 Before you open a pull request, run `python3 scripts/check.py` from the repository root. It checks
