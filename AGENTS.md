@@ -162,7 +162,8 @@ agent-development-kit/
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
   ([setup check, check 3](docs/setup-check.md#3-the-right-account)). On the MCP path, before any
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
-  **(to confirm)**.
+  **(to confirm)**. The named agent is not in the list: never guess another account; follow
+  [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
 - **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
   the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
   a change with an issue (below).

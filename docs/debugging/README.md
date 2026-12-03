@@ -18,7 +18,9 @@
    - a platform bug.
 5. **Fix at the lowest level of the ladder** ([03-configure-and-customize.md](../03-configure-and-customize.md)).
    Test with the same question, and tell the person what changed.
-6. **If it is a platform bug,** file it ([support](../support/README.md#bug-report)).
+6. **If it is a platform bug,** draft it with
+   [draft-support-request](../../skills/draft-support-request/SKILL.md) (template:
+   [bug report](../support/README.md#bug-report)).
 
 Pages:
 - [conversation-debug.md](conversation-debug.md): transcripts, sessions, logs.

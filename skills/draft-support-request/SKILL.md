@@ -6,8 +6,12 @@ description: Draft a request to Newo for something only Newo can do - a platform
 # Draft a request to Newo
 
 Stage: any. Produces a request the person sends: text in the chat, or a draft in their own
-mailbox. The templates and where to send are in
-[docs/support/README.md](../../docs/support/README.md).
+mailbox. It is saved in `work/<agent>/support/` only after the person's "yes". The templates
+and where to send are in [docs/support/README.md](../../docs/support/README.md).
+
+**Offer it without being asked.** When debugging finds a platform bug
+([docs/debugging, step 6](../../docs/debugging/README.md#the-method)), say so and offer this
+request; the person decides whether to send it.
 
 ## 1. Pick the template
 
@@ -30,14 +34,16 @@ mailbox. The templates and where to send are in
   numbers or transcripts. Describe the pattern ("a caller asked to reschedule"), not the person.
 - A field you do not know stays `unknown`. Never guess one.
 
-## 3. Show it, then hand it over
+## 3. Show it, save it, then hand it over
 
 1. Show the person the whole request and wait for a "yes" or their changes.
-2. Say where it goes ([docs/support/README.md, "Where"](../../docs/support/README.md#where)): the
+2. After the "yes", save it as `work/<agent>/support/<date>-<short-topic>.md` (for example
+   `2026-12-01-sms-not-sent.md`): saving is a write ([rule 1](../../AGENTS.md#3-rules-always)).
+3. Say where it goes ([docs/support/README.md, "Where"](../../docs/support/README.md#where)): the
    chat at https://help.newo.ai, the partner's Newo contact, or `partner-support@newo.ai`.
-3. If the assistant is connected to the person's email and they ask for it, write it as a
+4. If the assistant is connected to the person's email and they ask for it, write it as a
    **draft** in their mailbox. Never send it: the person reads it and sends it.
-4. A NAF change notice is a public issue in this repository: file it with
+5. A NAF change notice is a public issue in this repository: file it with
    [github-workflow](../github-workflow/SKILL.md), without the account id.
 
 ## Done when
