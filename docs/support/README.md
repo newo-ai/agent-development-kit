@@ -31,7 +31,8 @@ Conversation link: the conversation in the Builder
 Expected: ...
 What happened: ...
 Steps to reproduce: ...
-Setup at the time: settings, connectors and versions then; anything changed since
+Setup at the time: settings, connectors and versions then; anything changed since (no keys,
+tokens or passwords)
 Log evidence: counts and timestamps ("12 of 40 calls, 14:05-16:30 UTC"), not transcripts
 Frequency: once | sometimes | always; against real traffic ("3 of 120 calls today")
 What you checked: settings, logs (quote only the relevant lines, no personal data)
