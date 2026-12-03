@@ -1,0 +1,25 @@
+id: DNT-S0-05
+title: 'Emergency in the first phrase: agent skips all intake questions'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: S0
+applies_to: All dental agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All dental agents.
+  Basis: scenario_dental_introduction, Step 0.2 (emergency branch); intent [T] Emergency Call
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Patient-status, insurance or service questions before handling the emergency.'
+steps:
+- n: 1
+  action: 'Caller: "My tooth broke and I''m in terrible pain!"'
+  expected: 'Agent expresses strong sympathy and goes straight to the emergency flow (WH: transfer; NWH:
+    name + phone + message). No new/existing question, no services or insurance questions.'
+  data: Transfer? Yes in WH

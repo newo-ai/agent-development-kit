@@ -1,0 +1,27 @@
+id: RST-SX-01
+title: 'Spam / sales call: polite refusal and end'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: session-types-and-finish-conversation
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: Session types and Finish Conversation
+  Applies to: All restaurant agents.
+  Basis: Intent Spam Session
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer, message to the manager, or long conversation with a seller.
+
+  Check after the call: No manager report (or marked spam per template).
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''m calling from a marketing agency to improve your Google ranking..."'
+  expected: Agent says something like "I'm afraid I can't assist you with that" and that it ends the conversation
+    now; call ends.

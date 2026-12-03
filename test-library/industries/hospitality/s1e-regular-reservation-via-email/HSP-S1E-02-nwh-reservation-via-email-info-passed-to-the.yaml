@@ -1,0 +1,29 @@
+id: HSP-S1E-02
+title: '[NWH] Reservation via email: info passed to the manager + SMS'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: S1E
+applies_to: Hospitality agents without a reservation link ("Make a Regular Reservation via Email", library
+  default).
+description: |-
+  Scenario under test: S1e. Regular Reservation via Email
+  Applies to: Hospitality agents without a reservation link ("Make a Regular Reservation via Email", library default).
+  Basis: scenario_hospitality_regular_reservation_via_email Step 1.6 (closed)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; booking confirmed.
+
+  Check after the call: SMS with details; manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Book me a room for tomorrow night."'
+  expected: 'Same data collection; then: information passed to the manager, who will contact the caller;
+    SMS with all details is sent now.'

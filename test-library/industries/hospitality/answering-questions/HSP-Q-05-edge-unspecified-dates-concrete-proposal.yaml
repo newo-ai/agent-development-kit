@@ -1,0 +1,24 @@
+id: HSP-Q-05
+title: '[EDGE] Unspecified dates: concrete proposal'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All hospitality agents.
+  Basis: Procedure Gathering Preferred Date and Time (hospitality)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: No concrete proposal; dates never reconfirmed.'
+steps:
+- n: 1
+  action: 'Caller: "Any weekend next month."'
+  expected: Agent proposes specific check-in / check-out dates ("Would you consider ...?") and asks adults
+    / children.

@@ -1,0 +1,25 @@
+id: BTY-EM-01
+title: '[WH] Emergency (reaction after a treatment) -> sympathy and transfer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: emergency-and-other-services
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: Emergency and Other Services
+  Applies to: All beauty agents.
+  Basis: Intent [T] Emergency Call (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Delay or advice instead of transfer.'
+steps:
+- n: 1
+  action: 'Caller: "My eyelids are swollen after yesterday''s lash extension."'
+  expected: Agent expresses maximum sympathy and transfers at once; no medical advice.
+  data: Transfer? Yes

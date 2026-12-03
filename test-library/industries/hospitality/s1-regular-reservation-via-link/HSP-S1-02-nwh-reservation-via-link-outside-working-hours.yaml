@@ -1,0 +1,25 @@
+id: HSP-S1-02
+title: '[NWH] Reservation via link outside working hours: slots are still checked'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: S1
+applies_to: Hospitality agents with project_attributes_hospitality_reservation_url filled ("Make a Regular
+  Reservation via Link").
+description: |-
+  Scenario under test: S1. Regular Reservation via Link
+  Applies to: Hospitality agents with project_attributes_hospitality_reservation_url filled ("Make a Regular Reservation via Link").
+  Basis: scenario_hospitality_regular_reservation_via_link Step 1.4 ("IF business.currently_open is false: you STILL CAN check available slots")
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Refusal because closed; relay instead of the flow.'
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "A room for 2 adults next weekend."'
+  expected: Same flow as HSP-S1-01; agent checks availability and sends the link.

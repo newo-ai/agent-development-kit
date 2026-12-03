@@ -1,0 +1,23 @@
+id: HS-SUP-01
+title: Contractor / partnership / career inquiry -> message (no transfer)
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All home_service agents.
+  Basis: Intent [T] Contractor Support (home service: Relaying Message)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Transfer; spam handling.'
+steps:
+- n: 1
+  action: 'Caller: "I''m a subcontractor looking for work with you."'
+  expected: Agent relays the message (what, name, phone).

@@ -17,6 +17,12 @@ to test and in which order.
 
 The skill [run-tests](../../skills/run-tests/SKILL.md) runs these steps with the person.
 
+0. **Check the configuration and plan.** Export the agent and run the static check
+   ([run-static-checks](../../skills/run-static-checks/SKILL.md)): it finds contradictions and
+   gaps without a single conversation. Then build the test plan
+   ([plan-tests](../../skills/plan-tests/SKILL.md)) from the
+   [test library](../../test-library/README.md) of the industry and the criteria: P0 items must
+   pass before the customer tests.
 1. **Turn each criterion into checks.**
    - What the agent **says** (facts, rules, refusals, the booking dialog): a scripted chat test.
      One scenario file per criterion, named after it: `tests/AC-001-booking.yaml`, with the turns
@@ -47,7 +53,9 @@ The skill [run-tests](../../skills/run-tests/SKILL.md) runs these steps with the
    tests again, the same way you ran them (through the MCP from the files in `tests/`, or
    `newo test`): a fix for one case can break another.
 7. **Write the report:** [templates/test-report.md](templates/test-report.md). Set `status` for
-   each criterion in `acceptance-criteria.yaml`.
+   each criterion in `acceptance-criteria.yaml`. For a run of the test plan,
+   `scripts/testing/render_report.py` also makes `report.html`: one file anyone can open in a
+   browser, without Claude or internet, to send to the team or the customer.
 
 Keep the scenario files. They are the regression tests for every later change
 ([05-operate](../05-operate/README.md)).

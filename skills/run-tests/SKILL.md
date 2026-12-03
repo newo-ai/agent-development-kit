@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: Test the built agent against every acceptance criterion with chat tests, calls and checks in the other systems, fix what fails, and write test-report.md. Use after the build, or when a partner asks "test the agent", "run the tests", "is it ready for the customer".
+description: Test the built agent against its test plan and every acceptance criterion with sandbox chat tests, calls and checks in the other systems, fix what fails, and write test-report.md plus a visual HTML report. Use after the build, or when a partner asks "test the agent", "run the tests", "run the test plan", "is it ready for the customer".
 ---
 
 # Test the agent
@@ -27,10 +27,54 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
 
 ## 1. Plan the checks
 
-Write the checks the stage page describes (scripted chat test, call, other system, hard cases).
-Show the plan; write the files after a "yes".
+- **Static check first:** [run-static-checks](../run-static-checks/SKILL.md). A critical finding
+  (a transfer loop, a broken canvas link) is fixed before any conversation is run.
+- **Test plan:** [plan-tests](../plan-tests/SKILL.md) builds `testing/test-plan.yaml` from the
+  [test library](../../test-library/README.md) of the agent's industry and the acceptance
+  criteria, with priorities P0-P3 and a runner for each item.
+- Write the checks the stage page describes (scripted chat test, call, other system, hard cases)
+  for what the plan does not cover. Show the plan; write the files after a "yes".
 
 ## 2. Run
+
+- **Test plan in the sandbox** (CLI path; the assistant runs it): before the first message, read
+  test mode ([AGENTS.md, rule 10](../../AGENTS.md#3-rules-always)) and say whether it is on.
+  Every command runs from the repository root and needs `--agent-dir`:
+
+  ```bash
+  python scripts/testing/run_tests.py start  --agent-dir work/<agent> --account <IDN> [--priority P0,P1]
+  python scripts/testing/run_tests.py next   --agent-dir work/<agent>
+  python scripts/testing/run_tests.py say    --agent-dir work/<agent> --item T001 --new "first message"
+  python scripts/testing/run_tests.py say    --agent-dir work/<agent> --item T001 "next message"
+  python scripts/testing/run_tests.py result --agent-dir work/<agent> --item T001 --status pass --summary "..."
+  python scripts/testing/run_tests.py status --agent-dir work/<agent>
+  python scripts/testing/run_tests.py finish --agent-dir work/<agent>
+  ```
+
+  1. `start` without `--account` only prints the account from `newo profile` in the agent's
+     folder. Say it back; after the person's "yes", run `start` again with `--account <IDN>`. It
+     stops if the IDN differs from the folder's account. It marks call items `needs-call` and
+     system items `not-run`.
+  2. `next` shows the next sandbox case and its `[placeholders]`. Fill them from the agent's
+     settings; use only QA data (QA names, `555-01xx` numbers, `@example.com`).
+  3. Play the caller with `say`: `--new` on the first turn of a case, without it for each next
+     turn. It runs `newo sandbox` and prints the agent's reply and the session id.
+  4. Judge each step against its `expected` (step 3 below), then `result` with
+     `--status pass|fail|blocked|skipped` and a one-sentence `--summary` (for `skipped`, the
+     partner's reason the case does not apply; a P0 skipped without one keeps the verdict open). A fail also needs
+     `--expected`, `--actual` and `--severity critical|major|minor`; add `--session <id>`. These
+     texts go into the shareable report: describe behaviour, never callers' data.
+  5. `status` shows what is left; `finish` closes the run.
+
+  Run P0 first. Run each critical case three times (`--new` each time) before you pass it.
+  `say` keeps the turns in `testing/runs/<run>/transcripts/` inside the agent's folder, which git
+  ignores; the scripts refuse a folder elsewhere in the repository. Test data only; never copy
+  them anywhere else.
+- **Call items** (`needs-call`): a person calls, as described under "Calls" below. Record each
+  result with `python scripts/testing/run_tests.py result --agent-dir work/<agent> --item <key> ...`.
+- **Assessor** (automated test calls) is not supported by the ADK yet. Call items carry
+  `assessor: planned`, and `scripts/testing/assessor_runner.py` marks the interface; it exits
+  with "not supported". Until then the calls are made by hand.
 
 - **Through the MCP** (the default): run each chat check as a practice chat through the MCP's
   sandbox connector **(to confirm: how a sandbox connector is named in `get_connectors`)**.
@@ -73,7 +117,9 @@ Show the plan; write the files after a "yes".
 - Repeat calls from the same phone reuse the caller: wait about five minutes between them, or a
   result may carry over from the previous call.
 
-Keep the `session_id` of every failure; never copy conversation text into a file.
+Keep the `session_id` of every failure. Conversation text stays where the tools keep it (the
+platform, and `run_tests.py`'s git-ignored `transcripts/` in the agent's folder); never copy it
+into a report, an issue or any other file.
 
 ## 4. Fix and re-run
 
@@ -83,6 +129,17 @@ Then run all scripted tests again, the failed check on its own channel, and the 
 checks the fix can affect (a transfer fix: every transfer).
 
 ## 5. Report
+
+For a run of the test plan, make the visual report:
+
+```bash
+python scripts/testing/render_report.py --agent-dir work/<agent>
+```
+
+It writes `report.html` (one file: opens in any browser without internet, can be e-mailed or
+printed to PDF, with a verdict, status tiles, failures with expected and actual, configuration
+findings, open items and a filterable table) and `report.md` next to the run's `results.json`.
+Neither holds transcripts. Send the person the path of `report.html`.
 
 Write `test-report.md` and set `status` in `acceptance-criteria.yaml` (show both first). A
 criterion passes only when all its checks pass. Fill the template's line "Ready for the customer's

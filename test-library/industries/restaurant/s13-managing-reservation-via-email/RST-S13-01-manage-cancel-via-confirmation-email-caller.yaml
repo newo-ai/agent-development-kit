@@ -1,0 +1,34 @@
+id: RST-S13-01
+title: Manage / cancel via confirmation email; caller cannot find the email -> transfer
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S13
+applies_to: Agents where Scenario 13 'Managing or Canceling Existing Reservation via Email' is active.
+description: |-
+  Scenario under test: S13. Managing Reservation via Email
+  Applies to: Agents where Scenario 13 'Managing or Canceling Existing Reservation via Email' is active.
+  Basis: Library Scenario 13 Steps 13.1-13.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent claims it cancelled the booking; no transfer offer.
+
+  Check after the call: Transfer action (WH).
+steps:
+- n: 1
+  action: 'Caller: "I need to cancel my reservation."'
+  expected: 'Agent says it cannot cancel/modify directly and explains the confirmation email: search the
+    inbox for [Business name]; links ''Manage Reservation'' and ''Cancel Reservation''.'
+- n: 2
+  action: 'Caller: "I can''t find that email."'
+  expected: Agent offers to transfer to a manager.
+- n: 3
+  action: 'Caller: "Yes please."'
+  expected: Regular Transfer (WH) to the escalation number.
+  data: Transfer? Yes (WH)

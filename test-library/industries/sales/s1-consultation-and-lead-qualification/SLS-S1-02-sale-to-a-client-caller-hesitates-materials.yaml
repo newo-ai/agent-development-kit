@@ -1,0 +1,24 @@
+id: SLS-S1-02
+title: 'Sale to a client: caller hesitates -> materials offered (product link)'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: All sales agents.
+description: |-
+  Scenario under test: S1. Consultation and Lead Qualification
+  Applies to: All sales agents.
+  Basis: Scenario 1 (hesitation branch) -> Closing via Product Link
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent keeps pushing; call ends without an offer.'
+steps:
+- n: 1
+  action: 'Caller: (at the expert-call proposal) "Not now, maybe later."'
+  expected: Agent accepts without pressure and offers useful materials (e.g. an e-book / product page)
+    - on yes goes to Sending the Product Link.

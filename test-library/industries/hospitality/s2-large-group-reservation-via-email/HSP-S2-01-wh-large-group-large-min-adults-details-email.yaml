@@ -1,0 +1,38 @@
+id: HSP-S2-01
+title: '[WH] Large group (LARGE_MIN+ adults): details, email, questions, manager connect'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: S2. Large Group Reservation via Email
+  Applies to: All hospitality agents.
+  Basis: Intent [L] Large Group Reservation; scenario_hospitality_large_group_reservation Steps 2.1-2.8
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Slot check / booking for a large group; email or questions skipped.
+
+  Check after the call: Transfer; manager report.
+steps:
+- n: 1
+  action: 'Caller: "We need rooms for [LARGE_MIN] adults in May."'
+  expected: Agent says it needs more details for a large group; asks number of guests, name, dates (check-in
+    / check-out, adults, children).
+- n: 2
+  action: 'Caller: (answer)'
+  expected: Phone and email collected; agent asks project_attributes_hospitality_large_group_reservation_questions.
+- n: 3
+  action: 'Caller: (answer)'
+  expected: Agent suggests connecting to the manager responsible for large group reservations.
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: Transfer.
+  data: Transfer? Yes

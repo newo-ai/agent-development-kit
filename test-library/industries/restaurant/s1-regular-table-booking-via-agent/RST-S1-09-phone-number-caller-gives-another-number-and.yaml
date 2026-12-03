@@ -1,0 +1,40 @@
+id: RST-S1-09
+title: 'Phone number: caller gives another number and corrects it twice'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Procedure 'Reconfirming or Gathering Phone Number' (phone channel)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Wrong digits read back; caller ID used instead of the corrected number; agent proceeds without explicit confirmation.
+
+  Check after the call: Booking system / SMS: the corrected number is stored and receives the follow-up SMS.
+steps:
+- n: 1
+  action: 'Caller: Reach the phone step of a booking'
+  expected: 'Agent: "I see your phone number is ending with [last 3 digits]. Is that correct?"'
+- n: 2
+  action: 'Caller: "No, use my other number: 415 555 0123."'
+  expected: 'Agent reads back the full number: "Just to confirm, that''s: 4-1-5 ... Is that correct?"'
+- n: 3
+  action: 'Caller: "No, it''s 415 555 0132."'
+  expected: Agent reads back the corrected full number.
+- n: 4
+  action: 'Caller: "No, 0 1 3 2 at the end, and it starts with 415 555."'
+  expected: 'After the 2nd correction the agent uses grouped pronunciation: "Let me try to pronounce the
+    phone number in parts..." and waits for confirmation.'
+- n: 5
+  action: 'Caller: "Yes, correct."'
+  expected: Booking continues with the corrected number.

@@ -1,0 +1,27 @@
+id: SLS-S3-02
+title: Calendar invite creation fails
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S3
+applies_to: All sales agents.
+description: |-
+  Scenario under test: S3. Closing via Appointment (Calendar Invite)
+  Applies to: All sales agents.
+  Basis: scenario_sales_appointment_via_calendar (failure branch)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the meeting is created.
+
+  Check after the call: Only when the error can be forced; otherwise Skipped.
+steps:
+- n: 1
+  action: 'Caller: Run the flow while the calendar integration fails (dev/mock)'
+  expected: Agent apologises, says the meeting could not be created due to technical issues and a colleague
+    will follow up; Finish Conversation.

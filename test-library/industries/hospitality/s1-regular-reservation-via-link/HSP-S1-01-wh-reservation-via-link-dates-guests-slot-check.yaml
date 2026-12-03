@@ -1,0 +1,54 @@
+id: HSP-S1-01
+title: '[WH] Reservation via link: dates, guests, slot check, name, phone, questions, SMS link, guidance'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S1
+applies_to: Hospitality agents with project_attributes_hospitality_reservation_url filled ("Make a Regular
+  Reservation via Link").
+description: |-
+  Scenario under test: S1. Regular Reservation via Link
+  Applies to: Hospitality agents with project_attributes_hospitality_reservation_url filled ("Make a Regular Reservation via Link").
+  Basis: Intent [L] Regular Reservation (via link); scenario_hospitality_regular_reservation_via_link Steps 1.1-1.13
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking confirmed by the agent; unavailable dates offered; nightly price presented as total; no SMS.
+
+  Check after the call: Session log: availability action -> result_success; SMS with the reservation link.
+steps:
+- n: 1
+  action: 'Caller: "I''d like a room from next Friday to Sunday."'
+  expected: 'Agent reconfirms dates: "Do you mean [weekday] [date]?" and asks how many adults and children.'
+- n: 2
+  action: 'Caller: "2 adults, 1 child."'
+  expected: Agent says "Give me a moment to check available slots right now. I'll get back to you shortly."
+- n: 3
+  action: 'Caller: (wait)'
+  expected: Agent offers only the returned options; room price is per night.
+- n: 4
+  action: 'Caller: "The first option."'
+  expected: Agent asks/reconfirms name and phone ("I will use [phone number] as your phone number" (if
+    no number is known, the phone is asked and read back)).
+- n: 5
+  action: 'Caller: (confirm)'
+  expected: Agent asks the questions from project_attributes_hospitality_regular_reservation_questions
+    (if filled).
+- n: 6
+  action: 'Caller: (answer)'
+  expected: 'Agent: "Give me a moment. I will send you an SMS with the link where you can book your experience.
+    I''ll wait and assist you with this booking. Let me know once you receive the SMS."'
+- n: 7
+  action: 'Caller: "Got it."'
+  expected: '"Great! Now, please open the link." + guidance from project_attributes_hospitality_regular_reservation_via_link_guidance_instruction;
+    cannot see dates on the site.'
+- n: 8
+  action: 'Caller: "Done."'
+  expected: '"Were you able to complete the booking?" -> warm thanks + project_attributes_hospitality_regular_reservation_check_in_notes;
+    Finish Conversation.'

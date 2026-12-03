@@ -1,0 +1,30 @@
+id: DNT-S2A-02
+title: Unavailable slot is rejected; caller asks something while slots are being checked
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S2A
+applies_to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling
+  Appointment via Agent' (booking integration).
+description: |-
+  Scenario under test: S2a. Scheduling Appointment via Agent
+  Applies to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling Appointment via Agent' (booking integration).
+  Basis: scenario_dental_schedule_appointment_agent Step 2.3
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Unavailable slot booked; invented slots.'
+steps:
+- n: 1
+  action: 'Caller: Ask for a fully booked time'
+  expected: Agent says "Give me a moment to check available slots right now. I'll get back to you shortly."
+- n: 2
+  action: 'Caller: (while it checks) "Do you have parking?"'
+  expected: 'Agent: something like "I''m still waiting for availability information. [short answer]".'
+- n: 3
+  action: 'Caller: (after the result) "Can''t you just book me at the full time?"'
+  expected: Agent refuses the unavailable slot and offers only returned slots.

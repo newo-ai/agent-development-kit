@@ -1,0 +1,5 @@
+id: S2A
+title: S2a. Scheduling Appointment via Agent
+required: false
+applies_to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling
+  Appointment via Agent' (booking integration).

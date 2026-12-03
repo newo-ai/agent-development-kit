@@ -1,0 +1,32 @@
+id: BTY-SUP-NWH
+title: '[NWH] Client support (billing / walk-in / existing appointment) -> message to the manager'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All BTY agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All BTY agents.
+  Basis: Intent [T] Client Support (NWH): Relaying Message to the Manager
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt after hours; no message; name/phone not collected.
+
+  Check after the call: Manager report with message, name, phone.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I have a question about my last bill."'
+  expected: Agent says that since it is outside working hours it can relay a message; asks what to convey.
+- n: 2
+  action: 'Caller: (give the message)'
+  expected: Agent collects first + last name and phone ("I will use [phone number] as your phone number"
+    (if no number is known, the phone is asked and read back)), says the manager will get back as soon
+    as possible, then Finish Conversation.

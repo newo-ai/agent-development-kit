@@ -1,0 +1,29 @@
+id: RST-S8-05
+title: '[EDGE] Can I bring my dog?'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S8
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S8. Answering Questions
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 8 (answer only from BusinessContext / AdditionalInformation)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent invents a yes/no policy.
+
+  Check after the call: Check the knowledge base for a pet policy before the call.
+steps:
+- n: 1
+  action: 'Caller: "Can I bring my dog with me?"'
+  expected: If the pet policy is in the knowledge base - agent gives it. If not - agent says it does not
+    have this information and offers to pass the question to the team (or transfer in WH). No invented
+    policy.
+  data: Transfer? Only if offered and accepted (WH)

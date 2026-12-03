@@ -1,0 +1,33 @@
+id: SLS-OP-04
+title: Partner registration (generated scenario 2)
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: optional-sales-scenarios
+applies_to: Sales agents where this optional library scenario was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional sales scenarios
+  Applies to: Sales agents where this optional library scenario was added in Workflow Builder.
+  Basis: Scenario 2 "Partner Registration" (generated per business)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Benefits or numbers not in the generated scenario; wrong branch for the client count.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to become a partner / reseller."'
+  expected: Agent shows enthusiasm, asks the organisation and specialisation, presents partner benefits
+    from the generated scenario, asks about current clients; phone collected.
+- n: 2
+  action: 'Caller: Run 1: "We have 10 business clients."'
+  expected: Agent proposes a video call with an expert (calendar invite flow, email collected).
+- n: 3
+  action: 'Caller: Run 2: "We have 2 clients."'
+  expected: 'Agent: "Give me a moment, I will send you an SMS message with partner registration link..."'

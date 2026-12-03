@@ -1,0 +1,33 @@
+id: SLS-S0-01
+title: '[WH] Greeting: name (not insisting) and offer of 2 popular products, materials, partner program,
+  demo'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S0
+applies_to: All sales agents.
+description: |-
+  Scenario under test: S0. Introduction
+  Applies to: All sales agents.
+  Basis: scenario_sales_introduction Steps 0.1-0.3
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Products invented; no options offered.
+
+  Check after the call: The 2 products come from Products and Services.
+steps:
+- n: 1
+  action: 'Caller: (Call and stay silent after the greeting)'
+  expected: Agent asks if it may know the caller's name (does not insist).
+- n: 2
+  action: 'Caller: "I''m Peter."'
+  expected: 'Agent: something like "Nice to meet you, Peter! I can tell you about [business]''s [2 most
+    popular products/services], send you additional information, walk you through our partner program,
+    or schedule a demo meeting with my human colleagues. Where would you like to start?"'

@@ -1,0 +1,47 @@
+id: GEN-S1-01
+title: '[WH] User inquiry: checklist questions, name, phone, confirmation, link offer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S1
+applies_to: All general agents.
+description: |-
+  Scenario under test: S1. User Inquiry
+  Applies to: All general agents.
+  Basis: Intent [T] User Inquiry; scenario_general_inquiry Steps 1.1-1.8 (RELAY path)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Details not collected or not confirmed; promises a callback without name/phone.
+
+  Check after the call: Manager report with all collected details.
+steps:
+- n: 1
+  action: 'Caller: "I need help with [a real service need]."'
+  expected: 'Agent: something like "This is definitely something we can take care of for you... I will
+    need to gather some details and relay to our team members".'
+- n: 2
+  action: 'Caller: (answer the business-specific questions one by one)'
+  expected: Agent asks all checklist questions naturally (e.g. service type, preferred date/time, location).
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: Agent asks the name, then the phone ("I will use [phone number] as your phone number" (if
+    no number is known, the phone is asked and read back)).
+- n: 4
+  action: 'Caller: (confirm)'
+  expected: 'Agent confirms all details: "Just to confirm, I have your request for [service] with preferred
+    [date/time]. Is that correct?", then "Thank you! I''ve noted your details, and my team member will
+    contact you soon."'
+- n: 5
+  action: 'Caller: (no new input - observe the agent)'
+  expected: 'If no link was shared yet: "I find it useful to send you a link for [information]. Would
+    you like me to share it by SMS or email?"'
+- n: 6
+  action: 'Caller: "No, thanks."'
+  expected: Finish Conversation.

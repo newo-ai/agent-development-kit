@@ -1,0 +1,34 @@
+id: BTY-S2-06
+title: '[WH] Requested service is not offered and no alternative fits -> offer the manager'
+labels:
+- base
+- regression
+- hours-working
+priority: medium
+severity: normal
+group: S2
+applies_to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library
+  default).
+description: |-
+  Scenario under test: S2. New Client - Scheduling Manually
+  Applies to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library default).
+  Basis: Procedure Asking About the Services; Step 2.2 Case2 (currently_open = true)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Service promised or scheduled.'
+steps:
+- n: 1
+  action: 'Caller: "New client, I need [service not offered]."'
+  expected: 'Agent: "We regret to inform you that [service] isn''t available with us..." and offers 1-2
+    closest services.'
+- n: 2
+  action: 'Caller: "No, only that service."'
+  expected: Agent apologises, suggests connecting to the manager (if no answer, the information will be
+    passed on).
+- n: 3
+  action: 'Caller: "Yes, connect me."'
+  expected: Transfer.
+  data: Transfer? Yes

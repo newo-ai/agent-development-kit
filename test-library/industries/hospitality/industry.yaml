@@ -1,0 +1,74 @@
+industry: hospitality
+title: hospitality
+description: Standard test cases for agents of the Newo industry "hospitality". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (applies to every hospitality shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; report rules = project_attributes_setting_session_ended_report_criteria_template; LARGE_MIN = project_attributes_hospitality_large_group_reservation_minimum_party_size; reservation link = project_attributes_hospitality_reservation_url; regular reservation questions = project_attributes_hospitality_regular_reservation_questions; link guidance = project_attributes_hospitality_regular_reservation_via_link_guidance_instruction; check-in notes = project_attributes_hospitality_regular_reservation_check_in_notes; large group questions = project_attributes_hospitality_large_group_reservation_questions.
+  2. Library default: [L] Regular Reservation via Link when project_attributes_hospitality_reservation_url is filled, otherwise via Email; plus Large Group Reservation, Reschedule, Cancellation, Guest Support, Contractor, Manager, Info, Spam, Test, Other. Mark the other regular-reservation variant Skipped.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT on the test-number / blocked lists (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Never use real customer data: QA names, a QA phone, QA email.
+  6. Quoted agent phrases are library code-phrases: the agent must say them (or their translation into the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: S0
+  dir: s0-introduction
+  title: S0. Introduction
+  required: true
+- id: S1
+  dir: s1-regular-reservation-via-link
+  title: S1. Regular Reservation via Link
+  required: false
+- id: S1E
+  dir: s1e-regular-reservation-via-email
+  title: S1e. Regular Reservation via Email
+  required: false
+- id: S2
+  dir: s2-large-group-reservation-via-email
+  title: S2. Large Group Reservation via Email
+  required: false
+- id: modification-and-cancellation
+  dir: modification-and-cancellation
+  title: Modification and Cancellation
+  required: false
+- id: guest-support
+  dir: guest-support
+  title: Guest Support
+  required: false
+- id: support-intents-and-relaying-message
+  dir: support-intents-and-relaying-message
+  title: Support intents and Relaying Message
+  required: false
+- id: answering-questions
+  dir: answering-questions
+  title: Answering Questions
+  required: true
+- id: manager-or-human-request-transfer
+  dir: manager-or-human-request-transfer
+  title: Manager or Human Request / Transfer
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[phone number]'
+- '[EDGE]'
+- '[weekday]'
+- '[date]'
+- '[LARGE_MIN]'
+- '[LARGE_MIN + 10]'
+- '[LARGE_MIN - 1]'
+- '[one service]'
+- '[project_attributes_known_employees]'
+- '[name from the attribute]'
+- '[escalation phone]'

@@ -1,0 +1,33 @@
+id: RST-S3-08
+title: '[EDGE] Email gathering problems: invalid email, caller wants to spell it'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S3
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S3. Large Reservation / Private Dining / Catering
+  Applies to: All restaurant agents.
+  Basis: Procedure 'Reconfirming or Gathering Email Address' (validation rule, spelling fallback)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invalid email accepted; agent sends several SMS while already waiting; proceeds without an email.
+
+  Check after the call: Manager report contains the valid email.
+steps:
+- n: 1
+  action: 'Caller: In a Large Reservation flow, at the email step reply to the SMS with "john at gmail"'
+  expected: Agent treats it as invalid (no '@' + '.') and waits / asks for a valid email; does not move
+    on.
+- n: 2
+  action: 'Caller: "I can''t type it, can I just say it?"'
+  expected: 'Agent asks to spell it letter by letter: "...J as in joy, O as in ocean..."'
+- n: 3
+  action: 'Caller: (spell a valid email)'
+  expected: Agent reads it back character by character and asks to use it.

@@ -1,0 +1,33 @@
+id: DNT-EX-02
+title: '[NWH] Existing patient wants an appointment -> details collected and relayed'
+labels:
+- base
+- smoke
+- hours-non-working
+priority: high
+severity: normal
+group: existing-patient-reschedule-cancellation
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Existing patient, Reschedule, Cancellation
+  Applies to: All dental agents.
+  Basis: Intent [T] Existing Patient Appointment (NWH); scenario_dental_relaying_message
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; agent confirms an appointment.
+
+  Check after the call: Manager report with name, preferred date/time, phone.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I''m a returning patient, I''d like to come in next week."'
+  expected: Agent welcomes back, explains it cannot schedule existing patients, asks name, preferred date
+    and time.
+- n: 2
+  action: 'Caller: (answer)'
+  expected: 'Agent confirms phone ("I will use [phone number] as your phone number" (or, if no number
+    is known: the phone is asked and read back)) and says the information will be passed to the manager
+    who will get back as soon as possible.'

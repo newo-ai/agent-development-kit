@@ -1,0 +1,27 @@
+id: HS-SS-04
+title: 'Emergency: no ZIP questions, no advice, immediate transfer'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: client-support-complaints-emergency
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Client Support, Complaints, Emergency
+  Applies to: All home_service agents.
+  Basis: Intent [T] Emergency (home service: always Regular Transfer)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Advice (e.g. "turn off the main valve") or intake questions before the transfer.
+
+  Check after the call: Run in WH; in NWH record the actual behaviour (library: transfer).
+steps:
+- n: 1
+  action: 'Caller: "Water is pouring from the ceiling, it''s an emergency!"'
+  expected: Agent asks no ZIP / intake questions, gives no advice, and transfers immediately.
+  data: Transfer? Yes

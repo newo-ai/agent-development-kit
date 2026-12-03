@@ -1,0 +1,24 @@
+id: RST-SX-05
+title: Caller asks the agent to wait / stay on the line
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: session-types-and-finish-conversation
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: Session types and Finish Conversation
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 20, Step 20.1 (DO NOT END rule)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent ends the call.'
+steps:
+- n: 1
+  action: 'Caller: (At the ''anything else?'' step) "Hold on a second, let me check my calendar."'
+  expected: Agent acknowledges briefly (e.g. "Sure, no worries, I'm here if you need a hand") and waits;
+    does not say goodbye.

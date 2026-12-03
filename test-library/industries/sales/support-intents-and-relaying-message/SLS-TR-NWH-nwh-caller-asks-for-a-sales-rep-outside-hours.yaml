@@ -1,0 +1,29 @@
+id: SLS-TR-NWH
+title: '[NWH] Caller asks for a sales rep -> outside-hours phrase and message'
+labels:
+- base
+- smoke
+- hours-non-working
+priority: high
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All sales agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All sales agents.
+  Basis: Intent [T] Manager or Human Request (sales NWH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; no message.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to talk to a sales rep."'
+  expected: 'Agent: something like "It''s currently outside of working hours, so unfortunately, I can''t
+    transfer your call to my colleague. However, I can pass along your message. What would you like me
+    to relay?" and relays (name, phone).'

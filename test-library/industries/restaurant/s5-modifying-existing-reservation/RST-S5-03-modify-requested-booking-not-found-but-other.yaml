@@ -1,0 +1,31 @@
+id: RST-S5-03
+title: 'Modify: requested booking not found but other bookings exist'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S5
+applies_to: All restaurant agents. Booking integration returns user_bookings.
+description: |-
+  Scenario under test: S5. Modifying Existing Reservation
+  Applies to: All restaurant agents. Booking integration returns user_bookings.
+  Basis: Library Scenario 5 Case2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's LARGE_MIN, working hours (business time zone) and escalation phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: QA phone has at least one other reservation.
+postconditions: |-
+  FAIL if: Agent invents a booking or sends a link without the caller choosing.
+
+  Check after the call: SMS with the right manage link.
+steps:
+- n: 1
+  action: 'Caller: "I want to change my booking for [a date with NO booking]."'
+  expected: After phone + search phrase, agent says that booking was not found and lists the bookings
+    it can manage (dates/times, no year).
+- n: 2
+  action: 'Caller: "Oh, the second one is mine."'
+  expected: Agent sends the manage link for that booking.

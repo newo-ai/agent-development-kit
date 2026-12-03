@@ -1,0 +1,30 @@
+id: DNT-SUP-04
+title: 'Other type of session: WH transfer, NWH message'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: patient-contractor-support-and-relaying
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Patient / Contractor Support and Relaying Message
+  Applies to: All dental agents.
+  Basis: Intent 'Other type of session' (dental)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invented answer; spam handling.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: Run 1 (WH): "I''m calling about a job opening for a hygienist."'
+  expected: Agent says it cannot assist with this request and transfers.
+  data: Transfer? Yes
+- n: 2
+  action: 'Caller: Run 2 (NWH): same phrase'
+  expected: Agent says it cannot assist, needs to pass it to a co-worker; relays the message.

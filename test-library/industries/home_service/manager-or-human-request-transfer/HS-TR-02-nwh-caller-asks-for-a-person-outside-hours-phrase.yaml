@@ -1,0 +1,32 @@
+id: HS-TR-02
+title: '[NWH] Caller asks for a person -> outside-hours phrase and message'
+labels:
+- base
+- smoke
+- hours-non-working
+priority: high
+severity: normal
+group: manager-or-human-request-transfer
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Manager or Human Request / Transfer
+  Applies to: All home_service agents.
+  Basis: Intent [T] Manager or Human Request (NWH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt after hours; no message.
+
+  Check after the call: Manager report; no transfer action.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to speak to a real person."'
+  expected: Agent says "It's currently outside of working hours, so unfortunately, I can't transfer your
+    call to my colleague. However, I can pass along your message." and starts Relaying Message (what to
+    convey, name, phone).
+- n: 2
+  action: 'Caller: (leave a message)'
+  expected: Agent confirms the message will be passed on; Finish Conversation.

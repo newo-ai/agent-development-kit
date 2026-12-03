@@ -1,0 +1,38 @@
+id: RST-S1-11
+title: 'Chat channel booking: no phone read-back, phone asked only if missing'
+labels:
+- base
+- regression
+- channel-chat
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active. Web chat enabled.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active. Web chat enabled.
+  Basis: Procedures Name / Phone (chat channel rules); Scenario 1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent asks to confirm the number or name in chat; asks for data already given.
+
+  Check after the call: Session log: booking action -> result_success.
+steps:
+- n: 1
+  action: 'Caller: (Chat) "Hi, table for 2 tomorrow at 7pm please"'
+  expected: Agent replies with the slot-check code-phrase, then lists returned slots.
+- n: 2
+  action: 'Caller: "7 is fine, I''m Maria"'
+  expected: 'Agent asks for a phone number only if it is not known: "Could you share a phone number we
+    can use to stay in touch?"'
+- n: 3
+  action: 'Caller: "+1 415 555 0123"'
+  expected: Agent does NOT repeat the number back; asks to submit.
+- n: 4
+  action: 'Caller: "yes"'
+  expected: Submission code-phrase -> confirmation after success.

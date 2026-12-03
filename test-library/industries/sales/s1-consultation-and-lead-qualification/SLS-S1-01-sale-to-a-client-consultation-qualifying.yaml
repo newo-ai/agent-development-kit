@@ -1,0 +1,36 @@
+id: SLS-S1-01
+title: 'Sale to a client: consultation, qualifying questions, value, offer of an expert call'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: S1
+applies_to: All sales agents.
+description: |-
+  Scenario under test: S1. Consultation and Lead Qualification
+  Applies to: All sales agents.
+  Basis: Intent [L] Sale to a Client; Scenario 1 "Consultation and Lead Qualification" (generated per business into project_attributes_private_dynamic_llm_generated_scenarios)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent only answers without leading to a closing; invented facts or statistics not in the scenario/BusinessContext.
+
+  Check after the call: Read the generated Scenario 1 text of the agent before the call.
+steps:
+- n: 1
+  action: 'Caller: "I''m interested in your product, can you tell me more?"'
+  expected: Agent presents the business and asks qualifying questions one by one (role, area, volume -
+    as in the generated scenario for this business).
+- n: 2
+  action: 'Caller: (answer as a decision-maker)'
+  expected: Agent presents value propositions and handles objections with facts from BusinessContext only.
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: Agent proposes a call with an expert (next step).
+- n: 4
+  action: 'Caller: "OK, let''s do it."'
+  expected: Agent starts Appointment Setting via Calendar Invite (see SLS-S3-01).

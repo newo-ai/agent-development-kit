@@ -1,0 +1,33 @@
+id: RST-S2-02
+title: '[NWH] Booking via link outside working hours'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: S2
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link +
+  guidance) is active.
+description: |-
+  Scenario under test: S2. Regular Table Booking via Link
+  Applies to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link + guidance) is active.
+  Basis: Library Scenario 2 (same flow regardless of working hours)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent refuses because the restaurant is closed or relays a message instead.
+
+  Check after the call: SMS with the booking link received.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Table for 2 tomorrow at 7 pm."'
+  expected: 'Same flow as RST-S2-01: reconfirmation -> slot check code-phrase -> slots -> phone -> "Give
+    me a moment - I''ll send you an SMS with a link to complete your booking. I''ll stay with you and
+    assist throughout the process. Just let me know once you receive the message."'
+- n: 2
+  action: 'Caller: Complete the steps'
+  expected: Agent guides and finishes. No transfer, no message relay.

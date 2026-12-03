@@ -1,0 +1,4 @@
+id: S2C
+title: S2c. Appointment via Calendar Invite (optional)
+required: false
+applies_to: General agents where this optional library intent was added in Workflow Builder.

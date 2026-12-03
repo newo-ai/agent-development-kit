@@ -1,0 +1,26 @@
+id: CAT-S2-04
+title: '[WH] Event too soon (less than MIN_DAYS) -> transfer to the manager'
+labels:
+- base
+- regression
+- hours-working
+priority: medium
+severity: normal
+group: S2
+applies_to: All catering agents.
+description: |-
+  Scenario under test: S2. Order a Catering Service
+  Applies to: All catering agents.
+  Basis: scenario_catering_order_default Step 2.4 (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent accepts the short-notice order itself.'
+steps:
+- n: 1
+  action: 'Caller: In the order flow give an event date earlier than MIN_DAYS from today'
+  expected: Agent says that ordering in less than [MIN_DAYS] days must be clarified with the manager and
+    transfers.
+  data: Transfer? Yes

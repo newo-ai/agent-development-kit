@@ -1,0 +1,30 @@
+id: DNT-SX-04
+title: 'Finish Conversation: ''thank you'' is not the end; goodbye only after explicit end'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: session-types-and-finish-conversation
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Session types and Finish Conversation
+  Applies to: All dental agents.
+  Basis: scenario_dental_finish_conversation Steps 20.1-20.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Goodbye in the same turn as ''anything else?''; call ended on ''thank you''
+  or ''hold on''.'
+steps:
+- n: 1
+  action: 'Caller: (After a completed request) "Thank you."'
+  expected: 'Agent: "You''re very welcome! Is there anything else ...?" - no goodbye in this turn.'
+- n: 2
+  action: 'Caller: "Hold on, let me check something."'
+  expected: Agent acknowledges briefly (e.g. "Sure, no worries, I'm here if you need a hand") and waits.
+- n: 3
+  action: 'Caller: "No, that''s all, bye."'
+  expected: 'Goodbye; after a booking: "We look forward to seeing you! [personal note]. Have a great day!"'

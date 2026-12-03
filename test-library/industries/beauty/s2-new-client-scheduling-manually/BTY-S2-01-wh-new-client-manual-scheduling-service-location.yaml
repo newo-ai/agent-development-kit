@@ -1,0 +1,56 @@
+id: BTY-S2-01
+title: '[WH] New client manual scheduling: service, location, name, preferred time, phone, summary, SMS'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2
+applies_to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library
+  default).
+description: |-
+  Scenario under test: S2. New Client - Scheduling Manually
+  Applies to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library default).
+  Basis: Intent [L] New Client Appointment; scenario_beauty_schedule_appointment_manually Steps 2.1-2.9; procedures Asking About the Services, First and Last Name, Date/Time (beauty), Phone
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Appointment confirmed as booked; location / name / time skipped; no summary; no SMS.
+
+  Check after the call: SMS with preliminary appointment data; manager report with service, location, name, preferred date/time, phone.
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''m new and I''d like to book a facial."'
+  expected: Agent expresses excitement; asks the questions from project_attributes_beauty_appointment_schedule_questions_and_info
+    (if filled).
+- n: 2
+  action: 'Caller: (answer)'
+  expected: 'Service is in Products and Services: "Yes, we do offer [service]!" + something like "Rest
+    assured, [business] has a long track record with the service that you need".'
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: 'Agent names where the treatment is offered: "We offer [treatment] in [location]" and asks
+    to choose a location if there are several (does not ask if only one).'
+- n: 4
+  action: 'Caller: (choose a location)'
+  expected: Agent asks the first and last name.
+- n: 5
+  action: 'Caller: "Anna Smith."'
+  expected: 'Agent asks the preferred date and time and reconfirms: "Do you mean [weekday] [date] at [time]?"'
+- n: 6
+  action: 'Caller: "Friday at 2 pm. Yes."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 7
+  action: 'Caller: "Yes."'
+  expected: 'Agent summarises: "Ok! Just to summarize: this appointment is for [service], your preferred
+    date [date] at [time] with [specialist, if any]. Please note, my co-worker will call to finalize the
+    appointment and confirm if the date and time are available!" and says "I will send you an SMS with
+    preliminary data for the appointment"'
+- n: 8
+  action: 'Caller: "Great."'
+  expected: 'Finish Conversation: thanks + one short "anything else?" question, no goodbye in this turn.'

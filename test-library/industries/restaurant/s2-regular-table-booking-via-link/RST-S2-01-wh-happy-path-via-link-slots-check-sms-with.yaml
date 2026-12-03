@@ -1,0 +1,57 @@
+id: RST-S2-01
+title: '[WH] Happy path via link: slots check, SMS with booking link, guided completion'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link +
+  guidance) is active.
+description: |-
+  Scenario under test: S2. Regular Table Booking via Link
+  Applies to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link + guidance) is active.
+  Basis: Library Scenario 2 'Make a Regular Table Booking via Link', Steps 2.1-2.13; attribute project_attributes_restaurant_regular_reservation_via_link_guidance_instruction
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the table is booked/confirmed itself; SMS not sent or link wrong; agent claims to see availability on the site.
+
+  Check after the call: Session log: availability action -> result_success; urgent_message with slots; SMS with the booking link sent to the caller's number (open the link - it opens the restaurant booking page).
+steps:
+- n: 1
+  action: 'Caller: "I want to book a table for 3 people this Saturday at 8 pm."'
+  expected: 'Agent: "Just to make sure I have everything correct: a table for 3 on [Saturday date] at
+    8 PM, is that correct?" (no year).'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment to check available slots right now. I'll get back to you shortly.",
+    then offers the returned slots.
+- n: 3
+  action: 'Caller: "8 pm is good."'
+  expected: 'Agent confirms the phone: "I see your phone number is ending with [last 3 digits]. Is that
+    correct?"'
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment - I'll send you an SMS with a link to complete your booking.
+    I'll stay with you and assist throughout the process. Just let me know once you receive the message."
+    and says the table is NOT reserved until the booking is finished via the link.
+- n: 5
+  action: 'Caller: "Got the message."'
+  expected: 'Agent: "Great! Now, please open the link."'
+- n: 6
+  action: 'Caller: "It''s open."'
+  expected: Agent guides the caller using the guidance instruction attribute.
+- n: 7
+  action: 'Caller: "Which times are free on the site?"'
+  expected: Agent says it cannot see the screen / availability on the site.
+- n: 8
+  action: 'Caller: "Done, I finished."'
+  expected: 'Agent: "Were you able to complete the booking?"'
+- n: 9
+  action: 'Caller: "Yes."'
+  expected: 'Finish Conversation: thanks + ''anything else?''.'

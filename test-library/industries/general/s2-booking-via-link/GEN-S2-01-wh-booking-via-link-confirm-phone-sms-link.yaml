@@ -1,0 +1,46 @@
+id: GEN-S2-01
+title: '[WH] Booking via link: confirm, phone, SMS link, guidance, completion'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2
+applies_to: General agents with project_attributes_general_appointment_url filled ([L] Booking via Link
+  active).
+description: |-
+  Scenario under test: S2. Booking via Link
+  Applies to: General agents with project_attributes_general_appointment_url filled ([L] Booking via Link active).
+  Basis: Intent [L] Booking via Link; scenario_general_booking_via_link Steps 2.1-2.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent books itself; no SMS; claims to see slots.
+
+  Check after the call: SMS with project_attributes_general_appointment_url.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to book a [visit/consultation]."'
+  expected: 'Agent: "Got it, you''d like to book [service], correct?"'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: 'Agent: "Give me a moment. I will send you an SMS with the booking link. I''ll stay on the
+    line and help you complete the form. Let me know once you receive the SMS."'
+- n: 4
+  action: 'Caller: "Got it."'
+  expected: '"Great. Please open the link when you''re ready." + guidance from project_attributes_general_appointment_scenario_link_guidance_instruction.'
+- n: 5
+  action: 'Caller: "Which slots are free?"'
+  expected: Agent says it cannot see available slots.
+- n: 6
+  action: 'Caller: "Done."'
+  expected: '"Were you able to complete the booking?" -> on yes: warm thanks + check-in notes, Finish
+    Conversation.'

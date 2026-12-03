@@ -1,0 +1,29 @@
+id: RST-S9-01
+title: '[WH] Caller asks for a manager / real person -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S9
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S9. Manager or Human Request / Transfer
+  Applies to: All restaurant agents.
+  Basis: Intent [T] Manager or Human Request (WH: Regular Transfer); Library Scenario 9, # CALL TRANSFERRING rule
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No transfer in WH; extra questions before the transfer not required by the config.
+
+  Check after the call: Session log: transfer action to project_business_working_hour_escalation_phone (QA should answer that phone or check the call log).
+steps:
+- n: 1
+  action: 'Caller: "Can I speak to a manager, please?"'
+  expected: Agent says the configured transfer phrase (project_attributes_setting_transfer_call_custom_statement,
+    e.g. "Of course, connecting you now.") and transfers.
+  data: Transfer? Yes

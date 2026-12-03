@@ -1,0 +1,29 @@
+id: RST-S2W-02
+title: '[NWH] Website booking link outside working hours'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: S2W
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Website Link' (no slots check) is
+  active.
+description: |-
+  Scenario under test: S2w. Regular Table Booking via Website Link
+  Applies to: Agents where Scenario 2 'Make a Regular Table Booking via Website Link' (no slots check) is active.
+  Basis: Library Scenario 2 'via Website Link'
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent refuses or relays a message instead of sending the link.
+
+  Check after the call: SMS with the link received.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Can I book a table for 4 on Friday?"'
+  expected: 'Same as RST-S2W-01: phone confirmation -> "Give me a moment - I''ll send you an SMS with
+    a booking link. We''d love to have you! Please use the link provided to book your table at your convenience."'

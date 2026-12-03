@@ -1,0 +1,28 @@
+id: BTY-EX-04
+title: '[NWH] Reschedule -> old and new time relayed'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: existing-client-reschedule-cancellation
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: Existing client, Reschedule, Cancellation
+  Applies to: All beauty agents.
+  Basis: Intent [T] Reschedule or Modification (NWH); Relaying Message Step 3.5
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Reschedule confirmed; transfer attempt.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to reschedule my appointment."'
+  expected: Agent asks the previous appointment (name, date, time) and the preferred new date/time, confirms
+    phone, says it is NOT rescheduled until a human co-worker confirms.

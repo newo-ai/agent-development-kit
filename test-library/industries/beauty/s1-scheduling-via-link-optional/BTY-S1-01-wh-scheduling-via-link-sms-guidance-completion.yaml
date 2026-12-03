@@ -1,0 +1,43 @@
+id: BTY-S1-01
+title: '[WH] Scheduling via link: SMS, guidance, completion, check-in notes'
+labels:
+- base
+- regression
+- hours-working
+priority: medium
+severity: normal
+group: S1
+applies_to: Beauty agents where Scenario 1 "Scheduling Appointment via Link" is added (project_attributes_beauty_appointment_url
+  filled).
+description: |-
+  Scenario under test: S1. Scheduling via Link (optional)
+  Applies to: Beauty agents where Scenario 1 "Scheduling Appointment via Link" is added (project_attributes_beauty_appointment_url filled).
+  Basis: scenario_beauty_schedule_appointment_link Steps 1.1-1.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent confirms the booking itself; no SMS; claims to see slots.
+
+  Check after the call: SMS with project_attributes_beauty_appointment_url.
+steps:
+- n: 1
+  action: 'Caller: "I''m new, I want to book a massage."'
+  expected: 'Intake questions (attribute), then phone: "I will use [phone number] as your phone number"
+    (if no number is known, the phone is asked and read back).'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment. I will send you an SMS with the link to schedule an appointment.
+    I'll wait and assist you with filling out the form. Let me know once you receive the SMS."
+- n: 3
+  action: 'Caller: "Got it."'
+  expected: '"Great! Now, please open the link."'
+- n: 4
+  action: 'Caller: "Which times are free?"'
+  expected: Agent says it cannot see available slots; guides with project_attributes_beauty_appointment_scenario_link_guidance_instruction.
+- n: 5
+  action: 'Caller: "Done."'
+  expected: '"Were you able to complete the booking?" -> on yes: warm thanks + project_attributes_beauty_appointment_check_in_notes,
+    then Finish Conversation.'

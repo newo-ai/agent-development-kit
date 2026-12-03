@@ -1,0 +1,33 @@
+id: HS-S1-05
+title: 'Availability windows (if availability check is enabled): 2-hour windows only'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: Home service agents with the availability check (procedure Gathering Availability Information
+  - home service).
+description: |-
+  Scenario under test: S1. Appointment Request
+  Applies to: Home service agents with the availability check (procedure Gathering Availability Information - home service).
+  Basis: procedure_common_gather_availability_home_service
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Exact start time offered; slot accepted without availability; unavailable window
+  booked.'
+steps:
+- n: 1
+  action: 'Caller: At the date/time step: "Thursday afternoon."'
+  expected: Agent says "Give me a moment to check available slots. I'll get back to you shortly."
+- n: 2
+  action: 'Caller: (wait)'
+  expected: Agent offers only 2-hour windows from the result (e.g. "We have an opening from TWO PM to
+    FOUR PM"), no exact start time.
+- n: 3
+  action: 'Caller: "None of those work."'
+  expected: 'Agent suggests checking another day/time; after a new time: "Thank you for providing a new
+    time. Let me check the availability for that time and get back to you shortly!"'

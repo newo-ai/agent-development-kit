@@ -1,0 +1,24 @@
+id: CLN-S3-02
+title: 'No booking link configured: schedule request is relayed instead'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S3
+applies_to: Cleaning agents without a booking link (project_attributes_cleaning_appointment_url empty).
+description: |-
+  Scenario under test: S3. Send Booking Link
+  Applies to: Cleaning agents without a booking link (project_attributes_cleaning_appointment_url empty).
+  Basis: Intent [L] Schedule Cleaning (cleaning_link_scenario_name = Relay Cleaning Appointment Request when no link)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent promises a link that does not exist.'
+steps:
+- n: 1
+  action: 'Caller: "I''d like to schedule a cleaning."'
+  expected: Agent starts Relay Cleaning Appointment Request (address, phone, rooms, preferred time, SMS
+    with request details).

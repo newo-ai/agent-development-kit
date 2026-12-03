@@ -70,6 +70,13 @@ if they differ, stop. Otherwise the assistant says the account's name and IDN ba
 "yes" once per session. On the MCP path, before any change the assistant names the customer and
 its IDN from `get_customers`, and you say "yes" once per session **(to confirm)**.
 
+**Testing scripts.** The static check, the test plan, the sandbox run and the HTML report
+(`scripts/testing/`) need Python 3.10 or newer and PyYAML: `pip install pyyaml`. Run them from
+the repository root with `--agent-dir work/<agent-name>`
+([run-tests](skills/run-tests/SKILL.md)). On Windows, if PowerShell refuses `newo` because running
+scripts is disabled, use `newo.cmd` instead (for example `newo.cmd login`); do not change the
+execution policy.
+
 **Setup check.** Run [docs/setup-check.md](docs/setup-check.md) on first setup and whenever
 something stops working. The checks change nothing in the agent's setup. Check 4 leaves one
 sandbox chat in the conversations. Some fixes change files on this computer; ask before each one.

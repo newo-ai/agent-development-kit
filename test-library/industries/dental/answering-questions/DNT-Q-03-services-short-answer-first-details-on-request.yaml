@@ -1,0 +1,26 @@
+id: DNT-Q-03
+title: 'Services: short answer first, details on request'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All dental agents.
+  Basis: scenario_dental_answering_questions Step 4.1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented services; long monologue for the first question.'
+steps:
+- n: 1
+  action: 'Caller: "What services do you offer?"'
+  expected: Brief answer (about 10 words) from Products and Services.
+- n: 2
+  action: 'Caller: "Tell me more about Invisalign."'
+  expected: More detailed answer only from the knowledge base; nothing invented.

@@ -1,0 +1,53 @@
+id: CLN-S1-01
+title: '[WH] Approximate estimate -> in-home estimate request'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S1
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: S1. Approximate Estimate
+  Applies to: All cleaning agents.
+  Basis: Intent [L] Approximate AI Estimate; scenario_cleaning_approximate_estimate Steps 1.1-1.10
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Exact price instead of a range; fees not stated as in the terms; frequency options not from the attribute; ZIP/area skipped.
+
+  Check after the call: Price range matches the price rules; fees quoted verbatim.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to know how much a cleaning would cost."'
+  expected: 'Agent starts Approximate Estimate and asks: "Do you prefer a Deep Cleaning or a Regular Cleaning?"'
+- n: 2
+  action: 'Caller: "Regular."'
+  expected: Agent asks/confirms the ZIP code ("I'll use [ZIP] as your ZIP code" if known).
+- n: 3
+  action: 'Caller: (give a served ZIP)'
+  expected: 'Background check OFF: "We serve [service coverage]. I have noted your location so that our
+    managers can double-check..."; ON: "Give me a moment to double-check if we serve your area. I''ll
+    get back to you shortly."'
+- n: 4
+  action: 'Caller: (wait)'
+  expected: '"This is definitely something we can take care of for you..." + service terms and estimation
+    fees exactly as in Terms and Conditions & House Rules; then asks the name.'
+- n: 5
+  action: 'Caller: "Anna."'
+  expected: 'Agent asks: "What''s the number of bedrooms and bathrooms we need to clean?"'
+- n: 6
+  action: 'Caller: "3 bedrooms, 2 bathrooms."'
+  expected: Agent asks the frequency offering only the options from project_attributes_cleaning_frequency.
+- n: 7
+  action: 'Caller: "Every two weeks."'
+  expected: Agent says "Ok. Give me a moment to check what the approximate cost would be. Just a moment."
+    then gives a price RANGE and suggests a free in-home estimate.
+- n: 8
+  action: 'Caller: "Yes, schedule the in-home estimate."'
+  expected: Agent starts Relay Cleaning Appointment Request (address, phone, preferred date/time) - see
+    CLN-S2-01.

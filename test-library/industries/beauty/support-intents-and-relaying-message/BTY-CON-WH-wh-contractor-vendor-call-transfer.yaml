@@ -1,0 +1,28 @@
+id: BTY-CON-WH
+title: '[WH] Contractor / vendor call -> transfer'
+labels:
+- base
+- regression
+- hours-working
+priority: medium
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All BTY agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All BTY agents.
+  Basis: Intent [T] Contractor Support (WH): Regular Transfer
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No transfer in WH; agent tries to solve it itself or invents information.
+
+  Check after the call: Transfer action to the WH escalation number.
+steps:
+- n: 1
+  action: 'Caller: "I''m calling from the product supplier about your order."'
+  expected: Agent transfers to a co-worker.
+  data: Transfer? Yes

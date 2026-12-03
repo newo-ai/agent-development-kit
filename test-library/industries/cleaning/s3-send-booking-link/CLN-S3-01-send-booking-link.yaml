@@ -1,0 +1,31 @@
+id: CLN-S3-01
+title: Send booking link
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: S3
+applies_to: Cleaning agents with project_attributes_cleaning_appointment_url filled (Send Booking Link
+  available).
+description: |-
+  Scenario under test: S3. Send Booking Link
+  Applies to: Cleaning agents with project_attributes_cleaning_appointment_url filled (Send Booking Link available).
+  Basis: Intent [L] Schedule Cleaning; scenario_cleaning_send_booking_link Steps 3.1-3.3
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No SMS; agent schedules itself.
+
+  Check after the call: SMS with project_attributes_cleaning_appointment_url.
+steps:
+- n: 1
+  action: 'Caller: "Just send me a link, I''ll schedule it myself."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent says "I will send you an SMS with a booking form link right away"; Finish Conversation.

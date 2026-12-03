@@ -1,0 +1,24 @@
+id: BTY-S6-02
+title: 'Sale to a client: caller hesitates'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S6
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: S6. Consultation and Lead Qualification
+  Applies to: All beauty agents.
+  Basis: scenario_beauty_consultation Step 6.3 (hesitation)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Booking created without consent; agent ends the call abruptly.'
+steps:
+- n: 1
+  action: 'Caller: (At the booking offer) "Hmm, I''m not sure yet."'
+  expected: 'Agent: "Totally get it. If you want I could tell you more about our most popular services,
+    like [1-2 services]. Would that be of interest?" - no pressure, no booking created.'

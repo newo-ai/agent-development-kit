@@ -1,0 +1,39 @@
+id: GEN-S2C-01
+title: 'Appointment via calendar invite: phone, email, name, slot proposal, summary, invite'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S2C
+applies_to: General agents where this optional library intent was added in Workflow Builder.
+description: |-
+  Scenario under test: S2c. Appointment via Calendar Invite (optional)
+  Applies to: General agents where this optional library intent was added in Workflow Builder.
+  Basis: Intent [L] Appointment via Calendar Invite; scenario_general_appointment_via_calendar
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invite promised without system result; no time zone.
+
+  Check after the call: Calendar event created for the QA email.
+steps:
+- n: 1
+  action: 'Caller: "I want to schedule a demo with your expert."'
+  expected: Agent confirms phone, gathers email (procedure Email) and name.
+- n: 2
+  action: 'Caller: (give details)'
+  expected: 'Agent proposes the nearest working date and time with the time zone: "Will [date, time, time
+    zone] work for you?"'
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: 'Summary: "Ok! Just to summarize: You would like to schedule a meeting on [date], at [time
+    + time zone]. Is that correct?"'
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: '"Fantastic! I will send the calendar invite right now. Give me a moment..." (cal.com: "...submit
+    a booking request..."); after success: excitement + check-in notes; on failure: apology and a colleague
+    will follow up.'
