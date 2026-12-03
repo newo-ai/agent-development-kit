@@ -29,9 +29,9 @@ request yourself: [skills/github-workflow](skills/github-workflow/SKILL.md), sec
 
 ## Releases
 
-Each release updates the [VERSION](VERSION) file at the repository root: one line, the release
-date (`YYYY-MM-DD`). Assistants compare it with GitHub's `main` to tell a ZIP copy is out of date.
-A release also gets a git tag `vX.Y.Z`; `VERSION` holds that release's date.
+The [VERSION](VERSION) file at the repository root is one line: a date (`YYYY-MM-DD`).
+Assistants compare it with GitHub's `main` to tell that a ZIP copy or an `adk/` copy is out of
+date. When a release merges, the maintainer sets `VERSION` to the merge date.
 
 ## Review
 

@@ -34,6 +34,7 @@ agent is created.
   `~/.npm-global/bin` to `PATH`, reopen the terminal and install again.
 - Report the newest version too (`npm view newo version`). Older than the newest but 5.4.1 or
   later: the check passes; offer the update (`npm i -g newo`) and run it only after a "yes".
+  No network: skip the newest version, say once that it was skipped, and go on.
 - Older than 5.4.1: run `npm i -g newo` again. `newo login` came in 5.4.0; `newo auth status` and
   `newo customer switch` in 5.4.1.
 

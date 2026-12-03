@@ -55,8 +55,8 @@ case you are in:
 3. Check that the voice connector is running and has the assigned test destination. If the account
    uses Assessor, confirm its project and both its client and server connectors. Verify that its
    test queue is initialized and ready to accept the case.
-4. If a check fails, record the exact blocker before scheduling. If Assessor is unavailable, offer an
-   approved manual call when the voice destination is ready.
+4. If a check fails, record the exact blocker before scheduling. If Assessor is unavailable,
+   offer an approved manual call when the voice destination is ready.
 
 Without Assessor, test voice with:
 - the manual calls above, with the checklist;
