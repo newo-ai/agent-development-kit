@@ -149,6 +149,19 @@ agent-development-kit/
     are using, and go. Ask only when two paths would change different things. Not being sure is
     no reason to stop: when nothing fits, use [get-unstuck](skills/get-unstuck/SKILL.md).
     Picking a path is not permission to change anything; rule 1 still applies.
+13. **Say what will happen.**
+    - Before every step, one of three lines: "Only reading; nothing changes.", "I'm writing a
+      document in your project folder (work/<agent>/...). Your agent doesn't change. Yes?" or
+      "This will change your live agent: <old> -> <new>. Yes?"
+    - Files in `work/<agent>/` (requirements, acceptance criteria, SOW, plan, test report,
+      go-live checklist) are **documents**, named with their path. "Draft" is only for a message
+      the person still has to send (a support request, an email to the customer).
+    - After every live change, three lines: **Changed** / **Not changed** / **Check it by** (for
+      example "call the agent and listen").
+    - At the end of a delivery step or a task (not after every message), end with **Next:** and
+      3 or 4 numbered options for the stage the person is in
+      ([delivery/README.md, "Next options"](delivery/README.md#next-options)). Not in
+      [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
 
 ## 4. How you reach the platform
 
@@ -237,3 +250,17 @@ newo logs --session-id <id>   # analytics logs for one session
 
   3. Show the person the title and body and wait for a "yes" before you create it. The
      repository is public: what you post may be copied before it is deleted.
+
+## 7. Outputs
+
+- **Only when the person asks for one.**
+- **What can get one:** requirements and acceptance criteria, the SOW, the project plan, health
+  check results, test results, the UAT report, the go-live checklist, and changes made by hand
+  (what, old value, new value, and where to click: Workflow Builder, the Newo portal or another
+  system).
+- **In the Claude desktop app or claude.ai:** an artifact (a readable page) next to the Markdown
+  document.
+- **In Claude Code, Codex, Cursor and other tools:** one self-contained HTML file next to the
+  document in `work/<agent>/`.
+- The Markdown document stays the source; the artifact or HTML file is the readable copy. No
+  customer personal data, keys or transcripts in an artifact or an HTML file.
