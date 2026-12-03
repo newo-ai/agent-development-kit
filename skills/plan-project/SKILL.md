@@ -11,7 +11,7 @@ from requests sent late.
 Produces `work/<agent-name>/project-plan.md` from
 [the template](../../delivery/01-discover/templates/project-plan.md).
 
-Also make a readable copy of `project-plan.md`
+On request, make a readable copy of `project-plan.md`
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file next to the document in other tools.
 

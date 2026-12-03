@@ -9,7 +9,7 @@ Stage: [01-discover](../../delivery/01-discover/README.md), steps 1 and 2. Produ
 `work/<agent-name>/requirements.md` from
 [the template](../../delivery/01-discover/templates/requirements.md).
 
-Also make a readable copy of `requirements.md`
+On request, make a readable copy of `requirements.md`
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file next to the document in other tools.
 

@@ -36,8 +36,9 @@ Stages 01-discover to 04-launch have skills that run each step: see [skills/](..
 
 ## Next options
 
-After every step, end with **Next:** and the 3 or 4 options for the stage the person is in
-([AGENTS.md, rule 13](../AGENTS.md#3-rules-always)). Leave out an option that is already done.
+At the end of a delivery step or a task, end with **Next:** and the 3 or 4 options for the stage
+the person is in ([AGENTS.md, rule 13](../AGENTS.md#3-rules-always)). Leave out an option that is
+already done. [get-unstuck](../skills/get-unstuck/SKILL.md) is the exception: it gives one step.
 
 | Stage | Next: |
 |---|---|
@@ -46,6 +47,7 @@ After every step, end with **Next:** and the 3 or 4 options for the stage the pe
 | 02 Build | 1. Build the agent ([build-agent](../skills/build-agent/SKILL.md)) · 2. Connect a system ([connect-integration](../skills/connect-integration/SKILL.md)) · 3. Run the [health check](../docs/07-health-check.md) · 4. Start testing ([run-tests](../skills/run-tests/SKILL.md)) |
 | 03 Test | 1. Run the tests ([run-tests](../skills/run-tests/SKILL.md)) · 2. Fix what failed, then rerun all tests · 3. Send the customer a status email ([draft-customer-comms](../skills/draft-customer-comms/SKILL.md)) · 4. Start UAT ([run-uat](../skills/run-uat/SKILL.md)) |
 | 04 Launch | 1. Run UAT ([run-uat](../skills/run-uat/SKILL.md)) · 2. Prepare go-live ([prepare-go-live](../skills/prepare-go-live/SKILL.md)) · 3. Get sign-off ([collect-signoff](../skills/collect-signoff/SKILL.md)) · 4. Email the customer ([draft-customer-comms](../skills/draft-customer-comms/SKILL.md)) |
+| 05 Operate | Read [05-operate](05-operate/README.md) if it exists and take the options for where the work is. Otherwise: 1. Review conversations ([playbook](../playbooks/review-conversations.md)) · 2. Run the [health check](../docs/07-health-check.md) · 3. Fix what the review found, then rerun the tests ([run-tests](../skills/run-tests/SKILL.md)) · 4. I'm stuck ([get-unstuck](../skills/get-unstuck/SKILL.md)) |
 
 ## Where the files go
 

@@ -9,7 +9,7 @@ Stage: [04-launch](../../delivery/04-launch/README.md), steps 1 and 2. Produces
 `work/<agent-name>/uat-report.yaml` from
 [the template](../../delivery/04-launch/templates/uat-report.yaml).
 
-Also make a readable copy of `uat-report.yaml`
+On request, make a readable copy of `uat-report.yaml`
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file next to the document in other tools.
 

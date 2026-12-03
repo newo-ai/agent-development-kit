@@ -8,7 +8,7 @@ description: Write a statement of work (the document sow.md) for a Newo agent, u
 Stage: [01-discover](../../delivery/01-discover/README.md), step 6. Produces
 `work/<agent-name>/sow.md`, and a `.docx` copy on request.
 
-Also make a readable copy of `sow.md`
+On request, make a readable copy of `sow.md`
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file next to the document in other tools.
 

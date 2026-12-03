@@ -10,7 +10,7 @@ scenario change alters every conversation the agent has, and Newo updates no lon
 you edited. It is the last step of the ladder before a separate project, so it is used only for
 what nothing lower could do.
 
-Also make a readable copy of each card change (card, old text, new text, where to click)
+On request, make a readable copy of each card change (card, old text, new text, where to click)
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file in `work/<agent-name>/` in other tools.
 

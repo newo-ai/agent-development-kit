@@ -8,7 +8,7 @@ description: Build the agent from the agreed discovery files, change by change w
 Stage: [02-build](../../delivery/02-build/README.md), the whole stage. It ends at the gate "ready
 for testing". This skill changes the live agent, so every change waits for a clear "yes".
 
-Also make a readable copy of the health check results
+On request, make a readable copy of the health check results
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file next to `build-notes.md` in other tools.
 
