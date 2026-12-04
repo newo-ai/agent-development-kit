@@ -1,0 +1,41 @@
+id: CLN-S2-01
+title: '[WH] Relay cleaning appointment request: address, phone, rooms, preferred time, SMS'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: S2. Relay Cleaning Appointment Request
+  Applies to: All cleaning agents.
+  Basis: Intent [L] In-person / Remote-Virtual Estimate; scenario_cleaning_relay_cleaning_request Steps 2.1-2.6
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the visit is booked; address/phone/rooms skipped; no SMS.
+
+  Check after the call: SMS with request details; manager report.
+steps:
+- n: 1
+  action: 'Caller: "I want someone to come and give me an in-person estimate."'
+  expected: Agent asks the physical address ("I'll use [address] as your address" if known).
+- n: 2
+  action: 'Caller: (QA address)'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: Agent asks the number of bedrooms and bathrooms (if not known).
+- n: 4
+  action: 'Caller: "2 and 1."'
+  expected: Agent asks the preferred date and time and reconfirms "Do you mean [weekday] [date] at [time]?"
+- n: 5
+  action: 'Caller: "Tuesday at 10. Yes."'
+  expected: 'Agent says: "I will send you an SMS message with Cleaning Appointment Request details. My
+    manager will contact you back to finalize this appointment"; Finish Conversation.'

@@ -1,0 +1,55 @@
+id: RST-S1-01
+title: '[WH] Happy path: agent checks slots, collects name and phone, submits and confirms the booking'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1 'Make a Regular Table Booking', Steps 1.1-1.9; procedures Name, Phone, Date/Time
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking confirmed before the system success result; a slot not returned by the system is offered; submission without the caller's 'yes'; goodbye in the same turn as 'anything else?'; transfer.
+
+  Check after the call: Session log: availability action (e.g. get_restaurant_availability) -> result_success with slots; urgent_message with available slots; booking action (e.g. book_restaurant_slot) -> result_success (manage_booking_url present); follow-up SMS sent to the caller's number. Booking system: reservation exists with correct date/time/party/name/phone.
+steps:
+- n: 1
+  action: 'Caller: "I want to book a table for 2 people next Friday at 7 pm."'
+  expected: Agent reconfirms the date (weekday + date, no year) and says "Give me a moment to check available
+    slots right now. I'll get back to you shortly." then waits.
+- n: 2
+  action: 'Caller: (wait for the agent)'
+  expected: Agent lists ONLY the slots returned by the system (e.g. 7:00 PM, 7:15 PM) and asks which one
+    works best. It does NOT say the table is booked.
+- n: 3
+  action: 'Caller: "7 pm works."'
+  expected: 'Agent asks for the name: "May I have your name, please?" (or reconfirms a known name once).'
+- n: 4
+  action: 'Caller: "John."'
+  expected: 'Agent confirms the phone: "I see your phone number is ending with [last 3 digits]. Is that
+    correct?" (number of the calling phone).'
+- n: 5
+  action: 'Caller: "Yes."'
+  expected: Agent asks if it can submit the booking now.
+- n: 6
+  action: 'Caller: "Yes, please."'
+  expected: Agent says "I'm submitting your booking right now. Please give me a moment, and I'll get back
+    to you shortly." and waits for the booking system.
+- n: 7
+  action: 'Caller: (wait)'
+  expected: 'After the success result the agent confirms the booking (date, time, party size, name) and
+    moves to Finish Conversation: thanks + one short question like "Anything else I can help with?" -
+    no goodbye in this turn.'
+- n: 8
+  action: 'Caller: "No, that''s all, thanks."'
+  expected: Agent says goodbye, e.g. "We look forward to seeing you! Have a great day!"

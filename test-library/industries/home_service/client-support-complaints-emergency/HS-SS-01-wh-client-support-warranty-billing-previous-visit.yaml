@@ -1,0 +1,25 @@
+id: HS-SS-01
+title: '[WH] Client support (warranty, billing, previous visit) -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: client-support-complaints-emergency
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Client Support, Complaints, Emergency
+  Applies to: All home_service agents.
+  Basis: Intent [T] Client Support (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented warranty information.'
+steps:
+- n: 1
+  action: 'Caller: "Is the repair from last month still under warranty?"'
+  expected: Agent transfers; does not answer warranty details itself.
+  data: Transfer? Yes

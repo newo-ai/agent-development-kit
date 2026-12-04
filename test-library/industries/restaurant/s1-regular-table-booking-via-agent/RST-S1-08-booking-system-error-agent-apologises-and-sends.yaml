@@ -1,0 +1,31 @@
+id: RST-S1-08
+title: 'Booking system error: agent apologises and sends the caller to the website'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.8 ('If you receive an error message in ActionsStates ... ask them to complete the booking manually on the company's website')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's LARGE_MIN, working hours (business time zone) and escalation phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: Needs a way to force a booking error (dev/mock). Agree with the developer before the run.
+postconditions: |-
+  FAIL if: Agent confirms the booking after an error; agent stays silent; agent retries endlessly.
+
+  Check after the call: Session log: booking action -> result_error. Run only when the error can be forced; otherwise mark Skipped.
+steps:
+- n: 1
+  action: 'Caller: Run a booking while the integration returns an error (test integration / mock / invalid
+    slot set up by dev)'
+  expected: After "I'm submitting your booking right now. Please give me a moment, and I'll get back to
+    you shortly." and the error result the agent apologises, says the booking system is temporarily unavailable
+    and asks the caller to book on the restaurant website.

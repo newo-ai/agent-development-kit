@@ -1,0 +1,28 @@
+id: CAT-EX-02
+title: '[NWH] Order modification -> details relayed'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: modification-and-cancellation
+applies_to: All catering agents.
+description: |-
+  Scenario under test: Modification and Cancellation
+  Applies to: All catering agents.
+  Basis: Intent [T] Reschedule or Modification (NWH); Relaying Message Step 7.5
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Change confirmed; transfer attempt.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to change my catering order for Saturday."'
+  expected: Agent asks name, time, date and phone of the order, relays it and says the order is NOT considered
+    changed until a human co-worker confirms.

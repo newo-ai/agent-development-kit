@@ -1,0 +1,6 @@
+id: S6
+title: S6. Canceling Existing Reservation
+required: false
+applies_to:
+- All restaurant agents. Booking integration returns user_bookings.
+- All restaurant agents.

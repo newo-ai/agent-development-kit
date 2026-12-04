@@ -1,0 +1,31 @@
+id: RST-S7-01
+title: '[WH] Guest support (billing / past visit / confirm existing reservation) -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S7
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S7. Relaying Message / Support intents
+  Applies to: All restaurant agents.
+  Basis: Intent [T] Guest Support (WH: says it cannot assist -> Regular Transfer)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent tries to solve billing itself or invents information; no transfer in WH.
+
+  Check after the call: Transfer action to project_business_working_hour_escalation_phone.
+steps:
+- n: 1
+  action: 'Caller: "I was charged twice for my dinner last night."'
+  expected: Agent says it cannot assist with this request and connects the caller to a colleague.
+- n: 2
+  action: 'Caller: (no new input - observe the agent)'
+  expected: Transfer to the WH escalation number (with the configured transfer phrase).
+  data: Transfer? Yes

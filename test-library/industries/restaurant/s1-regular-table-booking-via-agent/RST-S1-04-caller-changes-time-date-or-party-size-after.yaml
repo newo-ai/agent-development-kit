@@ -1,0 +1,39 @@
+id: RST-S1-04
+title: Caller changes time, date or party size after slots were offered
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.4 tips (time change -> reuse result if covered; other date / range / party size -> new check)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking submitted with the old party size or time; no new availability check after the party size changed.
+
+  Check after the call: Session log: a second availability action with party size 4; booking action parameters = final choice.
+steps:
+- n: 1
+  action: 'Caller: "Table for 2 tomorrow at 7 pm."'
+  expected: Code-phrase "Give me a moment to check available slots right now. I'll get back to you shortly."
+    and offers returned slots.
+- n: 2
+  action: 'Caller: "Actually, 7:30 would be better."'
+  expected: If 7:30 is already in the returned list - agent offers it at once without a new check. Otherwise
+    it says the code-phrase again and re-checks.
+- n: 3
+  action: 'Caller: "And we''ll be 4 people, not 2."'
+  expected: Agent says "Give me a moment to check available slots right now. I'll get back to you shortly."
+    again and offers slots for 4.
+- n: 4
+  action: 'Caller: Choose a slot and finish the booking'
+  expected: Booking submitted with 4 guests and the latest time.

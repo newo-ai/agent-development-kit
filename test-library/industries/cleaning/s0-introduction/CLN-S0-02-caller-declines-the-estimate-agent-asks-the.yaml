@@ -1,0 +1,24 @@
+id: CLN-S0-02
+title: 'Caller declines the estimate: agent asks the preferred way to schedule'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S0
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: S0. Introduction
+  Applies to: All cleaning agents.
+  Basis: scenario_cleaning_introduction Step 0.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent forces the estimate; wrong option offered.'
+steps:
+- n: 1
+  action: 'Caller: (At the estimate offer) "No, I just want to schedule a cleaning."'
+  expected: 'With a booking link: agent asks whether the caller prefers a call from a manager or a link
+    to schedule it themselves. Without a link: agent asks the details needed for a manager callback.'

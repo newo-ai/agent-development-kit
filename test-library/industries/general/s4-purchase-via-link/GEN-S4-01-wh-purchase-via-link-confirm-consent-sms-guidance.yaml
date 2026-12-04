@@ -1,0 +1,45 @@
+id: GEN-S4-01
+title: '[WH] Purchase via link: confirm, consent, SMS, guidance, completion'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S4
+applies_to: General agents with modality "transactional" or with [L] Purchase via Link active (library
+  default).
+description: |-
+  Scenario under test: S4. Purchase via Link
+  Applies to: General agents with modality "transactional" or with [L] Purchase via Link active (library default).
+  Basis: Intent [L] Purchase via Link; scenario_general_purchase_via_link Steps 4.1-4.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent completes the purchase itself; SMS without consent; invented delivery timelines.
+
+  Check after the call: SMS with project_business_website_url or the checkout URL from BusinessContext.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to buy a [product / plan]."'
+  expected: 'Agent: "Great, so you''d like to buy [product], correct?"; answers questions only from the
+    knowledge base.'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back); then asks consent: "Would you like me to send you an SMS with the link to
+    buy?"'
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: 'Agent: "Give me a moment. I will send you an SMS with the link to buy. I''ll stay on the
+    line and help you with the next steps. Please let me know once you receive the SMS."'
+- n: 4
+  action: 'Caller: "Got it."'
+  expected: '"Great. Please open it when you''re ready..."; agent does not see stock, cannot apply discounts.'
+- n: 5
+  action: 'Caller: "Done."'
+  expected: '"Were you able to complete it?" -> on yes: thanks + what to expect next (only from BusinessContext/FAQ);
+    Finish Conversation.'

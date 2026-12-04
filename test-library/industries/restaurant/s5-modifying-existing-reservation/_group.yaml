@@ -1,0 +1,7 @@
+id: S5
+title: S5. Modifying Existing Reservation
+required: false
+applies_to:
+- All restaurant agents. Booking integration returns user_bookings with a manage link.
+- All restaurant agents. Booking integration returns user_bookings.
+- All restaurant agents.

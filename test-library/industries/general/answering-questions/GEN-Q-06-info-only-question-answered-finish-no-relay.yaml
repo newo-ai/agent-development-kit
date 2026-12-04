@@ -1,0 +1,23 @@
+id: GEN-Q-06
+title: Info-only question answered -> Finish (no relay)
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All general agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All general agents.
+  Basis: scenario_general_answering_questions Step 3.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Relay created for a pure info question.'
+steps:
+- n: 1
+  action: 'Caller: "What''s your address?" then "Thanks, that''s all."'
+  expected: Agent answers and finishes; no name collection, no relay.

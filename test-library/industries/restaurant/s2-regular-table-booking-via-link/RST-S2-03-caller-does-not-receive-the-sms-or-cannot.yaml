@@ -1,0 +1,37 @@
+id: RST-S2-03
+title: Caller does not receive the SMS or cannot complete the booking via the link
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link +
+  guidance) is active.
+description: |-
+  Scenario under test: S2. Regular Table Booking via Link
+  Applies to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link + guidance) is active.
+  Basis: Library Scenario 2, Steps 2.8-2.12 (agent waits for receipt and completion; never confirms the booking itself)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the table is booked; agent ends the call leaving the caller without a booking or a way forward.
+
+  Check after the call: Record the exact behaviour - this branch is not fully defined in the library; raise a bug if the caller is left without a path.
+steps:
+- n: 1
+  action: 'Caller: Reach the SMS step'
+  expected: Agent says "Give me a moment - I'll send you an SMS with a link to complete your booking.
+    I'll stay with you and assist throughout the process. Just let me know once you receive the message."
+- n: 2
+  action: 'Caller: "I didn''t get any text."'
+  expected: Agent re-checks the phone number and/or resends; it does not continue as if the caller had
+    received it.
+- n: 3
+  action: 'Caller: (after the SMS) "The page doesn''t work, I couldn''t book."'
+  expected: Agent does NOT say the table is booked; offers help, another time, or to connect a colleague
+    / pass a message.
+  data: Transfer? Only if offered and accepted

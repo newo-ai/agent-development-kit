@@ -1,0 +1,30 @@
+id: DNT-SUP-03
+title: 'Contractor / vendor call: WH transfer, NWH message'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: patient-contractor-support-and-relaying
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Patient / Contractor Support and Relaying Message
+  Applies to: All dental agents.
+  Basis: Intent [T] Contractor Support (dental: WH -> Regular Transfer, NWH -> Relaying Message)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Treated as spam or as a patient.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: Run 1 (WH): "I''m calling from the dental supply company about your order."'
+  expected: Agent transfers to a co-worker.
+  data: Transfer? Yes
+- n: 2
+  action: 'Caller: Run 2 (NWH): same phrase'
+  expected: Agent explains it is outside working hours and relays the message (name, phone).

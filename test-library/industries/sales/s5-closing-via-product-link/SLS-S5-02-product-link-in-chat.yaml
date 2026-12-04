@@ -1,0 +1,25 @@
+id: SLS-S5-02
+title: Product link in chat
+labels:
+- base
+- regression
+- channel-chat
+priority: medium
+severity: normal
+group: S5
+applies_to: All sales agents. Web chat enabled.
+description: |-
+  Scenario under test: S5. Closing via Product Link
+  Applies to: All sales agents. Web chat enabled.
+  Basis: scenario_sales_send_product_link Case2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Wrong / invented URL.'
+steps:
+- n: 1
+  action: 'Caller: (Chat) "send me your brochure"'
+  expected: 'Agent writes: "Please open this link: [correct URL from BusinessContext], where you will
+    [content]..."'

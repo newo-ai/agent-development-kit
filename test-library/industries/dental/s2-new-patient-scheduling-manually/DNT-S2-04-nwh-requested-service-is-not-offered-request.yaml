@@ -1,0 +1,29 @@
+id: DNT-S2-04
+title: '[NWH] Requested service is not offered -> request passed to the manager'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: scenario_dental_schedule_appointment_manually Step 2.2 Case2 (currently_open = false)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; service promised.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "New patient, I need [service not offered]."'
+  expected: Agent says the service is not available, offers alternatives; if declined - says it will pass
+    the request to the manager, who will contact the caller.

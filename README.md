@@ -21,7 +21,7 @@ tool: the assistant follows this rule.
 | | The assistant uses | For |
 |---|---|---|
 | **By default** | the **Newo Customer MCP server**, added as a custom connector; you sign in with your Newo account (OAuth), no key ([docs/02, section D](docs/02-access-and-tools.md#d-newo-customer-mcp-server)) | everything the MCP can do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path); each MCP row **to confirm** against the live tool list) |
-| **Only when needed** | the **Newo CLI**, only when the assistant asks; you sign in with your Newo account (`newo login`). The assistant sets it up | saved `newo test` files and CI, export or backup of an agent, or a task the MCP has no tool for |
+| **Only when needed** | the **Newo CLI**, only when the assistant asks; you sign in with your Newo account (`newo login`). The assistant sets it up | export or backup of an agent, or a task the MCP has no tool for |
 | **Neither** | the Workflow Builder, by hand | editing scenarios ([docs/05](docs/05-scenarios.md)) |
 
 1. **Connect the Newo MCP first:** [SOP](docs/sop/connect-newo-mcp.md). In ChatGPT the assistant
@@ -75,6 +75,14 @@ has a `build-notes.md` (from the delivery process), compare `Customer IDN` with 
 if they differ, stop. Otherwise the assistant says the account's name and IDN back, and you say
 "yes" once per session. On the MCP path, before any change the assistant names the customer and
 its IDN from `get_customers`, and you say "yes" once per session **(to confirm)**.
+
+**Testing scripts.** The static check, the test plan, the sandbox run and the HTML report
+(`scripts/testing/`) need Python 3.10 or newer and PyYAML: `pip install pyyaml`. Run them from
+the repository root with `--agent-dir work/<agent-name>`
+([run-tests](skills/run-tests/SKILL.md)).
+
+On Windows, if PowerShell refuses `newo` because running scripts is disabled, use `newo.cmd`
+instead (for example `newo.cmd login`); do not change the execution policy.
 
 **Setup check.** Run [docs/setup-check.md](docs/setup-check.md) on first setup and whenever
 something stops working. The checks change nothing in the agent's setup. Check 4 leaves one

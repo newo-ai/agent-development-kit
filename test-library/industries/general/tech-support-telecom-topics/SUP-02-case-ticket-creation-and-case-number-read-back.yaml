@@ -1,0 +1,15 @@
+id: SUP-02
+title: Case / ticket creation and case number read-back
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: tech-support-telecom-topics
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan.
+steps:
+- n: 1
+  action: Complete troubleshooting without resolution
+  expected: Agent creates the case; case number is read back and matches the CRM (and SMS if configured)

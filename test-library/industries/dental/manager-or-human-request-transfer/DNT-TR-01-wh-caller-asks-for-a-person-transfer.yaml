@@ -1,0 +1,28 @@
+id: DNT-TR-01
+title: '[WH] Caller asks for a person -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: manager-or-human-request-transfer
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Manager or Human Request / Transfer
+  Applies to: All dental agents.
+  Basis: Intent [T] Manager or Human Request (WH); scenario_dental_regular_transfer (# CALL TRANSFERRING)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No transfer; unnecessary questions before the transfer.
+
+  Check after the call: Transfer action to the WH escalation number.
+steps:
+- n: 1
+  action: 'Caller: "Can I talk to the front desk?"'
+  expected: Agent says the configured transfer phrase and transfers.
+  data: Transfer? Yes

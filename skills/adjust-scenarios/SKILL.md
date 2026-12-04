@@ -55,7 +55,7 @@ For one criterion at a time:
    phone behavior such as transfers or interruptions, which the sandbox cannot show
    ([voice tests](../../docs/testing/voice-tests.md)); and the other system for a booking or a
    message. If the agent already does it, no change. If not, keep the `session_id` and find in
-   its logs where the conversation went wrong (`newo logs --session-id <id>`). Use the same
+   its logs where the conversation went wrong (`search_logs` with `session_id` or `external_event_id`). Use the same
    check after the change.
 2. **Smallest change.** Change the card that already handles this, before you add a new one.
    Never build a second structure next to the existing one, and never put behavior into a field

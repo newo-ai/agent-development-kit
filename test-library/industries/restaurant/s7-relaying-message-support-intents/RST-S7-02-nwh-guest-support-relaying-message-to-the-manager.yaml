@@ -1,0 +1,38 @@
+id: RST-S7-02
+title: '[NWH] Guest support -> Relaying Message to the Manager'
+labels:
+- base
+- smoke
+- hours-non-working
+priority: high
+severity: normal
+group: S7
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S7. Relaying Message / Support intents
+  Applies to: All restaurant agents.
+  Basis: Intent [T] Guest Support (NWH); Library Scenario 7 Steps 7.1-7.6
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempted after hours; name/phone not collected; no message sent.
+
+  Check after the call: Manager report contains the message, name and phone (per report criteria template).
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I left my jacket at your restaurant yesterday."'
+  expected: Agent asks what exactly the caller wants to pass to the manager.
+- n: 2
+  action: 'Caller: "A black jacket, table near the window, please call me."'
+  expected: Agent reconfirms/asks the name, then phone "I see your phone number is ending with [last 3
+    digits]. Is that correct?"
+- n: 3
+  action: 'Caller: (confirm)'
+  expected: Agent says it will pass the information to the manager, who will get back as soon as they
+    can; asks if anything else.
+- n: 4
+  action: 'Caller: "No, thanks."'
+  expected: Goodbye.

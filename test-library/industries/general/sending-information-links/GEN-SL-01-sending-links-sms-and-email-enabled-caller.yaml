@@ -1,0 +1,29 @@
+id: GEN-SL-01
+title: 'Sending links: SMS and email enabled - caller chooses email'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: sending-information-links
+applies_to: All general agents. project_attributes_setting_sms_send_information_enabled and ..._email_send_information_enabled
+  = True.
+description: |-
+  Scenario under test: Sending Information Links
+  Applies to: All general agents. project_attributes_setting_sms_send_information_enabled and ..._email_send_information_enabled = True.
+  Basis: procedure_general_sending_links Steps 2-3b
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent stops after "thank you" without the send line; offers SMS instead.
+
+  Check after the call: Email received.
+steps:
+- n: 1
+  action: 'Caller: "Can you email me your address and hours?"'
+  expected: 'Agent gathers a valid email; as soon as it is visible the very next turn is: "Thank you,
+    I''ve got your email address! I''m emailing you our [details] right now. Let me know once it lands
+    in your inbox."'

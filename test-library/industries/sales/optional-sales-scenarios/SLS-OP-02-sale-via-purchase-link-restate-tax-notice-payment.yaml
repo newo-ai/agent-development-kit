@@ -1,0 +1,30 @@
+id: SLS-OP-02
+title: 'Sale via purchase link: restate, tax notice, payment link'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: optional-sales-scenarios
+applies_to: Sales agents where this optional library scenario was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional sales scenarios
+  Applies to: Sales agents where this optional library scenario was added in Workflow Builder.
+  Basis: scenario_sales_sale_via_link Steps 5.1-5.4
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No tax notice; no SMS; agent takes payment details by voice.
+
+  Check after the call: SMS with the payment link.
+steps:
+- n: 1
+  action: 'Caller: "I want to buy the [product]."'
+  expected: 'Agent: "Great, so you''d like to purchase [product], correct?" + heads-up that final pricing
+    may vary with regional taxes or discounts; asks/confirms the phone for the payment link.'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: 'Agent: "Give me a moment, I will send you an SMS message with a payment link."; Finish Conversation.'

@@ -1,0 +1,25 @@
+id: GEN-S4-02
+title: 'Purchase via link: caller refuses the SMS'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S4
+applies_to: General agents with modality "transactional" or with [L] Purchase via Link active (library
+  default).
+description: |-
+  Scenario under test: S4. Purchase via Link
+  Applies to: General agents with modality "transactional" or with [L] Purchase via Link active (library default).
+  Basis: scenario_general_purchase_via_link Step 4.4
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: SMS sent without consent.'
+steps:
+- n: 1
+  action: 'Caller: (at the consent question) "No, don''t text me."'
+  expected: Agent asks what works better (e.g. reading the link, email if enabled) and continues without
+    sending an SMS.

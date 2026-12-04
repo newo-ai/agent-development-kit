@@ -23,7 +23,10 @@ go in the partner's own folder, for example `work/<agent-name>/`, never into thi
 | 01-discover | [check-discovery-gate](check-discovery-gate/SKILL.md) | A pass or fail report | Before building |
 | [02-build](../delivery/02-build/README.md) | [build-agent](build-agent/SKILL.md) | `build-notes.md`, the configured agent, a "ready for testing" report | The discovery gate passed |
 | 02-build | [adjust-scenarios](adjust-scenarios/SKILL.md) | Changed scenario cards, noted in `build-notes.md` | A criterion that settings, knowledge and tools did not cover |
-| [03-test](../delivery/03-test/README.md) | [run-tests](run-tests/SKILL.md) | `tests/` scenario files, `test-report.md` | The build is ready for testing |
+| [03-test](../delivery/03-test/README.md) | [run-static-checks](run-static-checks/SKILL.md) | `testing/static-findings.json`, `testing/agent-profile.json` | Before the test plan; before UAT or go-live |
+| 03-test | [plan-tests](plan-tests/SKILL.md) | `testing/test-plan.yaml` (P0-P3, from the [test library](../test-library/README.md)) | After the static check |
+| 03-test | [run-tests](run-tests/SKILL.md) | `tests/` scenario files, a run with `report.html`, `test-report.md` | The build is ready for testing |
+| 03-test | [fix-and-retest](fix-and-retest/SKILL.md) | `testing/fix-log.yaml`, verified fixes | Tests found failures |
 | [04-launch](../delivery/04-launch/README.md) | [run-uat](run-uat/SKILL.md) | `uat-report.yaml` | The test report says "ready" |
 | 04-launch | [prepare-go-live](prepare-go-live/SKILL.md) | `go-live-checklist.md`, a launch schedule | UAT passed |
 | Any | [draft-customer-comms](draft-customer-comms/SKILL.md) | An email draft | Any stage, to update the customer |

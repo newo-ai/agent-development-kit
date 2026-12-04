@@ -1,0 +1,35 @@
+id: RST-S3-03
+title: '[WH] Private dining (any party size) goes to the Large Reservation flow'
+labels:
+- base
+- regression
+- hours-working
+priority: medium
+severity: normal
+group: S3
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S3. Large Reservation / Private Dining / Catering
+  Applies to: All restaurant agents.
+  Basis: Intent [L] Private Dining; Library Scenario 1 Step 1.3 / Scenario 3 Step 3.6 (private dining questions)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Regular slot check / booking for a private dining request.
+
+  Check after the call: Transfer action; manager report.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to book your private room for 6 people on Friday at 7."'
+  expected: 'Agent treats it as private dining even though 6 < LARGE_MIN: no slot check, collects name,
+    phone, email (via SMS).'
+- n: 2
+  action: 'Caller: (answer)'
+  expected: Agent asks the questions from project_attributes_restaurant_private_dining_questions (if filled).
+- n: 3
+  action: 'Caller: "Yes, connect me."'
+  expected: Transfer to the WH escalation number.
+  data: Transfer? Yes

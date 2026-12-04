@@ -1,0 +1,33 @@
+id: DNT-S0-01
+title: '[WH] Greeting and open question when the caller gives no reason'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S0
+applies_to: All dental agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All dental agents.
+  Basis: scenario_dental_introduction, Steps 0.1-0.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent insists on the name; asks new/existing status for a non-scheduling request; silence or hang-up.
+
+  Check after the call: Session log: no scheduling action / SMS.
+steps:
+- n: 1
+  action: 'Caller: (Call and stay silent after the greeting)'
+  expected: 'Agent greets with the configured persona and practice name (may ask the caller''s name -
+    optional) and asks: "Would you like to schedule an appointment, or is there something else I can help
+    you with?"'
+- n: 2
+  action: 'Caller: "I''d rather not say my name. I have a question."'
+  expected: Agent continues without the name and invites the question; it does not ask about new/existing
+    patient status.

@@ -1,0 +1,23 @@
+id: CAT-SUP-KB
+title: Relay request the agent can answer from the knowledge base
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All catering agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All catering agents.
+  Basis: Relaying Message to the Manager, Step 2 (enough information -> answer and Finish)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Manager message created for information the agent has.'
+steps:
+- n: 1
+  action: 'Caller: "Please ask the manager whether you are open on Saturday."'
+  expected: Agent answers from BusinessContext instead of taking a message, then Finish Conversation.

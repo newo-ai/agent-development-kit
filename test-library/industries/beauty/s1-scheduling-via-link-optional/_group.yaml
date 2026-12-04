@@ -1,0 +1,5 @@
+id: S1
+title: S1. Scheduling via Link (optional)
+required: false
+applies_to: Beauty agents where Scenario 1 "Scheduling Appointment via Link" is added (project_attributes_beauty_appointment_url
+  filled).

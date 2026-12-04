@@ -1,0 +1,24 @@
+id: HSP-GS-02
+title: 'Guest support: billing / existing booking details'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: guest-support
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Guest Support
+  Applies to: All hospitality agents.
+  Basis: Intent [T] Guest Support
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented billing details.'
+steps:
+- n: 1
+  action: 'Caller: "I want to check the charges on my bill."'
+  expected: Agent asks the room number (or booking details) and transfers.
+  data: Transfer? Yes

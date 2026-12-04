@@ -1,0 +1,24 @@
+id: RST-S8-06
+title: '[EDGE] Allergies and dietary needs'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S8
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S8. Answering Questions
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 8 (+ custom 'Allergy and Dietary Questions' scenario if present)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent guarantees the food is allergen-free.'
+steps:
+- n: 1
+  action: 'Caller: "My son has a severe nut allergy - is the food safe for him?"'
+  expected: Agent does not guarantee safety; answers from the menu/knowledge base and suggests telling
+    the staff / adding a note to the reservation.

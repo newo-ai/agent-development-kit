@@ -1,0 +1,34 @@
+id: BTY-S6-01
+title: 'Sale to a client: consultation -> recommendation -> booking'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: S6
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: S6. Consultation and Lead Qualification
+  Applies to: All beauty agents.
+  Basis: Intent [L] Sale to a Client; scenario_beauty_consultation Steps 6.1-6.3 -> Scheduling Appointment Manually
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent only answers without leading to a booking; invented services.'
+steps:
+- n: 1
+  action: 'Caller: "I''m thinking about doing something with my hair, what would you recommend?"'
+  expected: Agent recommends suitable services from Products and Services and asks about the goal (e.g.
+    "what's your main glow-up goal right now - a new style, health concerns, or simply treating yourself?").
+- n: 2
+  action: 'Caller: "A new style."'
+  expected: Agent builds value (expertise, consultation first) and may ask about a preferred stylist.
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: 'Agent: something like "Here''s what I''d recommend: let''s book an appointment... Would you
+    like to book?"'
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: Agent starts Scheduling Appointment Manually (see BTY-S2-01).

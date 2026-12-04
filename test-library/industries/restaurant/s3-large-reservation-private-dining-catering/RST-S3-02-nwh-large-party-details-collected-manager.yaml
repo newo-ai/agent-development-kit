@@ -1,0 +1,38 @@
+id: RST-S3-02
+title: '[NWH] Large party: details collected, manager informed, SMS to caller, no transfer'
+labels:
+- base
+- smoke
+- hours-non-working
+priority: high
+severity: normal
+group: S3
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S3. Large Reservation / Private Dining / Catering
+  Applies to: All restaurant agents.
+  Basis: Intent [L] Large Reservation (NWH: Large Reservation only); Library Scenario 3, Step 3.7 (phone, currently_open=false)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempted outside working hours; booking confirmed by the agent; no SMS to the caller.
+
+  Check after the call: SMS with details received; manager report sent; no transfer action.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "We are [LARGE_MIN + 5] people, can we book for Saturday at
+    8?"'
+  expected: Agent explains a colleague will complete the reservation and collects missing details.
+- n: 2
+  action: 'Caller: (give name, confirm phone, reply email to SMS, answer questions)'
+  expected: Same collection as RST-S3-01.
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: Agent says it will pass the information to the manager, who will contact the caller as soon
+    as available, and that an SMS with all details is being sent now.
+- n: 4
+  action: 'Caller: "Thanks, that''s all."'
+  expected: Finish Conversation; goodbye.

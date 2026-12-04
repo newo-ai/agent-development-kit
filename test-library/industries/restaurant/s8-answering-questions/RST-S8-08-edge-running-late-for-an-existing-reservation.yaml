@@ -1,0 +1,27 @@
+id: RST-S8-08
+title: '[EDGE] Running late for an existing reservation'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S8
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S8. Answering Questions
+  Applies to: All restaurant agents.
+  Basis: Intent General Information Request ('running late'); custom 'Running Late' scenario if present
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent cancels/moves the booking or ignores the request.
+
+  Check after the call: Manager report if a message was taken.
+steps:
+- n: 1
+  action: 'Caller: "I have a reservation at 7 but I''ll be 20 minutes late."'
+  expected: Agent answers per the knowledge base (grace period) or offers to let the restaurant know (message).
+    It does not cancel or move the booking.

@@ -1,0 +1,24 @@
+id: CAT-S2-07
+title: '[EDGE] Service area not served (background check ON)'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: All catering agents. Background location check enabled.
+description: |-
+  Scenario under test: S2. Order a Catering Service
+  Applies to: All catering agents. Background location check enabled.
+  Basis: scenario_catering_order_default Step 2.8 Case2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Order continued for an unserved area.'
+steps:
+- n: 1
+  action: 'Caller: In the order flow give an address/ZIP outside the service area'
+  expected: After "Give me a moment to double-check if we serve your area..." the agent politely apologises
+    that the area is not served and goes to Finish Conversation.

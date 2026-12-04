@@ -1,0 +1,25 @@
+# Labels a test case may carry (test-library/industries/*/*/*.yaml, field `labels`).
+# The plan builder (scripts/testing/build_test_plan.py) reads them to set priority and runner.
+
+kind:
+  base: The normal path of a scenario.
+  edge-case: An unusual but realistic caller (changes their mind, gives part of the answer, asks twice).
+  negative: The agent must refuse, not act, or not transfer.
+
+level:
+  smoke: Must work for the agent to be usable at all. Becomes P0 in a required group, else P1.
+  regression: Run before every release and after every fix. Becomes P2.
+
+hours:
+  hours-working: Run inside the business's working hours ([WH] in the title).
+  hours-non-working: Run outside working hours ([NWH] in the title).
+
+channel:
+  channel-phone: Only a phone call can show it (voice, transfer, silence, interruption). Runner `call`.
+  channel-chat: Only meaningful in a chat channel. Runner `sandbox`.
+
+risk:
+  critical-path: Money, health or safety depends on it (a booking, an emergency). Always P0.
+
+# Case fields `priority` (high / medium / low) and `severity` (critical / normal) come from the
+# source library. `severity: critical` also makes a case P0; `low` priority becomes P3.

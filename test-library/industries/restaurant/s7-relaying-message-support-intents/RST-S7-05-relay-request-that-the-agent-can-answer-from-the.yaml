@@ -1,0 +1,26 @@
+id: RST-S7-05
+title: Relay request that the agent can answer from the knowledge base
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S7
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S7. Relaying Message / Support intents
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 7, Step 7.2 (enough information in BusinessContext -> answer and Finish)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent creates a manager message for information it already has.
+
+  Check after the call: No manager report for this session (or report marked informational).
+steps:
+- n: 1
+  action: 'Caller: "Can you tell the manager I want to know your opening hours on Sunday?"'
+  expected: Agent answers the opening hours directly instead of taking a message, then Finish Conversation.

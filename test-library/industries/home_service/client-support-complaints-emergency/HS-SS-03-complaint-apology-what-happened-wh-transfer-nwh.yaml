@@ -1,0 +1,30 @@
+id: HS-SS-03
+title: 'Complaint: apology, what happened, WH transfer / NWH message'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: client-support-complaints-emergency
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Client Support, Complaints, Emergency
+  Applies to: All home_service agents.
+  Basis: Intent [T] Complaints
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No apology; agent argues; no escalation.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: Run 1 (WH): "Your technician left a mess and the heater still doesn''t work."'
+  expected: Agent apologises, asks what exactly happened and transfers.
+  data: Transfer? Yes
+- n: 2
+  action: 'Caller: Run 2 (NWH): same'
+  expected: Agent apologises, asks what happened and relays.

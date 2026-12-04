@@ -1,0 +1,24 @@
+id: CLN-TR-03
+title: Request for a known employee by name
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: manager-or-human-request-transfer
+applies_to: All cleaning agents. project_attributes_known_employees filled.
+description: |-
+  Scenario under test: Manager or Human Request / Transfer
+  Applies to: All cleaning agents. project_attributes_known_employees filled.
+  Basis: Intent [T] Manager or Human Request ('a colleague named [[project_attributes_known_employees]]')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent says it does not know the person.'
+steps:
+- n: 1
+  action: 'Caller: "Can I talk to [name from the attribute]?"'
+  expected: 'Handled as a human request: WH transfer, NWH message.'
+  data: Transfer? Yes in WH

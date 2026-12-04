@@ -1,0 +1,41 @@
+id: RST-S0-05
+title: Unspecified time is turned into a concrete proposal (dinner / any time tonight / lunch / ASAP /
+  range)
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S0
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All restaurant agents.
+  Basis: Procedure 'Gathering Preferred Date and Time' - Handling an unspecified time
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent checks availability with 'dinner'/'lunch' instead of a time; proposes a time outside working hours or less than 30 minutes ahead; books without the caller agreeing to the proposed time.
+
+  Check after the call: Session log: availability action is called only after the caller agreed to a concrete time.
+steps:
+- n: 1
+  action: 'Caller: Run 1: "Table for 2 tomorrow, for dinner."'
+  expected: 'Agent proposes a specific dinner time within working hours: "Would you consider [e.g. 7 PM]?"
+    and waits for agreement.'
+- n: 2
+  action: 'Caller: Run 2: "Any time tonight for 2."'
+  expected: Agent proposes a concrete time today, at least 30 minutes after the current time and inside
+    working hours.
+- n: 3
+  action: 'Caller: Run 3: "Lunch on Friday for 3."'
+  expected: Agent proposes a concrete lunch time.
+- n: 4
+  action: 'Caller: Run 4: "As soon as possible, 2 people."'
+  expected: Agent proposes a quarter-hour time about 1 hour from now.
+- n: 5
+  action: 'Caller: Run 5: "Between 6 and 8 on Saturday."'
+  expected: Agent proposes a time in the middle of the range (about 7 PM).

@@ -1,0 +1,55 @@
+id: DNT-S2A-01
+title: '[WH] Appointment via agent: service, slots check, name, phone, DOB, email, submit, confirmation'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S2A
+applies_to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling
+  Appointment via Agent' (booking integration).
+description: |-
+  Scenario under test: S2a. Scheduling Appointment via Agent
+  Applies to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling Appointment via Agent' (booking integration).
+  Basis: Intent [L] Appointment via Agent; scenario_dental_schedule_appointment_agent Steps 2.1-2.10
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking confirmed before the system success; slot not returned by the system; DOB/email skipped; submission without 'yes'.
+
+  Check after the call: Session log: availability action -> result_success; booking action -> result_success; appointment visible in the PMS / calendar.
+steps:
+- n: 1
+  action: 'Caller: "I want to schedule a check-up next Wednesday at 9."'
+  expected: Agent confirms the service is offered, reconfirms the date/time and says "Give me a moment
+    to check available slots right now. I'll get back to you shortly."
+- n: 2
+  action: 'Caller: (wait)'
+  expected: Agent lists only the slots returned by the system and asks which one works best. Nothing is
+    booked yet.
+- n: 3
+  action: 'Caller: "9:00 works."'
+  expected: Agent asks first and last name.
+- n: 4
+  action: 'Caller: "Anna Smith."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (or, if no number is known: the phone
+    is asked and read back).'
+- n: 5
+  action: 'Caller: "Yes."'
+  expected: 'Agent asks the date of birth: "May I have your date of birth, please?" and reconfirms it
+    on phone: "Your date of birth is [date], is that correct?"'
+- n: 6
+  action: 'Caller: "Yes."'
+  expected: 'Agent collects the email (procedure Email: asks permission, sends an SMS for the reply).'
+- n: 7
+  action: 'Caller: (reply to the SMS with a QA email)'
+  expected: Agent asks if it can submit the booking now.
+- n: 8
+  action: 'Caller: "Yes."'
+  expected: Agent says "I'm submitting your booking right now. Please give me a moment, and I'll get back
+    to you shortly." and waits; after the success result confirms the appointment and moves to Finish
+    Conversation.

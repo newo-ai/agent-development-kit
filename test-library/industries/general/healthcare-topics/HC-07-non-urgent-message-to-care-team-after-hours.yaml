@@ -1,0 +1,15 @@
+id: HC-07
+title: Non-urgent message to care team after hours
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: healthcare-topics
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan. Run outside working hours.
+steps:
+- n: 1
+  action: Leave a non-urgent message
+  expected: Agent takes and reads back the message and states when the team will respond
