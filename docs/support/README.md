@@ -14,7 +14,7 @@ As of November 2026:
   with the matching template below filled in. Never send it: the person reads the draft and sends
   it. No keys, passwords or callers' personal data in the email.
 - **For public, non-confidential findings** about this knowledge base: an issue in this
-  repository with the matching template. **Never** put account-specific details, personal data or
+  repository with the matching template (`newo feedback` in the Newo CLI fills it in). **Never** put account-specific details, personal data or
   secrets into a public issue.
 - **(Planned)** A ticket tool for coding assistants, available through the Newo MCP server.
   Requests will then go straight into Newo's helpdesk.
@@ -25,14 +25,20 @@ As of November 2026:
 Type: Bug report
 Account idn: C_XX_EXAMPLE
 Channel: phone | chat | SMS | email | API | plugin
-When (UTC): 2026-11-12 14:05
-Session id / external_event_id: ...
+When (UTC): 2026-11-12 14:05 (local: 2026-11-12 09:05 EST)
+IDs: session id, external_event_id, runtime context id, user persona id, agent persona id
+Conversation link: the conversation in the Builder
 Expected: ...
 What happened: ...
 Steps to reproduce: ...
-Frequency: once | sometimes | always
+Setup at the time: settings, connectors and versions then; anything changed since (no keys,
+tokens or passwords)
+Log evidence: counts and timestamps ("12 of 40 calls, 14:05-16:30 UTC"), not transcripts
+Frequency: once | sometimes | always; against real traffic ("3 of 120 calls today")
 What you checked: settings, logs (quote only the relevant lines, no personal data)
+Ruled out: what it was not, and how you know (settings, account, the person's side)
 Impact: how many calls or customers
+Questions for support: the specific questions you need answered
 ```
 
 ## Operations request

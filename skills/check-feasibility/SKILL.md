@@ -1,6 +1,6 @@
 ---
 name: check-feasibility
-description: Check each acceptance criterion against what the Newo platform can do, map it to the lowest step that delivers it (setting, knowledge, tool, scenario), and flag integrations without test accounts and requests only Newo can fulfil. Use before drafting a SOW, or when a partner asks "can the platform do this", "is this possible".
+description: Check each acceptance criterion against what the Newo platform can do, map it to the lowest step that delivers it (setting, knowledge, tool, scenario), and flag integrations without test accounts and requests only Newo can fulfil. Use before writing the SOW, or when a partner asks "can the platform do this", "is this possible".
 ---
 
 # Check feasibility

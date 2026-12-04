@@ -9,6 +9,10 @@ Stage: [03-test](../../delivery/03-test/README.md). Follow its steps; this skill
 them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario files) and
 `work/<agent-name>/test-report.md` from [the template](../../delivery/03-test/templates/test-report.md).
 
+On request, make a readable copy of `test-report.md`
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
+
 ## Before you start
 
 - Read `acceptance-criteria.yaml` and `build-notes.md`. If the build notes show critical
@@ -94,6 +98,10 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
   `assessor: planned`, and `scripts/testing/assessor_runner.py` marks the interface; it exits
   with "not supported". Until then the calls are made by hand.
 
+- **Before any call** (manual or Assessor): read `get_customer_usage`: the plan is
+  `subscription`, the units left are `unit_balance`. Empty `subscription`, no units left, or
+  "no current billing cycle": say so before anyone dials, and who can fix it (the account owner in
+  the portal, or Newo through [draft-support-request](../draft-support-request/SKILL.md)).
 - **Calls:** you cannot call. Give the person each call check's `steps`, ask when and from which
   number they called, then find that conversation among the newest ones with
   `search_conversations` and read its logs with `search_logs` **(to confirm: the filters for the

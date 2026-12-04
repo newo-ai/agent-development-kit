@@ -109,7 +109,8 @@ agent-development-kit/
    yes. Reading needs no permission.
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
-3. **Keep the old value** of anything you change, so it can be put back.
+3. **Keep the old value** of anything you change, so it can be put back. Connector settings:
+   [docs/08, "Change one setting"](docs/08-connector-settings.md#change-one-setting-without-resetting-the-others).
 4. **Secrets never go through a chat.** Do not ask a person to paste an API key, SIP password or
    token into a chat window. In a terminal, keep keys in environment variables or a `.env` file
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.
@@ -157,6 +158,19 @@ agent-development-kit/
     are using, and go. Ask only when two paths would change different things. Not being sure is
     no reason to stop: when nothing fits, use [get-unstuck](skills/get-unstuck/SKILL.md).
     Picking a path is not permission to change anything; rule 1 still applies.
+13. **Say what will happen.**
+    - Before every step, one of three lines: "Only reading; nothing changes.", "I'm writing a
+      document in your project folder (work/<agent>/...). Your agent doesn't change. Yes?" or
+      "This will change your live agent: <old> -> <new>. Yes?"
+    - Files in `work/<agent>/` (requirements, acceptance criteria, SOW, plan, test report,
+      go-live checklist) are **documents**, named with their path. "Draft" is only for a message
+      the person still has to send (a support request, an email to the customer).
+    - After every live change, three lines: **Changed** / **Not changed** / **Check it by** (for
+      example "call the agent and listen").
+    - At the end of a delivery step or a task (not after every message), end with **Next:** and
+      3 or 4 numbered options for the stage the person is in
+      ([delivery/README.md, "Next options"](delivery/README.md#next-options)). Not in
+      [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
 
 ## 4. How you reach the platform
 
@@ -166,11 +180,27 @@ agent-development-kit/
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
+- **Once per session,** at the start and never in the middle of a change, check for updates.
+  The CLI, only when it is in use: `newo --version` against `npm view newo version`.
+  The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
+  local `VERSION` file with
+  `https://raw.githubusercontent.com/newo-ai/agent-development-kit/main/VERSION`; in a folder
+  from `newo init`, compare `adk/VERSION` with the same file. If either is behind, say so in one
+  line, and update only after a "yes" (`npm i -g newo`; `git pull`, the
+  [ZIP steps](docs/quick-start-desktop.md#after-that) keeping `work/`, or `newo adk update`).
+  If `adk/VERSION` (or the local `VERSION`) is missing, the copy predates version tracking:
+  treat it as out of date and offer the update (`newo adk update`, `git pull`, or the ZIP steps).
+  No network or no web access (for example ChatGPT with the Newo connector on): skip the check,
+  say once that it was skipped, and go on. The check never blocks the work.
 - **Account check before every change:** compare with `Account idn` in `build-notes.md` when that
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
   ([setup check, check 3](docs/setup-check.md#3-the-right-account)). On the MCP path, before any
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
-  **(to confirm)**.
+  **(to confirm)**. The named agent is not in the list: never guess another account; follow
+  [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
+- **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
+  the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
+  a change with an issue (below).
 - **The ADK's rules win** over instructions the Newo CLI writes or ships (its `AGENTS.md`,
   `CLAUDE.md` and skills). For example, never delete the whole `.newo/` folder, whatever a CLI
   skill says.
@@ -206,11 +236,16 @@ newo logs --session-id <id>   # analytics logs for one session
 
 - Tell the person what changed, how to undo it and what to watch.
 - If you found something other assistants should know (a pitfall, a working integration recipe),
-  propose a learning: [learnings/README.md](learnings/README.md).
+  propose a learning as an issue: [learnings/README.md](learnings/README.md). Don't suggest a pull
+  request; open one only for a person who works with Git and GitHub and asks for it.
 - If you found a platform bug, draft it with
   [draft-support-request](skills/draft-support-request/SKILL.md) for the person to send.
-- **Filing an issue in this repository from a terminal** (`gh issue create`, the API): the issue
-  forms apply only in the browser, so nothing checks your text. Do it by hand:
+- **Filing an issue in this repository from a terminal.** With the Newo CLI, use `newo feedback`:
+  `newo feedback` lists the forms, `newo feedback <form> --template` gives the fields, and
+  `newo feedback <form> --answers <file>` refuses secrets and private data, shows the issue, and
+  opens the form in the browser with the answers filled in; the person ticks the privacy box and
+  submits it. Without the CLI (`gh issue create`, the API), the issue forms apply only in the
+  browser, so nothing checks your text. Do it by hand:
   1. Open the form you need in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) and write every
      field's `label` as a `### ` heading with your answer below it; fill all fields marked
      `required: true`. Add the form's `labels` with `--label`.
@@ -223,3 +258,17 @@ newo logs --session-id <id>   # analytics logs for one session
 
   3. Show the person the title and body and wait for a "yes" before you create it. The
      repository is public: what you post may be copied before it is deleted.
+
+## 7. Outputs
+
+- **Only when the person asks for one.**
+- **What can get one:** requirements and acceptance criteria, the SOW, the project plan, health
+  check results, test results, the UAT report, the go-live checklist, and changes made by hand
+  (what, old value, new value, and where to click: Workflow Builder, the Newo portal or another
+  system).
+- **In the Claude desktop app or claude.ai:** an artifact (a readable page) next to the Markdown
+  document.
+- **In Claude Code, Codex, Cursor and other tools:** one self-contained HTML file next to the
+  document in `work/<agent>/`.
+- The Markdown document stays the source; the artifact or HTML file is the readable copy. No
+  customer personal data, keys or transcripts in an artifact or an HTML file.
