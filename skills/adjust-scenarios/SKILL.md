@@ -10,12 +10,16 @@ scenario change alters every conversation the agent has, and Newo updates no lon
 you edited. It is the last step of the ladder before a separate project, so it is used only for
 what nothing lower could do.
 
-**Through the CLI, with guardrails:** a custom card's text is changed in the canvas and in the
-two compiled attributes the agent runs, together
-([docs/05, "Edit a scenario through the CLI"](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli)).
+On request, make a readable copy of each card change (card, old text, new text, where to click)
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file in `work/<agent-name>/` in other tools.
+
+**Through the CLI:** `newo workflow` (Newo CLI 5.7.0+) changes a card the way the Workflow Builder
+does ([docs/05](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli)).
 **By hand in the Workflow Builder** ([SOP: edit a scenario](../../docs/sop/edit-a-scenario.md))
-stays the fallback: a library card, old text not found exactly once, no CLI, or the person
-prefers it. There you write the exact text, the partner makes the change, and you check it.
+stays the fallback: no CLI 5.7.0+, a Cowork task, or the person prefers it. There you write the
+exact text, the partner makes the change, and you check it. Never write the canvas or its
+compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
 
 Talk about what the caller will experience: "Before booking, the agent will ask whether it is an
 emergency", not "I'll add an intent type". Name a card only when the partner asks or has to find
@@ -34,11 +38,12 @@ it in the portal.
    [setup check, check 3](../../docs/setup-check.md#3-the-right-account), and say its name back. On
    the Workflow Builder path the partner edits and publishes in a separate portal session: before
    each edit and each publish, ask them to confirm the portal shows that same account.
-3. **Read the canvas** and keep a dated copy: `newo pull-attributes`, then
+3. **Read the cards:** `newo workflow list`, then `newo workflow show <idn>` for each card you
+   may change; or `newo pull-attributes`, then
    `project_attributes_private_dynamic_workflow_builder_canvas` and `project_attributes_scenario`.
-   To quote or check a card, use the canvas, never the compiled prompt (`…_ami_template`,
-   `…_ami_compiled`). Each card's `is_from_library` says whether it is a library card or a custom
-   one. Write only through the CLI steps in docs/05, never `…_ami_compiled` alone.
+   Quote or check a card from the canvas or `newo workflow show`, never from the compiled prompt
+   (`…_ami_template`, `…_ami_compiled`). `list` marks each card library, `copy of <idn>`, or
+   own.
 4. **Real callers and test data.** The change reaches every conversation: on the CLI path at once,
    in the Workflow Builder after the publish. On an account that already takes real calls or
    chats, agree the time with the partner (rules 8 and 10 in [AGENTS.md](../../AGENTS.md)). For a
@@ -64,14 +69,15 @@ For one criterion at a time:
 4. **Show the partner:** what callers will notice, which card changes, and its old and new text.
    For a library card, also that it will no longer receive Newo library updates. On the CLI path
    say that it changes the live agent at once: "This changes your live agent now: <card>, old
-   text → new text. Yes?" Wait for "yes"; on the CLI path it covers the three writes.
+   text → new text. Yes?" Wait for "yes"; on the CLI path, then run the command with `--yes`.
 
 ## 2. Make the change
 
-**Through the CLI** (a custom card): follow
-[docs/05, steps 1 to 7](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli): the backup of
-the three attributes, the text found exactly once in each, the writes, the read-back and the
-practice chat. No publish is needed. Then tell the partner what step 8 there says.
+**Through the CLI:** follow
+[docs/05, steps 1 to 6](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli): `edit` for
+your own card or a copy, `clone` with the new text for a library card. The command waits until
+the agent's instructions are rebuilt; no publish is needed. Exit code 1: check before anything
+else, as step 5 there says.
 
 **In the Workflow Builder** (the fallback): tell the partner where to go in the Workflow Builder
 and give the new text ready to paste. The change works only after the `naf` project is
@@ -86,8 +92,8 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
 
 ## 3. Check it
 
-1. **Read it back:** the canvas shows the card changed and marked custom. On the CLI path,
-   `…_ami_compiled` holds the new text too.
+1. **Read it back:** `newo workflow show <idn>` (or the canvas) shows the new text, and the card
+   is your own or a copy.
 2. **Test it** with the same check as in the proof, in a new conversation. Judge by what happened.
    Its logs may also show the new text in the instructions the agent ran with
    ([docs/05](../../docs/05-scenarios.md#how-to-change-a-scenario)); logs can arrive a minute late,
@@ -98,11 +104,13 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
    after launch, if the agent has scripted tests, rerun them all
    ([run-tests](../run-tests/SKILL.md)) before you call the fix done.
 4. **On a fail,** find the cause in the logs and change the text, or put the old text back. On the
-   CLI path, write all three attributes back from the backup. In the Workflow Builder, the
+   CLI path, the undo is a live change with its own "yes": `newo workflow revert` for a copy,
+   `newo workflow edit` back to the old text for your own card. In the Workflow Builder, the
    partner types the old text back, and it works only after a publish (step 2). Then check that
-   the old behavior is back. The card may stay custom even then; only Newo support can say
-   whether it can follow library updates again. Two failures the same way: stop, show the
-   partner and follow [get-unstuck](../get-unstuck/SKILL.md).
+   the old behavior is back. A card typed back in the Builder may stay custom; only Newo support
+   can say whether it can follow library updates again (`revert` puts the library card back).
+   Two failures the same way: stop, show the partner and follow
+   [get-unstuck](../get-unstuck/SKILL.md).
 5. **Write it down** in `build-notes.md`: the criterion, the card, the new text, the test
    `session_id`s, and "custom card: no library updates".
 

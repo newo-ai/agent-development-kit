@@ -7,6 +7,9 @@
 - **Phone call** to the agent's number or to the business number, if forwarding or SIP is set up.
   This is the only test of the real phone path.
 
+Before the first call, check the plan and units as in
+[Check readiness](#check-readiness-before-an-automated-call), step 1.
+
 A useful checklist for each call:
 1. The greeting is correct, and the language matches the caller.
 2. The key facts are right: hours, prices, address.
@@ -41,13 +44,19 @@ case you are in:
 
 ### Check readiness before an automated call
 
-1. Confirm the account and the approved test scope. Read back test mode and check any booking,
+1. **Plan and units first:** read `get_customer_usage` on the MCP path. The plan is
+   `subscription`, the units left are `unit_balance`. The CLI has no equivalent: on the CLI path,
+   the account owner reads the billing page in the Newo portal. Empty `subscription`, no units
+   left, or the answer "no current billing cycle": say so before anyone dials, and who can fix it
+   (the account owner in the portal, or Newo through
+   [draft-support-request](../../skills/draft-support-request/SKILL.md)).
+2. Confirm the account and the approved test scope. Read back test mode and check any booking,
    transfer, messaging or reporting paths the scenario can reach.
-2. Check that the voice connector is running and has the assigned test destination. If the account
+3. Check that the voice connector is running and has the assigned test destination. If the account
    uses Assessor, confirm its project and both its client and server connectors. Verify that its
    test queue is initialized and ready to accept the case.
-3. If a check fails, record the exact blocker before scheduling. If Assessor is unavailable, offer an
-   approved manual call when the voice destination is ready.
+4. If a check fails, record the exact blocker before scheduling. If Assessor is unavailable,
+   offer an approved manual call when the voice destination is ready.
 
 Without Assessor, test voice with:
 - the manual calls above, with the checklist;

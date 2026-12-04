@@ -339,7 +339,7 @@ delivery; for those, ask the owner to make a real test call.
 | `GET /api/v1/integrations/{integration_id}/connectors` | checked | connectors: `id`, `connector_idn`, `title`, `status` (`running`, ...), `settings` (`[{"idn", "value"}]`) |
 | `GET /api/v1/integrations/{integration_id}/settings` | from client code | integration-level settings |
 | `PATCH /api/v1/integrations/connectors/{connector_id}` | from the API schema | `{"title", "connector_idn"}` (both required); other fields (`status`, `settings`) are ignored, and there is no `PUT` route |
-| `POST /api/v1/integrations/connectors/{connector_id}/settings` | from the API schema | `[{"idn", "value"}]` - change connector settings |
+| `POST /api/v1/integrations/connectors/{connector_id}/settings` | from the API schema | `[{"idn", "value"}]` - change connector settings. Send the full list: settings left out are reset ([docs/08](../docs/08-connector-settings.md#change-one-setting-without-resetting-the-others)) |
 | `POST /api/v1/integrations/{integration_id}/connectors` | from client code | `{"title", "connector_idn", "integration_idn", "settings": [{"idn", "value"}]}` |
 
 Connector objects can contain an `api_key` field, and settings such as `sip_password`. Never
@@ -389,5 +389,6 @@ knowledge through the attribute `project_attributes_rag_knowledge_base_append_te
 - Connector updates go through `PATCH /api/v1/integrations/connectors/{connector_id}` and only
   save `title` and `connector_idn`; anything else in the body is ignored, so an update can return
   success without saving it. Change `settings` with
-  `POST /api/v1/integrations/connectors/{connector_id}/settings` and read the connector back
-  after any change.
+  `POST /api/v1/integrations/connectors/{connector_id}/settings`, with the full list of settings
+  in the body: settings left out are reset. Read the connector back after any change. See
+  [docs/08, "Change one setting without resetting the others"](../docs/08-connector-settings.md#change-one-setting-without-resetting-the-others).

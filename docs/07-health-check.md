@@ -24,10 +24,9 @@ How to decide:
 4. **The existing configuration is the source of truth.** Update the existing setting or card.
    Never build a parallel structure, and never put behavior into a text field that is meant for
    facts.
-5. **Edit level B through the CLI with the guardrails in
-   [05-scenarios.md](05-scenarios.md#edit-a-scenario-through-the-cli)** (custom cards; the canvas
-   and the two compiled attributes together), **or by hand in the Workflow Builder.** Never write
-   `…_ami_compiled` alone.
+5. **Edit level B in the Workflow Builder, or with `newo workflow` (CLI 5.7.0+)**
+   ([05-scenarios.md](05-scenarios.md#edit-a-scenario-through-the-cli)). Never write the canvas or
+   its compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
 6. **Changing NAF code is not level C.** It is outside customization and allowed only in
    exceptional cases ([04-naf-change-policy.md](04-naf-change-policy.md)).
 

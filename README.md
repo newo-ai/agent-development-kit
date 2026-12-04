@@ -22,7 +22,7 @@ tool: the assistant follows this rule.
 |---|---|---|
 | **By default** | the **Newo Customer MCP server**, added as a custom connector; you sign in with your Newo account (OAuth), no key ([docs/02, section D](docs/02-access-and-tools.md#d-newo-customer-mcp-server)) | everything the MCP can do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path); each MCP row **to confirm** against the live tool list) |
 | **Only when needed** | the **Newo CLI**, only when the assistant asks; you sign in with your Newo account (`newo login`). The assistant sets it up | saved `newo test` files and CI, export or backup of an agent, or a task the MCP has no tool for |
-| **By hand** | the Workflow Builder | a scenario change the CLI steps can't make ([docs/05](docs/05-scenarios.md#edit-a-scenario-through-the-cli)) |
+| **By hand** | the Workflow Builder | a scenario change without `newo workflow` (CLI 5.7.0+) ([docs/05](docs/05-scenarios.md#edit-a-scenario-through-the-cli)) |
 
 1. **Connect the Newo MCP first:** [SOP](docs/sop/connect-newo-mcp.md). In ChatGPT the assistant
    cannot open these pages while the server is on. If a step marked (to confirm) stalls on the
@@ -48,6 +48,12 @@ agent-development-kit/          this repository; read it, do not edit it for one
     │   └── newo_customers/     what `newo pull` downloads
     └── <next-agent>/
 ```
+
+**A folder from `newo init`.** The Newo CLI's `newo init` sets up a folder for an agent and
+downloads this repository into its `adk/` folder as a read-only copy (`newo adk update` gets the
+newest version). That folder takes the place of `work/<agent-name>/`, and the rules in
+[AGENTS.md](AGENTS.md) apply there as well. Don't run `newo init` inside this repository or its
+`work/`.
 
 `work/` has no history: make it its own Git repository or a synced folder if you want backups.
 First add a `.gitignore` in `work/` with `.env`, `.env.*` and `.newo/`, and keep that repository

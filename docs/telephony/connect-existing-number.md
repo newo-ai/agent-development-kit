@@ -86,7 +86,9 @@ onboarding documents or admin portal):
 chat. Changing the connector through the API is reliable on the settings route the portal uses:
 `POST /api/v1/integrations/connectors/{connector_id}/settings`. The generic
 `PATCH /api/v1/integrations/connectors/{connector_id}` route is the one that can report success
-without saving — do not use it for settings. After a change, read the settings back
+without saving — do not use it for settings. A body with only some settings resets the others:
+follow [docs/08, "Change one setting"](../08-connector-settings.md#change-one-setting-without-resetting-the-others).
+After a change, read the settings back
 (`GET /api/v1/integrations/connectors/{connector_id}/settings`) and confirm.
 
 **4. Allowlisting.**

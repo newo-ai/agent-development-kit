@@ -47,7 +47,7 @@ gather-requirements → write-acceptance-criteria → check-feasibility → draf
 
 The rules in [AGENTS.md](../AGENTS.md) apply. In particular:
 
-1. **Ask before writing.** Show the draft and wait for a clear "yes" before a file is written,
+1. **Ask before writing.** Show the document and wait for a clear "yes" before a file is written,
    an email is drafted for sending, or anything changes on the platform.
 2. **No personal data, keys or passwords** in the files a skill writes. Transcripts and call notes
    stay on the person's machine.

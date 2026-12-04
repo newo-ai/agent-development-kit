@@ -10,6 +10,10 @@ Stage: [01-discover](../../delivery/01-discover/README.md), steps 3 and 4. Produ
 [the template](../../delivery/01-discover/templates/acceptance-criteria.yaml). Stages 02 to 05 all
 work from this file.
 
+On request, make a readable copy of `acceptance-criteria.yaml`
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
+
 ## Before you start
 
 - Read `work/<agent-name>/requirements.md`. If it does not exist, offer to run
