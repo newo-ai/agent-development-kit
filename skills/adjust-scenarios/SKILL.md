@@ -14,10 +14,12 @@ On request, make a readable copy of each card change (card, old text, new text, 
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file in `work/<agent-name>/` in other tools.
 
-**You cannot change scenarios through the API or the CLI.** Cards are edited in the Workflow
-Builder (or Vibe mode) in the Newo portal; the canvas attributes are rebuilt by the platform and
-are never written directly ([docs/05](../../docs/05-scenarios.md)). You find what to change and
-write the exact text; the partner makes the change in the portal; you check it.
+**Through the CLI:** `newo workflow` (Newo CLI 5.7.0+) changes a card the way the Workflow Builder
+does ([docs/05](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli)).
+**By hand in the Workflow Builder** ([SOP: edit a scenario](../../docs/sop/edit-a-scenario.md))
+stays the fallback: no CLI 5.7.0+, a Cowork task, or the person prefers it. There you write the
+exact text, the partner makes the change, and you check it. Never write the canvas or its
+compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
 
 Talk about what the caller will experience: "Before booking, the agent will ask whether it is an
 emergency", not "I'll add an intent type". Name a card only when the partner asks or has to find
@@ -33,18 +35,20 @@ it in the portal.
    no build notes, the partner's request is the criterion.
 2. **The same account everywhere.** Check the account you read (the customer and IDN from the
    MCP's `get_customers`; on the CLI path `newo profile` in the agent's folder) as in
-   [setup check, check 3](../../docs/setup-check.md#3-the-right-account), and say its name back. The
-   partner edits and publishes in a separate portal session: before each edit and each publish,
-   ask them to confirm the portal shows that same account.
-3. **Read the canvas** and keep a dated copy: read (never write)
+   [setup check, check 3](../../docs/setup-check.md#3-the-right-account), and say its name back. On
+   the Workflow Builder path the partner edits and publishes in a separate portal session: before
+   each edit and each publish, ask them to confirm the portal shows that same account.
+3. **Read the cards:** `newo workflow list`, then `newo workflow show <idn>` for each card you
+   may change; or `newo pull-attributes`, then
    `project_attributes_private_dynamic_workflow_builder_canvas` and `project_attributes_scenario`.
-   If the copy does not show which cards are library and which are custom, ask the partner to look
-   in the Workflow Builder. The copy is how a card's old text is typed back; nothing restores it
-   through the API.
-4. **Real callers and test data.** After the publish the change reaches every conversation. On an
-   account that already takes real calls or chats, agree the time with the partner (rules 8 and 10
-   in [AGENTS.md](../../AGENTS.md)). For a criterion that books or sends something, follow the
-   test-data rule in [build-agent](../build-agent/SKILL.md#3-build-one-change-at-a-time).
+   Quote or check a card from the canvas or `newo workflow show`, never from the compiled prompt
+   (`…_ami_template`, `…_ami_compiled`). `list` marks each card library, `copy of <idn>`, or
+   own.
+4. **Real callers and test data.** The change reaches every conversation: on the CLI path at once,
+   in the Workflow Builder after the publish. On an account that already takes real calls or
+   chats, agree the time with the partner (rules 8 and 10 in [AGENTS.md](../../AGENTS.md)). For a
+   criterion that books or sends something, follow the test-data rule in
+   [build-agent](../build-agent/SKILL.md#3-build-one-change-at-a-time).
 
 ## 1. Prove it, then write the smallest change
 
@@ -62,14 +66,23 @@ For one criterion at a time:
    meant for facts. One card per change.
 3. **Short text.** A few plain sentences: when, and what the agent does. Long instructions make
    the agent unstable. A partner's wording is a symptom, not the text to paste.
-4. **Show the partner:** what callers will notice, which card changes, its old and new text, and
-   that this card will no longer receive Newo library updates. Wait for "yes".
+4. **Show the partner:** what callers will notice, which card changes, and its old and new text.
+   For a library card, also that it will no longer receive Newo library updates. On the CLI path
+   say that it changes the live agent at once: "This changes your live agent now: <card>, old
+   text → new text. Yes?" Wait for "yes"; on the CLI path, then run the command with `--yes`.
 
-## 2. The partner makes the change
+## 2. Make the change
 
-Tell the partner where to go in the Workflow Builder and give the new text ready to paste. The
-change works only after the `naf` project is published, and a publish is its own change with its
-own "yes". The partner publishes in the portal. Before it, save the project's attributes
+**Through the CLI:** follow
+[docs/05, steps 1 to 6](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli): `edit` for
+your own card or a copy, `clone` with the new text for a library card. The command waits until
+the agent's instructions are rebuilt; no publish is needed. Exit code 1: check before anything
+else, as step 5 there says.
+
+**In the Workflow Builder** (the fallback): tell the partner where to go in the Workflow Builder
+and give the new text ready to paste. The change works only after the `naf` project is
+published, and a publish is its own change with its own "yes". The partner publishes in the
+portal. Before it, save the project's attributes
 ([publish, safe order](../../reference/api.md#publish)); after it, compare. The canvas and its
 compiled `…_dynamic_…`, `…_ami_*`, `…_itm_*` attributes are expected to differ: never restore
 them. Restore only other values the publish lost, after a "yes". Wait 2 to 5 minutes.
@@ -79,7 +92,8 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
 
 ## 3. Check it
 
-1. **Read it back:** the canvas shows the card changed and marked custom.
+1. **Read it back:** `newo workflow show <idn>` (or the canvas) shows the new text, and the card
+   is your own or a copy.
 2. **Test it** with the same check as in the proof, in a new conversation. Judge by what happened.
    Its logs may also show the new text in the instructions the agent ran with
    ([docs/05](../../docs/05-scenarios.md#how-to-change-a-scenario)); logs can arrive a minute late,
@@ -89,11 +103,14 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
    the build the full rerun of scripted tests comes in [03-test](../../delivery/03-test/README.md);
    after launch, if the agent has scripted tests, rerun them all
    ([run-tests](../run-tests/SKILL.md)) before you call the fix done.
-4. **On a fail,** find the cause in the logs and change the text, or ask the partner to put the old
-   text back. Putting it back is a change too: it works only after a publish (step 2), then check
-   that the old behavior is back. The card may stay custom even then; only Newo support can say
-   whether it can follow library updates again. Two failures the same way: stop, show the
-   partner and follow [get-unstuck](../get-unstuck/SKILL.md).
+4. **On a fail,** find the cause in the logs and change the text, or put the old text back. On the
+   CLI path, the undo is a live change with its own "yes": `newo workflow revert` for a copy,
+   `newo workflow edit` back to the old text for your own card. In the Workflow Builder, the
+   partner types the old text back, and it works only after a publish (step 2). Then check that
+   the old behavior is back. A card typed back in the Builder may stay custom; only Newo support
+   can say whether it can follow library updates again (`revert` puts the library card back).
+   Two failures the same way: stop, show the partner and follow
+   [get-unstuck](../get-unstuck/SKILL.md).
 5. **Write it down** in `build-notes.md`: the criterion, the card, the new text, the test
    `session_id`s, and "custom card: no library updates".
 

@@ -1,8 +1,7 @@
 # Health check, and level A vs level B
 
 How to review an agent's configuration, find what is wrong or contradictory, and turn an owner's
-wish into the right kind of change. Newo's built-in configuration assistant (Vibe mode in the Newo
-portal: "check my agent") runs the same kind of check; this page lets any coding assistant do it.
+wish into the right kind of change. Any coding assistant can run this check.
 Rules marked (inferred) are not documented by Newo yet; confirm them before relying on them.
 Scenario editing itself: [05-scenarios.md](05-scenarios.md).
 
@@ -25,9 +24,9 @@ How to decide:
 4. **The existing configuration is the source of truth.** Update the existing setting or card.
    Never build a parallel structure, and never put behavior into a text field that is meant for
    facts.
-5. **Edit level B through the Workflow Builder (or Vibe mode), never through the API.** The
-   canvas attribute and its compiled forms (`…_ami_*`, `…_itm_*`) are rebuilt on publish and on
-   Newo updates. Cards you edited yourself are kept, while cards from the library are re-synced.
+5. **Edit level B in the Workflow Builder, or with `newo workflow` (CLI 5.7.0+)**
+   ([05-scenarios.md](05-scenarios.md#edit-a-scenario-through-the-cli)). Never write the canvas or
+   its compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
 6. **Changing NAF code is not level C.** It is outside customization and allowed only in
    exceptional cases ([04-naf-change-policy.md](04-naf-change-policy.md)).
 
@@ -69,13 +68,8 @@ section, and the model weighs it wrongly. Example: products inside the speaking 
 
 ## 2. The health check
 
-Newo's Vibe mode already runs one ("check my agent"). It applies fixed rules, then
-two model passes, and labels each finding by how to fix it:
-- `settable` — level A;
-- `canvas` — level B;
-- `hand_off` — Newo support.
-
-It changes nothing until the owner confirms. A coding assistant should follow the same order.
+Run the steps below in order and label each finding by how to fix it: level A (a setting),
+level B (the Workflow Builder) or Newo support. Change nothing until the owner confirms.
 
 ### Step 1. Read everything once
 Save to a local file:
