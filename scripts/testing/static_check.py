@@ -1,34 +1,32 @@
 #!/usr/bin/env python3
-"""Static check of an agent export: contradictions and gaps found without talking to the agent.
+"""Static check of an agent snapshot: contradictions and gaps found without talking to the agent.
 
-    python scripts/testing/static_check.py --export <export.zip | pulled folder> --out work/<agent>/testing
+    python scripts/testing/static_check.py --snapshot work/<agent>/testing/snapshot --out work/<agent>/testing
 
-Reads a `newo export` ZIP or a `newo pull` folder (read-only; a ZIP is unpacked under --out and
-deleted afterwards unless --keep-unpacked). Writes:
+Reads the snapshot the assistant saved from the Newo Customer MCP (read-only; format:
+test-library/schema/snapshot-format.md). Writes:
   static-findings.json  every finding: rule, severity, where (attribute IDN or canvas item), fix
   agent-profile.json    facts the test plan needs: industry, canvas scenarios and intents, flags
-Never prints or saves an attribute value: findings name attribute IDNs, counts and yes/no facts.
+Findings hold no setting values. The profile keeps industry, language names, booking type and
+canvas card titles; it is private and stays in work/ with the snapshot.
 The comparison with the customer's requirements is done afterwards by the assistant
 (skill run-static-checks), and added to the same findings file.
 
-Optional: --lint runs `newo lint` on the scripts of custom and customized projects.
-Exit code: 0 when no critical finding, 1 when there is one, 2 when the export cannot be read.
+Exit code: 0 when no critical finding, 1 when there is one, 2 when the snapshot cannot be read.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import private_dir  # noqa: E402
-from common import (CANVAS_IDN, INDUSTRY_MAP, SECRET_IDN, Export, ExportError, stdout_utf8,  # noqa: E402
-                    canvas_items, now, open_export, write_json)
+from common import (CANVAS_IDN, INDUSTRY_MAP, SECRET_IDN, Snapshot, SnapshotError,  # noqa: E402
+                    canvas_items, now, open_snapshot, stdout_utf8, write_json)
 
 SEVERITIES = ["critical", "major", "minor", "info"]
 # Projects that ship with the platform; their code is Newo's, not the agent's customization.
@@ -73,7 +71,7 @@ def named_in_body(target_idn: str, body: str) -> bool:
     return target_idn.lower() in text or (len(words) > 4 and words in text)
 
 
-def languages(e: Export) -> list[str]:
+def languages(e: Snapshot) -> list[str]:
     """Primary language first, then the secondary ones; empty lists ("[]") ignored."""
     primary = [v for v in (e.value(i).strip() for i in LANGUAGE_ATTRS) if v and v not in ("[]", "null")][:1]
     raw = e.value("project_representative_agent_secondary_languages").strip()
@@ -94,10 +92,10 @@ def digits(value: str) -> set[str]:
     return found
 
 
-def public_text_attrs(export: Export):
+def public_text_attrs(export: Snapshot):
     """Attributes a person filled in: not private/compiled, not secret-like, readable text."""
     for idn, attr in export.attributes.items():
-        if "_private_" in idn or SECRET_IDN.search(idn) or attr.get("unreadable"):
+        if "_private_" in idn or SECRET_IDN.search(idn):
             continue
         if "json" in attr.get("value_type", "").lower():
             continue
@@ -120,8 +118,13 @@ class Report:
 
 # ---------------------------------------------------------------- rules
 
-def check_safety(e: Export, r: Report) -> None:
-    if e.flag("project_attributes_setting_test_mode"):
+def truncated(e: Snapshot, *idns: str) -> bool:
+    return any(e.attributes.get(i, {}).get("truncated") for i in idns)
+
+
+def check_safety(e: Snapshot, r: Report) -> None:
+    if (not truncated(e, "project_attributes_setting_test_mode") and
+            e.flag("project_attributes_setting_test_mode")):
         r.add("test-mode-on", "major", "Test mode is on for the whole account",
               "Every caller on every channel gets simulated bookings, orders, transfers, SMS and "
               "e-mails where the integration supports it: a real customer can hear \"you are booked\" "
@@ -132,7 +135,7 @@ def check_safety(e: Export, r: Report) -> None:
 
     own = set().union(*(digits(e.value(i)) for i in PHONE_ATTRS_SELF))
     loops = [i for i in PHONE_ATTRS_TRANSFER if digits(e.value(i)) & own]
-    if loops:
+    if loops and not truncated(e, *(PHONE_ATTRS_SELF + PHONE_ATTRS_TRANSFER)):
         r.add("transfer-loop", "critical", "A transfer number points back to the agent",
               "A transfer or escalation number equals the business's public number or the agent's own "
               "number: the transferred call comes back to the agent and loops.",
@@ -141,39 +144,44 @@ def check_safety(e: Export, r: Report) -> None:
 
     transfer_on = e.flag("project_attributes_setting_transfer_call_enabled")
     numbers = [i for i in PHONE_ATTRS_TRANSFER[:2] if digits(e.value(i))]
-    if transfer_on and not numbers and not digits(e.value(PHONE_ATTRS_TRANSFER[2])):
+    if transfer_on and not truncated(e, "project_attributes_setting_transfer_call_enabled",
+                                     *PHONE_ATTRS_TRANSFER) and not numbers and not digits(e.value(PHONE_ATTRS_TRANSFER[2])):
         r.add("transfer-without-number", "critical", "Transfers are on, but there is no number to transfer to",
               "Call transfer is enabled and neither escalation number nor a per-scenario transfer number "
               "holds a phone number.", PHONE_ATTRS_TRANSFER + ["project_attributes_setting_transfer_call_enabled"],
               "Fill the working-hours and non-working-hours escalation numbers, or switch transfers off and "
               "use message-taking.")
-    elif transfer_on and len(numbers) == 1:
+    elif transfer_on and not truncated(e, "project_attributes_setting_transfer_call_enabled",
+                                       *PHONE_ATTRS_TRANSFER[:2]) and len(numbers) == 1:
         missing = [i for i in PHONE_ATTRS_TRANSFER[:2] if i not in numbers]
         r.add("transfer-one-period", "minor", "Only one of the two escalation numbers is set",
               "Transfers are on and only one of the working-hours / non-working-hours escalation numbers "
               "holds a number: callers in the other period cannot be transferred.", missing,
               "Fill the missing number if transfers are expected in that period; otherwise note it as "
               "intended in the build notes.")
-    if transfer_on and not e.value("project_attributes_setting_transfer_call_criteria").strip():
+    if (transfer_on and not truncated(e, "project_attributes_setting_transfer_call_enabled",
+                                      "project_attributes_setting_transfer_call_criteria") and
+            not e.value("project_attributes_setting_transfer_call_criteria").strip()):
         r.add("transfer-without-criteria", "minor", "Transfers are on, but no rule says when to transfer",
               "project_attributes_setting_transfer_call_criteria is empty.",
               "project_attributes_setting_transfer_call_criteria",
               "Describe when the agent transfers (who asks, which topics, which hours).")
 
 
-def check_completeness(e: Export, r: Report) -> None:
+def check_completeness(e: Snapshot, r: Report) -> None:
     for idn, label in REQUIRED.items():
-        if idn in e.attributes and not e.value(idn).strip():
+        if idn in e.attributes and not truncated(e, idn) and not e.value(idn).strip():
             r.add("required-empty", "major", f"The {label} is empty", f"{idn} has no value.", idn,
                   f"Fill the {label} from the requirements.")
-    if not any(e.value(i).strip() for i in LANGUAGE_ATTRS if i in e.attributes) and \
+    if not truncated(e, *LANGUAGE_ATTRS) and \
+            not any(e.value(i).strip() for i in LANGUAGE_ATTRS if i in e.attributes) and \
             any(i in e.attributes for i in LANGUAGE_ATTRS):
         r.add("required-empty", "major", "The agent's language is empty",
               "Neither primary language attribute holds a value.",
               [i for i in LANGUAGE_ATTRS if i in e.attributes], "Set the primary language.")
 
     tz = e.value("project_business_time_zone").strip()
-    if tz:
+    if tz and not truncated(e, "project_business_time_zone"):
         try:
             from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
             try:
@@ -188,7 +196,7 @@ def check_completeness(e: Export, r: Report) -> None:
 
     hits: dict[str, list[str]] = {}
     for idn, value in public_text_attrs(e):
-        if TEMPLATE_ATTR.search(idn):
+        if truncated(e, idn) or TEMPLATE_ATTR.search(idn):
             continue  # templates and instructions use [VARIABLES] on purpose
         for label, pattern in PLACEHOLDER_PATTERNS:
             if pattern.search(value):
@@ -199,7 +207,7 @@ def check_completeness(e: Export, r: Report) -> None:
               sorted(idns), "Replace the placeholder with the business's real value, or remove it.")
 
     insecure = [idn for idn, value in public_text_attrs(e)
-                if not idn.startswith("agent_creator_")  # where the agent was built from, not sent to callers
+                if not truncated(e, idn) and not idn.startswith("agent_creator_")  # where the agent was built from, not sent to callers
                 and re.search(r"\bhttp://(?!localhost)", value)]
     if insecure:
         r.add("insecure-link", "minor", "A link uses http:// instead of https://",
@@ -209,32 +217,49 @@ def check_completeness(e: Export, r: Report) -> None:
     scenario_titles = [i.title for i in canvas_items(e) or [] if i.kind == "scenarios"]
     via_link = [t for t in scenario_titles if re.search(r"via (?:website )?link", t, re.I)]
     link_attrs = [i for i in e.attributes if LINK_URL_ATTR.search(i)]
-    if via_link and link_attrs and not any(e.value(i).strip() for i in link_attrs):
+    if via_link and link_attrs and not truncated(e, *link_attrs) and not any(e.value(i).strip() for i in link_attrs):
         r.add("link-scenario-without-link", "major", "A \"via Link\" scenario is active, but no link is set",
               f"The canvas has {len(via_link)} scenario(s) that send a link, and every booking / "
               "order / reservation link attribute is empty: the agent has nothing to send.",
               link_attrs, "Fill the link attribute, or remove the scenario from the canvas.")
 
     faq = e.value("project_attributes_faq").strip()
-    if "project_attributes_faq" in e.attributes and not faq and not e.akb_files:
+    if ("project_attributes_faq" in e.attributes and not truncated(e, "project_attributes_faq")
+            and not faq and e.knowledge_topics == 0):
         r.add("no-knowledge", "minor", "The agent has no FAQ and no knowledge base articles",
               "Questions beyond the settings (parking, policies, prices) will get no answer.",
               "project_attributes_faq", "Add the business's FAQ (docs/06-knowledge.md).")
 
-    unreadable = sorted(i for i, a in e.attributes.items() if a.get("unreadable"))
-    if unreadable:
-        r.add("export-unreadable", "info", "Some attributes could not be read from the export",
-              f"{len(unreadable)} attribute(s) are not valid YAML in the export file; the checks above "
-              "skipped them.", unreadable, "Read them on the platform if a check depends on them.")
+    cut = sorted(i for i, a in e.attributes.items() if a.get("truncated") and ("_private_" not in i or i == CANVAS_IDN))
+    if cut:
+        r.add("snapshot-truncated", "info", "Some settings were saved cut short",
+              f"{len(cut)} attribute value(s) in the snapshot are cut (the MCP search returns long values "
+              "cut); safety and completeness checks skipped these settings.", cut,
+              "Read them whole with get_customer_attribute, save them into the snapshot "
+              "and run the check again.")
 
 
-def check_canvas(e: Export, r: Report, profile: dict) -> None:
+def check_canvas(e: Snapshot, r: Report, profile: dict) -> None:
     items = canvas_items(e)
     if items is None:
-        r.add("no-canvas", "info", "No Workflow Builder canvas in the export",
-              f"{CANVAS_IDN} is empty or unreadable: the conversation logic cannot be checked statically.",
-              CANVAS_IDN, "Check that the agent was created with the Workflow Builder; otherwise skip.")
+        if truncated(e, CANVAS_IDN):
+            r.add("canvas-truncated", "info", "The canvas was saved cut short",
+                  "The canvas cannot be analysed until it is read whole.", CANVAS_IDN,
+                  "Save it whole into snapshot/canvas.json with get_customer_attribute.")
+            return
+        detail = ("The canvas was not saved in the snapshot; it could be missing or not read."
+                  if not e.value(CANVAS_IDN).strip() else
+                  "The canvas could not be read; the conversation logic cannot be checked statically.")
+        r.add("no-canvas", "info", "No Workflow Builder canvas in the snapshot",
+              detail,
+              CANVAS_IDN, "Save the canvas into snapshot/canvas.json (get_customer_attribute); if the "
+              "agent has no Workflow Builder canvas, skip.")
         return
+    malformed = sum(i.malformed_mentions for i in items)
+    if malformed:
+        r.add("canvas-malformed-mentions", "info", "Some canvas mentions could not be read",
+              f"{malformed} malformed mention(s) were skipped.", CANVAS_IDN,
+              "Review the canvas mentions and take the snapshot again.")
     # A mention names a card by its own IDN or by the library card it came from (origin_idn).
     alias = {}
     for i in items:
@@ -310,11 +335,14 @@ def check_canvas(e: Export, r: Report, profile: dict) -> None:
     }
 
 
-def check_projects(e: Export, r: Report, profile: dict, lint: bool, workdir: Path) -> None:
+def check_projects(e: Snapshot, r: Report, profile: dict) -> None:
+    if not e.read.get("projects", False):
+        r.add("projects-not-read", "info", "Projects were not read", "projects.json is absent.", [],
+              "Read the projects and save them into snapshot/projects.json.")
     customized = [p for p in e.projects.values() if p.auto_update is False]
-    custom = [p for p in e.projects.values() if p.idn.lower() not in STOCK_PROJECTS and p.layout != "registry-link"]
-    profile["projects"] = [{"idn": p.idn, "layout": p.layout, "auto_update": p.auto_update,
-                            "version": p.version, "scripts": len(p.scripts)} for p in e.projects.values()]
+    custom = [p for p in e.projects.values() if p.idn.lower() not in STOCK_PROJECTS]
+    profile["projects"] = [{"idn": p.idn, "auto_update": p.auto_update, "version": p.version,
+                            "scripts": len(p.scripts)} for p in e.projects.values()]
     if customized:
         r.add("auto-update-off", "major", "Automatic updates are off for a project",
               "A project's code was changed on the account and its automatic updates are off: Newo fixes "
@@ -326,43 +354,13 @@ def check_projects(e: Export, r: Report, profile: dict, lint: bool, workdir: Pat
               "Custom code (an integration or module) is not covered by the standard test cases: the test "
               "plan needs cases for it.", [p.idn for p in custom],
               "Add acceptance criteria and cases for what the project does (skill plan-tests).")
-    if not lint:
-        return
-    targets = customized + [p for p in custom if p not in customized]
-    paths = [str(s) for p in targets for s in p.scripts if s.suffix in (".nsl", ".nslg", ".guidance", ".jinja")]
-    if not paths:
-        return
-    newo = shutil.which("newo")
-    if not newo:
-        r.add("lint-skipped", "info", "The code lint did not run", "The newo CLI is not installed.", [],
-              "Install it (npm i -g newo) and run the check again with --lint.")
-        return
-    try:
-        cp = subprocess.run([newo, "lint", *paths, "--reporter", "json"], capture_output=True, text=True,
-                            timeout=600, cwd=workdir, encoding="utf-8", errors="replace")
-        data = json.loads(cp.stdout or "{}")
-    except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as error:
-        r.add("lint-skipped", "info", "The code lint did not finish", type(error).__name__, [],
-              "Run `newo lint` on the project folder by hand.")
-        return
-    issues = data.get("diagnostics") or data.get("results") or data.get("issues") or []
-    by_rule: Counter = Counter()
-    where: dict[str, set] = {}
-    for d in issues if isinstance(issues, list) else []:
-        sev = str(d.get("severity", "")).lower()
-        key = (str(d.get("rule") or d.get("code") or "?"), "major" if sev.startswith("err") else "minor")
-        by_rule[key] += 1
-        f = str(d.get("file") or d.get("path") or "")
-        where.setdefault(key[0], set()).add(Path(f).name if f else "?")
-    for (rule, sev), n in by_rule.most_common():
-        r.add("lint", sev, f"Code lint: {rule}", f"{n} occurrence(s) in custom or customized project code.",
-              sorted(where.get(rule, []))[:20], "Fix in the project's code, or ask the project's owner.")
 
 
-def build_profile(e: Export) -> dict:
+def build_profile(e: Snapshot) -> dict:
     raw_industry = e.value("project_business_industry").strip()
     return {
-        "export": {"kind": e.kind, "name": e.name},
+        "snapshot": {"customer_idn": e.customer_idn, "taken": e.taken},
+        "read": e.read,
         "industry_raw": raw_industry,
         "industry": INDUSTRY_MAP.get(raw_industry, ""),
         "time_zone_set": bool(e.value("project_business_time_zone").strip()),
@@ -378,51 +376,55 @@ def build_profile(e: Export) -> dict:
         },
         "booking_type": e.value("project_attributes_setting_booking_type").strip(),
         "link_attributes_filled": sorted(i for i in e.attributes if LINK_URL_ATTR.search(i) and e.value(i).strip()),
-        "knowledge": {"faq_chars": len(e.value("project_attributes_faq")), "akb_files": len(e.akb_files)},
+        "knowledge": {"faq_chars": len(e.value("project_attributes_faq")),
+                      "akb_topics": e.knowledge_topics},
     }
 
 
 def main() -> int:
     stdout_utf8()
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--export", type=Path, required=True, help="newo export ZIP or newo pull folder")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap.add_argument("--snapshot", type=Path, required=True, help="snapshot folder, e.g. work/<agent>/testing/snapshot")
     ap.add_argument("--out", type=Path, required=True, help="folder for the results, e.g. work/<agent>/testing")
-    ap.add_argument("--lint", action="store_true", help="also run newo lint on custom project code")
-    ap.add_argument("--keep-unpacked", action="store_true", help="keep the unpacked ZIP under --out")
     a = ap.parse_args()
-    private_dir(a.out)  # the unpacked export holds secrets: never in a tracked folder
+    private_dir(a.snapshot)
+    private_dir(a.out)
     a.out.mkdir(parents=True, exist_ok=True)
-    unpacked = a.out / "export"
     try:
-        export = open_export(a.export, a.out)
-    except Exception as error:  # noqa: BLE001 - whatever failed, no unpacked secrets stay behind
-        if a.export.is_file():
-            shutil.rmtree(unpacked, ignore_errors=True)
-        print(f"cannot read the export: {error}", file=sys.stderr)
+        snapshot = open_snapshot(a.snapshot)
+    except SnapshotError as error:
+        print(f"cannot read the snapshot: {error}", file=sys.stderr)
+        return 2
+    except (OSError, TypeError, ValueError, AttributeError):
+        print("cannot read the snapshot: invalid or inaccessible input", file=sys.stderr)
         return 2
     report = Report()
     try:
-        profile = build_profile(export)
-        check_safety(export, report)
-        check_completeness(export, report)
-        check_canvas(export, report, profile)
-        check_projects(export, report, profile, a.lint, a.out)
-    finally:
-        if export.kind == "zip" and not a.keep_unpacked:
-            shutil.rmtree(export.root, ignore_errors=True)
-    if not profile["industry"]:
-        report.add("industry-unknown", "info", "The industry does not match a test library folder",
-                   "project_business_industry has no folder in test-library/industries; the test plan "
-                   "will ask which industry's cases to use (fallback: general).", "project_business_industry",
-                   "Pick the closest industry when the plan asks.")
+        profile = build_profile(snapshot)
+        check_safety(snapshot, report)
+        check_completeness(snapshot, report)
+        check_canvas(snapshot, report, profile)
+        check_projects(snapshot, report, profile)
+        if not profile["industry"]:
+            report.add("industry-unknown", "info", "The industry does not match a test library folder",
+                       "project_business_industry has no folder in test-library/industries; the test plan "
+                       "will ask which industry's cases to use (fallback: general).", "project_business_industry",
+                       "Pick the closest industry when the plan asks.")
+        if snapshot.knowledge_topics is None:
+            report.add("knowledge-not-read", "info", "Knowledge was not read",
+                       "Knowledge topic counts are absent or invalid.", [],
+                       "Read the topic counts and save them into snapshot/knowledge.json.")
+    except (SnapshotError, TypeError, ValueError, AttributeError):
+        print("cannot check the snapshot: invalid input", file=sys.stderr)
+        return 2
     report.findings.sort(key=lambda f: (SEVERITIES.index(f["severity"]), f["rule"]))
     for n, f in enumerate(report.findings, 1):
         f["id"] = f"S-{n:03d}"
     summary = {s: sum(1 for f in report.findings if f["severity"] == s) for s in SEVERITIES}
     write_json(a.out / "static-findings.json", {
-        "format": "adk-static-findings/1", "created": now(), "export": profile["export"],
+        "format": "adk-static-findings/2", "created": now(), "snapshot": profile["snapshot"],
         "summary": summary, "findings": report.findings})
-    write_json(a.out / "agent-profile.json", {"format": "adk-agent-profile/1", "created": now(), **profile})
+    write_json(a.out / "agent-profile.json", {"format": "adk-agent-profile/2", "created": now(), **profile})
     print(f"static check: {len(report.findings)} finding(s): " + ", ".join(f"{v} {k}" for k, v in summary.items()))
     for f in report.findings:
         print(f"  {f['id']} [{f['severity']}] {f['title']} ({len(f['where'])} place(s))")

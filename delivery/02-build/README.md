@@ -49,7 +49,7 @@ The skill [build-agent](../../skills/build-agent/SKILL.md) runs these steps with
 8. **Run the health check** ([docs/07-health-check.md](../../docs/07-health-check.md)) and fix
    every critical finding.
 9. **Smoke-test in a sandbox chat.** For each `critical` criterion, have one short conversation
-   (`newo sandbox`, [text tests](../../docs/testing/text-tests.md)). Fix and repeat. Full testing
+   through the Newo Customer MCP ([text tests](../../docs/testing/text-tests.md)). Fix and repeat. Full testing
    is the next stage; this step only proves the agent is worth testing.
 10. **Write the build notes:** [templates/build-notes.md](templates/build-notes.md).
 

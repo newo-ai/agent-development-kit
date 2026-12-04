@@ -39,7 +39,7 @@ for each task. Never ask the person which tool.
    from `get_customers`, compare the IDN with `Account idn` in `build-notes.md` when it exists,
    and get a "yes" once per session
    ([AGENTS.md, section 4](../../AGENTS.md#4-how-you-reach-the-platform)). Set up the CLI only for
-   what the MCP can't do (saved `newo test` files, CI, export or backup): then work in
+   what the MCP can't do (export or backup): then work in
    `work/<agent-name>/` and run checks 1 to 3 of the [setup check](../../docs/setup-check.md)
    there. Folder and account rules: [README.md, "Set up"](../../README.md#set-up).
 4. **The agent exists.** If not, create it first:
@@ -143,7 +143,7 @@ Report the rest to the partner as Critical, Important, Nice to have.
 ## 5. Smoke test in a sandbox chat
 
 For each `critical` criterion a chat can show, have one short conversation
-([text tests](../../docs/testing/text-tests.md): `newo sandbox`, or the API).
+through the Newo Customer MCP ([text tests](../../docs/testing/text-tests.md)).
 
 - Start a **new** conversation after every change. After a publish wait 2 to 5 minutes: the first
   conversation may still run the old version.
@@ -152,7 +152,7 @@ For each `critical` criterion a chat can show, have one short conversation
 - Each run leaves a test conversation in the list. Tell the partner; it is not deleted.
 - Write pass, fail or "needs a call" into the smoke column. Keep the conversation's `session_id`;
   never copy the conversation text into a file.
-- On a fail, find the cause (`newo logs --session-id <id>`), fix it through step 3, and repeat the
+- On a fail, find the cause (`search_logs` with `session_id` or `external_event_id`), fix it through step 3, and repeat the
   smoke test for that criterion.
 
 This is a smoke test, not the full test; that is [03-test](../../delivery/03-test/README.md).

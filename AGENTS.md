@@ -59,6 +59,7 @@ agent-development-kit/
      - "Make a test plan", "what should we test":
        [plan-tests](skills/plan-tests/SKILL.md) (03), cases in [test-library/](test-library/README.md).
      - "Is it ready for the customer", "run the tests": [run-tests](skills/run-tests/SKILL.md) (03).
+     - "Fix what failed", "fix and retest": [fix-and-retest](skills/fix-and-retest/SKILL.md) (03).
      - "Start UAT", "the customer wants to try it": [run-uat](skills/run-uat/SKILL.md) (04).
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
@@ -103,7 +104,9 @@ agent-development-kit/
 ## 3. Rules (always)
 
 1. **Ask before every change.** Show the person what will change (old value, new value) in plain
-   words and wait for a clear "yes". Reading needs no permission.
+   words and wait for a clear "yes". An approved fix-and-retest plan (all rows, planned fallbacks
+   and their undo included) counts as that yes for those changes; anything outside it needs a new
+   yes. Reading needs no permission.
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
 3. **Keep the old value** of anything you change, so it can be put back.
@@ -184,8 +187,7 @@ newo auth status              # signed in? exit 0 yes, 1 run newo login
 newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there
 newo profile                  # which account this folder opens; before every change
 newo pull / newo push         # download / upload the project
-newo sandbox                  # test chat without calling anyone
-newo test <scenario.yaml>     # scripted test; run critical tests three times
+Tests run through the Newo Customer MCP (skills/run-tests).
 newo logs --session-id <id>   # analytics logs for one session
 ```
 

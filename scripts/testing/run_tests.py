@@ -3,12 +3,12 @@
 
 The assistant drives the run: it reads a case, plays the caller turn by turn, judges the agent's
 replies against the case's expected behaviour, and records the verdict. This script keeps the run
-state, talks to the sandbox through the newo CLI, and keeps transcripts on the partner's machine.
+state, records MCP exchanges and keeps transcripts on the partner's machine.
 
-    python scripts/testing/run_tests.py start  --agent-dir work/<agent> --account <IDN> [--priority P0,P1]
+    python scripts/testing/run_tests.py start --agent-dir work/<agent> --account <IDN> --connector <IDN> --test-mode off
     python scripts/testing/run_tests.py next   --agent-dir work/<agent>
-    python scripts/testing/run_tests.py say    --agent-dir work/<agent> --item T001 "caller's message"
-    python scripts/testing/run_tests.py result --agent-dir work/<agent> --item T001 --status pass --summary "..."
+    python scripts/testing/run_tests.py record --agent-dir work/<agent> --item T001 --user "Hi" --reply "Hi"
+    python scripts/testing/run_tests.py result --agent-dir work/<agent> --item T001 --status pass
     python scripts/testing/run_tests.py status --agent-dir work/<agent>
     python scripts/testing/run_tests.py finish --agent-dir work/<agent>
 
@@ -22,9 +22,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
-import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -65,21 +62,6 @@ def find_item(run: dict, key: str) -> dict:
     sys.exit(f"no item {key} in this run")
 
 
-def newo_profile(agent_dir: Path) -> str | None:
-    """The account the CLI opens from this folder (IDN only), or None when it cannot tell."""
-    newo = shutil.which("newo")
-    if not newo:
-        return None
-    try:
-        # `newo profile` prints text ("Customer IDN: C_..."); --json is not supported by every version.
-        cp = subprocess.run([newo, "profile"], capture_output=True, text=True, timeout=60,
-                            cwd=agent_dir, encoding="utf-8", errors="replace")
-    except (subprocess.TimeoutExpired, OSError):
-        return None
-    m = re.search(r"Customer IDN:\s*(\S+)", cp.stdout or "")
-    return m.group(1) if m else None
-
-
 def cmd_start(a) -> int:
     plan_path = a.agent_dir / "testing" / "test-plan.yaml"
     if not plan_path.exists():
@@ -90,59 +72,68 @@ def cmd_start(a) -> int:
     if "assessor" in runners:
         print("Assessor runs are not supported yet: call items are kept as needs-call. "
               "See scripts/testing/assessor_runner.py.")
-    run_id = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    marker = runs_dir(a.agent_dir) / "CURRENT"
+    if marker.exists():
+        previous = marker.read_text(encoding="utf-8").strip()
+        previous_run = read_json(runs_dir(a.agent_dir) / previous / "results.json")
+        if not previous_run.get("finished") and not a.force:
+            sys.exit(f"current run {previous} is unfinished; finish it or use --force to start another")
+    base_id = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    run_id = base_id
+    suffix = 2
+    while (runs_dir(a.agent_dir) / run_id).exists():
+        run_id = f"{base_id}-{suffix}"
+        suffix += 1
     folder = runs_dir(a.agent_dir) / run_id
-    (folder / "transcripts").mkdir(parents=True)
     items = []
     for item in plan.get("items") or []:
-        if priorities and item["priority"] not in priorities:
-            continue
         entry = {k: item.get(k) for k in ("key", "id", "title", "source", "file", "group", "priority",
-                                          "kind", "runner", "when", "assessor", "covers", "placeholders")}
-        if item["runner"] == "call" and "call" not in runners:
+                                          "kind", "runner", "when", "assessor", "covers", "placeholders", "severity")}
+        selected = item["runner"] in runners and (not priorities or item["priority"] in priorities)
+        entry["plan_severity"] = item.get("severity")
+        if not selected:
+            entry.update(status="not-run", summary="Outside the selected runners.")
+        elif item["runner"] == "call":
             entry.update(status="needs-call", summary="Needs a phone call. Assessor runs are not supported "
                          "yet; make the call by hand or wait for Assessor support.")
-        elif item["runner"] == "system" and "system" not in runners:
+        elif item["runner"] == "system":
             entry.update(status="not-run", summary="Checked in another system by a person; record it with "
                          "`result` when done.")
         else:
             entry.update(status="not-run", summary="")
-        entry.update(sessions=[], turns=0, severity=None, expected="", actual="")
+        entry.update(selected=selected, sessions=[], turns=0, severity=None,
+                     expected="", actual="")
         items.append(entry)
-    profile_path = a.agent_dir / "testing" / "agent-profile.json"
-    profile = read_json(profile_path) if profile_path.exists() else {}
-    account = newo_profile(a.agent_dir)
-    if not a.account:
-        sys.exit(f"account from `newo profile` in {a.agent_dir}: {account or 'unknown'}. Say it back to the "
-                 "person; after their yes, start again with --account <that IDN>.")
-    if account and account != a.account:
-        sys.exit(f"--account {a.account} is not the account this folder opens ({account}): stop and check")
-    if not account:
-        print("WARNING: `newo profile` could not tell the account; going on with the IDN the person confirmed.")
+    if any(i["runner"] == "sandbox" and i["selected"] for i in items) and not a.connector:
+        sys.exit("--connector is required when the run has sandbox items")
+    (folder / "transcripts").mkdir(parents=True)
     run = {
         "format": "adk-test-results/1", "run_id": run_id, "agent": a.agent_dir.resolve().name,
         "industry": plan.get("industry"), "environment": "sandbox", "started": now(), "finished": None,
         "plan": {"file": "testing/test-plan.yaml", "created": plan.get("created"),
                  "items_total": len(plan.get("items") or []), "priorities": sorted(priorities or []),
                  "p0_total": sum(1 for i in plan.get("items") or [] if i.get("priority") == "P0")},
-        "account_checked": account is not None, "account_confirmed_by_person": True,
-        "test_mode": (profile.get("flags") or {}).get("test_mode"),
+        "account": a.account, "connector": a.connector,
+        "account_checked": False, "account_confirmed_by_person": True,
+        "test_mode": a.test_mode,
         "items": items,
     }
     save_run(folder, run)
     (runs_dir(a.agent_dir) / "CURRENT").write_text(run_id, encoding="utf-8")
-    todo = sum(1 for i in items if i["status"] == "not-run" and i["runner"] == "sandbox")
+    todo = sum(1 for i in items if i["status"] == "not-run"
+               and i["runner"] == "sandbox" and i.get("selected", True))
     print(f"run {run_id}: {len(items)} items, {todo} to run in the sandbox, "
           f"{sum(1 for i in items if i['status'] == 'needs-call')} need a call")
-    if run["test_mode"]:
-        print("NOTE: test mode is on for the whole account (agent-profile.json). Say so to the person "
+    if run["test_mode"] == "on":
+        print("NOTE: test mode is on for the whole account (live reading). Say so to the person "
               "before testing (AGENTS.md rule 10).")
     return 0
 
 
 def cmd_next(a) -> int:
     folder, run = load_run(a.agent_dir)
-    pending = [i for i in run["items"] if i["status"] == "not-run" and i["runner"] == "sandbox"]
+    pending = [i for i in run["items"] if i["status"] == "not-run"
+               and i["runner"] == "sandbox" and i.get("selected", True)]
     if not pending:
         print("nothing left to run in the sandbox: use `status`, then `finish`")
         return 0
@@ -160,53 +151,52 @@ def cmd_next(a) -> int:
         case = next((p for p in plan.get("items") or [] if p["key"] == item["key"]), {})
         case = {"criterion": item["covers"], "behavior": item["title"], "check": case.get("steps_text", "")}
     print(yaml.safe_dump(case, sort_keys=False, allow_unicode=True, width=110))
+    print(f"send_message(customer_idn={run['account']!r}, connector_idn={run['connector']!r}, "
+          "text=<first caller turn>); omit actor_external_id to start a new conversation")
+    print(f"search_conversations(customer_idn={run['account']!r}, "
+          f"connector={'sandbox/' + run['connector']!r}, from_datetime=<send time>)")
+    print(f"get_session(customer_idn={run['account']!r}, session_id=<session id>)")
     return 0
 
 
-def cmd_say(a) -> int:
+def cmd_record(a) -> int:
     folder, run = load_run(a.agent_dir)
     item = find_item(run, a.item)
-    newo = shutil.which("newo")
-    if not newo:
-        sys.exit("the newo CLI is not installed (npm i -g newo), or not on PATH")
-    args = [newo, "sandbox", "--json", "--timeout", str(a.timeout)]
-    if item.get("actor_id") and not a.new:
-        args += ["--actor", item["actor_id"]]
-    if a.customer:
-        args += ["--customer", a.customer]
-    args += ["--stdin"]
-    try:
-        cp = subprocess.run(args, input=a.message, capture_output=True, text=True, timeout=a.timeout + 60,
-                            cwd=a.agent_dir, encoding="utf-8", errors="replace")
-        data = json.loads(cp.stdout or "{}")
-    except subprocess.TimeoutExpired:
-        data = {"timed_out": True, "response": ""}
-    except json.JSONDecodeError:
-        data = {"error": (cp.stderr or cp.stdout or "").strip()[-400:], "response": ""}
-    if a.new or not item.get("actor_id"):
-        item["actor_id"] = data.get("actor_id") or item.get("actor_id")
-    session = data.get("session_id") or data.get("chat_session_id")
-    if session and session not in item["sessions"]:
-        item["sessions"].append(session)
+    if a.reply_file:
+        path = a.reply_file
+        if not path.is_absolute():
+            agent_path = a.agent_dir / path
+            path = agent_path if agent_path.exists() else path
+        path = path.resolve()
+        if not path.is_relative_to(a.agent_dir.resolve()):
+            sys.exit("--reply-file must be inside the agent directory")
+        reply = path.read_text(encoding="utf-8")
+    else:
+        reply = a.reply or ""
+    if a.new:
+        item.pop("actor_id", None)
+    if a.actor_id:
+        item["actor_id"] = a.actor_id
+    if a.session_id and a.session_id not in item["sessions"]:
+        item["sessions"].append(a.session_id)
     item["turns"] += 1
-    reply = data.get("response")
-    if isinstance(reply, list):
-        reply = "\n".join(str(r.get("text", r)) if isinstance(r, dict) else str(r) for r in reply)
-    turn = {"at": now(), "caller": a.message, "agent": reply or "", "timed_out": bool(data.get("timed_out")),
-            "event_id": data.get("external_event_id") or data.get("agent_external_event_id"),
-            "error": data.get("error")}
+    turn = {"at": now(), "caller": a.user, "agent": reply, "timed_out": bool(a.no_reply),
+            "event_id": a.event_id, "error": None}
     with (folder / "transcripts" / f"{item['key']}.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(turn, ensure_ascii=False) + "\n")
     save_run(folder, run)
-    if turn["error"]:
-        print(f"ERROR from the sandbox: {turn['error']}")
-        return 1
-    if turn["timed_out"]:
-        print("TIMEOUT: no reply in time. Look again with `newo logs --event-id` before you judge; "
-              "a timeout is `blocked`, not `fail`.")
-    print(f"AGENT: {turn['agent']}")
-    if session:
-        print(f"(session {session})")
+    if a.no_reply:
+        print("No reply: check search_logs with the event id. A flow error means blocked; "
+              "no error or no logs also means blocked: no reply, cause unknown. "
+              "Do not send the next turn; retry the case with --new.")
+        return 0
+    if not item.get("actor_id"):
+        print("WARNING: the next turn cannot continue this conversation without an actor. "
+              "Find the actor with search_conversations or start the case again with --new.")
+        return 0
+    actor = repr(item["actor_id"])
+    print(f"Next: send_message(customer_idn={run['account']!r}, connector_idn={run['connector']!r}, "
+          f"text=<next caller turn>, actor_external_id={actor})")
     return 0
 
 
@@ -217,13 +207,33 @@ def cmd_result(a) -> int:
         sys.exit("a fail needs --expected and --actual (one sentence each, no caller data)")
     if a.status in ("skipped", "blocked") and not a.summary:
         sys.exit(f"{a.status} needs --summary: why (for skipped, the partner's reason it does not apply)")
-    item.update(status=a.status, summary=a.summary or "", expected=a.expected or "", actual=a.actual or "",
-                severity=a.severity if a.status == "fail" else None)
+    if a.trial is None:
+        item.pop("trials", None)
+        item.update(status=a.status, summary=a.summary or "", expected=a.expected or "", actual=a.actual or "",
+                    severity=a.severity if a.status == "fail" else None)
+    else:
+        if a.status not in ("pass", "fail", "blocked", "not-run"):
+            sys.exit("a trial status must be pass, fail, blocked or not-run")
+        trials = [t for t in item.get("trials", []) if t["trial"] != a.trial]
+        trials.append({"trial": a.trial, "status": a.status, "sessions": a.session, "summary": a.summary or ""})
+        item["trials"] = sorted(trials, key=lambda t: t["trial"])
+        required = 3 if item.get("plan_severity") == "critical" or item.get("priority") == "P0" else 1
+        required_trials = [t for t in trials if t["trial"] <= required]
+        if any(t["status"] == "fail" for t in trials):
+            item["status"] = "fail"
+        elif len(required_trials) == required and all(t["status"] == "pass" for t in required_trials):
+            item["status"] = "pass"
+        else:
+            item["status"] = "not-run"
+        if a.status == "fail":
+            item.update(expected=a.expected, actual=a.actual, severity=a.severity, summary=a.summary or "")
+        elif item["status"] != "fail":
+            item.update(expected="", actual="", severity=None, summary=a.summary or "")
     if a.session:
         item["sessions"] = sorted(set(item["sessions"]) | set(a.session))
     item["recorded"] = now()
     save_run(folder, run)
-    print(f"{item['key']} {item['id']}: {a.status}")
+    print(f"{item['key']} {item['id']}: {item['status']}")
     return 0
 
 
@@ -257,20 +267,32 @@ def main() -> int:
     stdout_utf8()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("start", "next", "say", "result", "status", "finish"):
+    for name in ("start", "next", "record", "result", "status", "finish"):
         p = sub.add_parser(name)
         p.add_argument("--agent-dir", type=Path, required=True)
         if name == "start":
+            p.add_argument("--force", action="store_true",
+                           help="start even if the current run is unfinished")
             p.add_argument("--priority", help="only these priorities, e.g. P0,P1")
-            p.add_argument("--account", help="the account IDN the person confirmed (start without it to see it)")
+            p.add_argument("--account", required=True,
+                           help="person-confirmed account IDN; script cannot check it")
+            p.add_argument("--test-mode", required=True, choices=("off", "on", "phones"),
+                           help="test mode read live just before the run")
+            p.add_argument("--connector", help="sandbox connector IDN; required for sandbox items")
             p.add_argument("--runner", default="sandbox",
-                           help="what this run covers: sandbox (default), call, system; assessor: not yet")
-        if name == "say":
+                           help="runners: sandbox (default), call, system; others stay not-run")
+        if name == "record":
             p.add_argument("--item", required=True)
-            p.add_argument("message")
-            p.add_argument("--new", action="store_true", help="start a new conversation for this item")
-            p.add_argument("--customer", help="account IDN, when the folder's default is not the one to test")
-            p.add_argument("--timeout", type=int, default=120)
+            p.add_argument("--user", required=True, help="caller turn sent through MCP")
+            replies = p.add_mutually_exclusive_group(required=True)
+            replies.add_argument("--reply", help="agent reply")
+            replies.add_argument("--reply-file", type=Path,
+                                 help="UTF-8 file inside agent dir; relative paths try agent dir first, then CWD")
+            replies.add_argument("--no-reply", action="store_true", help="record that no reply arrived")
+            p.add_argument("--session-id")
+            p.add_argument("--actor-id", help="user_actor_id or actor_external_id returned by send_message")
+            p.add_argument("--event-id", help="event ID returned by send_message")
+            p.add_argument("--new", action="store_true", help="clear the prior actor for a new conversation")
         if name == "result":
             p.add_argument("--item", required=True)
             p.add_argument("--status", required=True, choices=STATUSES)
@@ -278,10 +300,11 @@ def main() -> int:
             p.add_argument("--expected", help="for a fail: what should have happened")
             p.add_argument("--actual", help="for a fail: what happened instead")
             p.add_argument("--severity", choices=SEVERITIES, default="major")
+            p.add_argument("--trial", type=int, choices=range(1, 4), help="trial number (1 to 3)")
             p.add_argument("--session", action="append", default=[], help="session id (repeatable)")
     a = ap.parse_args()
     private_dir(a.agent_dir)  # transcripts and results never land in a tracked folder
-    return {"start": cmd_start, "next": cmd_next, "say": cmd_say, "result": cmd_result,
+    return {"start": cmd_start, "next": cmd_next, "record": cmd_record, "result": cmd_result,
             "status": cmd_status, "finish": cmd_finish}[a.cmd](a)
 
 

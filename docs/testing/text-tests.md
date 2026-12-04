@@ -11,45 +11,27 @@ The recipe is in the
 
 To continue the conversation, keep the same actor.
 
-## Sandbox chat with the CLI
+## Sandbox chat through the MCP
 
-```bash
-newo sandbox "Hi, are you open on Sunday?" --json      # reply, session_id, every part of the answer
-newo sandbox --list-connectors                         # which sandbox connectors exist
-```
+1. Use `get_connectors(customer_idn)` to find a running sandbox connector.
+2. Send a message with `send_message(customer_idn, connector_idn, text)` and note the
+   returned actor and event IDs and the send time.
+3. Poll `search_conversations(customer_idn, connector="sandbox/<connector_idn>",
+   from_datetime=<send time>)`, match the actor or event ID, and read the reply with
+   `get_session(customer_idn, session_id)`. Continue with the returned actor as
+   `actor_external_id`.
+4. For one conversation's logs, use `search_logs` with its `session_id` or `external_event_id`.
 
-Keep the `session_id` from the JSON: it finds the logs of that conversation
-(`newo logs --session-id <id>`).
+Follow the test mode and real-action checks in [run-tests](../../skills/run-tests/SKILL.md).
 
-## Scripted tests: `newo test`
+## Repeatable chat cases
 
-A YAML file with turns and expectations. The CLI runs them in one conversation, stops at the first
-failure, and with `--json` gives a machine-readable report with log correlation IDs.
+Keep custom cases in `work/<agent>/testing/custom-cases/*.yaml`, using the
+[case format](../../test-library/schema/case-format.md). Add them to the test plan and run it
+with `scripts/testing/run_tests.py` (`start`, `next`, `record`, `result`, `finish`); use
+`scripts/testing/render_report.py` for the report. See [run-tests](../../skills/run-tests/SKILL.md)
+for the complete sequence, including matching replies and repeating critical checks. Rerun all
+scripted tests after every fix.
 
-```yaml
-name: opening hours and booking
-timeout: 90
-turns:
-  - message: "Hi, are you open on Sunday?"
-    expect:
-      contains: "Sunday"
-  - message: "Can I book a table for two tomorrow at 7 pm?"
-    timeout: 120
-    expect:
-      not_contains: "error"
-      regex: "(7|seven)"
-```
-
-```bash
-newo test ./tests/opening-hours.yaml
-newo test ./tests/opening-hours.yaml --json > result.json
-```
-
-Tips:
-- Expectations on exact wording break when the model rephrases. Prefer:
-  - key facts (`contains: ["Sunday", "10"]`);
-  - `not_contains` for what must never be said.
-- Each run creates a test persona that is not deleted. Test conversations show up in the
-  conversation list. Their names (`newo-cli-...`, `setup-test-...`) tell them apart.
-- Integrations that create real records (bookings, CRM leads) need a test account in that system,
-  or test mode on the agent.
+Test conversations stay in the conversation list. For integrations that create real records,
+follow the test mode and real-action checks before testing.

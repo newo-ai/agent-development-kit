@@ -13,13 +13,8 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
 
 - Read `acceptance-criteria.yaml` and `build-notes.md`. If the build notes show critical
   health-check findings or a failed smoke test, say so and let the partner decide.
-- **On the MCP path** (the default): the account check is the customer and its IDN from
-  `get_customers`, said back once per session
-  ([AGENTS.md, section 4](../../AGENTS.md#4-how-you-reach-the-platform)).
-- **On the CLI path** (only for saved `newo test` files, CI, export or backup): work in the
-  agent's folder, `work/<agent-name>/`, and run the [setup check](../../docs/setup-check.md) there
-  (rules: [README.md, "Set up"](../../README.md#set-up)). Repeat `newo profile` before every change
-  you make while fixing.
+- Use `get_customers` to find the customer and IDN. Say both back and get the person's yes once
+  per session ([AGENTS.md, section 4](../../AGENTS.md#4-how-you-reach-the-platform)).
 - Test data: for each criterion that books or changes something in another system, a test
   account, test mode that covers it, or the live-test procedure agreed in discovery. Otherwise
   test only what reads. Turning test mode on is a change: ask first, note it, and list it in the
@@ -37,65 +32,72 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
 
 ## 2. Run
 
-- **Test plan in the sandbox** (CLI path; the assistant runs it): before the first message, read
-  test mode ([AGENTS.md, rule 10](../../AGENTS.md#3-rules-always)) and say whether it is on.
-  Every command runs from the repository root and needs `--agent-dir`:
+- **Test plan in the sandbox:** Before any test, read test mode, explain whether it is on and
+  what it does, and ask whether the account already takes real calls or chats. Follow every part
+  of [AGENTS.md rule 10](../../AGENTS.md#3-rules-always), including its restrictions on live
+  callers and real actions. Get the sandbox connector with `get_connectors(customer_idn)`; pick
+  the connector whose integration is sandbox and ask the person if there are several.
+  Sending sandbox messages changes no agent configuration. Tools the agent calls during the
+  conversation can still act in other systems, so rule 10 applies.
 
   ```bash
-  python scripts/testing/run_tests.py start  --agent-dir work/<agent> --account <IDN> [--priority P0,P1]
-  python scripts/testing/run_tests.py next   --agent-dir work/<agent>
-  python scripts/testing/run_tests.py say    --agent-dir work/<agent> --item T001 --new "first message"
-  python scripts/testing/run_tests.py say    --agent-dir work/<agent> --item T001 "next message"
+  python scripts/testing/run_tests.py start --agent-dir work/<agent> --account <IDN> --connector <IDN> --test-mode off
+  python scripts/testing/run_tests.py next --agent-dir work/<agent>
+  python scripts/testing/run_tests.py record --agent-dir work/<agent> --item T001 --user "hello" --reply "hi" --new --actor-id <returned-actor>
   python scripts/testing/run_tests.py result --agent-dir work/<agent> --item T001 --status pass --summary "..."
   python scripts/testing/run_tests.py status --agent-dir work/<agent>
   python scripts/testing/run_tests.py finish --agent-dir work/<agent>
   ```
 
-  1. `start` without `--account` only prints the account from `newo profile` in the agent's
-     folder. Say it back; after the person's "yes", run `start` again with `--account <IDN>`. It
-     stops if the IDN differs from the folder's account. It marks call items `needs-call` and
-     system items `not-run`.
-  2. `next` shows the next sandbox case and its `[placeholders]`. Fill them from the agent's
-     settings; use only QA data (QA names, `555-01xx` numbers, `@example.com`).
-  3. Play the caller with `say`: `--new` on the first turn of a case, without it for each next
-     turn. It runs `newo sandbox` and prints the agent's reply and the session id.
-  4. Judge each step against its `expected` (step 3 below), then `result` with
-     `--status pass|fail|blocked|skipped` and a one-sentence `--summary` (for `skipped`, the
-     partner's reason the case does not apply; a P0 skipped without one keeps the verdict open). A fail also needs
-     `--expected`, `--actual` and `--severity critical|major|minor`; add `--session <id>`. These
-     texts go into the shareable report: describe behaviour, never callers' data.
-  5. `status` shows what is left; `finish` closes the run.
+  Before `start`, read `project_attributes_setting_test_mode` with `get_customer_attribute`
+  and whether the tester's number is in `project_attributes_setting_test_mode_phone_numbers`.
+  Set `--test-mode on` for account-wide mode, `phones` when only the tester is covered, or
+  `off` otherwise. This is the live value just before the run.
+  `start` requires the confirmed account IDN; the script cannot check it. Use `--priority P0,P1`
+  or `--runner sandbox,call,system` to select runners. Items with other runners stay `not-run`
+  with a note; selected call items are `needs-call` and selected system items are `not-run`.
+  `--connector` is required only when selected sandbox items remain. An unfinished current run
+  prevents `start`; finish it first or use `--force` to start another.
+  `next` shows the case, placeholders and MCP calls. Fill placeholders from settings with QA data
+  only (QA names, `555-01xx` numbers, `@example.com`).
 
-  Run P0 first. Run each critical case three times (`--new` each time) before you pass it.
-  `say` keeps the turns in `testing/runs/<run>/transcripts/` inside the agent's folder, which git
-  ignores; the scripts refuse a folder elsewhere in the repository. Test data only; never copy
-  them anywhere else.
+  Send the first turn using `send_message(customer_idn, connector_idn, text)`, omitting
+  `actor_external_id` for a new conversation. Note the send time, returned actor and event IDs.
+  Poll `search_conversations(customer_idn, connector="sandbox/<connector_idn>",
+  from_datetime=<send time>)` for up to a minute; use `get_session(customer_idn, session_id)`
+  to read the reply. Match the conversation by the returned `user_actor_id` or
+  `actor_external_id`, or by the act's `external_event_id`; connector and time alone are not
+  enough. If the match is ambiguous, block the turn. Continue with the returned actor as
+  `actor_external_id` on subsequent sends. Record
+  each exchange with `record`, including `--actor-id`, `--event-id` and `--session-id` when known.
+  Use `--reply-file` for a UTF-8 reply file inside the agent directory, or `--no-reply` if none
+  arrives. Relative reply-file paths are resolved against the agent directory first, then the
+  current directory; the resolved file must be inside the agent directory. For no reply, inspect
+  `search_logs(customer_idn, external_event_id=<event ID>)`. A flow error means blocked; no error
+  or no logs also means blocked with "no reply, cause unknown". Never pass or fail that turn, and
+  do not send the next turn for the case. If retrying, start the case again with `--new`.
+  `record` prints the next send call only when the actor is available.
+
+  Run P0 first. Run each critical check three times, each in a new conversation: omit
+  `actor_external_id` on the first send and use `record --new` on that turn. Keep each session ID.
+  Judge against expected behavior and use `result --status pass|fail|blocked|skipped --summary ...`.
+  Record each trial with `--trial 1`, `--trial 2`, then `--trial 3`, and its own `--session`.
+  Critical cases need three passes; other cases need one. A failed trial fails the item;
+  incomplete trials remain open. Without `--trial`, result keeps the single-result behavior.
+  A fail also needs `--expected`, `--actual` and `--severity critical|major|minor`; use `--session`
+  for session IDs. Summaries must describe behavior without caller data. Give the partner's reason
+  for a skipped case; a P0 skipped without one keeps the verdict open. Use `status` and `finish`.
+  Use test data only and keep transcripts in the run's `transcripts/` folder.
 - **Call items** (`needs-call`): a person calls, as described under "Calls" below. Record each
   result with `python scripts/testing/run_tests.py result --agent-dir work/<agent> --item <key> ...`.
 - **Assessor** (automated test calls) is not supported by the ADK yet. Call items carry
   `assessor: planned`, and `scripts/testing/assessor_runner.py` marks the interface; it exits
   with "not supported". Until then the calls are made by hand.
 
-- **Through the MCP** (the default): run each chat check as a practice chat through the MCP's
-  sandbox connector **(to confirm: how a sandbox connector is named in `get_connectors`)**.
-  - Start a new conversation for every run **(to confirm: how the MCP starts one)**.
-  - Send each turn with `send_message`. Read the reply with `search_conversations`; if it is not
-    there yet, look again for up to a minute before you mark the check "Not tested".
-  - Check whether a tool ran: the conversation's events (`search_conversations`) and its logs
-    (`search_logs`).
-  - Run each critical check three times, each in a new conversation, as with `newo test`. Keep
-    each run's `session_id` for the report.
-  - Judge as in step 3, and note in the report that the check ran through the MCP. Keep each
-    check's turns and expectations in `tests/` so the same checks can be run again after a fix.
-- **Saved `newo test` files** (CLI; when the partner keeps them or runs CI):
-  `newo test tests/<file>.yaml --json`. Read the JSON, not only the exit code: exit 1 covers a
-  failed turn, a timeout, skipped turns and a setup error alike. Do not save the JSON in `work/`:
-  it holds the conversation text.
 - **Calls:** you cannot call. Give the person each call check's `steps`, ask when and from which
   number they called, then find that conversation among the newest ones with
   `search_conversations` and read its logs with `search_logs` **(to confirm: the filters for the
-  newest conversations)**. On the CLI path: `newo session <session_id> --json` and
-  `newo logs --session-id <id>`. Not `newo conversations`: it downloads the whole history. If
+  newest conversations)**. Use `get_session` for the matching session. If
   more than one conversation matches, the check is not tested.
 - **Assessor** only if the account already uses it. Run the
   [voice readiness check](../../docs/testing/voice-tests.md#check-readiness-before-an-automated-call)
@@ -107,7 +109,7 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
 - **Pass:** what the criterion asks for happened. "I booked it for you" is not a booking. If
   the criterion has a `system` check, only the other system counts: the booking, the record, the
   SMS is there. Otherwise the run's logs must show the tool ran and succeeded
-  (`newo logs --session-id <id>`; the tool is named in `build-notes.md`, "Covered by"). Logs
+  (`search_logs`; the tool is named in `build-notes.md`, "Covered by"). Logs
   arrive late: look again after a minute before you say the tool did not run.
 - **Fail:** the agent answered, and the answer or the result is wrong.
 - **Not tested:** a timeout, a skipped turn, an error of the test tool, no logs. Not a fail of the
@@ -118,15 +120,14 @@ them and how to judge a result. Produces `work/<agent-name>/tests/` (scenario fi
   result may carry over from the previous call.
 
 Keep the `session_id` of every failure. Conversation text stays where the tools keep it (the
-platform, and `run_tests.py`'s git-ignored `transcripts/` in the agent's folder); never copy it
-into a report, an issue or any other file.
+platform and `work/<agent>/testing/runs/<run>/transcripts/`); never copy it into reports, issues
+or PRs.
 
 ## 4. Fix and re-run
 
-Find the cause ([debugging](../../docs/debugging/README.md)) and fix it with the partner's "yes"
-([improve and fix](../../playbooks/improve-and-fix.md), [02-build rules](../../delivery/02-build/README.md#rules)).
-Then run all scripted tests again, the failed check on its own channel, and the call or system
-checks the fix can affect (a transfer fix: every transfer).
+Use [fix-and-retest](../fix-and-retest/SKILL.md) for the approved, bounded fix loop.
+After each fix, rerun all scripted tests, the failed check on its own channel, and the call or
+system checks the fix can affect (a transfer fix: every transfer).
 
 ## 5. Report
 
@@ -136,10 +137,11 @@ For a run of the test plan, make the visual report:
 python scripts/testing/render_report.py --agent-dir work/<agent>
 ```
 
-It writes `report.html` (one file: opens in any browser without internet, can be e-mailed or
-printed to PDF, with a verdict, status tiles, failures with expected and actual, configuration
+It writes `report.html` (one file: opens in any browser without internet, with a verdict, status tiles, failures with expected and actual, configuration
 findings, open items and a filterable table) and `report.md` next to the run's `results.json`.
-Neither holds transcripts. Send the person the path of `report.html`.
+Neither report contains transcripts or caller data: use titles, verdicts, one-sentence summaries,
+session IDs and IDNs only. Transcripts stay in `work/<agent>/testing/runs/<run>/transcripts/`;
+never copy them into reports, issues or PRs. Send the person the path of `report.html`.
 
 Write `test-report.md` and set `status` in `acceptance-criteria.yaml` (show both first). A
 criterion passes only when all its checks pass. Fill the template's line "Ready for the customer's

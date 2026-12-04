@@ -37,7 +37,7 @@ work from this file.
    - `important`: visible, has a workaround.
    - `nice-to-have`: polish.
 5. **Add at least one check to each.** `scripted` (a scenario file, run through the MCP or with
-   `newo test`, see [docs/testing/text-tests.md](../../docs/testing/text-tests.md)), `call` (steps
+   the test plan through the MCP, see [docs/testing/text-tests.md](../../docs/testing/text-tests.md)), `call` (steps
    for a real call and what must happen), or a check in the other system. If you cannot say how
    to test a criterion, rewrite it until you can.
 6. **Check the list.**

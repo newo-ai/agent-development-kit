@@ -21,16 +21,23 @@ repository. That folder is ignored by git.
 
 Custom cases of one agent (`work/<agent>/testing/custom-cases/*.yaml`) use the same fields.
 
-## Agent profile (`testing/agent-profile.json`, format `adk-agent-profile/1`)
+## Agent snapshot (`testing/snapshot/`)
 
-Written by `static_check.py` from a `newo export` ZIP or a `newo pull` folder. It holds no
-attribute values: the industry, languages, yes/no flags (test mode, transfer, booking, SMS),
-counts of knowledge and canvas items, and the list of projects. The plan builder reads it.
+The agent's configuration read through the Newo Customer MCP, secrets masked:
+[snapshot-format.md](snapshot-format.md).
 
-## Static findings (`testing/static-findings.json`, format `adk-static-findings/1`)
+## Agent profile (`testing/agent-profile.json`, format `adk-agent-profile/2`)
+
+Written by `static_check.py` from the snapshot. It keeps a few setting values: the industry value,
+language names and booking type, plus canvas card titles, flags, counts and projects. The `read`
+object records optional file coverage. The profile stays in `work/` like the snapshot; the plan
+builder reads it. Findings name canvas cards by title.
+
+## Static findings (`testing/static-findings.json`, format `adk-static-findings/2`)
 
 ```json
-{"format": "adk-static-findings/1", "export": "zip", "summary": {"critical": 1, "major": 2, "minor": 0, "info": 3},
+{"format": "adk-static-findings/2", "snapshot": {"customer_idn": "C_XX_EXAMPLE", "taken": "..."},
+ "summary": {"critical": 1, "major": 2, "minor": 0, "info": 3},
  "findings": [{"id": "S-001", "rule": "transfer-loop", "severity": "critical", "source": "rule",
    "title": "...", "detail": "...", "where": ["project_business_working_hour_escalation_phone"], "fix": "..."}]}
 ```
@@ -73,16 +80,51 @@ One file per run, plus `report.html` and `report.md` from `render_report.py`. Ea
 `sessions` holds session ids for each item. Transcripts are kept next to the run in
 `transcripts/` on the partner's machine only; the report never includes them.
 
-The report's verdict:
+The report's verdict is **ready** only when every planned item is recorded or skipped,
+no P0 or P1 item failed or remains open, and there is no critical failure or critical static
+finding. Otherwise it is **not ready**, with counts of open items. Lower-priority failures must
+be fixed or accepted as known limitations. `needs-call` is open until recorded.
 
-- **not ready**: a P0 item failed, a critical failure, or a critical static finding;
-- **incomplete**: P0 items are not run, blocked, waiting for a call, or left out of the run by a
-  priority filter, or no P0 item passed;
-- **ready**: otherwise. P0 items skipped as not applicable are listed by id for the partner to
-  confirm.
-
+`test_mode` records the live `off`, `on` or `phones` selection at the start; older runs show
+`unknown`. Optional `trials` hold trial number, status, sessions and summary. Critical cases
+need three passed trials and other cases one; any failed trial fails the item.
 The partner decides.
 
 `summary`, `expected` and `actual` are free text typed by the person or the assistant and go into
 the shareable report: describe behaviour ("the agent booked without reading back the number"),
 never a caller's name, number or health details.
+
+## Fix log (`testing/fix-log.yaml`, format `adk-fix-log/1`)
+
+```yaml
+format: adk-fix-log/1
+baseline_run: run-001
+iterations:
+  - n: 1
+    run: run-002
+    verdict: IMPROVED
+    changes:
+      - failure: T001
+        where: project_example_setting
+        level: setting
+        summary: clarified the opening hours
+        undo: restore the previous hours
+        approved_in_plan: true
+    passed: [T001, T002]
+    failed: [T003]
+blocked: []
+```
+
+`baseline_run` identifies the run that found the failures. `run` identifies the iteration's new
+run; `verdict` is `REGRESSED`, `FULLY_GREEN`, `BLOCKED`, `IMPROVED` or `UNCHANGED`. `passed` and
+`failed` hold case IDs; `blocked` lists remaining blocked case IDs and a short reason. Record the
+old value in the undo summary before the change, using short plain words only. Keep exact restore
+material safely on the person's machine when needed. Never put secrets, caller data or transcripts
+in this log. Reports include only iteration number, run, verdict, change count, `where` and `summary`.
+
+
+For multiple fix cycles, use `cycles:`, a list of objects each containing `baseline_run`,
+`iterations`, and `blocked` in the same shape as above. The single-cycle shape remains valid.
+Each iteration number `n` is an integer from 1 through 1000. A report for a baseline shows its
+cycle with no iterations; a report for an iteration shows only that cycle's iterations through
+that run. A run outside every cycle has no iteration section. BLOCKED also ends the loop when every remaining failure is a blocked item.

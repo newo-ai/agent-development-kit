@@ -1,6 +1,6 @@
 ---
 name: run-static-checks
-description: Check an agent's exported configuration (a newo export ZIP or a newo pull folder) without calling it - contradictions, empty required settings, transfer loops, broken Workflow Builder links, test mode left on - and against the agent's requirements and acceptance criteria. Read-only. Use before the test plan, before UAT or go-live, or when a partner asks "check the configuration", "static test", "validate the export", "is the setup consistent with the SOW".
+description: Check an agent's configuration, read through the Newo Customer MCP into a snapshot, without calling the agent - contradictions, empty required settings, transfer loops, broken Workflow Builder links, test mode left on - and against the agent's requirements and acceptance criteria. Read-only. Use before the test plan, before UAT or go-live, or when a partner asks "check the configuration", "static test", "validate the configuration", "is the setup consistent with the SOW".
 ---
 
 # Check the configuration (static test)
@@ -10,27 +10,34 @@ at the end of [02-build](../../delivery/02-build/README.md). Read-only: nothing 
 changes. Produces `work/<agent>/testing/agent-profile.json` and
 `work/<agent>/testing/static-findings.json` ([formats](../../test-library/schema/case-format.md)).
 
-## 1. Get the configuration
+## 1. Take a snapshot through the MCP
 
-Work in the agent's folder `work/<agent>/` on the CLI path ([setup check](../../docs/setup-check.md);
-`newo profile` names the account: say it back and get a "yes").
+Read the agent through the Newo Customer MCP and save what you read into
+`work/<agent>/testing/snapshot/`, step by step as in
+[snapshot-format.md](../../test-library/schema/snapshot-format.md): the account check with
+`get_customers` (say the name and IDN back, get a "yes"), every setting with
+`search_customer_attributes` (secret-like values masked as `"<set>"`), whole values with
+`get_customer_attribute` where the checks need them, the Workflow Builder canvas, the projects
+(`list_projects`, `read_project_version_files`) and the knowledge topic counts.
 
-- **Export ZIP** (preferred, it holds the whole account):
-  `newo export --output work/<agent>/exports/<agent>-export.zip`
-- **Or** the folder of `newo pull` that is already there.
+Masking by IDN is the minimum. Also replace any value visibly holding a credential with `"<set>"`:
+a key or token inside a URL, a JSON config with key, token or password fields, or a bearer header.
+Apply the same masking to canvas values before saving `canvas.json`. Reports may show canvas card
+titles, so shorten any title holding personal data before saving it. The snapshot and
+`agent-profile.json` are private and stay in `work/` only.
 
-The export holds attribute values, including keys and passwords. It stays in `work/`, which git
-ignores. Never print it, open it in a chat, attach it to an issue or send it anywhere. The script
-unpacks it into a temporary folder and deletes it afterwards.
+Only reads: nothing on the platform changes. The snapshot stays in `work/`, which git ignores.
+Never print a setting's value in the chat, attach the snapshot to an issue or send it anywhere.
 
 ## 2. Run the rule checks
 
 ```bash
-python scripts/testing/static_check.py --export work/<agent>/exports/<agent>-export.zip --out work/<agent>/testing
+python scripts/testing/static_check.py --snapshot work/<agent>/testing/snapshot --out work/<agent>/testing
 ```
 
-Add `--lint` to also run `newo lint` on custom project code. Exit code: 0 no critical finding,
-1 at least one critical finding, 2 the export could not be read.
+Exit code: 0 no critical finding, 1 at least one critical finding, 2 the snapshot could not be
+read (the message says why: a missing file, invalid JSON, or a secret that is not masked; mask it
+and run again).
 
 What the rules look for (severity in brackets):
 
@@ -44,11 +51,13 @@ What the rules look for (severity in brackets):
 - no knowledge;
 - Workflow Builder canvas: a link to a card that does not exist (critical), duplicate links,
   cards nothing leads to, duplicate titles, intents with no target;
-- projects with automatic updates off, custom projects (worth a look at code), lint errors;
+- projects with automatic updates off, custom projects (worth a look at code);
+- settings saved cut short (read them whole if a check depends on them);
 - an industry with no folder in the test library.
 
-The script prints IDNs and counts, never values. `agent-profile.json` also keeps canvas card
-titles and the industry value, for the test plan: it stays in `work/`, like the rest. The scripts
+The script prints IDNs and counts, never values. `agent-profile.json` keeps a few setting values
+(the industry value, language names and booking type) and canvas card titles for the test plan.
+It stays in `work/` like the snapshot. Findings name canvas cards by title. The scripts
 refuse an output folder elsewhere in the repository. Neither do you print values: when a finding needs a value
 (which number is the loop), read it only to judge, and write "the escalation phone equals the
 agent's own number", not the number.
@@ -56,8 +65,10 @@ agent's own number", not the number.
 ## 3. Review against the requirements
 
 The rules cannot know what the customer asked for. Read the configuration the script inventoried
-(settings by IDN, canvas card titles and bodies, knowledge file names) against `requirements.md`,
-`sow.md` and `acceptance-criteria.yaml`, and look for:
+(settings by IDN, canvas card titles and bodies) against `requirements.md`,
+`sow.md` and `acceptance-criteria.yaml`. The snapshot holds topic counts only. Read the knowledge
+topics needed for this review with `list_knowledge_base_topics` / `search_knowledge_base_topics`
+(MCP), or mark comparisons requiring them as not checked. Look for:
 
 - a requirement or criterion that nothing in the configuration delivers (no setting, card,
   knowledge or tool);
@@ -76,8 +87,8 @@ it.
 
 Say in plain words: how many findings by severity, the critical ones one by one with what to do,
 and that nothing was changed. Fixes go through [build-agent](../build-agent/SKILL.md) or
-[adjust-scenarios](../adjust-scenarios/SKILL.md) with the person's "yes"; after a fix, export
-again and re-run this check.
+[adjust-scenarios](../adjust-scenarios/SKILL.md) with the person's "yes"; after a fix, take the
+changed parts of the snapshot again and re-run this check.
 
 ## Next
 

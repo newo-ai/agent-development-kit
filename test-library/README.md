@@ -66,7 +66,7 @@ The full format: [schema/case-format.md](schema/case-format.md). Labels:
 ## How it is used
 
 ```
-newo export / newo pull ─► static_check.py ─► agent-profile.json, static-findings.json
+Newo Customer MCP ─► snapshot/ ─► static_check.py ─► agent-profile.json, static-findings.json
                                                    │
 test-library/industries/<ind>/ ──┐                 ▼
 acceptance-criteria.yaml ────────┼────────► build_test_plan.py ─► test-plan.yaml (P0-P3)

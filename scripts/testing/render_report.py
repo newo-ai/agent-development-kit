@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import html
 import sys
+import yaml
 from collections import Counter
 from pathlib import Path
 
@@ -35,44 +36,47 @@ def esc(value) -> str:
 
 
 def verdict(run: dict, findings: list[dict]) -> tuple[str, str, list[str]]:
-    """READY / NOT READY / INCOMPLETE, and the reasons, by the stage's rule (delivery/03-test)."""
+    """Decide readiness from every planned item and the configuration findings."""
     items = run["items"]
-    p0 = [i for i in items if i["priority"] == "P0"]
     reasons = []
-    p0_fail = [i for i in p0 if i["status"] == "fail"]
-    crit_fail = [i for i in items if i["status"] == "fail" and i.get("severity") == "critical"]
-    crit_static = [f for f in findings if f["severity"] == "critical"]
-    open_p0 = [i for i in p0 if i["status"] in ("not-run", "needs-call", "blocked")]
-    if p0_fail:
-        reasons.append(f"{len(p0_fail)} must-pass (P0) item(s) failed")
-    if crit_fail:
-        reasons.append(f"{len(crit_fail)} critical failure(s)")
-    if crit_static:
-        reasons.append(f"{len(crit_static)} critical static finding(s) in the configuration")
+    omitted = max(0, (run.get("plan") or {}).get("items_total", len(items)) - len(items))
+    if omitted:
+        reasons.append(f"{omitted} planned item(s) left out of this run")
+    for status in ("not-run", "needs-call", "blocked"):
+        count = sum(i.get("status") == status for i in items)
+        if count:
+            reasons.append(f"{count} item(s) {STATUS_LABEL[status].lower()}")
+    unfinished = sum(i.get("status") not in STATUS_ORDER for i in items)
+    if unfinished:
+        reasons.append(f"{unfinished} item(s) without a final status")
+    important = sum(i.get("priority") in ("P0", "P1") and i.get("status") == "fail" for i in items)
+    if important:
+        reasons.append(f"{important} P0 or P1 item(s) failed")
+    critical = sum(i.get("status") == "fail" and i.get("severity") == "critical" for i in items)
+    if critical:
+        reasons.append(f"{critical} critical failure(s)")
+    static = sum(f.get("severity") == "critical" for f in findings)
+    if static:
+        reasons.append(f"{static} critical static finding(s) in the configuration")
     if reasons:
         return "not-ready", "Not ready for the customer's acceptance test", reasons
-    open_reasons = []
-    if open_p0:
-        open_reasons.append(f"{len(open_p0)} P0 item(s) not run yet, blocked, or waiting for a phone call")
-    plan_p0 = (run.get("plan") or {}).get("p0_total")
-    if plan_p0 is not None and len(p0) < plan_p0:
-        open_reasons.append(f"{plan_p0 - len(p0)} P0 item(s) of the test plan were left out of this run "
-                            "(priority filter): run them before deciding")
-    if not any(i["status"] == "pass" for i in p0):
-        open_reasons.append("no must-pass (P0) item passed in this run")
-    unexplained = [i for i in p0 if i["status"] == "skipped" and not (i.get("summary") or "").strip()]
-    if unexplained:
-        open_reasons.append(f"{len(unexplained)} P0 item(s) skipped without a reason: "
-                            + ", ".join(i["id"] for i in unexplained))
-    if open_reasons:
-        return "incomplete", "Not decided yet: must-pass items are still open", open_reasons
-    fails = sum(1 for i in items if i["status"] == "fail")
-    note = [f"{fails} lower-priority failure(s) to fix or accept as known limitations"] if fails else []
-    skipped_p0 = [i for i in p0 if i["status"] == "skipped"]
-    if skipped_p0:
-        note.append(f"{len(skipped_p0)} P0 item(s) skipped as not applicable, each with the partner's "
-                    "reason: " + ", ".join(i["id"] for i in skipped_p0))
-    return "ready", "Ready for the customer's acceptance test", note or ["all must-pass items passed"]
+    failures = sum(i.get("status") == "fail" for i in items)
+    notes = [f"{failures} lower-priority failure(s) to fix or accept as known limitations"] if failures else []
+    return "ready", "Ready for the customer's acceptance test", notes or ["all required items passed or were skipped"]
+
+
+def trial_count(item: dict) -> str:
+    trials = item.get("trials") or []
+    if not trials:
+        return ""
+    required = 3 if item.get("plan_severity") == "critical" or item.get("priority") == "P0" else 1
+    passed = sum(t.get("status") == "pass" and t.get("trial", 0) <= required for t in trials)
+    return f"{passed}/{required} trials"
+
+
+def test_mode(run: dict) -> str:
+    value = run.get("test_mode")
+    return value if value in ("off", "on", "phones") else "unknown"
 
 
 CSS = """
@@ -136,7 +140,55 @@ def bar(counter: Counter, total: int) -> str:
     return f'<div class="bar">{parts}</div>'
 
 
-def render_html(run: dict, plan: dict, static: dict | None, profile: dict) -> str:
+def read_fix_log(path: Path, run_id: str) -> list[dict] | None:
+    """Return the selected run's validated cycle history, or ignore a malformed log."""
+    try:
+        data = load_yaml(path)
+        if not isinstance(data, dict) or data.get("format") != "adk-fix-log/1":
+            return None
+        cycles = data.get("cycles") if "cycles" in data else [data]
+        if not isinstance(cycles, list):
+            return None
+        selected = None
+        matches = 0
+        for cycle in cycles:
+            if not isinstance(cycle, dict) or not isinstance(cycle.get("baseline_run"), str):
+                return None
+            iterations = cycle.get("iterations")
+            if not isinstance(iterations, list):
+                return None
+            cutoff = 0 if cycle["baseline_run"] == run_id else None
+            for index, item in enumerate(iterations):
+                if (not isinstance(item, dict) or type(item.get("n")) is not int
+                        or not 1 <= item["n"] <= 1000):
+                    return None
+                if not all(isinstance(item.get(k), str) for k in ("run", "verdict")):
+                    return None
+                if item["verdict"] not in ("REGRESSED", "FULLY_GREEN", "BLOCKED", "IMPROVED", "UNCHANGED"):
+                    return None
+                changes = item.get("changes")
+                if not isinstance(changes, list) or not all(
+                    isinstance(c, dict) and all(isinstance(c.get(k), str) for k in ("where", "summary"))
+                    for c in changes
+                ):
+                    return None
+                if item["run"] == run_id:
+                    if cutoff is not None:
+                        return None
+                    cutoff = index + 1
+            if cutoff is not None:
+                matches += 1
+                selected = iterations[:cutoff]
+        return selected if matches == 1 else None
+    except (OSError, UnicodeError, yaml.YAMLError, ValueError, TypeError, RecursionError):
+        return None
+
+
+def md_cell(value) -> str:
+    return html.escape(str(value), quote=True).replace("\\", "\\\\").replace("|", "\\|").replace("\n", " ").replace("\r", " ")
+
+
+def render_html(run: dict, plan: dict, static: dict | None, profile: dict, iterations: list[dict] | None = None) -> str:
     items = run["items"]
     findings = (static or {}).get("findings") or []
     state, headline, reasons = verdict(run, findings)
@@ -151,12 +203,9 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict) -> st
                f" · finished {esc(run.get('finished') or 'not finished')}</div>")
     out.append(f"<div class='card verdict {state}'><b>{esc(headline)}</b>"
                f"<ul>{''.join(f'<li>{esc(r)}</li>' for r in reasons)}</ul>"
-               "<div class='meta' style='margin-top:8px'>Rule: every must-pass (P0) item passes, no critical "
-               "failure and no critical configuration finding. The partner decides.</div></div>")
-    if run.get("test_mode"):
-        out.append("<div class='card'><span class='pill sev-major'>Test mode on</span> Test mode was on for the "
-                   "whole account during this run: bookings, SMS and transfers were simulated where the "
-                   "integration supports it. Switch it off before real callers reach the agent.</div>")
+               "<div class='meta' style='margin-top:8px'>Rule: planned items must be recorded; "
+               "P0 and P1 items must pass or be skipped. The partner decides.</div></div>")
+    out.append(f"<div class='card'>Test mode: {esc(test_mode(run))}</div>")
     tiles = [("Pass rate", rate, "of items run"), *[(STATUS_LABEL[s], c[s], "") for s in
              ["pass", "fail", "blocked", "needs-call", "skipped", "not-run"]],
              ("Config findings", len(findings), "static check")]
@@ -237,6 +286,17 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict) -> st
                        f"acceptance-criteria.yaml</td><td>{cc['pass']}/{len(crit)} pass, {cc['fail']} fail</td></tr>")
         out.append("</tbody></table></div>")
 
+    if iterations is not None:
+        out.append("<h2>Iterations</h2><div class='card wrap'><table><thead><tr>"
+                   "<th>Iteration</th><th>Run</th><th>Verdict</th><th>Changes</th>"
+                   "<th>Where and summary</th></tr></thead><tbody>")
+        for iteration in iterations:
+            changes = iteration["changes"]
+            details = "<br>".join(f"{esc(c['where'])}: {esc(c['summary'])}" for c in changes)
+            out.append(f"<tr><td>{iteration['n']}</td><td>{esc(iteration['run'])}</td>"
+                       f"<td>{esc(iteration['verdict'])}</td><td>{len(changes)}</td><td>{details}</td></tr>")
+        out.append("</tbody></table></div>")
+
     out.append(f"<h2>All items ({len(items)})</h2><div class='card'><div class='filters'>"
                "<select id='f-s'><option value=''>All statuses</option>" +
                "".join(f"<option value='{s}'>{STATUS_LABEL[s]}</option>" for s in STATUS_ORDER) + "</select>"
@@ -253,7 +313,7 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict) -> st
                    f"<div class='meta'>{esc(i['source'])} · {esc(i['group'])} · {esc(i.get('when'))}</div></td>"
                    f"<td>{esc(i['priority'])}</td><td>{esc(i['runner'])}</td>"
                    f"<td><span class='pill s-{esc(i['status'])}'>{esc(STATUS_LABEL[i['status']])}</span></td>"
-                   f"<td class='muted'>{esc(i.get('summary'))}</td></tr>")
+                   f"<td class='muted'>{esc(i.get('summary'))} {esc(trial_count(i))}</td></tr>")
     out.append("</tbody></table></div></div>")
     out.append(f"<footer>Made by scripts/testing/render_report.py from {esc(run['run_id'])}/results.json, "
                f"testing/test-plan.yaml{', testing/static-findings.json' if static is not None else ''}. "
@@ -263,7 +323,7 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict) -> st
     return "".join(out)
 
 
-def render_md(run: dict, plan: dict, static: dict | None) -> str:
+def render_md(run: dict, plan: dict, static: dict | None, iterations: list[dict] | None = None) -> str:
     items = run["items"]
     findings = (static or {}).get("findings") or []
     state, headline, reasons = verdict(run, findings)
@@ -274,7 +334,7 @@ def render_md(run: dict, plan: dict, static: dict | None) -> str:
              "No callers' personal data in this file. Session ids are fine.", "",
              "## Result", "", f"**{headline}**", ""] + [f"- {r}" for r in reasons] + [
              "", "- Items: " + ", ".join(f"{STATUS_LABEL[s].lower()} {c[s]}" for s in STATUS_ORDER if c[s]),
-             f"- Configuration findings: {len(findings)}", "", "## By priority", "",
+             f"- Configuration findings: {len(findings)}", f"- Test mode: {test_mode(run)}", "", "## By priority", "",
              "| Priority | Items | Pass | Fail | Open |", "|---|---|---|---|---|"]
     for p in PRIORITIES:
         sub = [i for i in items if i["priority"] == p]
@@ -282,6 +342,9 @@ def render_md(run: dict, plan: dict, static: dict | None) -> str:
             pc = Counter(i["status"] for i in sub)
             lines.append(f"| {p} | {len(sub)} | {pc['pass']} | {pc['fail']} | "
                          f"{pc['needs-call'] + pc['not-run'] + pc['blocked']} |")
+    trial_items = [i for i in items if trial_count(i)]
+    if trial_items:
+        lines += ["", "## Trials", ""] + [f"- {i['key']} {i['id']}: {trial_count(i)}" for i in trial_items]
     lines += ["", "## Failures", ""]
     for i in [i for i in items if i["status"] == "fail"] or []:
         lines += [f"- **{i['id']}** ({i['priority']}, {i.get('severity')}) {i['title']}",
@@ -295,6 +358,14 @@ def render_md(run: dict, plan: dict, static: dict | None) -> str:
     open_items = [i for i in items if i["status"] in ("needs-call", "not-run", "blocked")]
     lines += [f"- {i['key']} {i['id']} ({i['priority']}): {STATUS_LABEL[i['status']]}"
               + (" · Assessor planned" if i.get("assessor") == "planned" else "") for i in open_items] or ["- none"]
+    if iterations is not None:
+        lines += ["", "## Iterations", "", "| Iteration | Run | Verdict | Changes | Where and summary |",
+                  "|---|---|---|---|---|"]
+        for iteration in iterations:
+            changes = iteration["changes"]
+            details = "; ".join(f"{md_cell(c['where'])}: {md_cell(c['summary'])}" for c in changes)
+            lines.append(f"| {iteration['n']} | {md_cell(iteration['run'])} | {md_cell(iteration['verdict'])} | "
+                         f"{len(changes)} | {details} |")
     return "\n".join(lines) + "\n"
 
 
@@ -318,8 +389,9 @@ def main() -> int:
     static = read_json(static_path) if static_path.exists() else None
     profile_path = a.agent_dir / "testing" / "agent-profile.json"
     profile = read_json(profile_path) if profile_path.exists() else {}
-    (folder / "report.html").write_text(render_html(run, plan, static, profile), encoding="utf-8")
-    (folder / "report.md").write_text(render_md(run, plan, static), encoding="utf-8")
+    iterations = read_fix_log(a.agent_dir / "testing" / "fix-log.yaml", run_id)
+    (folder / "report.html").write_text(render_html(run, plan, static, profile, iterations), encoding="utf-8")
+    (folder / "report.md").write_text(render_md(run, plan, static, iterations), encoding="utf-8")
     state, headline, _ = verdict(run, (static or {}).get("findings") or [])
     print(f"{headline}\nwritten: {folder / 'report.html'}\n         {folder / 'report.md'}")
     return 0

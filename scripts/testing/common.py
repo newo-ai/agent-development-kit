@@ -1,11 +1,9 @@
-"""Shared helpers for the testing scripts: read an agent export, the test library, JSON files.
+"""Shared helpers for the testing scripts: read an agent snapshot, the test library, JSON files.
 
-An export is the agent's configuration downloaded to the partner's machine:
-- a ZIP from `newo export` (layout: <customer>/attributes.yaml, <customer>/<project>/..., akb/), or
-- a folder from `newo pull` (layout: attributes.yaml, projects/<project>/..., akb/).
-
-Both hold every attribute value of the account, secrets included. Nothing here prints a value:
-callers report attribute IDNs, counts and yes/no facts only.
+A snapshot is the agent's configuration that the assistant read through the Newo Customer MCP and
+saved in work/<agent>/testing/snapshot/ (format: test-library/schema/snapshot-format.md). Secret-like
+attribute values are masked there. Nothing here prints a value: callers report attribute IDNs,
+counts and yes/no facts only.
 
 Needs PyYAML (pip install pyyaml).
 """
@@ -13,9 +11,7 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 import sys
-import zipfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -42,7 +38,7 @@ SECRET_IDN = re.compile(r"(token|secret|password|passwd|api_key|apikey|auth|cred
 CANVAS_IDN = "project_attributes_private_dynamic_workflow_builder_canvas"
 
 
-class ExportError(Exception):
+class SnapshotError(Exception):
     pass
 
 
@@ -87,84 +83,30 @@ def read_json(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-# ---------------------------------------------------------------- export reading
+# ---------------------------------------------------------------- snapshot reading
 
-def unpack(archive: Path, destination: Path) -> Path:
-    """Unpack a ZIP into an empty folder; refuse absolute paths, '..' and symbolic links."""
-    if destination.exists():
-        shutil.rmtree(destination)
-    destination.mkdir(parents=True)
-    try:
-        with zipfile.ZipFile(archive) as bundle:
-            for member in bundle.infolist():
-                name = PurePosixPath(member.filename)
-                if name.is_absolute() or ".." in name.parts:
-                    raise ExportError(f"{archive.name} holds an unsafe path")
-                if (member.external_attr >> 16) & 0o170000 == 0o120000:
-                    raise ExportError(f"{archive.name} holds a symbolic link")
-            bundle.extractall(destination)
-    except zipfile.BadZipFile:
-        raise ExportError(f"{archive.name} is not a valid ZIP archive") from None
-    return destination
-
-
-_ITEM_START = re.compile(r"^(\s*)- idn:\s*(\S+)\s*$", re.M)
-
-
-def parse_attributes(text: str) -> dict[str, dict]:
-    """Attribute IDN -> {value, value_type, title, group}. Survives a file that is not valid YAML.
-
-    `newo pull` sometimes writes a value such as **Note** unquoted, which no YAML parser accepts.
-    Then each attribute block is parsed on its own; a block that still fails keeps its IDN with
-    value None and `unreadable` True.
-    """
-    try:
-        data = load_yaml_text(text)
-        items = data.get("attributes") if isinstance(data, dict) else data
-        if isinstance(items, list):
-            return {str(i["idn"]): _attr(i) for i in items if isinstance(i, dict) and i.get("idn")}
-    except yaml.YAMLError:
-        pass
-    out = {}
-    starts = list(_ITEM_START.finditer(text))
-    for n, m in enumerate(starts):
-        end = starts[n + 1].start() if n + 1 < len(starts) else len(text)
-        block = text[m.start():end]
-        indent = len(m.group(1))
-        block = "\n".join(line[indent:] if line[:indent].strip() == "" else line
-                          for line in block.splitlines())
-        try:
-            item = load_yaml_text(block)
-            item = item[0] if isinstance(item, list) and item else item
-            out[str(item["idn"])] = _attr(item)
-        except (yaml.YAMLError, KeyError, TypeError, IndexError):
-            out[m.group(2)] = {"value": None, "value_type": "", "title": "", "group": "", "unreadable": True}
-    return out
-
-
-def _attr(item: dict) -> dict:
-    return {"value": item.get("value"), "value_type": str(item.get("value_type") or ""),
-            "title": str(item.get("title") or ""), "group": str(item.get("group") or "")}
+MASK = "<set>"  # what a secret-like attribute's value is replaced with in the snapshot
+SCRIPT_SUFFIXES = {".nsl", ".nslg", ".guidance", ".jinja", ".py"}
 
 
 @dataclass
 class Project:
     idn: str
-    root: Path
-    layout: str  # newo-pull | repository | flow-designer-v2 | registry-link
     auto_update: bool | None = None
     version: str | None = None
-    scripts: list[Path] = field(default_factory=list)
+    scripts: list[str] = field(default_factory=list)
 
 
 @dataclass
-class Export:
-    kind: str  # zip | folder
+class Snapshot:
+    """The agent's configuration as the assistant read it through the Newo Customer MCP."""
     name: str
-    root: Path
+    customer_idn: str
+    taken: str
     attributes: dict[str, dict]
     projects: dict[str, Project]
-    akb_files: list[Path]
+    knowledge_topics: int | None  # None: not read
+    read: dict[str, bool] = field(default_factory=dict)
 
     def value(self, idn: str) -> str:
         v = (self.attributes.get(idn) or {}).get("value")
@@ -181,67 +123,98 @@ class Export:
         return None
 
 
-SCRIPT_SUFFIXES = {".nsl", ".nslg", ".guidance", ".jinja", ".py"}
+def _items(data, key: str) -> list:
+    if isinstance(data, dict):
+        data = data.get(key, data.get("items"))
+    return data if isinstance(data, list) else []
 
 
-def open_export(path: Path, workdir: Path) -> Export:
-    """Read a `newo export` ZIP or a `newo pull` folder. A ZIP is unpacked into workdir/export."""
-    if path.is_file() and zipfile.is_zipfile(path):
-        root, kind = unpack(path, workdir / "export"), "zip"
-    elif path.is_dir():
-        root, kind = path, "folder"
-    else:
-        raise ExportError(f"{path} is neither a ZIP archive nor a folder")
-
-    customer_attrs = None
-    for candidate in sorted(root.rglob("attributes.yaml"), key=lambda p: len(p.parts)):
-        text = candidate.read_text(encoding="utf-8", errors="replace")
-        if "project_business_name" in text or "project_business_industry" in text:
-            customer_attrs = candidate
-            break
-    if customer_attrs is None:
-        raise ExportError("no customer attributes.yaml (with project_business_* attributes) in the export")
-    attributes = parse_attributes(customer_attrs.read_text(encoding="utf-8", errors="replace"))
-    base = customer_attrs.parent
-    projects = find_projects(base)
-    # Project attributes can override customer ones for that project: read them too, unless set.
-    for project in projects.values():
-        pa = project.root / "attributes.yaml"
-        if pa.exists():
-            for idn, attr in parse_attributes(pa.read_text(encoding="utf-8", errors="replace")).items():
-                attributes.setdefault(idn, attr)
-    akb = sorted((base / "akb").glob("*.y*ml")) + sorted((base / "akb").glob("*.json")) \
-        if (base / "akb").is_dir() else []
-    return Export(kind, path.name, root, attributes, projects, akb)
+def _read(path: Path):
+    try:
+        return read_json(path)
+    except json.JSONDecodeError as error:
+        raise SnapshotError(f"{path.name} is not valid JSON (line {error.lineno})") from None
 
 
-def find_projects(base: Path) -> dict[str, Project]:
+def open_snapshot(folder: Path) -> Snapshot:
+    """Read work/<agent>/testing/snapshot/ (format: test-library/schema/snapshot-format.md).
+
+    attributes.json is required; canvas.json, projects.json and knowledge.json are optional.
+    The masking guard checks IDNs only. A secret-like attribute must hold "", "<set>", true or false: anything else stops the read,
+    so a key never reaches the findings or the report.
+    """
+    if not folder.is_dir():
+        raise SnapshotError(f"{folder} is not a folder")
+    path = folder / "attributes.json"
+    if not path.exists():
+        raise SnapshotError(f"{path.name} is missing in {folder}")
+    data = _read(path)
+    attributes: dict[str, dict] = {}
+    for item in _items(data, "attributes"):
+        if not isinstance(item, dict) or not item.get("idn"):
+            continue
+        attributes[str(item["idn"])] = {
+            "value": item.get("value"), "value_type": str(item.get("value_type") or ""),
+            "title": str(item.get("title") or ""), "group": str(item.get("group") or ""),
+            "truncated": bool(item.get("truncated"))}
+    if not attributes:
+        raise SnapshotError(f"{path.name} holds no attributes")
+    unmasked = sorted(idn for idn, a in attributes.items() if SECRET_IDN.search(idn)
+                      and str(a["value"] if a["value"] is not None else "").strip().lower()
+                      not in ("", MASK, "true", "false"))
+    if unmasked:
+        raise SnapshotError("secret-like attributes are not masked (write \"<set>\" instead of the "
+                            "value): " + ", ".join(unmasked))
+    canvas_path = folder / "canvas.json"
+    canvas_read = canvas_path.exists()
+    if canvas_read:
+        _read(canvas_path)
+        raw = canvas_path.read_text(encoding="utf-8")
+        attributes.setdefault(CANVAS_IDN, {"value_type": "json", "title": "", "group": ""})
+        attributes[CANVAS_IDN].update(value=raw, truncated=False)
+    elif attributes.get(CANVAS_IDN, {}).get("truncated"):
+        attributes[CANVAS_IDN]["value"] = ""
     projects: dict[str, Project] = {}
-    pull = base / "projects"
-    if pull.is_dir() and any(pull.glob("*/metadata.yaml")):
-        for meta in sorted(pull.glob("*/metadata.yaml")):
-            projects[meta.parent.name] = Project(meta.parent.name, meta.parent, "newo-pull")
-    else:
-        for folder in sorted(p for p in base.iterdir() if p.is_dir() and p.name != "akb"):
-            generated = folder / "project.generated.yaml"
-            own = folder / f"{folder.name}.yaml"
-            if generated.exists():
-                fields, layout = load_yaml(generated) or {}, "flow-designer-v2"
-            elif own.exists():
-                fields, layout = load_yaml(own) or {}, "repository"
-            elif {p.name for p in folder.iterdir()} <= {"attributes.yaml"}:
-                fields, layout = {}, "registry-link"
-            else:
+    projects_read = (folder / "projects.json").exists()
+    if projects_read:
+        project_data = _read(folder / "projects.json")
+        entries = (project_data.get("projects", project_data.get("items"))
+                   if isinstance(project_data, dict) else project_data)
+        if not isinstance(entries, list):
+            raise SnapshotError("projects.json: projects must be a list")
+        for item in entries:
+            if not isinstance(item, dict):
+                raise SnapshotError("projects.json: project item must be an object")
+            if not item.get("idn"):
                 continue
-            fields = fields if isinstance(fields, dict) else {}
-            auto = fields.get("is_auto_update_enabled")
-            projects[folder.name] = Project(
-                folder.name, folder, layout,
+            auto = item.get("auto_update")
+            files = item.get("files", [])
+            if not isinstance(files, list):
+                raise SnapshotError("projects.json: files must be a list")
+            if any(not isinstance(f, (str, dict)) or (isinstance(f, dict) and
+                   not isinstance(f.get("path"), str)) for f in files):
+                raise SnapshotError("projects.json: files entries must be paths")
+            files = [f["path"] if isinstance(f, dict) else f for f in files]
+            projects[str(item["idn"])] = Project(
+                str(item["idn"]),
                 auto_update=None if auto is None else str(auto).lower() == "true",
-                version=str(fields["version"]) if fields.get("version") else None)
-    for project in projects.values():
-        project.scripts = sorted(p for p in project.root.rglob("*") if p.suffix in SCRIPT_SUFFIXES)
-    return projects
+                version=str(item.get("version") or "") or None,
+                scripts=sorted(f for f in files if PurePosixPath(f).suffix in SCRIPT_SUFFIXES))
+    topics = None
+    knowledge_read = False
+    if (folder / "knowledge.json").exists():
+        data_knowledge = _read(folder / "knowledge.json")
+        agents = (data_knowledge.get("agents", data_knowledge.get("items"))
+                  if isinstance(data_knowledge, dict) else data_knowledge)
+        # An empty list means no agent was counted: unknown, not zero.
+        if isinstance(agents, list) and agents and all(isinstance(a, dict) and
+                type(a.get("topics")) is int and a["topics"] >= 0 for a in agents):
+            topics = sum(a["topics"] for a in agents)
+            knowledge_read = True
+    meta = data if isinstance(data, dict) else {}
+    return Snapshot(folder.name, str(meta.get("customer_idn") or ""), str(meta.get("taken") or ""),
+                    attributes, projects, topics,
+                    {"canvas": canvas_read, "projects": projects_read, "knowledge": knowledge_read})
 
 
 # ---------------------------------------------------------------- canvas
@@ -255,10 +228,13 @@ class CanvasItem:
     from_library: bool | None
     mentions: list[dict]
     body: str
+    malformed_mentions: int = 0
 
 
-def canvas_items(export: Export) -> list[CanvasItem] | None:
+def canvas_items(export: Snapshot) -> list[CanvasItem] | None:
     """Items of the Workflow Builder canvas, or None when the agent has no readable canvas."""
+    if export.attributes.get(CANVAS_IDN, {}).get("truncated"):
+        return None
     raw = export.value(CANVAS_IDN)
     if not raw.strip():
         return None
@@ -266,15 +242,31 @@ def canvas_items(export: Export) -> list[CanvasItem] | None:
         canvas = json.loads(raw)
     except json.JSONDecodeError:
         return None
-    groups = canvas.get("types") or canvas.get("groups") or []
+    if not isinstance(canvas, dict):
+        return None
+    groups = canvas.get("types", canvas.get("groups", []))
+    if not isinstance(groups, list):
+        return None
     items = []
     for group in groups:
-        for item in group.get("items") or []:
+        if not isinstance(group, dict):
+            continue
+        entries = group.get("items", [])
+        if not isinstance(entries, list):
+            return None
+        for item in entries:
+            if not isinstance(item, dict):
+                continue
+            mentions = item.get("mentions", [])
+            if not isinstance(mentions, list):
+                return None
+            valid = [m for m in mentions if isinstance(m, dict) and all(
+                type(m.get(k)) in (str, int, type(None)) for k in ("type", "item_idn", "relation", "intent_id"))]
             items.append(CanvasItem(
                 kind=str(group.get("idn")), idn=str(item.get("idn")),
                 origin_idn=str(item.get("origin_idn") or ""),
                 title=str(item.get("title") or ""), from_library=item.get("is_from_library"),
-                mentions=list(item.get("mentions") or []), body=str(item.get("body") or "")))
+                mentions=valid, body=str(item.get("body") or ""), malformed_mentions=len(mentions) - len(valid)))
     return items
 
 
