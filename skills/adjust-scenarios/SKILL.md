@@ -36,8 +36,8 @@ it in the portal.
 2. **The same account everywhere.** Check the account you read (the customer and IDN from the
    MCP's `get_customers`; on the CLI path `newo profile` in the agent's folder) as in
    [setup check, check 3](../../docs/setup-check.md#3-the-right-account), and say its name back. On
-   the Workflow Builder path the partner edits and publishes in a separate portal session: before
-   each edit and each publish, ask them to confirm the portal shows that same account.
+   the Workflow Builder path the partner edits and saves in a separate portal session: before
+   each edit, ask them to confirm the portal shows that same account.
 3. **Read the cards:** `newo workflow list`, then `newo workflow show <idn>` for each card you
    may change; or `newo pull-attributes`, then
    `project_attributes_private_dynamic_workflow_builder_canvas` and `project_attributes_scenario`.
@@ -45,9 +45,9 @@ it in the portal.
    (`…_ami_template`, `…_ami_compiled`). `list` marks each card library, `copy of <idn>`, or
    own.
 4. **Real callers and test data.** The change reaches every conversation: on the CLI path at once,
-   in the Workflow Builder after the publish. On an account that already takes real calls or
-   chats, agree the time with the partner (rules 8 and 10 in [AGENTS.md](../../AGENTS.md)). For a
-   criterion that books or sends something, follow the test-data rule in
+   in the Workflow Builder about a minute after the card is saved. On an account that already
+   takes real calls or chats, agree the time with the partner (rules 8 and 10 in
+   [AGENTS.md](../../AGENTS.md)). For a criterion that books or sends something, follow the test-data rule in
    [build-agent](../build-agent/SKILL.md#3-build-one-change-at-a-time).
 
 ## 1. Prove it, then write the smallest change
@@ -76,16 +76,14 @@ For one criterion at a time:
 **Through the CLI:** follow
 [docs/05, steps 1 to 6](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli): `edit` for
 your own card or a copy, `clone` with the new text for a library card. The command waits until
-the agent's instructions are rebuilt; no publish is needed. Exit code 1: check before anything
-else, as step 5 there says.
+the agent's instructions are rebuilt; no publish is needed. Exit code 1 has two kinds (step 5
+there): a timeout, which you check and never rerun, and a `USAGE_ERROR`, which you fix and run
+again.
 
 **In the Workflow Builder** (the fallback): tell the partner where to go in the Workflow Builder
-and give the new text ready to paste. The change works only after the `naf` project is
-published, and a publish is its own change with its own "yes". The partner publishes in the
-portal. Before it, save the project's attributes
-([publish, safe order](../../reference/api.md#publish)); after it, compare. The canvas and its
-compiled `…_dynamic_…`, `…_ami_*`, `…_itm_*` attributes are expected to differ: never restore
-them. Restore only other values the publish lost, after a "yes". Wait 2 to 5 minutes.
+and give the new text ready to paste. The partner saves the card. The save rebuilds what the agent
+runs on its own (a scenario in seconds, an intent in about 30 seconds); no publish is needed.
+Wait about a minute, then test in a new conversation.
 
 If no card can reach the goal, stop and tell the partner. Framework (NAF) code is only for the
 exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
@@ -95,6 +93,8 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
 1. **Read it back:** `newo workflow show <idn>` (or the canvas) shows the new text, and the card
    is your own or a copy.
 2. **Test it** with the same check as in the proof, in a new conversation. Judge by what happened.
+   For an intent card, judge by the agent's behaviour, never by searching the compiled intent
+   lists for the new text: NAF rewrites them with a model.
    Its logs may also show the new text in the instructions the agent ran with
    ([docs/05](../../docs/05-scenarios.md#how-to-change-a-scenario)); logs can arrive a minute late,
    and missing text alone is not a fail.
@@ -106,9 +106,9 @@ exceptional case in [docs/04](../../docs/04-naf-change-policy.md).
 4. **On a fail,** find the cause in the logs and change the text, or put the old text back. On the
    CLI path, the undo is a live change with its own "yes": `newo workflow revert` for a copy,
    `newo workflow edit` back to the old text for your own card. In the Workflow Builder, the
-   partner types the old text back, and it works only after a publish (step 2). Then check that
-   the old behavior is back. A card typed back in the Builder may stay custom; only Newo support
-   can say whether it can follow library updates again (`revert` puts the library card back).
+   partner types the old text back and saves the card (step 2). Then check that the old behavior
+   is back. A card typed back in the Builder may stay custom; only Newo support can say whether
+   it can follow library updates again (`revert` puts the library card back).
    Two failures the same way: stop, show the partner and follow
    [get-unstuck](../get-unstuck/SKILL.md).
 5. **Write it down** in `build-notes.md`: the criterion, the card, the new text, the test

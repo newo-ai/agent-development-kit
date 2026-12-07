@@ -21,19 +21,21 @@ price question, a complaint. Each industry ships with a default scenario set.
    ([below](#edit-a-scenario-through-the-cli)), or by hand in the Workflow Builder
    ([SOP: edit a scenario](sop/edit-a-scenario.md)). Cards you edit yourself are kept when Newo
    updates the library; cards that come from the library are re-synced by updates.
-3. In the Workflow Builder, publish the `naf` project, wait 2 to 5 minutes, and test the intent
-   with a new conversation. `newo workflow` waits until the agent's instructions are rebuilt and
-   needs no publish; test as in its steps.
+3. In the Workflow Builder, a card save rebuilds what the agent runs on its own (a scenario in
+   seconds, an intent in about 30 seconds). Wait about a minute, then test in a new
+   conversation. `newo workflow` waits until the agent's instructions are rebuilt; test as in its
+   steps. For an intent card, judge the change by the agent's behaviour in that conversation, not
+   by searching the compiled intent lists: NAF rewrites them with a model.
 4. To check what the agent really received, read the logs of the next conversation
    ([debugging](debugging/README.md)): the instructions it ran with appear in the logs of that
    session.
 
 ## Edit a scenario through the CLI
 
-`newo workflow` (Newo CLI 5.7.0 or later) changes a card the way the Workflow Builder does. Only a
-Builder save, or `newo workflow`, rebuilds what the agent runs: writing the canvas attribute
-directly (`update-attribute`) doesn't reach the agent, and neither does a force-update or
-"Publish all".
+`newo workflow` (Newo CLI 5.7.0 or later) changes a card the way the Workflow Builder does.
+Writing the canvas attribute directly doesn't reach the agent; a Builder save or `newo workflow`
+is the reliable way to rebuild what the agent runs. (A NAF publish also recompiles unless
+initialization is skipped, and it refreshes library cards.)
 
 1. **The right tool.** Check `newo --version`: 5.7.0 or later. Older, or no CLI: the Workflow
    Builder by hand ([SOP: edit a scenario](sop/edit-a-scenario.md)). The Newo MCP has no card
@@ -54,13 +56,20 @@ directly (`update-attribute`) doesn't reach the agent, and neither does a force-
    `.newo/<customer>/workflow-backups/` (it prints the path) and waits until the agent's
    instructions are rebuilt (120 seconds by default; an intent takes about 30 seconds, because
    the working-hours and non-working-hours intent lists are rebuilt too).
-5. **Exit code 1:** the change didn't arrive in time. Don't retry blindly. Check the card with
-   `newo workflow show <idn>` and the External Event IDs it printed with
-   `newo logs --event-id <id>`, then follow [get-unstuck](../skills/get-unstuck/SKILL.md).
-6. **Test** in a practice chat, in a new conversation, against the criterion. On an account with
-   native voice, also test with a call **(to confirm: native voice after a CLI change)**. If the
-   CLI warned that other cards still mention the library card, tell the person: native voice can
-   add the library card back next to the copy.
+5. **Exit code 1** has two kinds:
+   - **A timeout:** with `--json`, read `applied` and `compiled`. Applied but not compiled: don't
+     run `edit` again. Check the card with `newo workflow show <idn>` and the External Event IDs
+     it printed with `newo logs --event-id <id>`, then follow
+     [get-unstuck](../skills/get-unstuck/SKILL.md).
+   - **A usage error** (`USAGE_ERROR`: a library card passed to `edit`, a missing flag, no
+     `--yes`, an edit that changes nothing): fix the command and run it again. Only this kind is
+     run again.
+6. **Test** in a practice chat, in a new conversation, against the criterion. For an intent card,
+   judge by the agent's behaviour there, not by searching the compiled intent lists: NAF
+   rewrites them with a model. On an account with native voice, also test with a call
+   **(to confirm: native voice after a CLI change)**. If the CLI warned that other cards still
+   mention the library card, tell the person: native voice can add the library card back next
+   to the copy.
 7. **Undo** is a live change too, with its own "yes". A copy: `newo workflow revert <copy-idn>`
    removes it and puts the library card back. Your own card: `newo workflow edit` back to the old
    text, from `show` before the change or the backup the CLI printed.

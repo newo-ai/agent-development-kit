@@ -363,10 +363,10 @@ The full list of requests, with examples and known limits, is in [API reference]
 - Most text settings (greeting, business story, FAQ, products, transfer criteria) are read at
   the start of each new conversation. Test with a new conversation after the change.
 - Settings that are compiled when the project starts (working hours, time zone, languages,
-  voice settings, scenarios) need a **project publish** of `naf` (see [API reference](../reference/api.md#publish)).
-  A scenario change made with `newo workflow` (CLI 5.7.0+,
-  [05](05-scenarios.md#edit-a-scenario-through-the-cli)) rebuilds what the agent runs and needs no
-  publish.
+  voice settings) need a **project publish** of `naf` (see [API reference](../reference/api.md#publish)).
+  A scenario card saved in the Workflow Builder, or changed with `newo workflow` (CLI 5.7.0+,
+  [05](05-scenarios.md#edit-a-scenario-through-the-cli)), rebuilds what the agent runs on its own
+  and needs no publish: wait about a minute, then test in a new conversation.
   Publishing restarts the agent's initialization; wait 2 to 5 minutes before testing.
 - **Flow Designer V2** (accounts move to it from 9 November 2026; check with
   [Which designer](../reference/api.md#which-designer)): only a whole project version is published, and
