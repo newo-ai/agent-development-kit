@@ -22,7 +22,7 @@ Do not ask the person to choose a tool. Pick it from this table, say which one y
 | Work without a sign-in (scripts, automation) | the CLI or the HTTP API with an API key; key sign-in is deprecated, use it only where `newo login` is refused | [A](#a-terminal-assistants) |
 | An agent the older Newo plugin created in that same chat | the older **Newo plugin** | [B](#b-the-older-newo-plugin) |
 | Phone numbers, porting, SIP allowlist | Newo only: [draft-support-request](../skills/draft-support-request/SKILL.md) | [support](support/README.md) |
-| Edit a scenario card | neither: the person, by hand in the Workflow Builder ([SOP](sop/edit-a-scenario.md)) | [05](05-scenarios.md) |
+| Edit a scenario card | the CLI (`newo workflow`, 5.7.0+); otherwise the person, by hand in the Workflow Builder ([SOP](sop/edit-a-scenario.md)) | [05](05-scenarios.md#edit-a-scenario-through-the-cli) |
 
 MCP rows: checked against the live tool list on: **(to confirm)**. Until a date is here, treat each
 MCP row as a plan, not a fact. Section [D](#d-newo-customer-mcp-server) lists what the server is
@@ -81,6 +81,14 @@ Useful commands:
 - `newo profile` — which account this folder opens; run it before every change.
 - `newo pull` / `newo push` — download / upload the projects and the customer attributes (the
   agent's code and settings); works for Flow Designer V2.
+- `newo pull-attributes` — download the customer attributes (scenario canvas included).
+- `newo update-attribute <attr_idn> --file <path>` — write one attribute's whole value; only for
+  settings the person approved, never the scenario canvas.
+- `newo workflow list` / `newo workflow show <idn>` — the Workflow Builder cards, and one card's
+  text and mentions (5.7.0+).
+- `newo workflow edit <idn>` / `clone <library-idn>` / `revert <copy-idn>` — change a card, copy a
+  library card, or put the library card back; live at once
+  ([05](05-scenarios.md#edit-a-scenario-through-the-cli)).
 - `newo sandbox` — test chat.
 - `newo test <scenario.yaml>` — scripted chat tests.
 - `newo logs --session-id <id>` — the logs of one conversation.
