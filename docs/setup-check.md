@@ -27,7 +27,10 @@ agent is created.
 
 ### 1. CLI installed
 
-- `newo: command not found`: install it with `npm i -g newo`. The CLI needs Node.js 22.12 or
+- `newo: command not found`: install it with `npm i -g newo`, on this computer, not in a
+  project folder: every later session, and every folder, then finds `newo`. If your own sandbox
+  blocks the global install, run that one command outside the sandbox after the person's "yes".
+  The CLI needs Node.js 22.12 or
   later (`node --version`). If `node` is missing, install Node.js from https://nodejs.org, then
   quit and reopen the assistant app.
 - `EACCES` on macOS or Linux: do not use `sudo`. Run `npm config set prefix ~/.npm-global`, add
@@ -44,6 +47,18 @@ agent is created.
 signed in and with 1 when `newo login` is needed first. It does not check the account: check 3
 does.
 
+- **Before `newo login`, check where your shell runs.** The login waits for the browser on
+  `127.0.0.1` of the machine your shell runs on, so the shell and the browser must share one
+  computer:
+  - **Your own sandbox on the person's computer** (a command sandbox that blocks local ports or
+    writes outside the folder): run `newo login` outside the sandbox, as that one command, after
+    the person's "yes". Don't ask them to turn the sandbox off.
+  - **A virtual machine:** `uname -s` prints `Linux`, but the person uses a Mac or Windows. A
+    "global" install there is still inside the VM, and you can't run a command on their computer
+    from it. First suggest that they continue in a session that runs on their computer (in the
+    Claude desktop app: the **Code** tab, **Local** **(to confirm)**; or a terminal), and continue
+    there. If they stay, warn them before the sign-in that the browser will show "127.0.0.1
+    refused to connect" after it, and finish the sign-in as the bullet below says.
 - **Exit 1, not signed in:** tell the person a browser page will open. Run `newo login` in the
   background (it waits for the browser), show the person the link it prints, and wait for
   `Logged in`. EU accounts (app.eu.newo.ai): `newo login eu` (CLI 5.6.2 or later).
@@ -58,8 +73,7 @@ does.
   `redirect_uri` the login printed (`http://127.0.0.1:8766/callback?`, `:8767` or `:8768`) and send
   nothing else; then run `curl -sS '<address>'` in the same shell. It prints `You are signed in`,
   and `newo login` ends with `Logged in`. If the login already ended (it waits 5 minutes), run it
-  again and repeat. When `uname -s` prints `Linux` but the person uses a Mac or Windows, warn them
-  before the sign-in that this page will appear and that they copy its address to you.
+  again and repeat.
 - **A leftover key, always check:** a key turns the browser login off. `newo auth status --json`
   shows `"method": "api_key"`, or `"api_key_overrides_login": true` when both exist. Count key
   lines without printing them:

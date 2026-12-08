@@ -10,6 +10,8 @@ need no API key.
 ## 1. Sign in
 
 1. Your assistant runs `newo login`. A browser page opens; the link is also shown in the chat.
+   The assistant may ask to run this one command outside its sandbox, so that your browser can
+   reach it: that is expected.
 2. Sign in with your Newo account.
 3. Tell your assistant "signed in".
 
