@@ -46,8 +46,20 @@ does.
 
 - **Exit 1, not signed in:** tell the person a browser page will open. Run `newo login` in the
   background (it waits for the browser), show the person the link it prints, and wait for
-  `Logged in`. EU accounts (app.eu.newo.ai): `NEWO_BASE_URL=https://app.eu.newo.ai newo login`.
+  `Logged in`. EU accounts (app.eu.newo.ai): `newo login eu` (CLI 5.6.2 or later).
   The person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md).
+- **The browser shows "This site can't be reached" or "127.0.0.1 refused to connect"** after the
+  person signed in: your shell runs in a sandbox or virtual machine (some desktop apps run
+  commands in their own Linux VM), and the browser on the person's computer can't reach the
+  `newo login` waiting there. Signing in again ends the same way, and a login in the person's own
+  terminal saves the session where your shell can't read it. While the same `newo login` still
+  runs: ask the person to copy the whole address from the browser's address bar into the chat (a
+  one-time code for this login only, valid for minutes); check that it starts with the
+  `redirect_uri` the login printed (`http://127.0.0.1:8766/callback?`, `:8767` or `:8768`) and send
+  nothing else; then run `curl -sS '<address>'` in the same shell. It prints `You are signed in`,
+  and `newo login` ends with `Logged in`. If the login already ended (it waits 5 minutes), run it
+  again and repeat. When `uname -s` prints `Linux` but the person uses a Mac or Windows, warn them
+  before the sign-in that this page will appear and that they copy its address to you.
 - **A leftover key, always check:** a key turns the browser login off. `newo auth status --json`
   shows `"method": "api_key"`, or `"api_key_overrides_login": true` when both exist. Count key
   lines without printing them:
