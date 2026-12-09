@@ -8,7 +8,7 @@ By default the assistant uses the Newo Customer MCP
 ([02-access-and-tools.md, section D](../02-access-and-tools.md#d-newo-customer-mcp-server)). Set up
 the CLI as below when a task needs it.
 
-1. Install Node.js. Then: `npm i -g newo` (5.4.1 or later).
+1. Install Node.js. Then: `npm i -g newo` (5.7.0 or later; scenario editing needs 5.7.0).
 2. In this repository, make the agent's folder in `work/`, for example `work/<agent-name>/`
    ([README.md, "Set up"](../../README.md#set-up)). Do not run `newo init` in it: it writes its own
    assistant instructions, which compete with this repository's.
