@@ -74,6 +74,8 @@ agent-development-kit/
      rings": [playbooks/night-launch.md](playbooks/night-launch.md),
      [docs/telephony/go-live.md](docs/telephony/go-live.md).
      Forward FROM the business number TO the AI phone number (`project_representative_agent_voice_phone_number`).
+   - "Call customers", "outbound", "appointment reminders":
+     [playbooks/outbound-agent.md](playbooks/outbound-agent.md).
    - "Keep my phone number", "SIP": [playbooks/connect-phone-line.md](playbooks/connect-phone-line.md),
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),

@@ -18,6 +18,7 @@ when to run which playbook.
 | 5 | [Connect external systems](connect-external-systems.md) | calendar, CRM, booking, email/SMS, webhooks, MCP servers | [docs/integrations/](../docs/integrations/README.md) |
 | 6 | [Connect the business phone line](connect-phone-line.md) | forwarding or SIP from the business's phone system | [docs/telephony/](../docs/telephony/README.md) |
 | 7 | [Get a phone number](get-phone-number.md) | a number in another country or of another type | [docs/telephony/phone-numbers.md](../docs/telephony/phone-numbers.md) |
+| 8 | [An agent that calls customers (outbound)](outbound-agent.md) | appointment reminders or confirmations, follow-up calls; outbound must be enabled by Newo first | [docs/support/README.md](../docs/support/README.md#operations-request), [docs/integrations/http-rest.md](../docs/integrations/http-rest.md) |
 | – | [Health check](../docs/07-health-check.md) | "check my agent" | [docs/05-scenarios.md](../docs/05-scenarios.md) |
 | – | [Knowledge Studio: when something does not work](../docs/debugging/studio-troubleshooting.md) | Studio building, testing, publishing or connecting fails | [docs/06-knowledge.md](../docs/06-knowledge.md) |
 | – | [Debugging knowledge answers](../docs/debugging/search-debug.md) | wrong or missing answer from knowledge | [docs/06-knowledge.md](../docs/06-knowledge.md#search-services) |
