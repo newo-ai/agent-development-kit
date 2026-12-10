@@ -13,6 +13,7 @@ Date: YYYY-MM-DD · Checked by:
       business number or the AI phone number
 - [ ] Hours and time zone are right, and after hours the agent says the business is closed
 - [ ] The phone number's country fits the business
+- [ ] US number texts: A2P 10DLC approved ([why](../../../docs/telephony/us-texting.md))
 - [ ] The health check has no critical findings ([docs/07-health-check.md](../../../docs/07-health-check.md))
 
 ## On the live line

@@ -16,8 +16,13 @@ Pick the way to connect with the person:
 | **SIP registration**: the agent registers as an extension or SIP account of the business's phone system or SIP provider, and calls arrive on the business's own number | keep a local number when forwarding is expensive or impossible; the agent becomes part of the PBX (internal transfers, own caller ID) | [connect-existing-number.md](connect-existing-number.md#b-sip-registration) |
 | **WebSocket voice API**: the business's own telephony or contact-center backend streams the call audio to Newo | contact centers with their own backend (for example Genesys AudioConnector) and a developer team | [websocket-voice-api.md](websocket-voice-api.md) |
 | **A new number** from Newo in another country or of another type | the business has no suitable number, or wants a separate one | [phone-numbers.md](phone-numbers.md) |
+| **A new number in place of the old one** | the agent should answer on another number | [phone-numbers.md](phone-numbers.md#change-an-agents-number) |
+| **Moving the business number to Newo** (porting) | rare; only when forwarding and SIP do not fit | [connect-existing-number.md](connect-existing-number.md#c-moving-the-number-to-newo-porting) |
 
 Transfers from the agent back to people: [transfers.md](transfers.md).
+
+The agent texts callers from a US number: register it first (A2P 10DLC), or texts can be
+dropped with no error: [us-texting.md](us-texting.md).
 
 **Every phone change affects real callers at once.** Agree on a test window with the person, test
 with a call from another phone, and write down how to undo the change.

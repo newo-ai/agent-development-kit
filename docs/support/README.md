@@ -52,7 +52,7 @@ For things only Newo can do:
 ```text
 Type: Operations request
 Account idn: C_XX_EXAMPLE
-Request: allowlist IPs | phone number | porting | SIP registration check | other
+Request: allowlist IPs | phone number | number change | porting | SIP registration check | other
 Details:
   - IP allowlist: provider name, SIP signaling IPs, RTP IPs
   - Phone number: country, type (local/national/mobile/toll-free), area code, calls or calls+SMS, demo or production
