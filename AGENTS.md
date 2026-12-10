@@ -165,6 +165,17 @@ agent-development-kit/
 
 ## 4. How you reach the platform
 
+- **Tool check at the start of a session:**
+  - Check that the Newo MCP tools are in this session (for example `get_customers`). If not, say
+    so in one line and guide the person to connect it for the app they are in
+    ([SOP](docs/sop/connect-newo-mcp.md),
+    [docs/02, section D](docs/02-access-and-tools.md#d-newo-customer-mcp-server)), then check it
+    with "List my Newo businesses" ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)).
+    Don't switch to the CLI or ask for an API key instead.
+  - Before a task that needs the CLI
+    ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)), run setup checks 1-3 first,
+    and guide the install and the sign-in if one fails: before the task, not after an error.
+  - Never block a read-only question on this: say what is missing and what it limits.
 - **Setup:** follow [README.md, "Set up"](README.md#set-up) and the
   [setup check](docs/setup-check.md). The Newo Customer MCP by default, the CLI only for what the
   MCP can't do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)). For the CLI, the

@@ -34,6 +34,8 @@ different, tell your assistant what you see.
 5. **Check the account.** Ask your assistant "List my Newo businesses". It names your business.
    If not, see
    [SOP: connect the Newo MCP, "Check it worked"](sop/connect-newo-mcp.md#check-it-worked).
+   The assistant also checks this itself at the start of each session
+   ([setup check 0](setup-check.md#0-newo-mcp-connected)).
 
 **The CLI only when your assistant asks** (a few tasks need the Newo CLI). You sign in with your
 Newo account, no key: [SOP: sign in to the CLI](sop/sign-in-cli.md). The assistant installs the

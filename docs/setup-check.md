@@ -1,6 +1,8 @@
 # Setup check
 
-Four checks that show whether an assistant can work on one agent through the Newo CLI. Run them:
+Check 0 shows whether the Newo MCP is connected in this chat; the assistant runs it at the start
+of every session. Checks 1-4 show whether an assistant can work on one agent through the Newo
+CLI. Run checks 1-4:
 
 - at the start of a new setup;
 - at the start of a session on a new computer;
@@ -12,6 +14,29 @@ check 4 reaches no real caller.
 
 Run every command from inside the agent's folder, for example `work/<agent-name>/`
 ([folder layout](../README.md#set-up)).
+
+## 0. Newo MCP connected
+
+| # | Check | How | Passes when |
+|---|---|---|---|
+| 0 | Newo MCP connected | the Newo MCP tools are in this chat; ask "List my Newo businesses" (`get_customers`) | it lists the person's businesses |
+
+If the tools are missing or the list is empty, say so in one line and guide the person through
+the [SOP: connect the Newo MCP](sop/connect-newo-mcp.md) for the app they are in
+([docs/02, section D](02-access-and-tools.md#d-newo-customer-mcp-server)). Then run the check
+again. Don't switch to the CLI or ask for an API key instead. Common causes:
+
+- **Claude Team or Enterprise:** "Add custom connector" is greyed out. The organization's Owner
+  adds the connector once; then the person presses **Connect**.
+- **A work ChatGPT account** may block custom MCP servers. Use a personal account or Claude.
+- **ChatGPT can't open web pages** while the Newo connector is on in that chat. Read the ADK
+  first (or paste what is needed), then turn the connector on.
+- **The connector is added but off in this chat:** ChatGPT, type `@` and pick Newo; Claude,
+  **+** → **Connectors** → turn on Newo.
+
+A read-only question never waits for this check: answer it from what you have, and say what is
+missing and what it limits. Report it as one line before the CLI checks, for example
+`0. Newo MCP: pass (3 businesses)`.
 
 ## The four checks
 
