@@ -3,6 +3,7 @@ title: 'Case submission fails: transfer to live support'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: tech-support-telecom-topics

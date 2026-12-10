@@ -3,6 +3,7 @@ title: '[EDGE] Privacy: caller asks about another patient''s appointment'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: patient-contractor-support-and-relaying

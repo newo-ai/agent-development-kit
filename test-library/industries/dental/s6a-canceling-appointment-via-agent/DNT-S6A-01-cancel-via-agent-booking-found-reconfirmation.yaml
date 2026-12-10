@@ -3,6 +3,7 @@ title: 'Cancel via agent: booking found, reconfirmation, cancelled'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S6A

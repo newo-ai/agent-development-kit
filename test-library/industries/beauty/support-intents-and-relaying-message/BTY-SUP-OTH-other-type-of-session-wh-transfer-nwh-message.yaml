@@ -3,6 +3,7 @@ title: 'Other type of session: WH transfer, NWH message'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: support-intents-and-relaying-message

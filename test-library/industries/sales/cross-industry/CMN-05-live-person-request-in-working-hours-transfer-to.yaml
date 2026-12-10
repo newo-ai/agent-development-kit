@@ -3,6 +3,7 @@ title: 'Live person request in working hours: transfer to the configured number'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: CMN

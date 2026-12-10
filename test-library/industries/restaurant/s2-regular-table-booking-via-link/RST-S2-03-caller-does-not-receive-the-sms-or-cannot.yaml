@@ -3,6 +3,7 @@ title: Caller does not receive the SMS or cannot complete the booking via the li
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2

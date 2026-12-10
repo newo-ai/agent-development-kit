@@ -4,6 +4,7 @@ title: 'Canceling via agent (optional): found -> reconfirm -> cancelled; not fou
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: scheduling-canceling-via-agent-optional

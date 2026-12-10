@@ -3,6 +3,7 @@ title: 'Phone number: caller gives another number and corrects it twice'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

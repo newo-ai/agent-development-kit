@@ -3,6 +3,7 @@ title: 'Finish Conversation: ''thank you'' is not the end; goodbye only after ex
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: session-types-and-finish-conversation

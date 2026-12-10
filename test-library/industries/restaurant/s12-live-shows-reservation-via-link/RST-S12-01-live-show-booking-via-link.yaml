@@ -3,6 +3,7 @@ title: Live show booking via link
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S12

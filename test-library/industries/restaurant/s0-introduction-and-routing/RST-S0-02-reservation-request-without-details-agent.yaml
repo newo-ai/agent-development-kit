@@ -3,6 +3,7 @@ title: 'Reservation request without details: agent collects party size, date and
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S0

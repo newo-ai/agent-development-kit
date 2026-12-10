@@ -3,6 +3,7 @@ title: Unavailable slot is rejected; caller asks something while slots are being
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2A

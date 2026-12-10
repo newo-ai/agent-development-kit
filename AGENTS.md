@@ -104,9 +104,7 @@ agent-development-kit/
 ## 3. Rules (always)
 
 1. **Ask before every change.** Show the person what will change (old value, new value) in plain
-   words and wait for a clear "yes". An approved fix-and-retest plan (all rows, planned fallbacks
-   and their undo included) counts as that yes for those changes; anything outside it needs a new
-   yes. Reading needs no permission.
+   words and wait for a clear "yes". Reading needs no permission.
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
 3. **Keep the old value** of anything you change, so it can be put back. Connector settings:
@@ -217,7 +215,8 @@ newo auth status              # signed in? exit 0 yes, 1 run newo login
 newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there
 newo profile                  # which account this folder opens; before every change
 newo pull / newo push         # download / upload the project
-Tests run through the Newo Customer MCP (skills/run-tests).
+newo sandbox                  # test chat without calling anyone
+newo test <scenario.yaml>     # scripted test; run critical tests three times
 newo logs --session-id <id>   # analytics logs for one session
 ```
 

@@ -3,6 +3,7 @@ title: Topic change in the middle of the booking intake
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

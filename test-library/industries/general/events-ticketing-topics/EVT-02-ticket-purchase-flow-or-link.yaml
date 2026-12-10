@@ -3,6 +3,7 @@ title: Ticket purchase flow or link
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: events-ticketing-topics

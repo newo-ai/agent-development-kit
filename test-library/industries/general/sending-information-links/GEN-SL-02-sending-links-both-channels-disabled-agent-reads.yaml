@@ -3,6 +3,7 @@ title: 'Sending links: both channels disabled - agent reads details aloud'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: sending-information-links

@@ -18,7 +18,7 @@ Read the agent through the Newo Customer MCP and save what you read into
 `get_customers` (say the name and IDN back, get a "yes"), every setting with
 `search_customer_attributes` (secret-like values masked as `"<set>"`), whole values with
 `get_customer_attribute` where the checks need them, the Workflow Builder canvas, the projects
-(`list_projects`, `read_project_version_files`) and the knowledge topic counts.
+(`list_projects`, `read_project_version_files`) **(to confirm)** and the knowledge topic counts.
 
 Masking by IDN is the minimum. Also replace any value visibly holding a credential with `"<set>"`:
 a key or token inside a URL, a JSON config with key, token or password fields, or a bearer header.
@@ -68,7 +68,7 @@ The rules cannot know what the customer asked for. Read the configuration the sc
 (settings by IDN, canvas card titles and bodies) against `requirements.md`,
 `sow.md` and `acceptance-criteria.yaml`. The snapshot holds topic counts only. Read the knowledge
 topics needed for this review with `list_knowledge_base_topics` / `search_knowledge_base_topics`
-(MCP), or mark comparisons requiring them as not checked. Look for:
+(MCP; **to confirm**), or mark comparisons requiring them as not checked. Look for:
 
 - a requirement or criterion that nothing in the configuration delivers (no setting, card,
   knowledge or tool);

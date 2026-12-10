@@ -3,6 +3,7 @@ title: 'Modality routing: booking / transactional / followup'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S0

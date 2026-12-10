@@ -3,6 +3,7 @@ title: Unavailable dates rejected; changed dates re-checked
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

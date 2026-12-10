@@ -4,6 +4,7 @@ labels:
 - base
 - regression
 - hours-working
+- action-real
 priority: medium
 severity: normal
 group: reschedule-cancellation-other-services

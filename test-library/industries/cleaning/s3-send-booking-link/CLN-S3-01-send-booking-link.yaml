@@ -3,6 +3,7 @@ title: Send booking link
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S3

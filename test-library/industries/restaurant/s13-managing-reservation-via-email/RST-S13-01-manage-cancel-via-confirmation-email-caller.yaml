@@ -3,6 +3,7 @@ title: Manage / cancel via confirmation email; caller cannot find the email -> t
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S13

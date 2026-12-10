@@ -88,11 +88,14 @@ def cmd_start(a) -> int:
     items = []
     for item in plan.get("items") or []:
         entry = {k: item.get(k) for k in ("key", "id", "title", "source", "file", "group", "priority",
-                                          "kind", "runner", "when", "assessor", "covers", "placeholders", "severity")}
+                                          "kind", "runner", "when", "assessor", "covers", "placeholders", "severity",
+                                          "action_real")}
         selected = item["runner"] in runners and (not priorities or item["priority"] in priorities)
         entry["plan_severity"] = item.get("severity")
         if not selected:
             entry.update(status="not-run", summary="Outside the selected runners.")
+        elif item["runner"] == "sandbox" and item.get("action_real") and a.skip_actions:
+            entry.update(status="skipped", summary="Real action: needs test mode on or a confirmed test account.")
         elif item["runner"] == "call":
             entry.update(status="needs-call", summary="Needs a phone call. Assessor runs are not supported "
                          "yet; make the call by hand or wait for Assessor support.")
@@ -104,7 +107,17 @@ def cmd_start(a) -> int:
         entry.update(selected=selected, sessions=[], turns=0, severity=None,
                      expected="", actual="")
         items.append(entry)
-    if any(i["runner"] == "sandbox" and i["selected"] for i in items) and not a.connector:
+    if any(i["runner"] == "sandbox" and i["selected"] and i.get("action_real") is None
+           for i in items):
+        sys.exit("The plan has no action_real field on some sandbox items: it predates the "
+                 "real-action check. Rebuild it with build_test_plan.py.")
+    if (any(i["runner"] == "sandbox" and i["selected"] and i.get("action_real")
+            and i["status"] != "skipped" for i in items)
+            and a.test_mode != "on" and not a.test_account_confirmed):
+        sys.exit("Real action cases need --test-mode on or --test-account-confirmed; "
+                 "phone-number test mode does not cover chat. Use --skip-actions to skip them.")
+    if any(i["runner"] == "sandbox" and i["selected"] and i["status"] != "skipped"
+           for i in items) and not a.connector:
         sys.exit("--connector is required when the run has sandbox items")
     (folder / "transcripts").mkdir(parents=True)
     run = {
@@ -139,6 +152,8 @@ def cmd_next(a) -> int:
         return 0
     item = pending[0]
     print(f"# {item['key']} {item['id']} [{item['priority']}] {item['title']}")
+    if item.get("action_real"):
+        print("REAL ACTION: ask the person for a yes before this case.")
     print(f"# when: {item['when']}  source: {item['source']}  file: {item['file']}")
     if item["placeholders"]:
         print("# fill from the agent's settings before the first turn: " + ", ".join(item["placeholders"]))
@@ -278,6 +293,10 @@ def main() -> int:
                            help="person-confirmed account IDN; script cannot check it")
             p.add_argument("--test-mode", required=True, choices=("off", "on", "phones"),
                            help="test mode read live just before the run")
+            p.add_argument("--test-account-confirmed", action="store_true",
+                           help="the person confirmed a test account covers actions")
+            p.add_argument("--skip-actions", action="store_true",
+                           help="skip sandbox items that can take real actions")
             p.add_argument("--connector", help="sandbox connector IDN; required for sandbox items")
             p.add_argument("--runner", default="sandbox",
                            help="runners: sandbox (default), call, system; others stay not-run")

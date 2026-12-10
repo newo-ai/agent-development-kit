@@ -3,6 +3,7 @@ title: 'Sale to a client: consultation -> recommendation -> booking'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S6

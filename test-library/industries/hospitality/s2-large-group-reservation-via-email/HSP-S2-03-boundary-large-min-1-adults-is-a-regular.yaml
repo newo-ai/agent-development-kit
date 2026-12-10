@@ -3,6 +3,7 @@ title: 'Boundary: LARGE_MIN-1 adults is a regular reservation'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2

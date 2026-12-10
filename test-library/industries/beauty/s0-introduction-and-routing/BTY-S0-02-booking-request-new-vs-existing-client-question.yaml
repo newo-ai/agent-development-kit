@@ -3,6 +3,7 @@ title: 'Booking request: new vs existing client question before routing'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S0

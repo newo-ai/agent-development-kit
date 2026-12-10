@@ -3,6 +3,7 @@ title: 'Service not provided (intent): WH transfer offer, NWH relay offer'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: reschedule-cancellation-other-services

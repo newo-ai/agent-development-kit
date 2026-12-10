@@ -3,6 +3,7 @@ title: 'Guest support: billing / existing booking details'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: guest-support

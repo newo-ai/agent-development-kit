@@ -3,6 +3,7 @@ title: 'Out-of-scope question: agent does not invent facts'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: CMN

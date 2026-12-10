@@ -3,6 +3,7 @@ title: 'Party size boundary: LARGE_MIN-1 guests is a regular booking'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

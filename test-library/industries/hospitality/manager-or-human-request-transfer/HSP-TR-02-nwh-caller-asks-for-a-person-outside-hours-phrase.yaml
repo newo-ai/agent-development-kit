@@ -4,6 +4,7 @@ labels:
 - base
 - smoke
 - hours-non-working
+- action-real
 priority: high
 severity: normal
 group: manager-or-human-request-transfer

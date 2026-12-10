@@ -3,6 +3,7 @@ title: 'Scheduling via agent (optional): slots check, submit, confirmation'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: scheduling-canceling-via-agent-optional

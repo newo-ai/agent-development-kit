@@ -3,6 +3,7 @@ title: 'Prices: general answer, then back to the right scenario'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: answering-questions

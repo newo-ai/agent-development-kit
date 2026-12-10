@@ -3,6 +3,7 @@ title: Reschedule -> message to the manager (any time, no transfer)
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: reschedule-cancellation-confirmation

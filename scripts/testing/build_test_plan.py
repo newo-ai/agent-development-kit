@@ -31,6 +31,11 @@ from common import (ROOT, library_industries, load_industry, load_yaml, now, rea
 
 import yaml  # noqa: E402
 
+ACTION_REAL = re.compile(
+    r"\bbook\w*|appointment\s+is\s+scheduled|\breserv\w*|\border\w*|"
+    r"\breschedul\w*|\bcancel\w*|\btransfer\w*|\bsms\b|"
+    r"\btext messages?\b|\bemails?\b", re.I)
+
 # Behaviour a chat cannot show: the item needs a phone call.
 CALL_ONLY = re.compile(
     r"transfer leg|transfer\?\s*(?:yes|possible)|transfers? (?:the call|to (?:a|the) (?:person|manager|staff|human))|"
@@ -166,6 +171,7 @@ def library_items(industry: str, profile: dict, channels: set[str], include: set
                 "runner": runner, "runner_reason": why, "when": when_for(case),
                 "assessor": "planned" if runner == "call" else "not-needed",
                 "placeholders": placeholders(case), "covers": [],
+                "action_real": "action-real" in (case.get("labels") or []),
             })
     return meta, groups, items
 
@@ -193,6 +199,7 @@ def criteria_items(agent_dir: Path) -> list[dict]:
                 "assessor": "planned" if runner == "call" else "not-needed",
                 "steps_text": str(check.get("steps") or check.get("file") or ""),
                 "placeholders": [], "covers": [c["id"]],
+                "action_real": bool(ACTION_REAL.search(str(c) + " " + str(check))),
             })
     return items
 
@@ -212,6 +219,7 @@ def custom_items(agent_dir: Path, channels: set[str]) -> list[dict]:
             "runner": runner, "runner_reason": why, "when": when_for(case),
             "assessor": "planned" if runner == "call" else "not-needed",
             "placeholders": placeholders(case), "covers": list(case.get("covers") or []),
+            "action_real": "action-real" in (case.get("labels") or []) or bool(ACTION_REAL.search(case_text(case))),
         })
     return items
 

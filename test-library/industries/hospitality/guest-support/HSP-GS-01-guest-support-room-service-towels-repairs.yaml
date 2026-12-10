@@ -3,6 +3,7 @@ title: 'Guest support (room service, towels, repairs, temperature): room number,
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: guest-support

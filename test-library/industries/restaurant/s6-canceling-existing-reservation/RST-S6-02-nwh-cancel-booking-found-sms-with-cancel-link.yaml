@@ -4,6 +4,7 @@ labels:
 - base
 - regression
 - hours-non-working
+- action-real
 priority: medium
 severity: normal
 group: S6

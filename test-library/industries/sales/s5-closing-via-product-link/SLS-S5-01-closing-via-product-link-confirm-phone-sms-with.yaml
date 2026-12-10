@@ -3,6 +3,7 @@ title: 'Closing via product link: confirm, phone, SMS with the link, expert call
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S5

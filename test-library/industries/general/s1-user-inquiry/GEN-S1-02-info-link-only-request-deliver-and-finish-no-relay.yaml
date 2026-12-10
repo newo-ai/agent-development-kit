@@ -3,6 +3,7 @@ title: 'Info/link-only request: deliver and finish, no relay'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

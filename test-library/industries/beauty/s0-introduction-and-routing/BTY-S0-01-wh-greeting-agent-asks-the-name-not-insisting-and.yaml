@@ -4,6 +4,7 @@ labels:
 - base
 - smoke
 - hours-working
+- action-real
 priority: high
 severity: normal
 group: S0

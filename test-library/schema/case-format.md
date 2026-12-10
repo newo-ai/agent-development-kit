@@ -59,13 +59,15 @@ names attributes, canvas items or files, never values.
 | `source` | `library`, `criterion` or `custom`. |
 | `priority` | `P0` must pass (blocks UAT), `P1` important, `P2` regression, `P3` low. |
 | `runner` | `sandbox` (chat, the assistant runs it), `call` (a phone call), `system` (check another system). |
+| `action_real` | Whether the case can book, order, transfer, send or change a real record. |
 | `when` | `any`, `working-hours` or `non-working-hours`. |
 | `assessor` | `planned` for call items Assessor could run later; `not-needed` otherwise. |
 | `placeholders` | `[placeholders]` to fill before the run. |
 
 ## Results (`testing/runs/<run id>/results.json`, format `adk-test-results/1`)
 
-One file per run, plus `report.html` and `report.md` from `render_report.py`. Each item has
+One file per run, plus `report.html` and `report.md` from `render_report.py` on request. Each item
+has
 `status`:
 
 | Status | Meaning |

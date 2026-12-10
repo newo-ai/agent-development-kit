@@ -3,6 +3,7 @@ title: Doubt between info and intent is resolved toward the modality
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S0

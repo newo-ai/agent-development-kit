@@ -3,6 +3,7 @@ title: Identity verification before any account information
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: finance-insurance-topics

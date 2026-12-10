@@ -3,6 +3,7 @@ title: Caller is not sure whether they are a new or returning patient
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S0

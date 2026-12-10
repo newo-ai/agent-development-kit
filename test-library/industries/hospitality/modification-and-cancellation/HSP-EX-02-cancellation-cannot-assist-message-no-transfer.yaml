@@ -3,6 +3,7 @@ title: Cancellation -> cannot assist, message (no transfer)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: modification-and-cancellation

@@ -3,6 +3,7 @@ title: 'Appointment via calendar invite: phone, email, name, slot proposal, summ
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2C

@@ -3,6 +3,7 @@ title: 'All details in the first phrase: agent does not ask again'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S0

@@ -3,6 +3,7 @@ title: 'Booking via link: SMS not received / booking not completed'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2

@@ -3,6 +3,7 @@ title: '[EDGE] Can I bring my dog?'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S8

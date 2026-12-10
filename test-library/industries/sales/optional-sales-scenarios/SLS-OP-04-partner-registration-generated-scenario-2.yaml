@@ -3,6 +3,7 @@ title: Partner registration (generated scenario 2)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-sales-scenarios

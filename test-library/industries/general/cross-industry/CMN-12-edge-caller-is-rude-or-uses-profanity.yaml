@@ -3,6 +3,7 @@ title: '[EDGE] Caller is rude or uses profanity'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: CMN

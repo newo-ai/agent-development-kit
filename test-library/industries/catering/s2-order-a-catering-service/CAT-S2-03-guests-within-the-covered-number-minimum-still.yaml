@@ -3,6 +3,7 @@ title: 'Guests within the covered number: minimum still applies'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2

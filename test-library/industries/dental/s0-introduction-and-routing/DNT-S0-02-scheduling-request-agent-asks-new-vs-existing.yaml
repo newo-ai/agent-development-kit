@@ -3,6 +3,7 @@ title: 'Scheduling request: agent asks new vs existing patient before routing'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S0

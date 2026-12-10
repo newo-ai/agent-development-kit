@@ -3,6 +3,7 @@ title: Appointment request routed to the correct department / clinician
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: healthcare-topics

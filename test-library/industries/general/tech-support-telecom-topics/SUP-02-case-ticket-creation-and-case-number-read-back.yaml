@@ -3,6 +3,7 @@ title: Case / ticket creation and case number read-back
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: tech-support-telecom-topics

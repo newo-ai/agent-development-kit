@@ -3,6 +3,7 @@ title: 'Sale via purchase link: restate, tax notice, payment link'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-sales-scenarios

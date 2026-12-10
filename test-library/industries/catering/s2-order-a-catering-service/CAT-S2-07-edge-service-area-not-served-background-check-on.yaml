@@ -3,6 +3,7 @@ title: '[EDGE] Service area not served (background check ON)'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S2

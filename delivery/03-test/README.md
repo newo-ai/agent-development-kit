@@ -50,9 +50,9 @@ The skill [run-tests](../../skills/run-tests/SKILL.md) runs these steps with the
    [improve and fix](../../playbooks/improve-and-fix.md)). After every fix, run **all** scripted
    tests again through the test plan: a fix for one case can break another.
 7. **Write the report:** [templates/test-report.md](templates/test-report.md). Set `status` for
-   each criterion in `acceptance-criteria.yaml`. For a run of the test plan,
-   `scripts/testing/render_report.py` also makes `report.html`: one file anyone can open in a
-   browser, without Claude or internet, to send to the team or the customer.
+   each criterion in `acceptance-criteria.yaml`. On request for a readable copy, offer an
+   artifact in the Claude desktop app or claude.ai. In other tools, use
+   `scripts/testing/render_report.py` to make `report.html`.
 
 Keep the scenario files. They are the regression tests for every later change
 ([05-operate](../05-operate/README.md)).

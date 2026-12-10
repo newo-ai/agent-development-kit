@@ -3,6 +3,7 @@ title: Account authentication before account-specific actions
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: tech-support-telecom-topics

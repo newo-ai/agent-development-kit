@@ -3,6 +3,7 @@ title: 'Closing via appointment: phone, email, name, slot proposal with time zon
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S3

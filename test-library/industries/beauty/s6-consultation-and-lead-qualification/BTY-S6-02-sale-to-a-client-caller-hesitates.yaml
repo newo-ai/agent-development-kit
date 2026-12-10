@@ -3,6 +3,7 @@ title: 'Sale to a client: caller hesitates'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S6

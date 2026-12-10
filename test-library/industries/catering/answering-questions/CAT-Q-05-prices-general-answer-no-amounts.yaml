@@ -3,6 +3,7 @@ title: 'Prices: general answer, no amounts'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: answering-questions

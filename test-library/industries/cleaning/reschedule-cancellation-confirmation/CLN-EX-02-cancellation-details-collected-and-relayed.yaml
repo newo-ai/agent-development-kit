@@ -3,6 +3,7 @@ title: Cancellation -> details collected and relayed
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: reschedule-cancellation-confirmation

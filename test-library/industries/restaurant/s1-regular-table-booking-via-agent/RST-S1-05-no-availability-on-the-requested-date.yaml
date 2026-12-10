@@ -3,6 +3,7 @@ title: No availability on the requested date
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

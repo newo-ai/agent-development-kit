@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: Test the built agent against its test plan and every acceptance criterion with sandbox chat tests, calls and checks in the other systems, fix what fails, and write test-report.md plus a visual HTML report. Use after the build, or when a partner asks "test the agent", "run the tests", "run the test plan", "is it ready for the customer".
+description: Test the built agent against its test plan and every acceptance criterion with sandbox chat tests, calls and checks in the other systems, fix what fails, and write test-report.md . Use after the build, or when a partner asks "test the agent", "run the tests", "run the test plan", "is it ready for the customer".
 ---
 
 # Test the agent
@@ -19,6 +19,9 @@ claude.ai, or one HTML file next to the document in other tools.
   health-check findings or a failed smoke test, say so and let the partner decide.
 - Use `get_customers` to find the customer and IDN. Say both back and get the person's yes once
   per session ([AGENTS.md, section 4](../../AGENTS.md#4-how-you-reach-the-platform)).
+- **On the CLI path:** work in the agent folder and run the
+  [setup check](../../docs/setup-check.md).
+  Repeat `newo profile` before every change while fixing.
 - Test data: for each criterion that books or changes something in another system, a test
   account, test mode that covers it, or the live-test procedure agreed in discovery. Otherwise
   test only what reads. Turning test mode on is a change: ask first, note it, and list it in the
@@ -39,8 +42,10 @@ claude.ai, or one HTML file next to the document in other tools.
 - **Test plan in the sandbox:** Before any test, read test mode, explain whether it is on and
   what it does, and ask whether the account already takes real calls or chats. Follow every part
   of [AGENTS.md rule 10](../../AGENTS.md#3-rules-always), including its restrictions on live
-  callers and real actions. Get the sandbox connector with `get_connectors(customer_idn)`; pick
-  the connector whose integration is sandbox and ask the person if there are several.
+  callers and real actions. Get the sandbox connector with `get_connectors(customer_idn)` **(to
+  confirm)**; pick
+  the connector whose integration is sandbox and ask the person if there are several
+  **(to confirm: how a sandbox connector is named in `get_connectors`)**.
   Sending sandbox messages changes no agent configuration. Tools the agent calls during the
   conversation can still act in other systems, so rule 10 applies.
 
@@ -57,6 +62,9 @@ claude.ai, or one HTML file next to the document in other tools.
   and whether the tester's number is in `project_attributes_setting_test_mode_phone_numbers`.
   Set `--test-mode on` for account-wide mode, `phones` when only the tester is covered, or
   `off` otherwise. This is the live value just before the run.
+  Action cases in sandbox chat require `--test-mode on` or `--test-account-confirmed`.
+  Phone-number test mode does not cover chat. Use `--skip-actions` to skip action cases.
+  Ask for a separate yes before each action case, even with a safe test account.
   `start` requires the confirmed account IDN; the script cannot check it. Use `--priority P0,P1`
   or `--runner sandbox,call,system` to select runners. Items with other runners stay `not-run`
   with a note; selected call items are `needs-call` and selected system items are `not-run`.
@@ -65,6 +73,7 @@ claude.ai, or one HTML file next to the document in other tools.
   `next` shows the case, placeholders and MCP calls. Fill placeholders from settings with QA data
   only (QA names, `555-01xx` numbers, `@example.com`).
 
+  Start a new conversation for each run **(to confirm: how the MCP starts one)**.
   Send the first turn using `send_message(customer_idn, connector_idn, text)`, omitting
   `actor_external_id` for a new conversation. Note the send time, returned actor and event IDs.
   Poll `search_conversations(customer_idn, connector="sandbox/<connector_idn>",
@@ -72,7 +81,8 @@ claude.ai, or one HTML file next to the document in other tools.
   to read the reply. Match the conversation by the returned `user_actor_id` or
   `actor_external_id`, or by the act's `external_event_id`; connector and time alone are not
   enough. If the match is ambiguous, block the turn. Continue with the returned actor as
-  `actor_external_id` on subsequent sends. Record
+  `actor_external_id` on subsequent sends **(to confirm: arguments, fields and `get_session`)**.
+  Record
   each exchange with `record`, including `--actor-id`, `--event-id` and `--session-id` when known.
   Use `--reply-file` for a UTF-8 reply file inside the agent directory, or `--no-reply` if none
   arrives. Relative reply-file paths are resolved against the agent directory first, then the
@@ -92,6 +102,8 @@ claude.ai, or one HTML file next to the document in other tools.
   for session IDs. Summaries must describe behavior without caller data. Give the partner's reason
   for a skipped case; a P0 skipped without one keeps the verdict open. Use `status` and `finish`.
   Use test data only and keep transcripts in the run's `transcripts/` folder.
+- **Saved `newo test` files:** run `newo test tests/<file>.yaml --json`. Read the JSON,
+  not just the exit code. Do not save JSON output in `work/`: it holds conversation text.
 - **Call items** (`needs-call`): a person calls, as described under "Calls" below. Record each
   result with `python scripts/testing/run_tests.py result --agent-dir work/<agent> --item <key> ...`.
 - **Assessor** (automated test calls) is not supported by the ADK yet. Call items carry
@@ -105,8 +117,9 @@ claude.ai, or one HTML file next to the document in other tools.
 - **Calls:** you cannot call. Give the person each call check's `steps`, ask when and from which
   number they called, then find that conversation among the newest ones with
   `search_conversations` and read its logs with `search_logs` **(to confirm: the filters for the
-  newest conversations)**. Use `get_session` for the matching session. If
-  more than one conversation matches, the check is not tested.
+  newest conversations)**. Use `get_session` for the matching session **(to confirm)**. If
+  more than one conversation matches, the check is not tested. On the CLI path use
+  `newo session <id> --json` and `newo logs --session-id <id>`, not `newo conversations`.
 - **Assessor** only if the account already uses it. Run the
   [voice readiness check](../../docs/testing/voice-tests.md#check-readiness-before-an-automated-call)
   before scheduling, then [grade the required behavior](../../docs/testing/voice-tests.md#grade-the-required-behavior).
@@ -117,7 +130,8 @@ claude.ai, or one HTML file next to the document in other tools.
 - **Pass:** what the criterion asks for happened. "I booked it for you" is not a booking. If
   the criterion has a `system` check, only the other system counts: the booking, the record, the
   SMS is there. Otherwise the run's logs must show the tool ran and succeeded
-  (`search_logs`; the tool is named in `build-notes.md`, "Covered by"). Logs
+  (`search_logs` or `newo logs --session-id <id>`; the tool is named in `build-notes.md`, "Covered
+  by"). Logs
   arrive late: look again after a minute before you say the tool did not run.
 - **Fail:** the agent answered, and the answer or the result is wrong.
 - **Not tested:** a timeout, a skipped turn, an error of the test tool, no logs. Not a fail of the
@@ -139,17 +153,15 @@ system checks the fix can affect (a transfer fix: every transfer).
 
 ## 5. Report
 
-For a run of the test plan, make the visual report:
+On request for a readable copy, offer an artifact in the Claude desktop app or claude.ai.
+In other tools, run:
 
 ```bash
 python scripts/testing/render_report.py --agent-dir work/<agent>
 ```
 
-It writes `report.html` (one file: opens in any browser without internet, with a verdict, status tiles, failures with expected and actual, configuration
-findings, open items and a filterable table) and `report.md` next to the run's `results.json`.
-Neither report contains transcripts or caller data: use titles, verdicts, one-sentence summaries,
-session IDs and IDNs only. Transcripts stay in `work/<agent>/testing/runs/<run>/transcripts/`;
-never copy them into reports, issues or PRs. Send the person the path of `report.html`.
+It writes `report.html` and `report.md` beside the run's `results.json`. Keep transcripts and
+caller data out of reports, issues and PRs.
 
 Write `test-report.md` and set `status` in `acceptance-criteria.yaml` (show both first). A
 criterion passes only when all its checks pass. Fill the template's line "Ready for the customer's

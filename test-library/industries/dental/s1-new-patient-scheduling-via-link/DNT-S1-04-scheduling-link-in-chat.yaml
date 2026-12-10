@@ -4,6 +4,7 @@ labels:
 - base
 - regression
 - channel-chat
+- action-real
 priority: medium
 severity: normal
 group: S1

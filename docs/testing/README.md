@@ -22,11 +22,11 @@ A good habit:
 
 When tests fail, use [fix-and-retest](../../skills/fix-and-retest/SKILL.md) to plan fixes and rerun them.
 
-For a full test of an agent (a delivery, a release): static check → test plan → sandbox run of
-the plan with `scripts/testing/run_tests.py` → calls for the `needs-call` items → a visual report
-(`report.html`, opens in any browser) with `scripts/testing/render_report.py`. The steps are in
-[run-tests](../../skills/run-tests/SKILL.md). The scripts need Python 3.10+ and PyYAML
-(`pip install pyyaml`).
+For a full test of an agent (a delivery, a release), run the static check, test plan,
+sandbox cases and calls for `needs-call` items. On request for a readable copy, offer an artifact
+in the Claude desktop app or claude.ai; in other tools use `scripts/testing/render_report.py`.
+The steps are in [run-tests](../../skills/run-tests/SKILL.md). The scripts need Python 3.10+
+and PyYAML (`pip install pyyaml`).
 
 Playbooks: [Finish the configuration, 4. Test](../../playbooks/finish-configuration.md#4-test),
 [Launch at night](../../playbooks/night-launch.md), [Review conversations](../../playbooks/review-conversations.md).

@@ -3,6 +3,7 @@ title: 'Purchase via link: caller refuses the SMS'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S4

@@ -3,6 +3,7 @@ title: 'Emergency: no ZIP questions, no advice, immediate transfer'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: client-support-complaints-emergency

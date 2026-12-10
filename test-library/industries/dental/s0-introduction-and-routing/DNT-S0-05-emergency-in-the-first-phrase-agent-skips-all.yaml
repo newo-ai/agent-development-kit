@@ -3,6 +3,7 @@ title: 'Emergency in the first phrase: agent skips all intake questions'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: S0

@@ -3,6 +3,7 @@ title: 'Reschedule / cancellation: WH transfer, NWH details relayed'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-intents-reschedule

@@ -4,6 +4,7 @@ labels:
 - base
 - smoke
 - hours-working
+- action-real
 priority: high
 severity: normal
 group: support-intents-and-relaying-message

@@ -3,6 +3,7 @@ title: '[EDGE] Email gathering problems: invalid email, caller wants to spell it
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S3

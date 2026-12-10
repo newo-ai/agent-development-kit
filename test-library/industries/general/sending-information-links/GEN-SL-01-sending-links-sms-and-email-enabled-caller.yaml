@@ -3,6 +3,7 @@ title: 'Sending links: SMS and email enabled - caller chooses email'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: sending-information-links

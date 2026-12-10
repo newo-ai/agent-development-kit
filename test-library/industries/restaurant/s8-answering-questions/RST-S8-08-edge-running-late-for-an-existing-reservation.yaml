@@ -3,6 +3,7 @@ title: '[EDGE] Running late for an existing reservation'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S8

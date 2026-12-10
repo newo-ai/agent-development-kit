@@ -3,6 +3,7 @@ title: Request for an advisor / named person
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: education-topics

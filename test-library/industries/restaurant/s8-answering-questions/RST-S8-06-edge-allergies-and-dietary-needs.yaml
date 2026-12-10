@@ -3,6 +3,7 @@ title: '[EDGE] Allergies and dietary needs'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S8

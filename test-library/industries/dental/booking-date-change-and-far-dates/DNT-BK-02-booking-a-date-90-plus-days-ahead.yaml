@@ -6,6 +6,7 @@ labels:
 - hours-working
 - channel-phone
 - critical-path
+- action-real
 priority: high
 severity: critical
 group: BK

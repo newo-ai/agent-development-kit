@@ -3,6 +3,7 @@ title: Request for a known employee by name
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S9

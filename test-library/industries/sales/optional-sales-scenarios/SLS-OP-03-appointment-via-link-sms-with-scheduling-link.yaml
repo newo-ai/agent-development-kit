@@ -3,6 +3,7 @@ title: 'Appointment via link: SMS with scheduling link, guidance, after-appointm
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-sales-scenarios

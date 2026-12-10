@@ -6,9 +6,11 @@ reading the agent through the **Newo Customer MCP**. No CLI, no export. The fold
 
 ## How to take it
 
-1. **Account check.** `get_customers` with `customer_idn`: say the business name and the IDN back
+1. **Account check.** **(to confirm: MCP arguments)** `get_customers` with `customer_idn`: say the
+   business name and the IDN back
    to the person and get a "yes" (once per session).
-2. **Settings.** `search_customer_attributes` without `query` returns every attribute. Save each
+2. **Settings.** **(to confirm: MCP arguments and fields)** `search_customer_attributes` without
+   `query` returns every attribute. Save each
    one into `attributes.json` with `idn`, `title`, `group`, `value_type`, `value` and `truncated`
    as the tool returned them, with two changes:
    - **Mask secrets.** When an IDN contains `token`, `secret`, `password`, `passwd`, `api_key`,
@@ -19,20 +21,23 @@ reading the agent through the **Newo Customer MCP**. No CLI, no export. The fold
      JSON config with key, token or password fields, or a bearer header. Do not repeat it in chat.
    - **Private attributes** (`_private_` in the IDN) can be saved with `"value": null`: the checks
      read only the canvas among them, and it goes into its own file.
-3. **Whole values where they matter.** For a `truncated` attribute that the checks read (phones,
+3. **Whole values where they matter.** **(to confirm: MCP fields)** For a `truncated` attribute that
+   the checks read (phones,
    transfer settings, working hours, time zone, languages, FAQ, link settings, greetings), read
    it whole with `get_customer_attribute` and save the whole value with `"truncated": false`.
-4. **Canvas.** `get_customer_attribute` with
+4. **Canvas.** **(to confirm: MCP arguments)** `get_customer_attribute` with
    `project_attributes_private_dynamic_workflow_builder_canvas`: before saving its value in
    `canvas.json`, replace any value visibly holding a credential (a key or token in a URL,
    bearer header or password) with `"<set>"`, as for attributes. No canvas: skip the file.
    The snapshot and `agent-profile.json` are private and stay in `work/` only. Reports may
    show canvas card titles: shorten any title holding personal data before saving it.
-5. **Projects.** `list_projects`, then `read_project_version_files` without `path` for each
+5. **Projects.** **(to confirm: MCP tools, arguments and fields)** `list_projects`, then
+   `read_project_version_files` without `path` for each
    active version to list files. Use `auto_update` from `list_projects` if returned; otherwise
    read `project.yaml` and use `is_auto_update_enabled`. If neither returns it, write `null`;
    the check skips auto-update findings for that project.
-6. **Knowledge.** For each agent folder (`agents/<agent_idn>` in the project's files), call
+6. **Knowledge.** **(to confirm: MCP tool and arguments)** For each agent folder
+   (`agents/<agent_idn>` in the project's files), call
    `list_knowledge_base_topics` with `per=100`, paging until a page has fewer than 100 topics.
    Sum the pages and save the counts in `knowledge.json`. If the tool fails, leave that file
    out; the check reports knowledge as not read.
