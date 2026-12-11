@@ -165,24 +165,20 @@ agent-development-kit/
 
 ## 4. How you reach the platform
 
-- **Tool check at the start of a session:**
-  - Check that the Newo MCP tools are in this session (for example `get_customers`). If not, say
-    so in one line and guide the person to connect it for the app they are in
-    ([SOP](docs/sop/connect-newo-mcp.md),
-    [docs/02, section D](docs/02-access-and-tools.md#d-newo-customer-mcp-server)), then check it
-    with "List my Newo businesses" ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)).
-    Don't switch to the CLI or ask for an API key instead.
-  - Before a task that needs the CLI
-    ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)), run setup checks 1-3 first,
-    and guide the install and the sign-in if one fails: before the task, not after an error.
-  - Never block a read-only question on this: say what is missing and what it limits.
+- **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
+  name ends in `get_customers`). Not here: guide the person to connect it
+  ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't
+  (their organization blocks it, or a work ChatGPT account): use the CLI
+  ([docs/02](docs/02-access-and-tools.md#which-path), rule 11). A task that docs/02 sends to the
+  CLI, or a step that stalls on the MCP, goes to the CLI as usual; run setup checks 1-3 before it.
+  A read-only question never waits: say what is missing and what it limits.
 - **Setup:** follow [README.md, "Set up"](README.md#set-up) and the
   [setup check](docs/setup-check.md). The Newo Customer MCP by default, the CLI only for what the
   MCP can't do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)). For the CLI, the
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
-- **Once per session,** at the start and never in the middle of a change, check for updates.
+- **Then, once per session,** at the start and never in the middle of a change, check for updates.
   The CLI, only when it is in use: `newo --version` against `npm view newo version`.
   The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
   local `VERSION` file with
