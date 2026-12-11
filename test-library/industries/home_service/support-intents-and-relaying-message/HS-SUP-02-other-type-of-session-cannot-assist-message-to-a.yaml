@@ -3,6 +3,7 @@ title: Other type of session -> cannot assist, message to a co-worker
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: support-intents-and-relaying-message

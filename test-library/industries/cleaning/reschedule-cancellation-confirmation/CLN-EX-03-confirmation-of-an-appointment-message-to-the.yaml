@@ -3,6 +3,7 @@ title: Confirmation of an appointment -> message to the manager
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: reschedule-cancellation-confirmation

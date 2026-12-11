@@ -3,6 +3,7 @@ title: Contractor / vendor call -> message (no transfer, any time)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: support-intents-and-relaying-message

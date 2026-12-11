@@ -3,6 +3,7 @@ title: 'Spam / robocall session: agent ends the session without collecting data'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: CMN

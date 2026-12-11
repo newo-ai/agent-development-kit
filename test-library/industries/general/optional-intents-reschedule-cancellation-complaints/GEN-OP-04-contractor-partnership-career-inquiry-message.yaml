@@ -3,6 +3,7 @@ title: Contractor / partnership / career inquiry -> message
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-intents-reschedule

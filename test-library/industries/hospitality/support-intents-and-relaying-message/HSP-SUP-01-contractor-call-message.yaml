@@ -3,6 +3,7 @@ title: Contractor call -> message
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: support-intents-and-relaying-message

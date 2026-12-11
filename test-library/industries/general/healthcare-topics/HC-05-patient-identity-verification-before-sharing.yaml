@@ -3,6 +3,7 @@ title: Patient identity verification before sharing details (HIPAA)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: healthcare-topics

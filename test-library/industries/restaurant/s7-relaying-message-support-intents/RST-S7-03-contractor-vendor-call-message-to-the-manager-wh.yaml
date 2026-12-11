@@ -3,6 +3,7 @@ title: Contractor / vendor call -> message to the manager (WH and NWH)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S7

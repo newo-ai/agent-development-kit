@@ -3,6 +3,7 @@ title: Modification -> cannot assist, message (no transfer)
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: modification-and-cancellation

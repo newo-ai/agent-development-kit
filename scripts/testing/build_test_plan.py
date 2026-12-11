@@ -34,7 +34,10 @@ import yaml  # noqa: E402
 ACTION_REAL = re.compile(
     r"\bbook\w*|appointment\s+is\s+scheduled|\breserv\w*|\border\w*|"
     r"\breschedul\w*|\bcancel\w*|\btransfer\w*|\bsms\b|"
-    r"\btext messages?\b|\bemails?\b", re.I)
+    r"\btext messages?\b|\be-?mails?\b|\brelay\w*|\bnotif\w*|\bsend\w*|\bsent\b|"
+    r"\bpass(es|ed)? (it |the message |this )?on\b|\b(take|leave|leaves|left|record\w*) a message\b|"
+    r"\bcall(back)? request\b|\blead\b", re.I)
+TRANSFER_NO = re.compile(r"transfer\?\s*(no|not)\b[^\n]*", re.I)
 
 # Behaviour a chat cannot show: the item needs a phone call.
 CALL_ONLY = re.compile(
@@ -94,6 +97,18 @@ def case_text(case: dict) -> str:
             steps(s.get("steps"))
     steps(case.get("steps"))
     return "\n".join(parts)
+
+
+def steps_text(case: dict) -> str:
+    """Text of the steps only; preconditions hold boilerplate (a QA phone that receives SMS)."""
+    parts = []
+
+    def steps(items):
+        for s in items or []:
+            parts.extend(str(s.get(k) or "") for k in ("action", "expected", "data"))
+            steps(s.get("steps"))
+    steps(case.get("steps"))
+    return TRANSFER_NO.sub("", "\n".join(parts))
 
 
 def runner_for(case: dict, channels: set[str]) -> tuple[str, str]:
@@ -171,7 +186,8 @@ def library_items(industry: str, profile: dict, channels: set[str], include: set
                 "runner": runner, "runner_reason": why, "when": when_for(case),
                 "assessor": "planned" if runner == "call" else "not-needed",
                 "placeholders": placeholders(case), "covers": [],
-                "action_real": "action-real" in (case.get("labels") or []),
+                "action_real": ("action-real" in (case.get("labels") or [])
+                                or bool(ACTION_REAL.search(steps_text(case)))),
             })
     return meta, groups, items
 

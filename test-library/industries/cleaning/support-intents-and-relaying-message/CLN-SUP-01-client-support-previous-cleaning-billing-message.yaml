@@ -3,6 +3,7 @@ title: Client support (previous cleaning, billing) -> message (no transfer)
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: support-intents-and-relaying-message

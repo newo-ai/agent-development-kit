@@ -3,6 +3,7 @@ title: Prescription refill request
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: healthcare-topics
