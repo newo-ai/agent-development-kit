@@ -1,9 +1,12 @@
 # Setup check
 
-Four checks that show whether an assistant can work on one agent through the Newo CLI. Run them:
+Check 0 shows whether the Newo MCP is connected in this chat; the assistant runs it at the start
+of every session. Checks 1-4 show whether an assistant can work on one agent through the Newo
+CLI. Run checks 1-4:
 
 - at the start of a new setup;
 - at the start of a session on a new computer;
+- before a task that needs the CLI ([docs/02, "Which path"](02-access-and-tools.md#which-path));
 - whenever a `newo` command fails in a way you do not understand.
 
 The checks change nothing in the agent's setup. Check 4 leaves one sandbox chat in the
@@ -12,6 +15,34 @@ check 4 reaches no real caller.
 
 Run every command from inside the agent's folder, for example `work/<agent-name>/`
 ([folder layout](../README.md#set-up)).
+
+## 0. Newo MCP connected
+
+| # | Check | How | Passes when |
+|---|---|---|---|
+| 0 | Newo MCP connected | a tool whose name ends in `get_customers` is in this chat (Claude Code shows `mcp__<server>__get_customers`); call it ("List my Newo businesses") | it lists the person's businesses |
+
+Say the result in one line, and take the case that fits:
+
+- **The tools are missing:** guide the person through the
+  [SOP: connect the Newo MCP](sop/connect-newo-mcp.md) for the app they are in, then run the check
+  again. Its ["Check it worked"](sop/connect-newo-mcp.md#check-it-worked) lists the usual causes.
+  Don't ask for an API key.
+- **The server is listed but needs a sign-in:** the person signs in again (Claude Code: `/mcp`;
+  other apps: **Connect** on the connector).
+- **The person can't connect it** (their organization blocks it, or a work ChatGPT account): use the
+  CLI ([docs/02, "Which path"](02-access-and-tools.md#which-path);
+  [AGENTS.md, rule 11](../AGENTS.md#3-rules-always)), starting with checks 1-3. In an app
+  that can't run commands (ChatGPT in the browser): a personal account, or Claude.
+- **Connected, but the list is empty or the business is not in it:** this is access, not the
+  connection. Don't connect again: follow [get-unstuck](../skills/get-unstuck/SKILL.md), "The agent
+  the person named is not in their list".
+
+A connected MCP doesn't rule out the CLI: a task that docs/02 sends to the CLI, or a step that
+stalls on the MCP, goes to the CLI as usual.
+
+A read-only question never waits for this check: answer it from what you have, and say what is
+missing and what it limits.
 
 ## The four checks
 
@@ -135,14 +166,15 @@ For real tests, read [AGENTS.md, rule 10](../AGENTS.md#3-rules-always) first.
 
 ## Report
 
-Tell the person the result in four short lines, for example:
+Tell the person the result in one short line per check you ran, for example:
 
 ```text
+0. Newo MCP: pass (3 businesses)
 1. CLI installed: pass (5.7.0; newest 5.7.1)
 2. Signed in: pass
 3. Account: pass ([Business Name])
 4. Sandbox: pass (the agent replied), or: skipped (no agent yet)
 ```
 
-For a failed check, give the one next step from the list above. Do not move on to changes until
-checks 1 to 3 pass.
+For a failed check, give the one next step from the list above. Do not move on to changes until the
+checks for your path pass: check 0 on the MCP path, checks 1 to 3 on the CLI path.
