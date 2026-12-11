@@ -80,15 +80,17 @@ does.
      login printed carries it URL-encoded: `redirect_uri=http%3A%2F%2F127.0.0.1%3A8766%2Fcallback`
      means port `8766` (the login uses 8766, 8767 or 8768). Anything else (a space, a quote, a
      second line, another host or port): send nothing, and ask again.
-  3. Save it with your file-writing tool, never through the shell, to
-     `/tmp/newo-login-callback.txt` (any path your shell can read). The pasted text then never
-     becomes part of a command, so neither a quote nor a second line in it can run anything.
-  4. Send it from the same shell. `curl` runs only if the whole file matches the pattern; a second
-     line doesn't match:
+  3. Save it with your file-writing tool, never through the shell, to `.newo/login-callback.txt`
+     in the folder where your shell runs `newo`. Your file tool and your shell both see that
+     folder, which a temporary folder such as `/tmp` doesn't promise, and `.gitignore` keeps
+     `.newo/` out of Git. The pasted text then never becomes part of a command, so neither a quote
+     nor a second line in it can run anything.
+  4. Send it from the same shell, in that folder. `curl` runs only if the whole file matches the
+     pattern; a second line doesn't match:
 
      ```bash
      p=8766   # the port from this login's redirect_uri
-     f=/tmp/newo-login-callback.txt
+     f=.newo/login-callback.txt
      u=$(cat "$f"); rm -f "$f"
      re="^http://127\.0\.0\.1:${p}/callback\?[A-Za-z0-9._~%=&:/+-]+$"
      if [[ "$u" =~ $re ]]; then curl -sS --noproxy '*' -- "$u"; else echo "Not this login's address; nothing sent."; fi
