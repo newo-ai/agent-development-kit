@@ -43,7 +43,9 @@ tool is missing, say so and use the CLI for that task.
 (the person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md)):
 - `newo login` opens the browser and keeps the session on this computer. EU accounts
   (app.eu.newo.ai): `newo login eu`. Later commands use the EU platform on their own: the
-  folder's `.env` needs no `NEWO_BASE_URL` (one set there or in the shell still wins).
+  folder's `.env` needs no `NEWO_BASE_URL` (one set there or in the shell still wins). If the
+  browser shows "127.0.0.1 refused to connect" after the sign-in, the assistant's shell runs in
+  a sandbox or a virtual machine: [setup check, check 2](setup-check.md#2-signed-in).
 - `newo auth status` says, offline, whether the person is signed in: exit 0 yes, exit 1 run
   `newo login` first.
 - `newo customer switch <idn>`, run in the agent's folder, checks that the sign-in can open the
