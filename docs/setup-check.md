@@ -73,24 +73,25 @@ does.
   runs, finish it with the address from the browser bar, the one paste
   [AGENTS.md, rule 4](../AGENTS.md#3-rules-always) allows:
   1. Ask the person to copy the whole address from the browser's address bar into the chat, right
-     away. It holds a one-time code for this login only; how long the code stays valid is set by
-     the sign-in server **(to confirm)**.
+     away. It holds a one-time code for this login only. The sign-in server keeps the code for at
+     most 10 minutes, but the waiting `newo login` gives up after 5.
   2. Look at it before it goes near a command: one line that starts with
      `http://127.0.0.1:<port>/callback?`, where `<port>` is the port of this login. The link the
      login printed carries it URL-encoded: `redirect_uri=http%3A%2F%2F127.0.0.1%3A8766%2Fcallback`
      means port `8766` (the login uses 8766, 8767 or 8768). Anything else (a space, a quote, a
      second line, another host or port): send nothing, and ask again.
-  3. Send it from the same shell. The address goes into a variable through a quoted here-document,
-     never straight into the command line, and `curl` runs only if it matches the pattern:
+  3. Save it with your file-writing tool, never through the shell, to
+     `/tmp/newo-login-callback.txt` (any path your shell can read). The pasted text then never
+     becomes part of a command, so neither a quote nor a second line in it can run anything.
+  4. Send it from the same shell. `curl` runs only if the whole file matches the pattern; a second
+     line doesn't match:
 
      ```bash
      p=8766   # the port from this login's redirect_uri
-     u=$(cat <<'ADDR'
-     <the address the person pasted>
-     ADDR
-     )
+     f=/tmp/newo-login-callback.txt
+     u=$(cat "$f"); rm -f "$f"
      re="^http://127\.0\.0\.1:${p}/callback\?[A-Za-z0-9._~%=&-]+$"
-     if [[ "$u" =~ $re ]]; then curl -sS -- "$u"; else echo "Not this login's address; nothing sent."; fi
+     if [[ "$u" =~ $re ]]; then curl -sS --noproxy '*' -- "$u"; else echo "Not this login's address; nothing sent."; fi
      ```
 
   It prints `You are signed in`, and `newo login` ends with `Logged in`. If the login already

@@ -19,9 +19,9 @@ does ([docs/05](../../docs/05-scenarios.md#edit-a-scenario-through-the-cli)).
 **By hand in the Workflow Builder** ([SOP: edit a scenario](../../docs/sop/edit-a-scenario.md))
 stays the fallback: no CLI 5.7.0+, a CLI sign-in that can't finish (in Cowork, first try the
 pasted address in [setup check 2](../../docs/setup-check.md#2-signed-in)), or the person prefers
-it. There you write the
-exact text, the partner makes the change, and you check it. Never write the canvas or its
-compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
+it. There you write the exact text, the partner makes the change, and you check it. Never write
+the canvas or its compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the
+agent.
 
 Talk about what the caller will experience: "Before booking, the agent will ask whether it is an
 emergency", not "I'll add an intent type". Name a card only when the partner asks or has to find
