@@ -67,7 +67,8 @@ agent-development-kit/
    - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
-   - "Restaurant: tables, orders, menu": [industries/restaurant.md](industries/restaurant.md).
+   - "Book tables", "take orders for a restaurant":
+     [industries/restaurant.md](industries/restaurant.md).
    - What a setting means, its format, examples: [reference/attributes/index.md](reference/attributes/index.md).
    - The exact API request: [reference/api.md](reference/api.md) (Flow Designer V2) or
      [reference/api-v1.md](reference/api-v1.md) (old designer).
