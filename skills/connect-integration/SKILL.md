@@ -77,7 +77,7 @@ Most integrations are a project added to the agent from a module, then settings,
 2. Make it through the MCP. If the MCP cannot make that change (for example, adding a project
    from a module **(to confirm with the platform team: which MCP tool adds a project)**), switch
    to the CLI for that step ([rule 11](../../AGENTS.md#3-rules-always)): sign in with
-   `newo login` and `newo customer switch <idn>` (CLI 5.4.1+, no API key; a key only for an
+   `newo login` and `newo customer switch <idn>` (CLI 5.7.0+, no API key; a key only for an
    account with a signed BAA or a viewer or contractor role), as in
    [sign-in-cli](../../docs/sop/sign-in-cli.md). If neither can, give the partner the exact
    steps from the vendor page to do it in the Builder, one at a time.
