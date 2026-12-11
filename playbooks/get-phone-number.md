@@ -15,11 +15,12 @@ Ask:
 
 ## 2. What Newo can give
 
-- **No documents needed:** the United States, Canada, the United Kingdom, the Netherlands and
-  Australia. A US number comes with the agent; the others are a request to Newo (to confirm). In
-  some other countries Newo has numbers that can be used for demos and trials; ask Newo support.
-- **The agent creator can't give a non-US number.** Every other country is a request to Newo,
-  never a setting you change yourself.
+- **Self-service, no documents:** the United States, Canada, the United Kingdom, the Netherlands
+  and Australia. The agent gets its number at creation; later, the person picks one in the Newo
+  portal (**Get a new number**). That **releases the old number immediately**: first read
+  [Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number).
+- **Every other country is a request to Newo** (step 3). In some of them Newo has numbers for
+  demos and trials; ask Newo support.
 - **With the business's documents (regulated countries):** most of Europe and many other
   countries require proof of the business and an address before a number can be activated. The
   phone provider reviews the documents; this takes from a few days to a few weeks.
@@ -44,6 +45,8 @@ documents; a local number also needs an address in its area code
 
 ## 3. How to request it
 
+For every country that isn't self-service:
+
 1. Collect the answers from step 1.
 2. **Do not collect identity or company documents in the chat.** Tell the owner that Newo
    support will send them a secure way to submit documents.
@@ -59,6 +62,6 @@ documents; a local number also needs an address in its area code
 
 Before asking for an extra number, make sure the owner agrees. If this number replaces an
 existing one, follow
-[Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number); the old
-number stays on the account until Newo support removes it. An unused number
-may still be billed; ask Newo support.
+[Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number) **before**
+anything changes: callers to the old number are lost once it is released. An unused number may
+still be billed; ask Newo support.

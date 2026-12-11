@@ -21,8 +21,9 @@ Pick the way to connect with the person:
 
 Transfers from the agent back to people: [transfers.md](transfers.md).
 
-The agent texts callers from a US number: register it first (A2P 10DLC), or texts can be
-dropped with no error: [us-texting.md](us-texting.md).
+The agent texts callers from a US number: check its A2P 10DLC registration first. Texts from an
+unregistered number fail, and the agent may still say it sent them:
+[us-texting.md](us-texting.md).
 
 **Every phone change affects real callers at once.** Agree on a test window with the person, test
 with a call from another phone, and write down how to undo the change.
