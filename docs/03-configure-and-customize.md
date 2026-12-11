@@ -75,17 +75,27 @@ live calls ([learning](../learnings/2026-12-04-accent-drifts-on-gemini-live.md))
    (`newo_voice_connector` and `newo_voice_connector_web`). It is a connector setting: write it
    with the full list of settings
    ([docs/08, "Change one setting"](08-connector-settings.md#change-one-setting-without-resetting-the-others)).
-   Read its allowed values first (docs/08, section 1). The case lowered it from `0.9`.
-4. **Check the connector's prompt.** After changing the speaking style, read
-   `genai_v2v_initial_system_instruction` on both voice connectors, not only the attribute. The
-   new style reaches it only after NAF re-initializes **(to confirm: how to trigger the
-   re-initialization)**. In the case, `newo update-project naf --force-update` did it. That
-   command takes `naf` again from Newo's registry, and an update replaces changed `naf` skills
-   ([improve-and-fix, section 3](../playbooks/improve-and-fix.md#3-changing-skill-code-last-resort))
-   **(to confirm: what a force update keeps)**. Run it only after the person says "yes" to that
-   command.
+   Read its allowed values first (docs/08, section 1). The case lowered it from `0.9`. NAF doesn't
+   write it back: it stays after a setup.
+4. **Run a full NAF setup, then check the connector's prompt.** Changing the speaking style alone
+   does nothing: only a full NAF setup writes it to `genai_v2v_initial_system_instruction`.
+   - **What starts one:** publishing a `naf` version (this also publishes its pending drafts),
+     linking the `naf` project to Newo's registry again, or the `project_publish_finish` event for
+     `naf`. Whether a public API or CLI way reruns the setup without an activation is
+     **(to confirm)**.
+   - **Publishing is the usual way.** It is a live change: first say what is in the drafts, save the
+     project attributes (an activation replaces them, [Publish](../reference/api.md#publish)), and
+     wait for a "yes".
+   - **Warning: don't use `newo update-project naf --force-update` for this.** It links `naf` to the
+     registry again; without a pinned version it pulls the **latest NAF release**, so it can upgrade
+     the agent. It also refuses a local copy of `naf`.
+   - **The setup is skipped** when `agent_creator_setting_should_be_initialized` is `False`; after
+     an automatic update, also when `project_attributes_setting_init_on_auto_update_enabled` is
+     `False`.
+   - **Then read** `genai_v2v_initial_system_instruction` on both voice connectors, not only the
+     attribute. Your own speaking style is kept: NAF writes its default only at the first setup.
 5. **Test with a call that includes a tool call** (a lookup or a booking). In the case the accent
-   seemed to drift most after tool results (to confirm). Listen from the greeting to the goodbye
+   seemed to drift most after tool results **(to confirm)**. Listen from the greeting to the goodbye
    ([testing/voice-tests.md](testing/voice-tests.md)).
 
 Every step that writes is a live change: ask first and say what will change (AGENTS.md rules 1

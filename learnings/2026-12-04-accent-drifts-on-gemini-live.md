@@ -25,10 +25,11 @@ acknowledgement phrases and tool behaviour. It also asked for a "mild Scottish" 
 1. **The long speaking style** did not hold the accent. The attribute's own accent example is one
    line ("You speak with Australian accent.").
 2. **Switching to Gemini 2.5 native audio** did not stick. With
-   `project_attributes_private_feature_flag_v2v_native_tools` = `True`, NAF set `genai_v2v_model`
-   back to `gemini-3.8-live` at every setup (NAF skill `set_genai_v2v_model_for_native`; with the
-   flag off it sets `gemini-live-2.5-flash-native-audio`). docs/08, section 5 said NAF does not
-   write the model back; not true with this flag.
+   `project_attributes_private_feature_flag_v2v_native_tools` = `True`, NAF moves
+   `gemini-live-2.5-flash-native-audio` to `gemini-3.8-live` (and back with the flag off): those
+   two are its Gemini Live defaults (NAF skill `set_genai_v2v_model_for_native`). It keeps any
+   other model
+   ([docs/08, section 5](../docs/08-connector-settings.md#5-settings-that-naf-writes-back)).
 3. **Applied on a test copy of the agent:**
    - Kept `gemini-3.8-live`.
    - Voice `Male Iapetus - Clear`, set in
@@ -45,8 +46,9 @@ acknowledgement phrases and tool behaviour. It also asked for a "mild Scottish" 
      The rest of the 685 characters still held tone rules and a few short acknowledgement and
      tool rules. docs/03 now advises leaving those out entirely.
 4. The new speaking style reached the connectors' `genai_v2v_initial_system_instruction` only
-   after NAF re-initialized. `newo update-project naf --force-update` did it without publishing
-   pending NAF drafts. That command takes `naf` again from Newo's registry: ask before running it.
+   after a full NAF setup. In this case a registry re-link (a force update) started it. **Don't copy
+   that:** without a pinned version it pulls the latest NAF release. How to start a setup:
+   [docs/03](../docs/03-configure-and-customize.md#accent-and-voice).
 
 ## Result
 
@@ -59,9 +61,10 @@ connectors. **Not yet verified on live calls** (to confirm): whether the accent 
   characters. Move acknowledgement and tool rules out of it.
 - Ask for a standard accent (Received Pronunciation), not a regional one the model may not know
   (Scottish).
-- Before changing the Gemini model on NAF 5.x, read the native voice tools flag: NAF picks the
-  model from it.
-- After changing the speaking style, read the connector's initial instruction, not only the
+- Before changing the Gemini model on NAF 5.x, read the native voice tools flag: NAF switches only
+  between its two Gemini Live defaults and keeps any other model.
+- After changing the speaking style, run a full NAF setup (usually a publish), then read the
+  connector's initial instruction, not only the
   attribute. Then test with a call that includes a tool call.
 
 Guidance: [docs/03, "Accent and voice"](../docs/03-configure-and-customize.md#accent-and-voice).
