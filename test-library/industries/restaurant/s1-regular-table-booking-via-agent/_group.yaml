@@ -1,0 +1,8 @@
+id: S1
+title: S1. Regular Table Booking via Agent
+required: false
+applies_to:
+- 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms / Google
+  Reserve / OpenTable etc.) is active.'
+- 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms / Google
+  Reserve / OpenTable etc.) is active. Web chat enabled.'

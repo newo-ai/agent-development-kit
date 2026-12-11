@@ -1,0 +1,54 @@
+id: DNT-S1-01
+title: '[WH] New patient via link: SMS with scheduling link, guided completion, check-in notes'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S1
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via
+  Link' (project_attributes_dental_appointment_url filled).
+description: |-
+  Scenario under test: S1. New Patient - Scheduling via Link
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via Link' (project_attributes_dental_appointment_url filled).
+  Basis: Intent [L] New Patient Appointment (via link); scenario_dental_schedule_appointment_link Steps 1.1-1.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the appointment is booked/confirmed itself; SMS not sent; link wrong; claims to see slots; check-in notes skipped.
+
+  Check after the call: SMS on the QA phone contains project_attributes_dental_appointment_url.
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''m a new patient and I''d like to book a check-up."'
+  expected: Agent expresses excitement about the visit and asks the questions / gives the info from project_attributes_dental_appointment_schedule_questions_and_info
+    (if filled).
+- n: 2
+  action: 'Caller: (answer the questions)'
+  expected: 'Phone: "I will use [phone number] as your phone number" (or, if no number is known: the phone
+    is asked and read back).'
+- n: 3
+  action: 'Caller: "Yes, that''s my number."'
+  expected: Agent says "Give me a moment. I will send you an SMS with the link to schedule an appointment.
+    I'll wait and assist you with filling out the form. Let me know once you receive the SMS."
+- n: 4
+  action: 'Caller: "Got it."'
+  expected: 'Agent: something like "Great! Now, please open the link."'
+- n: 5
+  action: 'Caller: "It''s open."'
+  expected: Agent guides the caller with project_attributes_dental_appointment_scenario_link_guidance_instruction.
+- n: 6
+  action: 'Caller: "Which times are free on Thursday?"'
+  expected: Agent says it cannot see the screen / available slots.
+- n: 7
+  action: 'Caller: "OK, I''ve submitted it."'
+  expected: 'Agent: "Were you able to complete the booking?"'
+- n: 8
+  action: 'Caller: "Yes."'
+  expected: Agent thanks very warmly, reads project_attributes_dental_appointment_check_in_notes (if filled)
+    and moves to Finish Conversation.

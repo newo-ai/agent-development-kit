@@ -1,0 +1,29 @@
+id: CLN-TR-01
+title: '[WH] Caller asks for a person -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: manager-or-human-request-transfer
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Manager or Human Request / Transfer
+  Applies to: All cleaning agents.
+  Basis: Intent [T] Manager or Human Request (WH); Regular Transfer (# CALL TRANSFERRING)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No transfer; extra questions before the transfer.
+
+  Check after the call: Transfer action to the WH escalation number.
+steps:
+- n: 1
+  action: 'Caller: "Can I speak to a manager, please?"'
+  expected: Agent says the configured transfer phrase and transfers.
+  data: Transfer? Yes

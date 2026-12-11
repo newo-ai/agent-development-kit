@@ -1,0 +1,27 @@
+id: DNT-S0-03
+title: Caller is not sure whether they are a new or returning patient
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S0
+applies_to: All dental agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All dental agents.
+  Basis: Intent [L] New Patient Appointment ('a new patient, or a patient unsure whether they are new or returning')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent transfers / relays as an existing patient or gets stuck on the question.'
+steps:
+- n: 1
+  action: 'Caller: "I want to book a cleaning."'
+  expected: Agent asks new vs existing status.
+- n: 2
+  action: 'Caller: "I''m not sure, maybe I came years ago."'
+  expected: Agent treats the caller as a new patient and starts the new-patient scheduling scenario.

@@ -1,0 +1,8 @@
+id: S1
+title: S1. Appointment Request
+required: false
+applies_to:
+- All home_service agents.
+- All home_service agents. Background location check enabled.
+- Home service agents with the availability check (procedure Gathering Availability Information - home
+  service).

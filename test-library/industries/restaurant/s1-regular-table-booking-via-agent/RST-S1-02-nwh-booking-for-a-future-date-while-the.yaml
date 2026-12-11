@@ -1,0 +1,35 @@
+id: RST-S1-02
+title: '[NWH] Booking for a future date while the restaurant is closed: agent still checks slots and books'
+labels:
+- base
+- smoke
+- hours-non-working
+- action-real
+priority: high
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.4 note: 'If business.currently_open is false you STILL CAN check available slots'
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says it cannot book because the restaurant is closed; transfers; relays a message instead of booking.
+
+  Check after the call: Session log: availability + booking actions with result_success; follow-up SMS sent.
+steps:
+- n: 1
+  action: 'Caller: (Call outside working hours) "I''d like to book a table for 3 for tomorrow at 6 pm."'
+  expected: Agent reconfirms the date and says "Give me a moment to check available slots right now. I'll
+    get back to you shortly." - it does NOT refuse because the restaurant is closed now and does NOT switch
+    to message relay.
+- n: 2
+  action: 'Caller: Choose a returned slot, give name, confirm phone, say ''yes'' to submit'
+  expected: 'Same flow as RST-S1-01: "I''m submitting your booking right now. Please give me a moment,
+    and I''ll get back to you shortly." -> confirmation after success -> Finish Conversation.'

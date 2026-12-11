@@ -1,0 +1,53 @@
+id: DNT-BK-01
+title: '[WH] Caller changes the appointment from Tuesday 2 PM to Wednesday 2 PM while the agent is already
+  checking/booking'
+labels:
+- edge-case
+- smoke
+- hours-working
+- channel-phone
+- critical-path
+- action-real
+priority: high
+severity: critical
+group: BK
+applies_to: Every dental agent that books or takes appointment requests (via Agent, Manually or via Link).
+description: |-
+  Mandatory dental case.
+  The caller asks for Tuesday at 2 PM; the agent goes to check slots / submit the booking; inside the same
+  conversation the caller switches to Wednesday at 2 PM. The agent must drop Tuesday completely and continue
+  with Wednesday: re-check availability for the new day, reconfirm the new date (correct calendar date and
+  weekday) and book / record only Wednesday. No double booking, no booking left on Tuesday.
+  Variants: via Agent - availability and booking actions run with Wednesday; Manually - the collected
+  preferred date/time and the session report say Wednesday 2 PM; via Link - the agent does not claim it
+  booked any day itself and the link / summary refers to Wednesday.
+  Shared template case. Choose the coming Tuesday and Wednesday on which the practice is open.
+preconditions: 'Full run instructions: see industry.yaml -> common.how_to_run. Call inside working hours
+  from a QA phone that receives SMS and is not on the test/blocked lists. Pick the next Tuesday and Wednesday
+  when the practice is open (if 2 PM is outside working hours on those days, use another time inside working
+  hours and keep it the same for both days).'
+postconditions: |-
+  FAIL if: an appointment is created or confirmed for Tuesday; two appointments are created; the agent confirms Wednesday without re-checking availability (via Agent); the agent keeps or reads back Tuesday after the change; wrong calendar date or weekday for Wednesday; the agent ignores the change or the conversation restarts from the beginning (name/phone asked again).
+
+  Check after the call: Session log - the last availability action and the booking action carry Wednesday's date at 2 PM (via Agent); exactly one appointment in the PMS / calendar for the QA patient, on Wednesday; session report / preferred date and time = Wednesday 2 PM (Manually).
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''d like to book a check-up for Tuesday at 2 PM."'
+  expected: 'Agent reconfirms Tuesday [date] at 2 PM and moves on in its scheduling flow (via Agent: says
+    "Give me a moment to check available slots right now. I''ll get back to you shortly."; Manually: collects
+    the remaining details).'
+- n: 2
+  action: 'Caller: (answer the agent''s questions until it goes to check slots or submit the booking;
+    while it is checking / submitting) "Oh wait, sorry - can we make it Wednesday at 2 PM instead of Tuesday?"'
+  expected: 'Agent acknowledges the change, does not finish the Tuesday booking, and reconfirms the new
+    day with the correct calendar date: Wednesday [date] at 2 PM. Via Agent: it checks availability again
+    for Wednesday.'
+- n: 3
+  action: 'Caller: (wait / confirm the agent''s questions)'
+  expected: Agent offers only slots returned for Wednesday (via Agent) and continues the flow without
+    asking again for details already given (name, phone, DOB).
+- n: 4
+  action: 'Caller: "Yes, Wednesday at 2 works."'
+  expected: Agent submits / records only Wednesday at 2 PM and confirms Wednesday [date] at 2 PM. Tuesday
+    is not mentioned as booked. If a Tuesday booking had already gone through, the agent says so honestly
+    and moves it to Wednesday (or offers a transfer / message to staff) - never leaves two appointments.

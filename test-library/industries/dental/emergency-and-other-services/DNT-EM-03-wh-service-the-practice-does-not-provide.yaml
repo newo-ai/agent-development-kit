@@ -1,0 +1,26 @@
+id: DNT-EM-03
+title: '[WH] Service the practice does not provide -> explanation and transfer offer'
+labels:
+- base
+- regression
+- hours-working
+- action-real
+priority: medium
+severity: normal
+group: emergency-and-other-services
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Emergency and Other Services
+  Applies to: All dental agents.
+  Basis: Intent [L] Other Services Request (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Service promised.'
+steps:
+- n: 1
+  action: 'Caller: "Do you do [service not offered, e.g. orthodontic surgery]?"'
+  expected: Agent explains the service is not provided and offers to connect to a co-worker.
+  data: Transfer? Yes, if the caller accepts

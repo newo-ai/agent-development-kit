@@ -4,6 +4,7 @@
 Run from the repository root: python3 scripts/check.py
 Exit code 0 when everything passes, 1 when something is reported. Standard library only.
 """
+import hashlib
 import re
 import subprocess
 import sys
@@ -202,11 +203,48 @@ def check_public(problems):
                     problems.append(f"{rel}:{n}: {label}")  # never print the value
 
 
+# The test library must stay anonymous: no real phone numbers, links, ticket numbers or names of
+# internal test tools. Fictional numbers 555-01xx and example.* links are fine.
+# Internal tool names this repository must never name, kept as SHA-256 of the lowercase word so the
+# check itself does not name them either.
+FORBIDDEN_WORD_HASHES = {"d6386e4d061dc866d2e0873251ca19faa8c8e2ddffcde303d007af716b0a3f2b"}
+WORD = re.compile(r"[A-Za-z]{3,12}")
+LIBRARY_FORBIDDEN = [
+    ("ticket number", re.compile(r"\b(?:PD|ABP|CST|CQ|DEV)-\d+\b")),
+    ("link", re.compile(r"https?://(?![a-z0-9.-]*example\.(?:com|org|net)\b)[^\s)\"']+", re.I)),
+    ("phone number", re.compile(r"(?<![\w-])\+?1?[\s.(-]*\d{3}[\s.)-]*\d{3}[\s.-]*\d{4}(?![\w-])")),
+]
+FICTIONAL_PHONE = re.compile(r"555[\s.-]*01\d\d")
+
+
+def check_test_library(problems):
+    for path in files():
+        rel = path.relative_to(ROOT).as_posix()
+        in_library = rel.startswith("test-library/")
+        text = text_of(path)
+        if text is None:
+            continue
+        for n, line in enumerate(text.splitlines(), 1):
+            if any(hashlib.sha256(w.lower().encode()).hexdigest() in FORBIDDEN_WORD_HASHES
+                   for w in WORD.findall(line)):
+                problems.append(f"{rel}:{n}: internal tool name")
+            if not in_library:
+                continue
+            for label, pattern in LIBRARY_FORBIDDEN:
+                for m in pattern.finditer(line):
+                    value = m.group(0)
+                    if label == "phone number" and FICTIONAL_PHONE.search(value):
+                        continue
+                    problems.append(f"{rel}:{n}: {label} in the test library" if in_library
+                                    else f"{rel}:{n}: {label}")
+
+
 def main():
     problems = []
     check_links(problems)
     check_skills(problems)
     check_public(problems)
+    check_test_library(problems)
     for p in problems:
         print(p)
     print(f"{len(problems)} problem(s)" if problems else "All checks passed")

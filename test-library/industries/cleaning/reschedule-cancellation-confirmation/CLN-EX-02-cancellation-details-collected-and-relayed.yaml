@@ -1,0 +1,29 @@
+id: CLN-EX-02
+title: Cancellation -> details collected and relayed
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: reschedule-cancellation-confirmation
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Reschedule, Cancellation, Confirmation
+  Applies to: All cleaning agents.
+  Basis: Intent [T] Cancellation (cleaning)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Cancellation confirmed; transfer.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "Please cancel my cleaning appointment."'
+  expected: 'Agent: something like "As an AI assistant I''m not able to cancel the appointment myself,
+    but I''ll forward your request to a manager who will contact you. Please provide the name, time, and
+    date of the appointment you''d like to cancel." and relays.'

@@ -1,0 +1,26 @@
+id: DNT-EX-03
+title: '[WH] Reschedule request -> explanation and transfer'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: existing-patient-reschedule-cancellation
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Existing patient, Reschedule, Cancellation
+  Applies to: All dental agents.
+  Basis: Intent [T] Reschedule or Modification (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent says the appointment is moved.'
+steps:
+- n: 1
+  action: 'Caller: "I need to move my appointment from Monday to Wednesday."'
+  expected: Agent politely explains it cannot reschedule appointments itself and transfers.
+  data: Transfer? Yes

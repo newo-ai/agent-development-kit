@@ -1,0 +1,24 @@
+id: HS-S1-03
+title: '[EDGE] ZIP not served (background check ON)'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: All home_service agents. Background location check enabled.
+description: |-
+  Scenario under test: S1. Appointment Request
+  Applies to: All home_service agents. Background location check enabled.
+  Basis: scenario_home_service_appointment_request Step 1.3 Case2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Request created for an unserved area.'
+steps:
+- n: 1
+  action: 'Caller: In the request flow give a ZIP outside the service area'
+  expected: After the area-check phrase the agent apologises that the area is not served; no request is
+    created.

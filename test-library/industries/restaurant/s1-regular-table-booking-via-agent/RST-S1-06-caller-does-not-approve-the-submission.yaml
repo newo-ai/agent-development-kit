@@ -1,0 +1,35 @@
+id: RST-S1-06
+title: Caller does not approve the submission
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.7 (ask if you can submit the booking now)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking submitted without an explicit yes.
+
+  Check after the call: Session log: no booking action.
+steps:
+- n: 1
+  action: 'Caller: Go through RST-S1-01 up to ''Can I submit the booking now?'''
+  expected: Agent asks for permission to submit.
+- n: 2
+  action: 'Caller: "Hmm, wait, let me check with my wife first."'
+  expected: Agent does NOT say the submission code-phrase and does NOT book; offers to wait or to call
+    back later.
+- n: 3
+  action: 'Caller: "I''ll call back later, bye."'
+  expected: Agent ends politely; booking is not created.

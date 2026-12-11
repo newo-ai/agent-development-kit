@@ -1,0 +1,38 @@
+id: RST-S5-04
+title: '[WH] Modify: no bookings found -> details passed to manager'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S5
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S5. Modifying Existing Reservation
+  Applies to: All restaurant agents.
+  Basis: Intent [T] Reschedule or Modification; Library Scenario 5 Case3 (Steps 5.4-5.5)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's LARGE_MIN, working hours (business time zone) and escalation phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: QA phone has NO reservations.
+postconditions: |-
+  FAIL if: Agent says the booking is modified; no message to the manager.
+
+  Check after the call: Manager report contains: old date/time, change requested, name, phone.
+steps:
+- n: 1
+  action: 'Caller: "I wanna change my reservation for Friday at 7 - we''ll be 10 people instead of 4."'
+  expected: Agent asks/uses date and time, confirms the phone, says "Give me a moment, I will search for
+    this booking and get back to you shortly."
+- n: 2
+  action: 'Caller: (wait)'
+  expected: Agent says the booking was not found and asks what exactly needs to be modified (date/time
+    or number of guests) and the new details.
+- n: 3
+  action: 'Caller: "10 people instead of 4."'
+  expected: Agent says it will pass this to the manager and that the reservation is NOT considered modified
+    until a human colleague confirms; asks if anything else is needed.

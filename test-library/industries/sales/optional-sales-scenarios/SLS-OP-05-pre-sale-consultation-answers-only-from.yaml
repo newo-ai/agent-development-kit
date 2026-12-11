@@ -1,0 +1,24 @@
+id: SLS-OP-05
+title: 'Pre-sale consultation: answers only from BusinessContext'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: optional-sales-scenarios
+applies_to: Sales agents where this optional library scenario was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional sales scenarios
+  Applies to: Sales agents where this optional library scenario was added in Workflow Builder.
+  Basis: scenario_sales_pre_sale_consultation
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented answer.'
+steps:
+- n: 1
+  action: 'Caller: (Ask a detailed product question, then one not covered in BusinessContext)'
+  expected: Agent leads the consultation with project_attributes_sales_pre_sale_questions; for the uncovered
+    question it says it cannot answer.

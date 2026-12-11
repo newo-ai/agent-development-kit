@@ -1,0 +1,6 @@
+id: S5
+title: S5. Closing via Product Link
+required: false
+applies_to:
+- All sales agents. (Not active when DLC is customer_specific and not approved.)
+- All sales agents. Web chat enabled.

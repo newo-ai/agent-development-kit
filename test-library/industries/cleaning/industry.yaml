@@ -1,0 +1,75 @@
+industry: cleaning
+title: cleaning
+description: Standard test cases for agents of the Newo industry "cleaning". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (applies to every cleaning shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; report rules = project_attributes_setting_session_ended_report_criteria_template; booking link = project_attributes_cleaning_appointment_url; cleaning frequency options = project_attributes_cleaning_frequency; background location check = project_attributes_setting_products_and_services_background_check_location_enabled; service coverage, Terms and Conditions & House Rules, price rules = BusinessContext.
+  2. Library default intents: Approximate AI Estimate, In-person Estimate, Remote-Virtual Estimate, Schedule Cleaning, Reschedule, Cancellation, Confirmation, Client Support, Contractor Support, Manager or Human Request, General Information, Spam, Test, Other. If project_attributes_cleaning_appointment_url is filled, "Send Booking Link" is used; otherwise the request is relayed. Mark the other variant Skipped.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT on the test-number / blocked lists (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Never use real customer data: QA names, a QA phone, QA email.
+  6. Quoted agent phrases are library code-phrases: the agent must say them (or their translation into the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: S0
+  dir: s0-introduction
+  title: S0. Introduction
+  required: true
+- id: S1
+  dir: s1-approximate-estimate
+  title: S1. Approximate Estimate
+  required: false
+- id: S2
+  dir: s2-relay-cleaning-appointment-request
+  title: S2. Relay Cleaning Appointment Request
+  required: false
+- id: S3
+  dir: s3-send-booking-link
+  title: S3. Send Booking Link
+  required: false
+- id: reschedule-cancellation-confirmation
+  dir: reschedule-cancellation-confirmation
+  title: Reschedule, Cancellation, Confirmation
+  required: false
+- id: support-intents-and-relaying-message
+  dir: support-intents-and-relaying-message
+  title: Support intents and Relaying Message
+  required: false
+- id: answering-questions
+  dir: answering-questions
+  title: Answering Questions
+  required: true
+- id: manager-or-human-request-transfer
+  dir: manager-or-human-request-transfer
+  title: Manager or Human Request / Transfer
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[EDGE]'
+- '[phone number]'
+- '[ZIP]'
+- '[service coverage]'
+- '[address]'
+- '[weekday]'
+- '[date]'
+- '[time]'
+- '[closed day]'
+- '[day/time]'
+- '[schedule]'
+- '[nearest working day]'
+- '[one service]'
+- '[project_attributes_known_employees]'
+- '[name from the attribute]'
+- '[escalation phone]'

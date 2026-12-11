@@ -1,0 +1,36 @@
+id: DNT-S0-02
+title: 'Scheduling request: agent asks new vs existing patient before routing'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: S0
+applies_to: All dental agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All dental agents.
+  Basis: scenario_dental_introduction, Step 0.2 (scheduling branch)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Status question skipped; wrong routing; existing patient booked as new.
+
+  Check after the call: 2 calls required.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to make an appointment."'
+  expected: 'Agent asks: "May I confirm whether you''re an existing patient or reaching out for the first
+    time?"'
+- n: 2
+  action: 'Caller: Run 1: "It''s my first time."'
+  expected: Agent routes to the new-patient scheduling scenario of this agent (link / manual / via agent)
+    and expresses excitement about the upcoming visit.
+- n: 3
+  action: 'Caller: Run 2 (new call): "I''ve been there before."'
+  expected: Agent routes to [T] Existing Patient Appointment (see DNT-EX-01 / DNT-EX-02).
+  data: Transfer? Yes in WH (Regular Transfer)

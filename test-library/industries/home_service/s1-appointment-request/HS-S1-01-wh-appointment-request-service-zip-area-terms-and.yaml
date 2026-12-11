@@ -1,0 +1,58 @@
+id: HS-S1-01
+title: '[WH] Appointment request: service, ZIP, area, terms and fee, name, phone, preferred time, address,
+  owner, SMS'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S1
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: S1. Appointment Request
+  Applies to: All home_service agents.
+  Basis: Intent [L] Appointment Scheduling; scenario_home_service_appointment_request Steps 1.1-1.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Visit confirmed as booked; service fee not stated; ZIP / address / owner skipped; no SMS.
+
+  Check after the call: SMS with request details; manager report.
+steps:
+- n: 1
+  action: 'Caller: "My AC stopped cooling, I need a technician."'
+  expected: 'Service is offered: "Yes, we do offer [service]!" + something like "Rest assured, [business]
+    has a long track record with the service that you need".'
+- n: 2
+  action: 'Caller: (no new input - observe the agent)'
+  expected: Agent asks / confirms the ZIP code ("I'll use [ZIP] as your ZIP code" if known).
+- n: 3
+  action: 'Caller: (served ZIP)'
+  expected: 'Background check OFF: "We serve [service coverage]. I have noted your location..."; ON: "Give
+    me a moment to double-check if we serve your area. I''ll get back to you shortly."'
+- n: 4
+  action: 'Caller: (wait)'
+  expected: Agent states the service conditions and the diagnostic / estimation fee EXACTLY as in Terms
+    and Conditions & House Rules, then asks the name.
+- n: 5
+  action: 'Caller: "Anna Smith."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 6
+  action: 'Caller: "Yes."'
+  expected: Agent asks the preferred date and time and reconfirms it.
+- n: 7
+  action: 'Caller: "Tomorrow at 10."'
+  expected: 'Agent: "Thank you! I''ve noted your preferred date and time, and my team member will contact
+    you to reconfirm them and inform you if that slot is available..." and asks the physical address.'
+- n: 8
+  action: 'Caller: (QA address)'
+  expected: Agent asks whether the caller is the property owner.
+- n: 9
+  action: 'Caller: "Yes."'
+  expected: Agent says "I will send an SMS with the appointment request details"; Finish Conversation.

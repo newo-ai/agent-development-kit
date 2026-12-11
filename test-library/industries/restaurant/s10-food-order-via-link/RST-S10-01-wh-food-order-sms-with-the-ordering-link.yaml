@@ -1,0 +1,35 @@
+id: RST-S10-01
+title: '[WH] Food order: SMS with the ordering link'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S10
+applies_to: All restaurant agents. Intent [L] Food order active.
+description: |-
+  Scenario under test: S10. Food Order via Link
+  Applies to: All restaurant agents. Intent [L] Food order active.
+  Basis: Intent [L] Food order; Library Scenario 10 Steps 10.1-10.3
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent takes the order / names a total; no SMS.
+
+  Check after the call: SMS with project_attributes_restaurant_order_url received.
+steps:
+- n: 1
+  action: 'Caller: "I want to order food for pickup."'
+  expected: 'Agent confirms the phone: "I see your phone number is ending with [last 3 digits]. Is that
+    correct?"'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment, I will send you a text message with a link to place your order."
+- n: 3
+  action: 'Caller: "I''d like two main dishes and a salad."'
+  expected: Agent does NOT take the order itself; says the order is placed via the link.

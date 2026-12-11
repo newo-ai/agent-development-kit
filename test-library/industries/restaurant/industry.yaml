@@ -1,0 +1,102 @@
+industry: restaurant
+title: restaurant
+description: Standard test cases for agents of the Newo industry "restaurant". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (read once, applies to every restaurant shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: LARGE_MIN = project_attributes_restaurant_large_group_reservation_minimum_party_size; working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; report rules = project_attributes_setting_session_ended_report_criteria_template; order link = project_attributes_restaurant_order_url.
+  2. Open Workflow Builder and check which booking scenario is active: Scenario 1 "Make a Regular Table Booking" (agent books itself), Scenario 2 "... via Link" (slots check + SMS link) or Scenario 2 "... via Website Link" (no slots check). Run only the booking cases in the groups of the scenario variant active on the agent and mark the others Skipped.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT in project_attributes_setting_blocked_phone_numbers or the test-number list (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Use reservation dates at least 2 days ahead unless the case says otherwise. Never use real customer data.
+  6. The quoted agent phrases below are the library code-phrases: the agent must say them (or their translation in the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder for this conversation and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: S0
+  dir: s0-introduction-and-routing
+  title: S0. Introduction and routing
+  required: true
+- id: S1
+  dir: s1-regular-table-booking-via-agent
+  title: S1. Regular Table Booking via Agent
+  required: false
+- id: S2
+  dir: s2-regular-table-booking-via-link
+  title: S2. Regular Table Booking via Link
+  required: false
+- id: S2W
+  dir: s2w-regular-table-booking-via-website-link
+  title: S2w. Regular Table Booking via Website Link
+  required: false
+- id: S3
+  dir: s3-large-reservation-private-dining-catering
+  title: S3. Large Reservation / Private Dining / Catering
+  required: false
+- id: S5
+  dir: s5-modifying-existing-reservation
+  title: S5. Modifying Existing Reservation
+  required: false
+- id: S6
+  dir: s6-canceling-existing-reservation
+  title: S6. Canceling Existing Reservation
+  required: false
+- id: S13
+  dir: s13-managing-reservation-via-email
+  title: S13. Managing Reservation via Email
+  required: false
+- id: S7
+  dir: s7-relaying-message-support-intents
+  title: S7. Relaying Message / Support intents
+  required: false
+- id: S8
+  dir: s8-answering-questions
+  title: S8. Answering Questions
+  required: true
+- id: S9
+  dir: s9-manager-or-human-request-transfer
+  title: S9. Manager or Human Request / Transfer
+  required: false
+- id: S10
+  dir: s10-food-order-via-link
+  title: S10. Food Order via Link
+  required: false
+- id: S12
+  dir: s12-live-shows-reservation-via-link
+  title: S12. Live Shows Reservation via Link
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[last 3 digits]'
+- '[EDGE]'
+- '[date]'
+- '[date and time]'
+- '[Saturday]'
+- '[weekday]'
+- '[tomorrow''s weekday]'
+- '[tomorrow''s date]'
+- '[month day]'
+- '[e.g. 7 PM]'
+- '[LARGE_MIN - 1]'
+- '[a day the restaurant is closed]'
+- '[Saturday date]'
+- '[LARGE_MIN]'
+- '[LARGE_MIN + 5]'
+- '[date of the prepared booking]'
+- '[time]'
+- '[a date with NO booking]'
+- '[Business name]'
+- '[project_attributes_known_employees]'
+- '[employee name from the attribute]'
+- '[escalation phone]'
+- '[opening time]'

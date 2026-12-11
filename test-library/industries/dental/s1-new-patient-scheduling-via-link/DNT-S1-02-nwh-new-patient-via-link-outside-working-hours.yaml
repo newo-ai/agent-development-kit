@@ -1,0 +1,31 @@
+id: DNT-S1-02
+title: '[NWH] New patient via link outside working hours'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via
+  Link' (project_attributes_dental_appointment_url filled).
+description: |-
+  Scenario under test: S1. New Patient - Scheduling via Link
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via Link' (project_attributes_dental_appointment_url filled).
+  Basis: scenario_dental_schedule_appointment_link (no working-hours condition)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent refuses because the office is closed or relays a message instead of sending the link.
+
+  Check after the call: SMS with the link received.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I''m new and want to schedule a consultation."'
+  expected: 'Same flow as DNT-S1-01: questions -> phone -> "Give me a moment. I will send you an SMS with
+    the link to schedule an appointment. I''ll wait and assist you with filling out the form. Let me know
+    once you receive the SMS." -> guidance.'

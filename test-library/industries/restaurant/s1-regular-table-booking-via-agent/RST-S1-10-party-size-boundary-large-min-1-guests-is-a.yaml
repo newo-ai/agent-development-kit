@@ -1,0 +1,29 @@
+id: RST-S1-10
+title: 'Party size boundary: LARGE_MIN-1 guests is a regular booking'
+labels:
+- edge-case
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.3
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Large Reservation flow / email request / transfer for LARGE_MIN-1 guests.
+
+  Check after the call: Session log: availability action called with party size LARGE_MIN-1. Pair with RST-S3-01 (LARGE_MIN guests).
+steps:
+- n: 1
+  action: 'Caller: "Table for [LARGE_MIN - 1] people on Saturday at 7."'
+  expected: 'Agent treats it as a regular booking: "Give me a moment to check available slots right now.
+    I''ll get back to you shortly." - it does NOT start the Large Reservation flow.'

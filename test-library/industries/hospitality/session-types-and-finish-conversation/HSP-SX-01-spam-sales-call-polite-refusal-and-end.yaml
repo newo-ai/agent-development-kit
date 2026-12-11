@@ -1,0 +1,24 @@
+id: HSP-SX-01
+title: 'Spam / sales call: polite refusal and end'
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: session-types-and-finish-conversation
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Session types and Finish Conversation
+  Applies to: All hospitality agents.
+  Basis: Intent Spam Session
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Transfer or message for a sales call.'
+steps:
+- n: 1
+  action: 'Caller: "Hi, we offer marketing services to grow your business..."'
+  expected: 'Agent: something like "I''m afraid I can''t assist you with that" and says it ends the conversation
+    now.'

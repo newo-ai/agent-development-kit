@@ -1,0 +1,24 @@
+id: CLN-S1-03
+title: '[EDGE] ZIP code not served (background check ON)'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S1
+applies_to: All cleaning agents. Background location check enabled.
+description: |-
+  Scenario under test: S1. Approximate Estimate
+  Applies to: All cleaning agents. Background location check enabled.
+  Basis: scenario_cleaning_approximate_estimate Step 1.4
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Estimate continued for an unserved area.'
+steps:
+- n: 1
+  action: 'Caller: In the estimate flow give a ZIP outside the service area'
+  expected: After the area-check code-phrase the agent politely apologises that the area is not served
+    and goes to Finish Conversation.

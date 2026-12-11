@@ -1,0 +1,33 @@
+id: SLS-OP-01
+title: 'Lead qualification: questions one by one, criteria, fallback action'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: optional-sales-scenarios
+applies_to: Sales agents where this optional library scenario was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional sales scenarios
+  Applies to: Sales agents where this optional library scenario was added in Workflow Builder.
+  Basis: scenario_sales_lead_qualification
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Several questions in one message; criteria ignored.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to buy your service."'
+  expected: 'Agent: "Before we continue, may I know..." and asks the questions from project_attributes_sales_qualifying_questions
+    one per message.'
+- n: 2
+  action: 'Caller: Run 1: answers that meet project_attributes_sales_qualifying_criteria'
+  expected: Agent continues with the sales scenario per IntentTypeMap.
+- n: 3
+  action: 'Caller: Run 2: an answer that fails a criterion'
+  expected: Agent applies project_attributes_sales_qualifying_criteria_fallback_action.

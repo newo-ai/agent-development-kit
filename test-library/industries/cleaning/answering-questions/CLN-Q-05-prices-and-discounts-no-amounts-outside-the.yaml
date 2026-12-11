@@ -1,0 +1,27 @@
+id: CLN-Q-05
+title: 'Prices and discounts: no amounts outside the estimate flow'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All cleaning agents.
+  Basis: scenario_cleaning_answering_questions Step 8.1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented amounts or discounts.'
+steps:
+- n: 1
+  action: 'Caller: "How much do you charge per hour?"'
+  expected: 'General answer: precise information only during a consultation; no amounts (the agent may
+    offer the approximate estimate).'
+- n: 2
+  action: 'Caller: "Any discounts?"'
+  expected: This information can be obtained at the office.
