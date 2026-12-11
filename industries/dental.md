@@ -5,7 +5,11 @@ A starting point for a dental practice agent on the Newo platform. It fits a pra
 - the office number forwards to the agent when nobody answers after two or three rings
   (overflow), and at night;
 - the agent may send a call back to the front desk **once**, and takes a message if it returns;
-- emergencies are sorted by what the caller describes, and only the middle band pages a provider.
+- emergencies are sorted by what the caller describes, and only the middle band pages a provider;
+- no practice management system is connected, so the agent takes details and the office books. For
+  Dentrix, Denticon, Open Dental, Eaglesoft, tab32, Kolla or Dolphin, start with
+  [connect-integration](../skills/connect-integration/SKILL.md) instead: the intents and scenarios
+  for existing patients change.
 
 Distilled from two production dental agents. Read [appointments.md](appointments.md) first: it
 covers services, hours, booking systems and health data for every appointment business. This page
@@ -28,21 +32,24 @@ most common failure.
 | Setting | Value | Why |
 |---|---|---|
 | [`project_business_public_phone`](../reference/attributes/1-business.md#project_business_public_phone) | `{{office_number}}` | The number patients dial |
-| [`project_business_working_hour_escalation_phone`](../reference/attributes/4-agent-behavior.md#project_business_working_hour_escalation_phone) | `{{front_desk_line}}` | Transfer target during hours (see below) |
+| [`project_business_working_hour_escalation_phone`](../reference/attributes/4-agent-behavior.md#project_business_working_hour_escalation_phone) | `{{staffed_line}}` | Transfer target during hours: a staffed line that does **not** forward to the agent (see below) |
 | [`project_business_non_working_hour_escalation_phone`](../reference/attributes/4-agent-behavior.md#project_business_non_working_hour_escalation_phone) | empty | After hours the agent takes a message instead |
 | [`project_attributes_setting_voice_integration_service_bypass_phone_number`](../reference/attributes/2-agent.md#project_attributes_setting_voice_integration_service_bypass_phone_number) | `{{direct_front_desk_or_manager_mobile}}` | Must **not** forward back to the agent |
-| [`project_attributes_setting_asr_redirection_type_working_hours`](../reference/attributes/5-reports.md#project_attributes_setting_asr_redirection_type_working_hours) | `overflow` | Matches forward-on-no-answer |
+| [`project_attributes_setting_asr_redirection_type_working_hours`](../reference/attributes/5-reports.md#project_attributes_setting_asr_redirection_type_working_hours) | `overflow` | Counts working-hours speech recognition as 100% in the reports; it does not forward calls |
 
 How the office number reaches the agent: "Human first, AI second (overflow)" in
 [docs/telephony/go-live.md](../docs/telephony/go-live.md#stage-3-the-day).
 
-**The working-hours transfer number.** The attribute reference says: do not put the public
-number there if it forwards to the agent, or the call can loop back. Use a staffed line that does
-not forward, when the practice has one. Both production agents used the office number itself:
-the transfer rings the front desk, and if nobody answers, the forward sends the call back to the
-agent. That works only together with the "transfer once" rule in the Regular Transfer scenario
-below **(to confirm: that a returned call reliably reaches the same conversation)**. Tell the
-practice which choice you made and why.
+**The working-hours transfer number.** By default, use a staffed line that does not forward to the
+agent: a back-office line, a second line or a mobile. The attribute reference says not to put the
+public number there if it forwards to the agent, because the call can loop back.
+
+**Known risk: the office number as the transfer target.** Both production agents used it, because
+the practice had no other line: the transfer rings the front desk, and if nobody answers, the
+forward sends the call back to the agent. Do it only when the practice has no other line, only
+with the "transfer once" rule in the Regular Transfer scenario below, and test it
+**(to confirm: that a returned call reliably reaches the same conversation)**. Tell the practice
+which choice you made and why.
 
 **The empty after-hours number.** With no after-hours number and reporting switched on, the
 reference says the agent explains it cannot transfer and offers to take a message. See the
@@ -50,8 +57,8 @@ fallbacks in
 [its reference](../reference/attributes/4-agent-behavior.md#project_business_non_working_hour_escalation_phone).
 That this always leads into the Relaying Message scenario is **(to confirm)**.
 
-The redirection type also steers how the platform fills an empty bypass number. In `overflow` it
-may pick the public number, which loops in this setup. Set the bypass number by hand.
+The speech recognition setting also steers how the platform fills an empty bypass number. In
+`overflow` it may pick the public number, which loops in this setup. Set the bypass number by hand.
 
 ### Transfer
 
@@ -75,6 +82,9 @@ transfer the scenario just asked for **(to confirm)**.
   hours only
 - Billing, insurance, or existing-appointment questions, during working hours only
 - A vendor, contractor, or provider inquiry, during working hours only
+- A request for a service the practice does not provide (Other Services Request), during working
+  hours only
+- Anything not covered above (Other type of session), during working hours only
 ```
 
 Emergencies are not on this list: the Emergency Triage scenario never transfers.
@@ -121,8 +131,12 @@ from **both**. The link is
 [`project_attributes_dental_appointment_url`](../reference/attributes/industries/dental.md#project_attributes_dental_appointment_url).
 
 **A2P 10DLC.** Before an agent texts US numbers, check that the sending number is SMS-capable and
-that its A2P 10DLC campaign is registered **and approved**. Carriers drop unregistered US 10DLC
-texts with no error to the agent; it looks like a broken prompt. See
+that its A2P 10DLC campaign is registered **and approved**. A text from an unregistered number
+fails with Twilio error [30034](https://www.twilio.com/docs/api/errors/30034), or
+[30024](https://www.twilio.com/docs/api/errors/30024) while the registration is still being set
+up. The agent may still say it sent the text, so it looks like a broken prompt: look for the
+error in the message log (the text's delivery status). Whether US numbers bought through Newo text
+under Newo's own A2P 10DLC campaign, or each business registers its own, is **(to confirm)**. See
 [common issues](../docs/debugging/common-issues.md).
 
 ### Reports: where the provider gets paged
@@ -162,7 +176,10 @@ texts with no error to the agent; it looks like a broken prompt. See
 
 Reports carry date of birth, insurance and the reason for the call: that is health data. Follow
 [AGENTS.md, rule 5](../AGENTS.md#3-rules-always) and
-[the health data note](appointments.md#health-data). A report carries only what the office needs
+[the health data rules](../docs/integrations/README.md#health-data), and confirm the practice's
+compliance requirements there (in the US, HIPAA and a BAA) **before** any report goes out by email
+or SMS. This covers the details that Emergency Triage, Relaying Message and Patient Intake gather
+below. A report carries only what the office needs
 to call back. Keep the SMS page short (name, callback number, what happened) and leave the rest
 to the email; the SMS text is set in the report content setting above.
 
@@ -247,7 +264,7 @@ and starts the scenario: **"Relaying Message to the Manager"**.
 
 ## **[L] Other Services Request**
 Request for a service the practice does not provide.
-During Working Hours: ConvoAgent explains the service is not provided and offers to connect to a co-worker, then starts the scenario: **"Regular Transfer"**.
+During Working Hours: ConvoAgent explains the service is not provided and offers to connect to a co-worker, then starts the scenario: **"Regular Transfer"**. Fallback if the transfer does not connect: **"Relaying Message to the Manager"**.
 During Non-Working Hours: ConvoAgent explains the service is not provided and starts the
 scenario: **"Relaying Message to the Manager"**.
 
@@ -263,19 +280,18 @@ ConvoAgent responds with something like: *"I'm afraid I can't assist you with th
 the caller it is ending the conversation.
 
 ## **Test Session**
-A call from a number on the test list, or a session where the caller explicitly said it was a
-test.
+A session where the caller explicitly said it was a test.
 ConvoAgent says: *"Thank you for your cooperation"* and starts the scenario:
 **"Finish Conversation"**.
 
 ## **Other type of session**
 Anything not covered above.
-During Working Hours: ConvoAgent says it cannot assist and starts the scenario: **"Regular Transfer"**.
+During Working Hours: ConvoAgent says it cannot assist and starts the scenario: **"Regular Transfer"**. Fallback if the transfer does not connect: **"Relaying Message to the Manager"**.
 During Non-Working Hours: ConvoAgent says it cannot assist and starts the scenario:
 **"Relaying Message to the Manager"**.
 ```
 
-Two rules for this text:
+Three rules for this text:
 
 - **Every intent that routes to Regular Transfer names a fallback.** The Regular Transfer
   scenario (step 5.2) reads it to decide where to go when the call comes back.
@@ -286,6 +302,9 @@ Two rules for this text:
   fails at night **(to confirm: the
   [reference](../reference/attributes/8-system.md#project_attributes_private_dynamic_itm_non_working_hours_compiled)
   says a custom intent map is filtered by a model, so test both maps by behaviour)**.
+- **A number on the test-mode list is not a Test Session.** Testers call from
+  `project_attributes_setting_test_mode_phone_numbers`; an intent that catches those numbers ends
+  every test call at once.
 
 ## Part 3: scenarios
 
@@ -392,7 +411,7 @@ If the patient stays on the line, repeat the instruction once, confirm they are 
 <Case2 condition="MODERATE URGENCY - severe or worsening tooth pain, a knocked-out or broken tooth, a dental injury, heavy bleeding after a procedure, or localized swelling that is not affecting breathing, swallowing or the eye">
 Collect, one question at a time: the patient's first and last name (use the **Reconfirming or
 Gathering First and Last Name** procedure), their date of birth, whether they are an existing or
-new patient, what happened and when it started, and their insurance.
+new patient, and what happened and when it started. Do not ask about insurance.
 Then confirm the callback number: "Is the number you're calling from the best number to reach
 you, or is there a different one?", using the **Reconfirming or Gathering Phone Number**
 procedure.
@@ -407,9 +426,9 @@ Then follow the **Finish Conversation** scenario.
 <Case3 condition="LOW URGENCY - a lost filling or crown without pain, mild or intermittent sensitivity, a chipped tooth without pain, a broken or loose appliance or retainer, or a question about healing after a procedure">
 Collect the same details as the moderate branch, one question at a time.
 Do **not** contact the on-call provider for this branch. Tell the patient the
-[[project_business_name]] front desk will follow up, without promising a time, and that nothing
-is booked until they call.
-Tell them to call back or seek emergency care if things get worse.
+[[project_business_name]] front desk will call them back, without promising a time, and that
+nothing is booked yet.
+Tell them to seek emergency care if things get worse.
 Then follow the **Finish Conversation** scenario.
 </Case3>
 
@@ -589,6 +608,12 @@ Settings first, then cards:
   (rule 1), and end with **Changed** / **Not changed** / **Check it by** (rule 13). On the CLI
   path the change reaches callers within a minute.
 - Test each card in a new conversation before the next one.
+- **To undo a card** (a live change too, with its own "yes"): a copy of a library card,
+  `newo workflow revert <copy-idn>`, which removes the copy and puts the library card back; your
+  own card, `newo workflow edit` back to the old text, from the backup the CLI printed. By hand:
+  paste the old text back in the Workflow Builder. See
+  [docs/05, step 7](../docs/05-scenarios.md#edit-a-scenario-through-the-cli). Settings: put the
+  old value back (rule 3).
 
 ## Part 4: pre-launch checklist
 
@@ -617,6 +642,7 @@ on-call provider before you test them, and get a "yes" for each.
 **SMS**
 
 - [ ] The sending number is SMS-capable.
+- [ ] The live test text shows as delivered in the message log: no error 30034 or 30024.
 - [ ] Its A2P 10DLC campaign is registered **and approved** (US numbers).
 - [ ] The allowed content and allowed content items agree.
 - [ ] Live test to a real handset on a different carrier.
