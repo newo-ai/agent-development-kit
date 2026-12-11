@@ -21,6 +21,9 @@ stays the fallback: no CLI 5.7.0+, a Cowork task, or the person prefers it. Ther
 exact text, the partner makes the change, and you check it. Never write the canvas or its
 compiled attributes (`…_ami_*`, `…_itm_*`) directly: that doesn't reach the agent.
 
+Dental practice: ready-to-adapt intent and scenario text in
+[industries/dental.md](../../industries/dental.md).
+
 Talk about what the caller will experience: "Before booking, the agent will ask whether it is an
 emergency", not "I'll add an intent type". Name a card only when the partner asks or has to find
 it in the portal.
