@@ -96,7 +96,8 @@ cleanup status.
 | `project_attributes_setting_session_ended_sms_enabled`, `..._content` | one promotional text after the conversation |
 
 Text messages to callers can be subject to consent and anti-spam rules in the business's
-country (for example, in the US, A2P 10DLC registration and opt-out handling). Make sure the
+country (for example, in the US,
+[A2P 10DLC registration](../docs/telephony/us-texting.md) and opt-out handling). Make sure the
 owner knows before turning them on.
 
 ## Incoming events and custom webhooks

@@ -9,14 +9,18 @@ national, toll-free), or a second number.
 Ask:
 - country, and type of number: local (city code), national, mobile or toll-free;
 - for local numbers, which city or area code;
-- calls only, or also text messages (not every number type supports SMS);
+- calls only, or also text messages (not every number type supports SMS; a US number that texts
+  needs [A2P 10DLC registration](../docs/telephony/us-texting.md));
 - is it for a demo or trial, or for real customers.
 
 ## 2. What Newo can give
 
-- **Immediately (no documents):** the United States, Canada, the United Kingdom, the Netherlands
-  and Australia. In some other countries Newo has numbers that can be used for demos and trials;
-  ask Newo support.
+- **Self-service, no documents:** the United States, Canada, the United Kingdom, the Netherlands
+  and Australia. The agent gets its number at creation; later, the person picks one in the Newo
+  portal (**Get a new number**). That **releases the old number immediately**: first read
+  [Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number).
+- **Every other country is a request to Newo** (step 3). In some of them Newo has numbers for
+  demos and trials; ask Newo support.
 - **With the business's documents (regulated countries):** most of Europe and many other
   countries require proof of the business and an address before a number can be activated. The
   phone provider reviews the documents; this takes from a few days to a few weeks.
@@ -41,16 +45,23 @@ documents; a local number also needs an address in its area code
 
 ## 3. How to request it
 
+For every country that isn't self-service:
+
 1. Collect the answers from step 1.
 2. **Do not collect identity or company documents in the chat.** Tell the owner that Newo
    support will send them a secure way to submit documents.
-3. Ask the owner to contact Newo support (or their Newo partner) with: account `idn`, country,
+3. Prepare what the partner sends
+   ([phone-numbers.md, "Non-US numbers"](../docs/telephony/phone-numbers.md#non-us-numbers-what-the-partner-prepares)),
+   then open an operations request
+   ([support](../docs/support/README.md#operations-request)) with: account `idn`, country,
    number type, area code, calls/SMS, demo or production. If your assistant is connected to their
    email, offer to write it as a draft for them to send
-   ([support, "Where"](../docs/support/README.md#where)).
+   ([support, "Where"](../docs/support/README.md#where)). Lead time: days to weeks (to confirm).
 4. When the number is assigned, test it: a call to the number reaches the agent
    ([API reference](../reference/api.md#conversations)).
 
 Before asking for an extra number, make sure the owner agrees. If this number replaces an
-existing one, the old number stays on the account until Newo support removes it. An unused number
-may still be billed; ask Newo support.
+existing one, follow
+[Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number) **before**
+anything changes: callers to the old number are lost once it is released. An unused number may
+still be billed; ask Newo support.
