@@ -44,7 +44,7 @@ tool is missing, say so and use the CLI for that task.
 - `newo login` opens the browser and keeps the session on this computer. EU accounts
   (app.eu.newo.ai): `newo login eu` (CLI 5.6.2 or later); later commands use the EU platform on
   their own, with no `NEWO_BASE_URL` in `.env`. If the browser shows "127.0.0.1 refused to
-  connect" after the sign-in, the assistant's shell runs in a VM:
+  connect" after the sign-in, the assistant's shell runs in a sandbox or a virtual machine:
   [setup check, check 2](setup-check.md#2-signed-in).
 - `newo auth status` says, offline, whether the person is signed in: exit 0 yes, exit 1 run
   `newo login` first.

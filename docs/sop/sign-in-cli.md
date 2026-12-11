@@ -61,10 +61,11 @@ your assistant. Newo support can replace the key.
 
 - **The browser page does not open:** open the link from the chat yourself.
 - **After you sign in, the browser says "This site can't be reached" (127.0.0.1 refused to
-  connect):** your assistant works in a separate space on your computer that the browser can't
-  reach. Copy the whole address from the browser's address bar (it starts with
-  `http://127.0.0.1:`) and paste it into the chat. Your assistant finishes the sign-in with it. The
-  address holds a one-time code for this sign-in only, and it stops working within minutes.
+  connect):** your assistant works on a separate machine (a virtual machine or the cloud) that the
+  browser can't reach. Copy the whole address from the browser's address bar and paste it into
+  the chat right away. Your assistant finishes the sign-in with it. The address holds a one-time
+  code for this sign-in only. Paste only an address that starts with `http://127.0.0.1:`, never
+  a password or a key.
 - **The assistant says you are not signed in:** sign in again (step 1).
 - **The account named is another business:** tell your assistant the right one. It switches the
   folder to it.
