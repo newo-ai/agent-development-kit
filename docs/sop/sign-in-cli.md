@@ -15,7 +15,8 @@ need no API key.
 2. Sign in with your Newo account.
 3. Tell your assistant "signed in".
 
-The sign-in is kept on this computer. Your assistant checks it with `newo auth status`.
+The sign-in is kept on this computer. Your assistant checks it with `newo auth status`. For an
+EU account (app.eu.newo.ai), your assistant runs `newo login eu` instead.
 
 ## 2. Choose the agent's account
 

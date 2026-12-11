@@ -17,7 +17,7 @@ Run every command from inside the agent's folder, for example `work/<agent-name>
 
 | # | Check | Command | Passes when |
 |---|---|---|---|
-| 1 | CLI installed | `newo --version`, and `npm view newo version` for the newest | it prints 5.4.1 or later; report the newest version beside it |
+| 1 | CLI installed | `newo --version`, and `npm view newo version` for the newest | it prints 5.7.0 or later (scenario editing needs 5.7.0); report the newest version beside it |
 | 2 | Signed in | `newo auth status` | it exits with 0, and no API key overrides the browser login |
 | 3 | The right account | `newo customer switch <idn>` once, then `newo profile` | the person confirms the account, or `Customer IDN` equals `Account idn` in `build-notes.md` |
 | 4 | Sandbox round trip | `newo sandbox "Hello, this is a setup check." --json` | the agent replies |
@@ -34,11 +34,12 @@ agent is created.
   from https://nodejs.org, then quit and reopen the assistant app.
 - `EACCES` on macOS or Linux: do not use `sudo`. Run `npm config set prefix ~/.npm-global`, add
   `~/.npm-global/bin` to `PATH`, reopen the terminal and install again.
-- Report the newest version too (`npm view newo version`). Older than the newest but 5.4.1 or
+- Report the newest version too (`npm view newo version`). Older than the newest but 5.7.0 or
   later: the check passes; offer the update (`npm i -g newo`) and run it only after a "yes".
   No network: skip the newest version, say once that it was skipped, and go on.
-- Older than 5.4.1: run `npm i -g newo` again. `newo login` came in 5.4.0; `newo auth status` and
-  `newo customer switch` in 5.4.1.
+- Older than 5.7.0: run `npm i -g newo` again (scenario editing needs 5.7.0). `newo login` came
+  in 5.4.0; `newo auth status` and `newo customer switch` in 5.4.1; `newo login eu` in 5.6.2;
+  `newo workflow` in 5.7.0.
 
 ### 2. Signed in
 
@@ -63,7 +64,7 @@ does.
     sign-in as the bullet below says.
 - **Exit 1, not signed in:** tell the person a browser page will open. Run `newo login` in the
   background (it waits for the browser), show the person the link it prints, and wait for
-  `Logged in`. EU accounts (app.eu.newo.ai): `newo login eu` (CLI 5.6.2 or later).
+  `Logged in`. EU accounts (app.eu.newo.ai): `newo login eu`.
   The person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md).
 - **The browser shows "This site can't be reached" or "127.0.0.1 refused to connect"** after the
   person signed in: your shell runs in a sandbox, a virtual machine or the cloud (some desktop apps
@@ -190,7 +191,7 @@ For real tests, read [AGENTS.md, rule 10](../AGENTS.md#3-rules-always) first.
 Tell the person the result in four short lines, for example:
 
 ```text
-1. CLI installed: pass (5.4.1; newest 5.4.2)
+1. CLI installed: pass (5.7.0; newest 5.7.1)
 2. Signed in: pass
 3. Account: pass ([Business Name])
 4. Sandbox: pass (the agent replied), or: skipped (no agent yet)

@@ -205,7 +205,7 @@ agent-development-kit/
 Commands (details in [docs/02-access-and-tools.md](docs/02-access-and-tools.md)):
 
 ```bash
-npm i -g newo                 # Newo CLI 5.4.1+ (auth status and customer switch came in 5.4.1)
+npm i -g newo                 # Newo CLI 5.7.0+ (scenario editing needs 5.7.0)
 newo login                    # the person signs in in the browser; no key
 newo auth status              # signed in? exit 0 yes, 1 run newo login
 newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there

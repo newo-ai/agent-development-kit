@@ -42,10 +42,10 @@ tool is missing, say so and use the CLI for that task.
 **Sign-in.** The person signs in to the CLI with their Newo account in the browser; no API key
 (the person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md)):
 - `newo login` opens the browser and keeps the session on this computer. EU accounts
-  (app.eu.newo.ai): `newo login eu` (CLI 5.6.2 or later); later commands use the EU platform on
-  their own, with no `NEWO_BASE_URL` in `.env`. If the browser shows "127.0.0.1 refused to
-  connect" after the sign-in, the assistant's shell runs in a sandbox or a virtual machine:
-  [setup check, check 2](setup-check.md#2-signed-in).
+  (app.eu.newo.ai): `newo login eu`. Later commands use the EU platform on their own: the
+  folder's `.env` needs no `NEWO_BASE_URL` (one set there or in the shell still wins). If the
+  browser shows "127.0.0.1 refused to connect" after the sign-in, the assistant's shell runs in
+  a sandbox or a virtual machine: [setup check, check 2](setup-check.md#2-signed-in).
 - `newo auth status` says, offline, whether the person is signed in: exit 0 yes, exit 1 run
   `newo login` first.
 - `newo customer switch <idn>`, run in the agent's folder, checks that the sign-in can open the
@@ -74,11 +74,11 @@ Then run the [setup check](setup-check.md).
 - Connector settings: [08-connector-settings.md](08-connector-settings.md). The CLI's `newo push`
   does not change them.
 
-**The CLI.** `npm i -g newo`, version 5.4.1 or later (needs Node.js 22.12 or later). Do not run
-`newo init` inside `work/`: it writes its own assistant instructions and skills there, which
-compete with the ADK's. Create the agent's folder and run `newo customer switch <idn>` there; the
-root `.gitignore` already ignores `work/` and `.env`. The CLI reads the `.env` of the folder you
-run it in, so run every command there.
+**The CLI.** `npm i -g newo`, version 5.7.0 or later (scenario editing needs 5.7.0; Node.js
+22.12 or later). Do not run `newo init` inside `work/`: it writes its own assistant instructions
+and skills there, which compete with the ADK's. Create the agent's folder and run
+`newo customer switch <idn>` there; the root `.gitignore` already ignores `work/` and `.env`. The
+CLI reads the `.env` of the folder you run it in, so run every command there.
 Useful commands:
 - `newo profile` — which account this folder opens; run it before every change.
 - `newo pull` / `newo push` — download / upload the projects and the customer attributes (the
