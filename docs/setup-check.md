@@ -90,7 +90,7 @@ does.
      p=8766   # the port from this login's redirect_uri
      f=/tmp/newo-login-callback.txt
      u=$(cat "$f"); rm -f "$f"
-     re="^http://127\.0\.0\.1:${p}/callback\?[A-Za-z0-9._~%=&-]+$"
+     re="^http://127\.0\.0\.1:${p}/callback\?[A-Za-z0-9._~%=&:/+-]+$"
      if [[ "$u" =~ $re ]]; then curl -sS --noproxy '*' -- "$u"; else echo "Not this login's address; nothing sent."; fi
      ```
 
