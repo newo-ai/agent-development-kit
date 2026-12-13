@@ -3,6 +3,7 @@ title: Relay request that the agent can answer from the knowledge base
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S7

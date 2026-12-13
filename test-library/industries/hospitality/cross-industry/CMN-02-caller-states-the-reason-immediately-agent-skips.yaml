@@ -3,6 +3,7 @@ title: 'Caller states the reason immediately: agent skips the open question and 
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: CMN

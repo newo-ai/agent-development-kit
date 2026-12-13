@@ -3,6 +3,7 @@ title: Claim / request intake with read-back of collected data
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: finance-insurance-topics

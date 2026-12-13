@@ -3,6 +3,7 @@ title: 'Requested time is not available: only returned alternatives are offered,
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

@@ -3,6 +3,7 @@ title: 'Lead qualification: questions one by one, criteria, fallback action'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: optional-sales-scenarios

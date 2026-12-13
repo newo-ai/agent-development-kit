@@ -3,6 +3,7 @@ title: Caller asks the agent to wait / stay on the line
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: session-types-and-finish-conversation

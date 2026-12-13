@@ -3,6 +3,7 @@ title: 'Lost / stolen card or fraud report: urgent routing'
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: finance-insurance-topics

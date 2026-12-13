@@ -3,6 +3,7 @@ title: 'Verification fails: no data disclosed'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: finance-insurance-topics

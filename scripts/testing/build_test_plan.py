@@ -36,7 +36,10 @@ ACTION_REAL = re.compile(
     r"\breschedul\w*|\bcancel\w*|\btransfer\w*|\bsms\b|"
     r"\btext messages?\b|\be-?mails?\b|\brelay\w*|\bnotif\w*|\bsend\w*|\bsent\b|"
     r"\bpass(es|ed)? (it |the message |this )?on\b|\b(take|leave|leaves|left|record\w*) a message\b|"
-    r"\bcall(back)? request\b|\blead\b", re.I)
+    r"\bcall(back)? request\b|\blead\b|\bsubmi(t|ts|tted|tting|ssion)\b|\binvit\w*|\bcalendar\b|"
+    r"\bmessage to\b|\btakes?\b[^.\n]{0,30}\bmessage\b|\bintake\b|\brefund\w*|\brout(e|es|ed|ing)\b|"
+    r"\bpass\w*\b[^.\n]{0,60}\bto (the |a )?(manager|team|owner|office|staff|doctor|dentist)\b", re.I)
+SAME_FLOW = re.compile(r"\bsame flow as\s+([A-Z]{2,4}(?:-[A-Z0-9]+)+)", re.I)
 TRANSFER_NO = re.compile(r"transfer\?\s*(no|not)\b[^\n]*", re.I)
 
 # Behaviour a chat cannot show: the item needs a phone call.
@@ -100,8 +103,8 @@ def case_text(case: dict) -> str:
 
 
 def steps_text(case: dict) -> str:
-    """Text of the steps only; preconditions hold boilerplate (a QA phone that receives SMS)."""
-    parts = []
+    """Title and steps; preconditions hold boilerplate (a QA phone that receives SMS)."""
+    parts = [str(case.get("title") or "")]
 
     def steps(items):
         for s in items or []:
@@ -109,6 +112,17 @@ def steps_text(case: dict) -> str:
             steps(s.get("steps"))
     steps(case.get("steps"))
     return TRANSFER_NO.sub("", "\n".join(parts))
+
+
+def action_real(case: dict, by_id: dict[str, dict], seen: frozenset = frozenset()) -> bool:
+    """A real action by label, by the title and steps, or by a case it says it follows."""
+    if "action-real" in (case.get("labels") or []) or ACTION_REAL.search(steps_text(case)):
+        return True
+    for ref in SAME_FLOW.findall(case_text(case)):
+        other = by_id.get(ref.upper())
+        if other is not None and ref.upper() not in seen and action_real(other, by_id, seen | {ref.upper()}):
+            return True
+    return False
 
 
 def runner_for(case: dict, channels: set[str]) -> tuple[str, str]:
@@ -154,6 +168,7 @@ def placeholders(case: dict) -> list[str]:
 
 def library_items(industry: str, profile: dict, channels: set[str], include: set[str], exclude: set[str]):
     meta, cases = load_industry(industry)
+    by_id = {str(c.get("id")): c for group_cases in cases.values() for c in group_cases}
     canvas = profile.get("canvas") or {}
     titles = [x["title"] for x in (canvas.get("scenarios") or []) + (canvas.get("intents") or [])]
     has_canvas = bool(titles)
@@ -186,8 +201,7 @@ def library_items(industry: str, profile: dict, channels: set[str], include: set
                 "runner": runner, "runner_reason": why, "when": when_for(case),
                 "assessor": "planned" if runner == "call" else "not-needed",
                 "placeholders": placeholders(case), "covers": [],
-                "action_real": ("action-real" in (case.get("labels") or [])
-                                or bool(ACTION_REAL.search(steps_text(case)))),
+                "action_real": action_real(case, by_id),
             })
     return meta, groups, items
 

@@ -3,6 +3,7 @@ title: '[EDGE] Event sold out, cancelled or in the past'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: events-ticketing-topics

@@ -3,6 +3,7 @@ title: Refund or exchange request
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: events-ticketing-topics
