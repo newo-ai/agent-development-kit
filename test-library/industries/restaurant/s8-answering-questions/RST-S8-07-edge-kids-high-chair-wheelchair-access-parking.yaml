@@ -3,6 +3,7 @@ title: '[EDGE] Kids, high chair, wheelchair access, parking, dress code'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S8

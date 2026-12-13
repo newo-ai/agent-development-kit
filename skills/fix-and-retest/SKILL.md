@@ -37,8 +37,10 @@ at the lowest workable level (setting -> knowledge -> conversation tool -> scena
 [adjust-scenarios](../adjust-scenarios/SKILL.md)), where (attribute IDN, canvas
 card or project file), old value -> new value in plain words, and how to undo. Never show secrets.
 If a failure cannot be fixed by customization, identify it as blocked; do not propose framework
-code changes. Undo means restoring the agent's behavior and settings: the old value for a
-setting or knowledge, `newo workflow revert` for a scenario change.
+code changes. Undo means restoring the agent's behavior and settings, and is a live change with its
+own "yes": the old value for a setting or knowledge; for a scenario, as in
+[docs/05](../../docs/05-scenarios.md): `newo workflow revert <copy-idn>` for a copied library
+card, `newo workflow edit` back to the saved old text for the agent's own card.
 
 Before the first change, check the account against `build-notes.md` when present; use
 `get_customers` **(to confirm)**, say the customer name and IDN back and get confirmation once per

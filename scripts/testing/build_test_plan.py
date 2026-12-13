@@ -37,10 +37,10 @@ ACTION_REAL = re.compile(
     r"\btext messages?\b|\be-?mails?\b|\brelay\w*|\bnotif\w*|\bsend\w*|\bsent\b|"
     r"\bpass(es|ed)? (it |the message |this )?on\b|\b(take|leave|leaves|left|record\w*) a message\b|"
     r"\bcall(back)? request\b|\blead\b|\bsubmi(t|ts|tted|tting|ssion)\b|\binvit\w*|\bcalendar\b|"
-    r"\bmessage to\b|\btakes?\b[^.\n]{0,30}\bmessage\b|\bintake\b|\brefund\w*|\brout(e|es|ed|ing)\b|"
+    r"\bmessage to\b|\bpass\w*\s+(on\s+)?(the|a|this|your)\s+(question|request|message|details)\b|\btakes?\b[^.\n]{0,30}\bmessage\b|\bintake\b|\brefund\w*|\brout(e|es|ed|ing)\b|"
     r"\bpass\w*\b[^.\n]{0,60}\bto (the |a )?(manager|team|owner|office|staff|doctor|dentist)\b", re.I)
 SAME_FLOW = re.compile(r"\bsame flow as\s+([A-Z]{2,4}(?:-[A-Z0-9]+)+)", re.I)
-TRANSFER_NO = re.compile(r"transfer\?\s*(no|not)\b[^\n]*", re.I)
+TRANSFER_NO = re.compile(r"transfer\?\s*(no|not)\b", re.I)
 
 # Behaviour a chat cannot show: the item needs a phone call.
 CALL_ONLY = re.compile(
@@ -168,7 +168,7 @@ def placeholders(case: dict) -> list[str]:
 
 def library_items(industry: str, profile: dict, channels: set[str], include: set[str], exclude: set[str]):
     meta, cases = load_industry(industry)
-    by_id = {str(c.get("id")): c for group_cases in cases.values() for c in group_cases}
+    by_id = {str(c.get("id")).upper(): c for group_cases in cases.values() for c in group_cases}
     canvas = profile.get("canvas") or {}
     titles = [x["title"] for x in (canvas.get("scenarios") or []) + (canvas.get("intents") or [])]
     has_canvas = bool(titles)
