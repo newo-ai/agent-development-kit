@@ -13,6 +13,6 @@ Known problems, collected from real cases. Add yours through [learnings](../../l
 | SIP: no calls or no audio | registration failed; IP addresses not allowed; wrong transport | check the credentials and transport; open an operations request with the SIP and RTP IPs |
 | Transfer does not happen | transfers off; the criteria do not match; the PBX does not allow REFER; billing not set up | read the transfer settings and the logs of that call |
 | The agent switches to another language | the caller used another language; the language settings; a word in another language in the instructions | find the turn where it switched; check the language settings |
-| SMS sent but not received | carrier filtering; registration rules (A2P 10DLC in the US) | check delivery at the SMS provider; check the registration |
+| SMS sent but not received | carrier filtering; registration rules (A2P 10DLC in the US) | check the text's delivery status in the message log (Twilio errors 30034 and 30024 mean registration) and [the registration](../telephony/us-texting.md) |
 | A booking was made twice | a retry, or a repeated "yes" | add a duplicate check or idempotency; confirm once |
 | A European business got a Netherlands number | number assignment by region | ask for a local number ([phone-numbers.md](../telephony/phone-numbers.md)) |

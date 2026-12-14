@@ -123,5 +123,5 @@ Full reference: `project_attributes_settings_platform_tools` in the
 | `..._allowed_content`, `..._items` | what an email or text may contain |
 
 Text messages are subject to consent and anti-spam rules in many countries; in the US, for
-example, A2P 10DLC registration and opt-out handling apply. Make sure the owner knows before
-turning them on.
+example, [A2P 10DLC registration](../telephony/us-texting.md) and opt-out handling apply. Make sure
+the owner knows before turning them on.
