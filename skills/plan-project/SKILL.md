@@ -28,7 +28,8 @@ claude.ai, or one HTML file next to the document in other tools.
    - **Newo support requests** (only Newo can do them; use the
      [operations request](../../docs/support/README.md#operations-request) format): a phone number
      in a country, porting a number, SIP or RTP IP allowlisting. If the agent makes outbound
-     calls or sends SMS, ask Newo whether outbound needs enabling on the account.
+     calls or sends SMS (row R4), send `Request: enable outbound` early; see
+     [outbound-agent](../../playbooks/outbound-agent.md).
    - **Platform set-up the partner does**: the test agent, connectors, knowledge. Plan Assessor
      runs only if the customer or partner already uses Assessor on this account
      ([voice tests](../../docs/testing/voice-tests.md#automated-voice-tests)).

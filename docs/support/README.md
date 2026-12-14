@@ -47,15 +47,17 @@ For things only Newo can do:
 - allowlist SIP/RTP IP addresses;
 - a phone number in a country;
 - porting a number;
-- checking a SIP registration.
+- checking a SIP registration;
+- enabling outbound calling or SMS ([outbound playbook](../../playbooks/outbound-agent.md)).
 
 ```text
 Type: Operations request
 Account idn: C_XX_EXAMPLE
-Request: allowlist IPs | phone number | porting | SIP registration check | other
+Request: allowlist IPs | phone number | porting | SIP registration check | enable outbound | other
 Details:
   - IP allowlist: provider name, SIP signaling IPs, RTP IPs
   - Phone number: country, type (local/national/mobile/toll-free), area code, calls or calls+SMS, demo or production
+  - Outbound: calling, SMS or both, expected volume (per day or month), start date
 Deadline: ...
 ```
 
