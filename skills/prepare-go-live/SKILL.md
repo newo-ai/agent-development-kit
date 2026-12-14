@@ -26,7 +26,8 @@ person's "yes" for that exact step and time ([AGENTS.md](../../AGENTS.md), rule 
 3. **Go through "Before real callers"** in the checklist, item by item. Read each value from the
    platform; do not tick from memory. Answer each item yes, no, or not visible. Some settings do
    not show in the portal: "not visible" is not "no"; read it through the MCP, the API or the CLI
-   before you tick it. Show what is not yet true.
+   before you tick it. Show what is not yet true. Dental practice: also the pre-launch checklist
+   in [industries/dental.md](../../industries/dental.md#part-4-pre-launch-checklist).
 4. **Agree the schedule** with the person:
    - the first night: date and forwarding window
      ([playbooks/night-launch.md](../../playbooks/night-launch.md));
