@@ -19,6 +19,7 @@ request; the person decides whether to send it.
 |---|---|
 | Something on the platform is broken | [Bug report](../../docs/support/README.md#bug-report) |
 | A phone number, porting, SIP allowlisting, a SIP registration check | [Operations request](../../docs/support/README.md#operations-request) |
+| Outbound calling or SMS enabled on the account ([outbound playbook](../../playbooks/outbound-agent.md)) | [Operations request](../../docs/support/README.md#operations-request), `Request: enable outbound` |
 | Access or a role on an account; removing an agent, connector, webhook or number ([rule 2](../../AGENTS.md#3-rules-always)) | [Operations request](../../docs/support/README.md#operations-request), `Request: other` |
 | NAF code was changed for this account | [NAF change notice](../../docs/support/README.md#naf-change-notice) |
 | A mistake in this repository, or a learning | Not Newo support: [github-workflow](../github-workflow/SKILL.md) |

@@ -11,7 +11,7 @@ Open the industry attribute reference only when a task needs a setting's exact f
 |---|---|---|---|
 | Restaurant | [restaurant.md](restaurant.md) | – | [restaurant](../reference/attributes/industries/restaurant.md) |
 | Catering | [general.md](general.md) | [restaurant.md](restaurant.md#orders-and-catering) | [catering](../reference/attributes/industries/catering.md) |
-| Dental | [general.md](general.md) | [appointments.md](appointments.md) | [dental](../reference/attributes/industries/dental.md) |
+| Dental | [general.md](general.md) | [appointments.md](appointments.md), [dental.md](dental.md) | [dental](../reference/attributes/industries/dental.md) |
 | Beauty | [general.md](general.md) | [appointments.md](appointments.md) | [beauty](../reference/attributes/industries/beauty.md) |
 | Cleaning | [general.md](general.md) | [home-services.md](home-services.md) | [cleaning](../reference/attributes/industries/cleaning.md) |
 | Home service | [general.md](general.md) | [home-services.md](home-services.md) | [home service](../reference/attributes/industries/home_service.md) |

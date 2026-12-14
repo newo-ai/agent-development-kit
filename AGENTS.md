@@ -74,6 +74,8 @@ agent-development-kit/
      rings": [playbooks/night-launch.md](playbooks/night-launch.md),
      [docs/telephony/go-live.md](docs/telephony/go-live.md).
      Forward FROM the business number TO the AI phone number (`project_representative_agent_voice_phone_number`).
+   - "Call customers", "outbound", "appointment reminders":
+     [playbooks/outbound-agent.md](playbooks/outbound-agent.md).
    - "Keep my phone number", "SIP": [playbooks/connect-phone-line.md](playbooks/connect-phone-line.md),
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
@@ -107,7 +109,10 @@ agent-development-kit/
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.
    Do not print `.env` (`cat .env`, `env`, `printenv`), and never pass `--show-secrets` to the
    CLI: it masks secrets on its own. If a key was printed anyway, say so at once and ask the
-   person to replace it.
+   person to replace it. One exception: the `http://127.0.0.1:` address from the browser bar
+   after a CLI sign-in ([setup check 2](docs/setup-check.md#2-signed-in)) may be pasted. Its code
+   is single-use, tied to that login by `state`, and useless without the PKCE verifier that only
+   the waiting `newo login` holds.
 5. **Callers' data is private.** Transcripts and logs contain names, phone numbers and sometimes
    health data. Use only what the task needs, keep it on the person's machine or in Newo, and
    never paste it into an issue, a pull request or this repository. Health data (PHI) needs
@@ -202,7 +207,7 @@ agent-development-kit/
 Commands (details in [docs/02-access-and-tools.md](docs/02-access-and-tools.md)):
 
 ```bash
-npm i -g newo                 # Newo CLI 5.4.1+ (auth status and customer switch came in 5.4.1)
+npm i -g newo                 # Newo CLI 5.7.0+ (scenario editing needs 5.7.0)
 newo login                    # the person signs in in the browser; no key
 newo auth status              # signed in? exit 0 yes, 1 run newo login
 newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there
