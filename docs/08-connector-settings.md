@@ -142,6 +142,14 @@ NAF can later put the old value back. Change the agent setting instead:
 Settings that are **not** in these tables, for example `grok_v2v_model`, `genai_v2v_model` and
 `v2v_mode_user_stt`, are not copied from agent settings. Set them on the connector (section 3).
 
+**Exception: `genai_v2v_model` with native voice tools.** NAF switches the model only between its
+two Gemini Live defaults, following
+[`project_attributes_private_feature_flag_v2v_native_tools`](../reference/attributes/8-system.md#project_attributes_private_feature_flag_v2v_native_tools):
+when native mode is applied, `gemini-live-2.5-flash-native-audio` becomes `gemini-3.8-live`; when it
+is switched off, the other way round. Any other model is kept. So to choose a model, set any other
+allowed model on the connector. Keeping `gemini-live-2.5-flash-native-audio` with the flag on is not
+possible. Read the flag before you change the model.
+
 Two more things can change a connector setting:
 - **Defaults on creation.** When NAF creates a voice connector, it writes its defaults (for example
   `v2v_mode_user_stt` = `elevenlabs`). Existing connectors are not touched.

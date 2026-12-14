@@ -13,6 +13,7 @@ tested change. Most problems are fixed with settings. Code changes are rare and 
 | Wrong language or switches language | language settings | primary, secondary and multilingual agent settings |
 | Greeting too long or unclear | greeting setting | `project_representative_agent_voice_greeting_phrase` |
 | Talks too much, wrong tone | speaking style | `project_representative_agent_voice_speaking_style` |
+| Wrong accent, or the accent drifts | speaking style, voice, temperature | [docs/03, "Accent and voice"](../docs/03-configure-and-customize.md#accent-and-voice) |
 | Names prices it should not, or refuses to | price rule | `project_representative_agent_providing_prices_explicit_constraint` |
 | Owner got no report | report settings | `project_attributes_setting_session_ended_report_enabled`, criteria, `project_business_manager_email` |
 | Booking fails | booking settings or the outside booking system | see [Connect external systems](connect-external-systems.md); read logs with `levels=error` |
