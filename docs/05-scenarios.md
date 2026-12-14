@@ -39,8 +39,9 @@ initialization is skipped, and it refreshes library cards.)
 
 1. **The right tool.** Check `newo --version`: 5.7.0 or later. Older, or no CLI: the Workflow
    Builder by hand ([SOP: edit a scenario](sop/edit-a-scenario.md)). The Newo MCP has no card
-   tools, so this is a CLI task. In a Cowork task the CLI sign-in can't finish: use the **Code**
-   tab of the Claude desktop app, or Claude Code.
+   tools, so this is a CLI task. Prefer a session on the person's computer (the **Code** tab of
+   the Claude desktop app with **Local**, or Claude Code); in a Cowork task the sign-in can
+   finish with the pasted address ([setup check 2](setup-check.md#2-signed-in)).
 2. **Read.** Check the account ([AGENTS.md](../AGENTS.md#4-how-you-reach-the-platform)).
    `newo workflow list` shows every card, marked library, `copy of <idn>`, or own.
    `newo workflow show <idn>` gives a card's title and text, to quote, and the cards that mention

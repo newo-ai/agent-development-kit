@@ -27,9 +27,11 @@ agent is created.
 
 ### 1. CLI installed
 
-- `newo: command not found`: install it with `npm i -g newo`. The CLI needs Node.js 22.12 or
-  later (`node --version`). If `node` is missing, install Node.js from https://nodejs.org, then
-  quit and reopen the assistant app.
+- `newo: command not found`: install it with `npm i -g newo`, on this computer, not in a
+  project folder: every later session, and every folder, then finds `newo`. If your own sandbox
+  blocks the global install, run that one command outside the sandbox after the person's "yes".
+  The CLI needs Node.js 22.12 or later (`node --version`). If `node` is missing, install Node.js
+  from https://nodejs.org, then quit and reopen the assistant app.
 - `EACCES` on macOS or Linux: do not use `sudo`. Run `npm config set prefix ~/.npm-global`, add
   `~/.npm-global/bin` to `PATH`, reopen the terminal and install again.
 - Report the newest version too (`npm view newo version`). Older than the newest but 5.7.0 or
@@ -45,10 +47,61 @@ agent is created.
 signed in and with 1 when `newo login` is needed first. It does not check the account: check 3
 does.
 
+- **Before `newo login`, check where your shell runs.** The login waits for the browser on
+  `127.0.0.1` of the machine your shell runs on, so the shell and the browser must share one
+  computer:
+  - **Your own sandbox on the person's computer** (a command sandbox that blocks local ports or
+    writes outside the folder): run `newo login` outside the sandbox, as that one command, after
+    the person's "yes". Don't ask them to turn the sandbox off.
+  - **A virtual machine or the cloud:** you can't see the person's computer, so treat this as a
+    hint, not a test: `uname -s` prints `Linux` while the person said they use a Mac or Windows
+    (Windows with WSL prints `Linux` too, and its browser usually reaches `127.0.0.1`
+    **(to confirm)**). A "global" install in a VM is still inside it, and you can't run a command
+    on their computer from it. Suggest that they continue in a session that runs on their computer
+    (in the Claude desktop app: the **Code** tab, **Local** **(to confirm)**; or a terminal). If
+    they stay, or you are not sure, run `newo login` and warn them that the browser may show
+    "127.0.0.1 refused to connect" after the sign-in. That error is the sure sign: finish the
+    sign-in as the bullet below says.
 - **Exit 1, not signed in:** tell the person a browser page will open. Run `newo login` in the
   background (it waits for the browser), show the person the link it prints, and wait for
   `Logged in`. EU accounts (app.eu.newo.ai): `newo login eu`.
   The person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md).
+- **The browser shows "This site can't be reached" or "127.0.0.1 refused to connect"** after the
+  person signed in: your shell runs in a sandbox, a virtual machine or the cloud (some desktop apps
+  run commands in their own Linux VM), and the browser on the person's computer can't reach the
+  `newo login` waiting there. Signing in again ends the same way, and a login in the person's own
+  terminal saves the session where your shell can't read it. While the same `newo login` still
+  runs, finish it with the address from the browser bar, the one paste
+  [AGENTS.md, rule 4](../AGENTS.md#3-rules-always) allows:
+  1. Ask the person to copy the whole address from the browser's address bar into the chat, right
+     away. It holds a one-time code for this login only. The sign-in server keeps the code for at
+     most 10 minutes, but the waiting `newo login` gives up after 5.
+  2. Look at it before it goes near a command: one line that starts with
+     `http://127.0.0.1:<port>/callback?`, where `<port>` is the port of this login. The link the
+     login printed carries it URL-encoded: `redirect_uri=http%3A%2F%2F127.0.0.1%3A8766%2Fcallback`
+     means port `8766` (the login uses 8766, 8767 or 8768). Anything else (a space, a quote, a
+     second line, another host or port): send nothing, and ask again.
+  3. Save it with your file-writing tool, never through the shell, to `.newo/login-callback.txt`
+     in the folder where your shell runs `newo`. Your file tool and your shell both see that
+     folder, which a temporary folder such as `/tmp` doesn't promise, and `.gitignore` keeps
+     `.newo/` out of Git. The pasted text then never becomes part of a command, so neither a quote
+     nor a second line in it can run anything.
+  4. Send it from the same shell, in that folder. `curl` runs only if the whole file matches the
+     pattern; a second line doesn't match:
+
+     ```bash
+     p=8766   # the port from this login's redirect_uri
+     f=.newo/login-callback.txt
+     u=$(cat "$f"); rm -f "$f"
+     re="^http://127\.0\.0\.1:${p}/callback\?[A-Za-z0-9._~%=&:/+-]+$"
+     if [[ "$u" =~ $re ]]; then curl -sS --noproxy '*' -- "$u"; else echo "Not this login's address; nothing sent."; fi
+     ```
+
+  It prints `You are signed in`, and `newo login` ends with `Logged in`. If the login already
+  ended (it waits 5 minutes), run it again and repeat. If this fails twice the same way (the shell
+  can't reach the sign-in server, or the session isn't kept between tasks **(to confirm)**), stop:
+  use the Newo MCP for what it can do, and a session on the person's computer for CLI tasks
+  ([get-unstuck](../skills/get-unstuck/SKILL.md)).
 - **A leftover key, always check:** a key turns the browser login off. `newo auth status --json`
   shows `"method": "api_key"`, or `"api_key_overrides_login": true` when both exist. Count key
   lines without printing them:

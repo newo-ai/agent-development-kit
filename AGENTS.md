@@ -107,7 +107,10 @@ agent-development-kit/
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.
    Do not print `.env` (`cat .env`, `env`, `printenv`), and never pass `--show-secrets` to the
    CLI: it masks secrets on its own. If a key was printed anyway, say so at once and ask the
-   person to replace it.
+   person to replace it. One exception: the `http://127.0.0.1:` address from the browser bar
+   after a CLI sign-in ([setup check 2](docs/setup-check.md#2-signed-in)) may be pasted. Its code
+   is single-use, tied to that login by `state`, and useless without the PKCE verifier that only
+   the waiting `newo login` holds.
 5. **Callers' data is private.** Transcripts and logs contain names, phone numbers and sometimes
    health data. Use only what the task needs, keep it on the person's machine or in Newo, and
    never paste it into an issue, a pull request or this repository. Health data (PHI) needs

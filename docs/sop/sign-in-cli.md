@@ -10,6 +10,8 @@ need no API key.
 ## 1. Sign in
 
 1. Your assistant runs `newo login`. A browser page opens; the link is also shown in the chat.
+   The assistant may ask to run this one command outside its sandbox, so that your browser can
+   reach it: that is expected.
 2. Sign in with your Newo account.
 3. Tell your assistant "signed in".
 
@@ -59,6 +61,12 @@ your assistant. Newo support can replace the key.
 ## If it goes wrong
 
 - **The browser page does not open:** open the link from the chat yourself.
+- **After you sign in, the browser says "This site can't be reached" (127.0.0.1 refused to
+  connect):** your assistant works on a separate machine (a virtual machine or the cloud) that the
+  browser can't reach. Copy the whole address from the browser's address bar and paste it into
+  the chat right away. Your assistant finishes the sign-in with it. The address holds a one-time
+  code for this sign-in only. Paste only an address that starts with `http://127.0.0.1:`, never
+  a password or a key.
 - **The assistant says you are not signed in:** sign in again (step 1).
 - **The account named is another business:** tell your assistant the right one. It switches the
   folder to it.
