@@ -1,0 +1,15 @@
+id: HC-06
+title: '[EDGE] Name / directory ambiguity: two clinicians with the same name'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: healthcare-topics
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan.
+steps:
+- n: 1
+  action: Ask for a clinician by first name only
+  expected: Agent disambiguates instead of guessing

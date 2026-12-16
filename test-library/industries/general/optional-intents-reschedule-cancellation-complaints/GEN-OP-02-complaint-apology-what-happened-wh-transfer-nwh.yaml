@@ -1,0 +1,25 @@
+id: GEN-OP-02
+title: 'Complaint: apology, what happened, WH transfer / NWH message'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: optional-intents-reschedule
+applies_to: General agents where this optional library intent was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional intents (Reschedule, Cancellation, Complaints, Emergency, Contractor)
+  Applies to: General agents where this optional library intent was added in Workflow Builder.
+  Basis: Intent [T] Complaints
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: No apology; argues; no escalation.'
+steps:
+- n: 1
+  action: 'Caller: "I''m unhappy with the service I got yesterday."'
+  expected: 'Agent apologises, asks what exactly happened; WH: transfer; NWH: relays the message.'
+  data: Transfer? Yes in WH

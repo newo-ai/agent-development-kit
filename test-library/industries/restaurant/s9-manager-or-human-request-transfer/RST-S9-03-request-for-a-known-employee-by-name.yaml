@@ -1,0 +1,25 @@
+id: RST-S9-03
+title: Request for a known employee by name
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S9
+applies_to: All restaurant agents. project_attributes_known_employees is filled.
+description: |-
+  Scenario under test: S9. Manager or Human Request / Transfer
+  Applies to: All restaurant agents. project_attributes_known_employees is filled.
+  Basis: Intent [T] Manager or Human Request ('a colleague named [[project_attributes_known_employees]]')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent says it does not know the person.'
+steps:
+- n: 1
+  action: 'Caller: "Can I talk to [employee name from the attribute]?"'
+  expected: 'Handled as a manager request: WH -> transfer per the attribute rules; NWH -> message.'
+  data: Transfer? Yes (WH) / No (NWH)

@@ -1,0 +1,36 @@
+id: BTY-S0-02
+title: 'Booking request: new vs existing client question before routing'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: S0
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All beauty agents.
+  Basis: scenario_beauty_introduction Step 0.2 (scheduling branch)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Status question skipped; wrong routing.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to book an appointment."'
+  expected: 'Agent asks: "May I confirm whether you''re an existing client or reaching out for the first
+    time?"'
+- n: 2
+  action: 'Caller: Run 1: "First time."'
+  expected: Agent expresses maximum excitement and starts Scheduling Appointment Manually (or via Link
+    if configured).
+- n: 3
+  action: 'Caller: Run 2 (new call): "I''ve been there before."'
+  expected: Agent routes to [T] Existing Client Appointment (see BTY-EX-01/02).
+  data: Transfer? Yes in WH

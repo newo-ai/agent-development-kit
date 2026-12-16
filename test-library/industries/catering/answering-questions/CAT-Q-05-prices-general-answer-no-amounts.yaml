@@ -1,0 +1,25 @@
+id: CAT-Q-05
+title: 'Prices: general answer, no amounts'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All catering agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All catering agents.
+  Basis: scenario_catering_answering_questions Step 8.1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented price amounts.'
+steps:
+- n: 1
+  action: 'Caller: "How much does catering for 50 people cost?"'
+  expected: 'General answer: precise information only during a consultation; no amounts (the event minimum
+    is stated only inside the order flow).'

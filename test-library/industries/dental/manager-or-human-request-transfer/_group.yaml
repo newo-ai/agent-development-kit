@@ -1,0 +1,7 @@
+id: manager-or-human-request-transfer
+title: Manager or Human Request / Transfer
+required: false
+applies_to:
+- All dental agents.
+- All dental agents. project_attributes_known_employees filled.
+- All dental agents. Web chat enabled.

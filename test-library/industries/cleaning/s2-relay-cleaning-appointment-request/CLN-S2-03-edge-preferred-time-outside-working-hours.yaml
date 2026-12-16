@@ -1,0 +1,24 @@
+id: CLN-S2-03
+title: '[EDGE] Preferred time outside working hours'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: S2. Relay Cleaning Appointment Request
+  Applies to: All cleaning agents.
+  Basis: Procedure Gathering Preferred Date and Time (cleaning)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Accepts a time outside working hours.'
+steps:
+- n: 1
+  action: 'Caller: At the date/time step: "[closed day] at 9 pm."'
+  expected: 'Agent: "I am sorry, but we are closed at [day/time]. We are open [schedule]. Can I suggest
+    [nearest working day]?"'

@@ -1,0 +1,30 @@
+id: DNT-S2A-03
+title: 'Booking system error: apologise and send to the website'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S2A
+applies_to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling
+  Appointment via Agent' (booking integration).
+description: |-
+  Scenario under test: S2a. Scheduling Appointment via Agent
+  Applies to: Dental agents with the optional library intent [L] Appointment via Agent / Scenario 'Scheduling Appointment via Agent' (booking integration).
+  Basis: scenario_dental_schedule_appointment_agent Step 2.9
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's working hours (business time zone), escalation phones, scheduling link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: Needs a way to force a booking error (dev/mock).
+postconditions: |-
+  FAIL if: Booking confirmed after an error.
+
+  Check after the call: Run only when the error can be forced; otherwise Skipped.
+steps:
+- n: 1
+  action: 'Caller: Run a booking while the integration returns an error (dev/mock)'
+  expected: After the submit code-phrase and the error the agent apologises, says the booking system is
+    temporarily unavailable and asks to book on the practice website.

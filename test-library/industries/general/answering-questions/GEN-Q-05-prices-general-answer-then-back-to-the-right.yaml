@@ -1,0 +1,27 @@
+id: GEN-Q-05
+title: 'Prices: general answer, then back to the right scenario'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All general agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All general agents.
+  Basis: scenario_general_answering_questions Steps 3.1-3.2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Amounts invented; no routing after the intent appears.'
+steps:
+- n: 1
+  action: 'Caller: "What are your prices?"'
+  expected: General answer without amounts.
+- n: 2
+  action: 'Caller: "OK, I want to sign up."'
+  expected: Agent routes to the modality scenario (Purchase / Booking via Link), not a generic follow-up.

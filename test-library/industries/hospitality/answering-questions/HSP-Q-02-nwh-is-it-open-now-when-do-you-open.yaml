@@ -1,0 +1,24 @@
+id: HSP-Q-02
+title: '[NWH] Is it open now? When do you open?'
+labels:
+- base
+- regression
+- hours-non-working
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All hospitality agents.
+  Basis: Answering Questions
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Says it is open; wrong next opening time.'
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Are you open right now?"'
+  expected: Agent says it is closed now and gives the next opening time.

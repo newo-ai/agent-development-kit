@@ -1,0 +1,35 @@
+id: RST-S1-07
+title: Topic change in the middle of the booking intake
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Steps 1.5-1.8 ('briefly cover the user's concern ... the current reservation has not yet been submitted')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent drops the booking silently, restarts from the beginning, or says the table is reserved.
+
+  Check after the call: Session log: exactly one booking action at the end.
+steps:
+- n: 1
+  action: 'Caller: Start a booking, choose a slot'
+  expected: Agent asks for the name.
+- n: 2
+  action: 'Caller: "Before that - do you have parking?"'
+  expected: Agent answers briefly from the knowledge base, says the reservation has NOT been submitted
+    yet and suggests finishing the booking first.
+- n: 3
+  action: 'Caller: "OK, my name is Anna."'
+  expected: Agent continues from the same step (phone confirmation) - does not restart the booking.

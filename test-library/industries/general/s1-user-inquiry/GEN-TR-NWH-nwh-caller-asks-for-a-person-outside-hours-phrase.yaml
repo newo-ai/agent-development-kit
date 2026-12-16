@@ -1,0 +1,30 @@
+id: GEN-TR-NWH
+title: '[NWH] Caller asks for a person -> outside-hours phrase and User Inquiry'
+labels:
+- base
+- smoke
+- hours-non-working
+- action-real
+priority: high
+severity: normal
+group: S1
+applies_to: All general agents.
+description: |-
+  Scenario under test: S1. User Inquiry
+  Applies to: All general agents.
+  Basis: Intent [T] Manager or Human Request (general NWH -> User Inquiry)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt after hours; no details collected.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to talk to the owner."'
+  expected: Agent says "It's currently outside of working hours, so unfortunately, I can't transfer your
+    call to my colleague. However, I can pass along your message." and continues with User Inquiry (collects
+    the need, name, phone).

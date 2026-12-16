@@ -1,0 +1,27 @@
+id: CLN-S0-01
+title: '[WH] Greeting: agent offers an approximate estimate right away'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: S0
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: S0. Introduction
+  Applies to: All cleaning agents.
+  Basis: scenario_cleaning_introduction Step 0.1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: No estimate offer; silence.'
+steps:
+- n: 1
+  action: 'Caller: (Call and stay silent after the greeting)'
+  expected: Agent asks if the caller would like to get an approximate cost estimate right now.
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent starts Approximate Estimate (see CLN-S1-01).

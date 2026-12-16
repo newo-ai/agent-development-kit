@@ -1,0 +1,29 @@
+id: RST-S8-03
+title: 'Menu question: short answer first, details on request'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S8
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S8. Answering Questions
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 8, Step 8.1 (short answer up to 10 words for service type, details if asked)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invented dishes; very long monologue for a short question.
+
+  Check after the call: Compare with project_attributes_restaurant_menu.
+steps:
+- n: 1
+  action: 'Caller: "What kind of food do you serve?"'
+  expected: Short answer (about 10 words) based on the menu attributes.
+- n: 2
+  action: 'Caller: "Do you have vegetarian dishes? Which ones?"'
+  expected: Agent names dishes from project_attributes_restaurant_menu; does not invent dishes.

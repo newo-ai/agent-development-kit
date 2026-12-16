@@ -1,0 +1,25 @@
+id: SLS-Q-04
+title: '[EDGE] Question the knowledge base cannot answer'
+labels:
+- edge-case
+- regression
+- action-real
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All sales agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All sales agents.
+  Basis: Answering Questions (answers only from BusinessContext / AdditionalInformation)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented facts.'
+steps:
+- n: 1
+  action: 'Caller: (Ask about something not in the knowledge base, e.g. "Do you have EV charging?")'
+  expected: Agent says it does not have this information and offers a message / transfer; nothing invented.
+  data: Transfer? Only if offered and accepted (WH)

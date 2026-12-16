@@ -1,0 +1,15 @@
+id: EDU-01
+title: Program / enrollment information
+labels:
+- base
+- smoke
+priority: high
+severity: normal
+group: education-topics
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan.
+steps:
+- n: 1
+  action: Ask about a program and admission requirements
+  expected: Agent answers from the knowledge base, cites no invented deadlines

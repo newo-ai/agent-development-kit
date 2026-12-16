@@ -1,0 +1,28 @@
+id: HSP-EX-01
+title: Modification -> cannot assist, message (no transfer)
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: modification-and-cancellation
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Modification and Cancellation
+  Applies to: All hospitality agents.
+  Basis: Intent [T] Reschedule or Modification (hospitality: Relaying Message)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Change confirmed; transfer.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "I need to change my check-in date."'
+  expected: Agent says it cannot assist with this request and relays (what to change, name, phone); not
+    changed until a human confirms.

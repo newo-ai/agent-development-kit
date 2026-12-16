@@ -1,0 +1,36 @@
+id: BTY-AG-02
+title: 'Canceling via agent (optional): found -> reconfirm -> cancelled; not found -> WH transfer / NWH
+  relay'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: scheduling-canceling-via-agent-optional
+applies_to: Beauty agents with "Canceling Appointment via Agent".
+description: |-
+  Scenario under test: Scheduling / Canceling via Agent (optional)
+  Applies to: Beauty agents with "Canceling Appointment via Agent".
+  Basis: scenario_common_canceling_appointment_agent
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Cancelled without reconfirmation; confirmed without system result.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: "Cancel my appointment."'
+  expected: 'Agent: "Give me a moment to double-check if I have information about your bookings, I will
+    get back to you shortly."'
+- n: 2
+  action: 'Caller: (booking exists) "Yes, that one."'
+  expected: Agent asks "Are you sure you want to cancel this booking?" and confirms after the system result.
+- n: 3
+  action: 'Caller: Run 2 (no booking, WH)'
+  expected: Agent says it cannot find it and transfers.
+  data: Transfer? Yes

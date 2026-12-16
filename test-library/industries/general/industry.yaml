@@ -1,0 +1,106 @@
+industry: general
+title: general
+description: Standard test cases for agents of the Newo industry "general". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (applies to every general shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; report rules = project_attributes_setting_session_ended_report_criteria_template; modality = project_attributes_general_modality (booking / transactional / followup); booking link = project_attributes_general_appointment_url; link guidance = project_attributes_general_appointment_scenario_link_guidance_instruction; check-in notes = project_attributes_general_appointment_check_in_notes; purchase link = project_business_website_url (or checkout URL in BusinessContext); SMS / email sending = project_attributes_setting_sms_send_information_enabled / project_attributes_setting_email_send_information_enabled; calendar integration = project_attributes_setting_calendar_event_integration.
+  2. Library default intents: Purchase via Link, User Inquiry, General Information Request, Manager or Human Request, Spam, Test (+ Booking via Link when project_attributes_general_appointment_url is filled). Optional library intents (Calendar Invite, Reschedule, Cancellation, Complaints, Emergency, Contractor) are optional groups: run them only if added. The sub-folders "... topics" contain older topic templates (healthcare, support, finance, events, education) for general agents of those domains.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT on the test-number / blocked lists (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Never use real customer data: QA names, a QA phone, QA email.
+  6. Quoted agent phrases are library code-phrases: the agent must say them (or their translation into the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: healthcare-topics
+  dir: healthcare-topics
+  title: Healthcare topics
+  required: false
+- id: tech-support-telecom-topics
+  dir: tech-support-telecom-topics
+  title: Tech support & telecom topics
+  required: false
+- id: finance-insurance-topics
+  dir: finance-insurance-topics
+  title: Finance & insurance topics
+  required: false
+- id: events-ticketing-topics
+  dir: events-ticketing-topics
+  title: Events & ticketing topics
+  required: false
+- id: education-topics
+  dir: education-topics
+  title: Education topics
+  required: false
+- id: S0
+  dir: s0-introduction-and-modality
+  title: S0. Introduction and modality
+  required: true
+- id: S1
+  dir: s1-user-inquiry
+  title: S1. User Inquiry
+  required: false
+- id: S2
+  dir: s2-booking-via-link
+  title: S2. Booking via Link
+  required: false
+- id: S4
+  dir: s4-purchase-via-link
+  title: S4. Purchase via Link
+  required: false
+- id: S2C
+  dir: s2c-appointment-via-calendar-invite-optional
+  title: S2c. Appointment via Calendar Invite (optional)
+  required: false
+- id: sending-information-links
+  dir: sending-information-links
+  title: Sending Information Links
+  required: false
+- id: optional-intents-reschedule
+  dir: optional-intents-reschedule-cancellation-complaints
+  title: Optional intents (Reschedule, Cancellation, Complaints, Emergency, Contractor)
+  required: false
+- id: answering-questions
+  dir: answering-questions
+  title: Answering Questions
+  required: true
+- id: manager-or-human-request-transfer
+  dir: manager-or-human-request-transfer
+  title: Manager or Human Request / Transfer
+  required: false
+- id: support-intents-and-relaying-message
+  dir: support-intents-and-relaying-message
+  title: Support intents and Relaying Message
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[EDGE]'
+- '[service]'
+- '[phone number]'
+- '[business type]'
+- '[inquiry]'
+- '[a real service need]'
+- '[date/time]'
+- '[information]'
+- '[visit/consultation]'
+- '[product / plan]'
+- '[product]'
+- '[date, time, time zone]'
+- '[date]'
+- '[time + time zone]'
+- '[details]'
+- '[one service]'
+- '[project_attributes_known_employees]'
+- '[name from the attribute]'
+- '[escalation phone]'

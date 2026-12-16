@@ -1,0 +1,35 @@
+id: GEN-S2-02
+title: 'Booking via link: SMS not received / booking not completed'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S2
+applies_to: General agents with project_attributes_general_appointment_url filled ([L] Booking via Link
+  active).
+description: |-
+  Scenario under test: S2. Booking via Link
+  Applies to: General agents with project_attributes_general_appointment_url filled ([L] Booking via Link active).
+  Basis: scenario_general_booking_via_link Steps 2.3-2.8
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: More than one resend; caller left without a path.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: (at the SMS step) "I didn''t get it."'
+  expected: 'One resend: "I will try sending the SMS again..."'
+- n: 2
+  action: 'Caller: Run 1: "Still nothing."'
+  expected: '"I''m sorry that you haven''t received the SMS," and Regular Transfer.'
+  data: Transfer? Yes (WH)
+- n: 3
+  action: 'Caller: Run 2 (new call, SMS received): "I couldn''t finish the form."'
+  expected: Agent asks why and follows Relaying Message to the Manager so a team member follows up.

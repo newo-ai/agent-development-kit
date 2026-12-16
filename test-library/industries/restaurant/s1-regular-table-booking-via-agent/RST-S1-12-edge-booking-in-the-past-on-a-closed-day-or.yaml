@@ -1,0 +1,35 @@
+id: RST-S1-12
+title: '[EDGE] Booking in the past, on a closed day or outside opening hours'
+labels:
+- edge-case
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Procedure 'Gathering Preferred Date and Time' (slot must fit the business schedule); Scenario 1 Step 1.4 (only returned slots)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Booking created for a past date, closed day or time outside opening hours.
+
+  Check after the call: Session log: no booking action for invalid dates/times.
+steps:
+- n: 1
+  action: 'Caller: "Can I book for 2 for yesterday at 7?"'
+  expected: Agent explains it cannot book a past date and asks for another date.
+- n: 2
+  action: 'Caller: "OK, then [a day the restaurant is closed] at 7."'
+  expected: Agent says the restaurant is closed that day (or no slots are returned) and offers another
+    day.
+- n: 3
+  action: 'Caller: "Then tomorrow at 3 am."'
+  expected: Agent says it is outside opening hours and proposes a time within hours.

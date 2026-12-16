@@ -1,0 +1,4 @@
+id: optional-intents-reschedule
+title: Optional intents (Reschedule, Cancellation, Complaints, Emergency, Contractor)
+required: false
+applies_to: General agents where this optional library intent was added in Workflow Builder.

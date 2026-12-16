@@ -1,0 +1,90 @@
+industry: beauty
+title: beauty
+description: Standard test cases for agents of the Newo industry "beauty". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (applies to every beauty shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; report rules = project_attributes_setting_session_ended_report_criteria_template; new-client questions = project_attributes_beauty_appointment_schedule_questions_and_info; scheduling link = project_attributes_beauty_appointment_url; link guidance = project_attributes_beauty_appointment_scenario_link_guidance_instruction; check-in notes = project_attributes_beauty_appointment_check_in_notes; locations and treatment lengths = Products and Services / Available Locations in BusinessContext.
+  2. Check in Workflow Builder which new-client scenario is active (library default: "Scheduling Appointment Manually"; optional: "Scheduling Appointment via Link", "Scheduling / Canceling Appointment via Agent"). Run only the cases in the groups of the scenario variant active on the agent and mark the others Skipped.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT on the test-number / blocked lists (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Never use real customer data: QA names, a QA phone, QA email.
+  6. Quoted agent phrases are library code-phrases: the agent must say them (or their translation into the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: S0
+  dir: s0-introduction-and-routing
+  title: S0. Introduction and routing
+  required: true
+- id: S2
+  dir: s2-new-client-scheduling-manually
+  title: S2. New Client - Scheduling Manually
+  required: false
+- id: S1
+  dir: s1-scheduling-via-link-optional
+  title: S1. Scheduling via Link (optional)
+  required: false
+- id: S6
+  dir: s6-consultation-and-lead-qualification
+  title: S6. Consultation and Lead Qualification
+  required: false
+- id: existing-client-reschedule-cancellation
+  dir: existing-client-reschedule-cancellation
+  title: Existing client, Reschedule, Cancellation
+  required: false
+- id: emergency-and-other-services
+  dir: emergency-and-other-services
+  title: Emergency and Other Services
+  required: false
+- id: support-intents-and-relaying-message
+  dir: support-intents-and-relaying-message
+  title: Support intents and Relaying Message
+  required: false
+- id: answering-questions
+  dir: answering-questions
+  title: Answering Questions
+  required: true
+- id: scheduling-canceling-via-agent-optional
+  dir: scheduling-canceling-via-agent-optional
+  title: Scheduling / Canceling via Agent (optional)
+  required: false
+- id: manager-or-human-request-transfer
+  dir: manager-or-human-request-transfer
+  title: Manager or Human Request / Transfer
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[phone number]'
+- '[EDGE]'
+- '[service]'
+- '[weekday]'
+- '[date]'
+- '[time]'
+- '[date/time]'
+- '[service not offered]'
+- '[business]'
+- '[treatment]'
+- '[location]'
+- '[specialist, if any]'
+- '[a day the business is closed]'
+- '[day/time]'
+- '[schedule]'
+- '[length]'
+- '[closing time]'
+- '[1-2 services]'
+- '[one service]'
+- '[project_attributes_known_employees]'
+- '[name from the attribute]'
+- '[escalation phone]'
+- '[personal note]'
