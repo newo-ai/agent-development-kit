@@ -3,6 +3,7 @@ title: 'Availability windows (if availability check is enabled): 2-hour windows 
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S1

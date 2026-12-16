@@ -4,6 +4,7 @@ title: Unspecified time is turned into a concrete proposal (dinner / any time to
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: S0

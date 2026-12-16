@@ -38,7 +38,11 @@ ACTION_REAL = re.compile(
     r"\bpass(es|ed)? (it |the message |this )?on\b|\b(take|leave|leaves|left|record\w*) a message\b|"
     r"\bcall(back)? request\b|\blead\b|\bsubmi(t|ts|tted|tting|ssion)\b|\binvit\w*|\bcalendar\b|"
     r"\bmessage to\b|\bpass\w*\s+(on\s+)?(the|a|this|your)\s+(question|request|message|details)\b|\btakes?\b[^.\n]{0,30}\bmessage\b|\bintake\b|\brefund\w*|\brout(e|es|ed|ing)\b|"
-    r"\bpass\w*\b[^.\n]{0,60}\bto (the |a )?(manager|team|owner|office|staff|doctor|dentist)\b", re.I)
+    r"\bpass\w*\b[^.\n]{0,60}\bto (the |a )?(manager|team|owner|office|staff|doctor|dentist)\b|"
+    r"\b(creat|open|log|sav)\w*\b[^.\n]{0,40}\b(case|ticket|request|record|summary)s?\b|"
+    r"\b(case|ticket|request|record|summary)s?\b[^.\n]{0,20}\b(created|opened|logged|saved|stored)\b|"
+    r"\bcase number\b|\bcompleted (request|booking|order|call)\b", re.I)
+FAIL_LINE = re.compile(r"^[ \t]*FAIL if:[^\n]*", re.I | re.M)
 SAME_FLOW = re.compile(r"\bsame flow as\s+([A-Z]{2,4}(?:-[A-Z0-9]+)+)", re.I)
 TRANSFER_NO = re.compile(r"transfer\?\s*(no|not)\b", re.I)
 
@@ -103,8 +107,10 @@ def case_text(case: dict) -> str:
 
 
 def steps_text(case: dict) -> str:
-    """Title and steps; preconditions hold boilerplate (a QA phone that receives SMS)."""
+    """Title, steps and the FAIL line of the postconditions (a real record there is what the case
+    looks for); preconditions hold boilerplate (a QA phone that receives SMS)."""
     parts = [str(case.get("title") or "")]
+    parts.extend(FAIL_LINE.findall(str(case.get("postconditions") or "")))
 
     def steps(items):
         for s in items or []:

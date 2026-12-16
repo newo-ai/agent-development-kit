@@ -3,6 +3,7 @@ title: '[EDGE] Caller in the middle of a power / network outage'
 labels:
 - edge-case
 - regression
+- action-real
 priority: medium
 severity: normal
 group: tech-support-telecom-topics

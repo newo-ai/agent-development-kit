@@ -3,6 +3,7 @@ title: Test session
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: session-types-and-finish-conversation

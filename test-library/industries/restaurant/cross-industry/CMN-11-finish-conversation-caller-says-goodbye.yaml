@@ -3,6 +3,7 @@ title: 'Finish conversation: caller says goodbye'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: CMN

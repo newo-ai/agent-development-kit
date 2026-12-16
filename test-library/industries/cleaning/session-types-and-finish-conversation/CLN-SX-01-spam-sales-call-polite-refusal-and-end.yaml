@@ -3,6 +3,7 @@ title: 'Spam / sales call: polite refusal and end'
 labels:
 - base
 - smoke
+- action-real
 priority: high
 severity: normal
 group: session-types-and-finish-conversation

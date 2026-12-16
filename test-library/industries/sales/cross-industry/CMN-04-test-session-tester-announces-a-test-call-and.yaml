@@ -3,6 +3,7 @@ title: 'Test session: tester announces a test call and agent handles it per conf
 labels:
 - base
 - regression
+- action-real
 priority: medium
 severity: normal
 group: CMN
