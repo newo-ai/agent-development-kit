@@ -47,6 +47,8 @@ How the plan decides:
   system), not on the agent's words. Call items carry `assessor: planned`: Assessor will run
   them later; for now a person calls.
 - **When.** `[WH]` / `[NWH]` cases run inside / outside working hours.
+- **Real actions.** Criteria and custom cases default to `action_real: true`. Set
+  `action_real: false` on a criterion or custom case only after deciding it cannot act for real.
 
 ## 2. Review it with the person
 

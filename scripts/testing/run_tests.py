@@ -95,7 +95,8 @@ def cmd_start(a) -> int:
         if not selected:
             entry.update(status="not-run", summary="Outside the selected runners.")
         elif item["runner"] == "sandbox" and item.get("action_real") and a.skip_actions:
-            entry.update(status="skipped", summary="Real action: needs test mode on or a confirmed test account.")
+            entry.update(status="skipped", skip_reason="real-action",
+                         summary="Real action: needs test mode on or a confirmed test account.")
         elif item["runner"] == "call":
             entry.update(status="needs-call", summary="Needs a phone call. Assessor runs are not supported "
                          "yet; make the call by hand or wait for Assessor support.")
@@ -222,6 +223,7 @@ def cmd_result(a) -> int:
         sys.exit("a fail needs --expected and --actual (one sentence each, no caller data)")
     if a.status in ("skipped", "blocked") and not a.summary:
         sys.exit(f"{a.status} needs --summary: why (for skipped, the partner's reason it does not apply)")
+    item.pop("skip_reason", None)
     if a.trial is None:
         item.pop("trials", None)
         item.update(status=a.status, summary=a.summary or "", expected=a.expected or "", actual=a.actual or "",

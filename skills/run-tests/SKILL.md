@@ -64,6 +64,8 @@ claude.ai, or one HTML file next to the document in other tools.
   `off` otherwise. This is the live value just before the run.
   Action cases in sandbox chat require `--test-mode on` or `--test-account-confirmed`.
   Phone-number test mode does not cover chat. Use `--skip-actions` to skip action cases.
+  Script-skipped action items stay open until run with test mode on or a test account, or
+  skipped by the partner with a reason.
   Ask for a separate yes before each action case, even with a safe test account.
   `start` requires the confirmed account IDN; the script cannot check it. Use `--priority P0,P1`
   or `--runner sandbox,call,system` to select runners. Items with other runners stay `not-run`
@@ -100,7 +102,8 @@ claude.ai, or one HTML file next to the document in other tools.
   incomplete trials remain open. Without `--trial`, result keeps the single-result behavior.
   A fail also needs `--expected`, `--actual` and `--severity critical|major|minor`; use `--session`
   for session IDs. Summaries must describe behavior without caller data. Give the partner's reason
-  for a skipped case; a P0 skipped without one keeps the verdict open. Use `status` and `finish`.
+  for a skipped case; a P0, P1 or critical item skipped without one keeps the verdict open.
+  Use `status` and `finish`.
   Use test data only and keep transcripts in the run's `transcripts/` folder.
 - **Saved `newo test` files:** run `newo test tests/<file>.yaml --json`. Read the JSON,
   not just the exit code. Do not save JSON output in `work/`: it holds conversation text.

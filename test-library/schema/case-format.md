@@ -20,6 +20,8 @@ repository. That folder is ignored by git.
 | `steps` | yes | List of `{n, action, expected}`; optional `data` (input values, `Transfer? ...`). |
 
 Custom cases of one agent (`work/<agent>/testing/custom-cases/*.yaml`) use the same fields.
+They default to `action_real: true`; set `action_real: false` only after deciding the case
+cannot cause a real action.
 
 ## Agent snapshot (`testing/snapshot/`)
 
@@ -85,7 +87,9 @@ has
 The report's verdict is **ready** only when every planned item is recorded or skipped,
 no P0 or P1 item failed or remains open, and there is no critical failure or critical static
 finding. Otherwise it is **not ready**, with counts of open items. Lower-priority failures must
-be fixed or accepted as known limitations. `needs-call` is open until recorded.
+be fixed or accepted as known limitations. `needs-call` is open until recorded. A P0, P1 or
+critical item skipped without a partner reason stays open. An action item skipped by the script
+stays open until run with test mode on or a test account, or skipped by the partner with a reason.
 
 `test_mode` records the live `off`, `on` or `phones` selection at the start; older runs show
 `unknown`. Optional `trials` hold trial number, status, sessions and summary. Critical cases

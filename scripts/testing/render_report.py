@@ -35,6 +35,15 @@ def esc(value) -> str:
     return html.escape(str(value if value is not None else ""), quote=True)
 
 
+def open_skip(item: dict) -> bool:
+    return item.get("status") == "skipped" and (
+        item.get("skip_reason") == "real-action" or
+        ("skip_reason" not in item and item.get("summary") ==
+         "Real action: needs test mode on or a confirmed test account.") or
+        ((item.get("priority") in ("P0", "P1") or item.get("plan_severity") == "critical")
+         and not str(item.get("summary") or "").strip()))
+
+
 def verdict(run: dict, findings: list[dict]) -> tuple[str, str, list[str]]:
     """Decide readiness from every planned item and the configuration findings."""
     items = run["items"]
@@ -46,6 +55,9 @@ def verdict(run: dict, findings: list[dict]) -> tuple[str, str, list[str]]:
         count = sum(i.get("status") == status for i in items)
         if count:
             reasons.append(f"{count} item(s) {STATUS_LABEL[status].lower()}")
+    skipped = sum(open_skip(i) for i in items)
+    if skipped:
+        reasons.append(f"{skipped} skipped item(s) still open")
     unfinished = sum(i.get("status") not in STATUS_ORDER for i in items)
     if unfinished:
         reasons.append(f"{unfinished} item(s) without a final status")
@@ -204,7 +216,8 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict, itera
     out.append(f"<div class='card verdict {state}'><b>{esc(headline)}</b>"
                f"<ul>{''.join(f'<li>{esc(r)}</li>' for r in reasons)}</ul>"
                "<div class='meta' style='margin-top:8px'>Rule: planned items must be recorded; "
-               "P0 and P1 items must pass or be skipped. The partner decides.</div></div>")
+               "P0, P1 and critical items must pass or be skipped by the partner with a reason; "
+               "skips made by the script stay open.</div></div>")
     out.append(f"<div class='card'>Test mode: {esc(test_mode(run))}</div>")
     tiles = [("Pass rate", rate, "of items run"), *[(STATUS_LABEL[s], c[s], "") for s in
              ["pass", "fail", "blocked", "needs-call", "skipped", "not-run"]],
@@ -254,11 +267,12 @@ def render_html(run: dict, plan: dict, static: dict | None, profile: dict, itera
                        f"<td><code>{esc(where[:400])}</code></td><td>{esc(f.get('fix'))}</td></tr>")
         out.append("</tbody></table></div>")
 
-    open_items = [i for i in items if i["status"] in ("needs-call", "not-run", "blocked")]
+    open_items = [i for i in items if i["status"] in ("needs-call", "not-run", "blocked") or open_skip(i)]
     out.append(f"<h2>Still open ({len(open_items)})</h2><div class='card'>"
                "<p class='muted' style='margin-top:0'>Items that need a phone call wait for a person to call, or for "
                "Assessor support (automated test calls), which the ADK does not run yet. Blocked items could "
-               "not run: fix the cause and run them again.</p>")
+               "not run: fix the cause and run them again. Action items skipped by the script stay open "
+               "until run with test mode on or a test account, or skipped by the partner with a reason.</p>")
     if open_items:
         out.append("<div class='wrap'><table><thead><tr><th>Key</th><th>Item</th><th>Priority</th><th>Status</th>"
                    "<th>Assessor</th></tr></thead><tbody>")
@@ -341,7 +355,7 @@ def render_md(run: dict, plan: dict, static: dict | None, iterations: list[dict]
         if sub:
             pc = Counter(i["status"] for i in sub)
             lines.append(f"| {p} | {len(sub)} | {pc['pass']} | {pc['fail']} | "
-                         f"{pc['needs-call'] + pc['not-run'] + pc['blocked']} |")
+                         f"{pc['needs-call'] + pc['not-run'] + pc['blocked'] + sum(open_skip(i) for i in sub)} |")
     trial_items = [i for i in items if trial_count(i)]
     if trial_items:
         lines += ["", "## Trials", ""] + [f"- {i['key']} {i['id']}: {trial_count(i)}" for i in trial_items]
@@ -355,7 +369,9 @@ def render_md(run: dict, plan: dict, static: dict | None, iterations: list[dict]
     lines += ["", "## Configuration findings", ""]
     lines += [f"- [{f['severity']}] {f['title']} ({', '.join(f.get('where') or [])[:200]})" for f in findings] or ["- none"]
     lines += ["", "## Still open", ""]
-    open_items = [i for i in items if i["status"] in ("needs-call", "not-run", "blocked")]
+    lines += ["Action items skipped by the script stay open until run with test mode on or a test",
+              "account, or skipped by the partner with a reason.", ""]
+    open_items = [i for i in items if i["status"] in ("needs-call", "not-run", "blocked") or open_skip(i)]
     lines += [f"- {i['key']} {i['id']} ({i['priority']}): {STATUS_LABEL[i['status']]}"
               + (" · Assessor planned" if i.get("assessor") == "planned" else "") for i in open_items] or ["- none"]
     if iterations is not None:

@@ -114,15 +114,18 @@ def steps_text(case: dict) -> str:
     return TRANSFER_NO.sub("", "\n".join(parts))
 
 
-def action_real(case: dict, by_id: dict[str, dict], seen: frozenset = frozenset()) -> bool:
+def action_real(case: dict, by_id: dict[str, dict], seen: frozenset = frozenset(),
+                default: bool = False) -> bool:
     """A real action by label, by the title and steps, or by a case it says it follows."""
+    if default and case.get("action_real") is False:
+        return False
     if "action-real" in (case.get("labels") or []) or ACTION_REAL.search(steps_text(case)):
         return True
     for ref in SAME_FLOW.findall(case_text(case)):
         other = by_id.get(ref.upper())
         if other is not None and ref.upper() not in seen and action_real(other, by_id, seen | {ref.upper()}):
             return True
-    return False
+    return default
 
 
 def runner_for(case: dict, channels: set[str]) -> tuple[str, str]:
@@ -229,15 +232,20 @@ def criteria_items(agent_dir: Path) -> list[dict]:
                 "assessor": "planned" if runner == "call" else "not-needed",
                 "steps_text": str(check.get("steps") or check.get("file") or ""),
                 "placeholders": [], "covers": [c["id"]],
-                "action_real": bool(ACTION_REAL.search(str(c) + " " + str(check))),
+                "action_real": c.get("action_real") is not False,
             })
     return items
 
 
-def custom_items(agent_dir: Path, channels: set[str]) -> list[dict]:
+def custom_items(agent_dir: Path, channels: set[str], industry: str) -> list[dict]:
     items = []
+    _, cases = load_industry(industry)
+    by_id = {str(c.get("id")).upper(): c for group_cases in cases.values() for c in group_cases}
     for f in sorted((agent_dir / "testing" / "custom-cases").glob("*.yaml")):
-        case = load_yaml(f) or {}
+        case = load_yaml(f)
+        if not isinstance(case, dict) or not isinstance(case.get("steps"), list):
+            sys.exit(f"{f}: expected a case mapping with a list of steps; see "
+                     "test-library/schema/case-format.md")
         runner, why = runner_for(case, channels)
         prio = case.get("plan_priority") or ("P0" if "edge-case" in (case.get("labels") or [])
                                              and str(case.get("priority")) == "high" else priority_for(case, True))
@@ -249,7 +257,7 @@ def custom_items(agent_dir: Path, channels: set[str]) -> list[dict]:
             "runner": runner, "runner_reason": why, "when": when_for(case),
             "assessor": "planned" if runner == "call" else "not-needed",
             "placeholders": placeholders(case), "covers": list(case.get("covers") or []),
-            "action_real": "action-real" in (case.get("labels") or []) or bool(ACTION_REAL.search(case_text(case))),
+            "action_real": action_real(case, by_id, default=True),
         })
     return items
 
@@ -275,7 +283,7 @@ def main() -> int:
 
     meta, groups, items = library_items(industry, profile, channels, set(a.include_group), set(a.exclude_group))
     items += criteria_items(agent_dir)
-    items += custom_items(agent_dir, channels)
+    items += custom_items(agent_dir, channels, industry)
     items.sort(key=lambda i: (PRIORITY_ORDER.index(i["priority"]), {"criterion": 0, "custom": 1}.get(i["source"], 2),
                               i["group"], str(i["id"])))
     for n, item in enumerate(items, 1):
