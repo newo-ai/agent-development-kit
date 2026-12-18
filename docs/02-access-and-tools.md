@@ -158,6 +158,13 @@ MCP server without sign-in that gives them tools.
   screen; no key. By default each `create_agent` call creates a new Studio organization for that
   business, with no Studio login (up to 10 organizations per person per 24 hours). Verified on
   2026-12-18.
+  For the organization's own Newo agent it adds `newo_request` (any v1 or v3 API request for that
+  agent: settings, connectors, sessions, logs, project versions) and `reinstall_agent` (reinstalls
+  the agent template). Studio keeps the agent's key; the assistant never sees it. With the default
+  right it can read only a short list of non-secret data (account, projects, versions, agents,
+  knowledge topics). Every other read and every change needs the "Full Newo access" right, which
+  only the organization's owner can grant on the consent screen. No DELETE. Paths and bodies are in
+  the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a live agent.
 - **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
 
   ```text

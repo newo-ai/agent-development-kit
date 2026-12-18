@@ -1,6 +1,6 @@
 ---
 name: newo-knowledge
-description: Use when working with Newo Knowledge Studio through the newo-knowledge connector - reading or editing an agent's knowledge base, running autotests, publishing, or creating a Studio organization or a Newo voice agent.
+description: Use when working with Newo Knowledge Studio through the newo-knowledge connector - reading or editing an agent's knowledge base, running autotests, publishing, creating a Studio organization or a Newo voice agent, or configuring and debugging that agent through the Newo API (settings, connectors, sessions, logs, versions).
 ---
 
 # Newo Knowledge Studio
@@ -25,3 +25,14 @@ a connected Newo agent are shown greyed; they can be used for knowledge work onl
 4. Publishing to production changes what callers hear. Confirm with the person before `promote_to_production`
    or `rollback`.
 5. Never paste customer phone numbers, e-mails or other personal data into sources unless the person asks for it.
+6. To configure or inspect the organization's own Newo agent (settings, connectors, sessions, logs, project
+   versions), use `newo_request` on this connector. Do not ask the person to add a separate Newo connector.
+   Request paths, parameters and bodies are documented in the API reference:
+   https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md. Before the first call, check
+   `GET /api/v1/customer/settings/name/projects_v2_enabled`; if it is off, use `reference/api-v1.md` instead.
+   Use `match` and `fields` to keep answers short, and `next_offset` to read long answers in parts.
+   Every change (POST, PUT, PATCH) needs the person's confirmation in this conversation first; DELETE is not
+   available. Reading sessions, logs and conversations, and any change, need the "Full Newo access" right,
+   which only an owner can grant; if a call returns `forbidden_scope`, say which right is missing.
+7. After changing template-level settings that the agent reads at install time, call `reinstall_agent` once
+   and report the returned event id.
