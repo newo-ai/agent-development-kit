@@ -1,0 +1,16 @@
+{
+  "name": "newo",
+  "owner": { "name": "Newo", "url": "https://newo.ai" },
+  "metadata": {
+    "description": "Newo plugins for Claude Code: connect Newo Knowledge Studio."
+  },
+  "plugins": [
+    {
+      "name": "newo-knowledge",
+      "source": "./plugins/newo-knowledge",
+      "description": "Connects Claude to Newo Knowledge Studio (knowledge.newo.ai): manage an agent's knowledge base, run tests, publish, and create Studio organizations and Newo voice agents.",
+      "version": "0.1.0",
+      "homepage": "https://knowledge.newo.ai"
+    }
+  ]
+}

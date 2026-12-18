@@ -153,8 +153,22 @@ MCP server without sign-in that gives them tools.
   - autotests;
   - versions and publishing.
 
-  Access is granted inside Studio. The exact steps change while the feature is rolling out: follow
-  the instructions Studio shows, or ask Newo support.
+  It also creates Studio organizations and Newo voice agents (`create_organization`,
+  `create_agent`). You sign in with Google (OAuth) and pick the rights on Studio's consent
+  screen; no key. Verified on 2026-12-18.
+- **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
+
+  ```text
+  /plugin marketplace add newo-ai/agent-development-kit
+  /plugin install newo-knowledge@newo
+  ```
+
+  Then open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
+  skill with the working rules ([plugins/newo-knowledge](../plugins/newo-knowledge/README.md)).
+- **Add it without the plugin:** in Claude Code,
+  `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
+  in Claude in the browser, Settings → Connectors → **Add custom connector** with the same address
+  (your organization's admin may need to allow custom connectors).
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).
