@@ -154,8 +154,10 @@ MCP server without sign-in that gives them tools.
   - versions and publishing.
 
   It also creates Studio organizations and Newo voice agents (`create_organization`,
-  `create_agent`). You sign in with Google (OAuth) and pick the rights on Studio's consent
-  screen; no key. Verified on 2026-12-18.
+  `create_agent`). You sign in with Google (OAuth) once and press Allow on Studio's consent
+  screen; no key. By default each `create_agent` call creates a new Studio organization for that
+  business, with no Studio login (up to 10 organizations per person per 24 hours). Verified on
+  2026-12-18.
 - **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
 
   ```text

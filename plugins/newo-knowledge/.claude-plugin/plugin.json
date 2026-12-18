@@ -1,6 +1,6 @@
 {
   "name": "newo-knowledge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Connects Claude to Newo Knowledge Studio (knowledge.newo.ai): manage an agent's knowledge base, run tests, publish, and create Studio organizations and Newo voice agents.",
   "author": { "name": "Newo" },
   "homepage": "https://knowledge.newo.ai"
