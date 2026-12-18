@@ -165,6 +165,8 @@ MCP server without sign-in that gives them tools.
   knowledge topics). Every other read and every change needs the "Full Newo access" right, which
   only the organization's owner can grant on the consent screen. No DELETE. Paths and bodies are in
   the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a live agent.
+- **Add it in the Claude desktop app:** Plugins → **newo-knowledge** (your organization's library)
+  → Install. No command line is needed.
 - **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
 
   ```text
@@ -178,6 +180,11 @@ MCP server without sign-in that gives them tools.
   `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
   in Claude in the browser, Settings → Connectors → **Add custom connector** with the same address
   (your organization's admin may need to allow custom connectors).
+  In the desktop app, `claude mcp add` can fail with "command not found: claude" even when the CLI
+  is installed: the app's shell does not load the PATH from `~/.zshrc`. Run it in a separate
+  Terminal window. Add the server once, not also in a project `.mcp.json`.
+- **New session after adding it:** a session loads its connectors when it starts. After adding the
+  connector, start a new session, then sign in under `/mcp`.
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).
