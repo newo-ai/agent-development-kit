@@ -7,6 +7,9 @@ description: Use when working with Newo Knowledge Studio through the newo-knowle
 
 The `newo-knowledge` connector signs in with your Google account through OAuth. You approve it once. On the
 consent screen the default is "New organization": the assistant creates a new Studio organization for each business.
+For a new organization every right needed to create, configure and debug the agent is ticked by default (read,
+write, publish, "Full Newo access", organization and agent creation; version deletion is not). Never ask the person
+to sign in again after `create_agent`: the same connection already has these rights in the created organization.
 You can instead open "Work in an existing organization" and pick one you belong to. Organizations that already have
 a connected Newo agent are shown greyed; they can be used for knowledge work only, never for creating an agent.
 
@@ -33,6 +36,8 @@ a connected Newo agent are shown greyed; they can be used for knowledge work onl
    Use `match` and `fields` to keep answers short, and `next_offset` to read long answers in parts.
    Every change (POST, PUT, PATCH) needs the person's confirmation in this conversation first; DELETE is not
    available. Reading sessions, logs and conversations, and any change, need the "Full Newo access" right,
-   which only an owner can grant; if a call returns `forbidden_scope`, say which right is missing.
+   which only an owner can grant. A connection made with "New organization" already has it for the organizations it
+created. If a call returns `forbidden_scope` (the person unticked a right, or chose an existing organization), say
+which right is missing; only then ask the person to reconnect once and choose that organization.
 7. After changing template-level settings that the agent reads at install time, call `reinstall_agent` once
    and report the returned event id.

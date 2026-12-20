@@ -19,6 +19,9 @@ working rules for it. The connector covers the knowledge base and the organizati
 
 A session loads its connectors when it starts. After installing or adding the connector, start a new session, then
 open `/mcp`, choose `newo-knowledge` and sign in with Google. On the consent screen keep "New organization" (the
-assistant creates one Studio organization per business) and press Allow. Organization and agent creation start
-ticked. Publish, "Full Newo access" and version deletion start unticked; tick "Full Newo access" if the assistant
-should change the agent's settings or read its calls and logs (owners only).
+assistant creates one Studio organization per business) and press Allow. For a new organization the screen starts
+with every right the assistant needs already ticked: read, write, publish, "Full Newo access", and organization and
+agent creation. Only version deletion starts unticked. This one sign-in is enough to create the agent and then
+configure and debug it (settings, skills, connectors, sessions, logs, reinstall): there is no second sign-in after
+`create_agent`. Choosing an existing organization instead starts with the sensitive rights unticked; only an owner
+can tick "Full Newo access".
