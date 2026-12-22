@@ -160,11 +160,13 @@ MCP server without sign-in that gives them tools.
   2026-12-18.
   For the organization's own Newo agent it adds `newo_request` (any v1 or v3 API request for that
   agent: settings, connectors, sessions, logs, project versions) and `reinstall_agent` (reinstalls
-  the agent template). Studio keeps the agent's key; the assistant never sees it. With the default
-  right it can read only a short list of non-secret data (account, projects, versions, agents,
-  knowledge topics). Every other read and every change needs the "Full Newo access" right, which
-  only the organization's owner can grant on the consent screen. No DELETE. Paths and bodies are in
-  the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a live agent.
+  the agent template). Studio keeps the agent's key; the assistant never sees it. Without the
+  "Full Newo access" right it can read only a short list of non-secret data (account, projects,
+  versions, agents, knowledge topics); every other read and every change needs that right. On the
+  consent screen it is already ticked for "New organization" (you can untick it). For an existing
+  organization it starts unticked, and only the organization's owner can tick it. No DELETE. Paths and
+  bodies are in the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a
+  live agent.
 - **Add it in the Claude desktop app:** Plugins → **newo-knowledge** (your organization's library)
   → Install. No command line is needed.
 - **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:

@@ -19,7 +19,7 @@ a connected Newo agent are shown greyed; they can be used for knowledge work onl
 2. One connection can work in several organizations: the one chosen at sign-in and every organization it created.
    `whoami` lists them in `organizations`. The newest one the connection created is the default; pass
    `organization_id` to work in another. There is no need to reconnect after creating an organization.
-3. `create_agent` creates a real paid Newo account with a phone number. By default it also creates a new Studio
+3. `create_agent` creates a real Newo account with a phone number. By default it also creates a new Studio
    organization for that business, so do not ask the person which organization to use; supply `business_name` or
    `website`. Pass `organization` only to target an existing organization that has no agent yet. At most 10
    organizations can be created per person per 24 hours. Call it only after the person explicitly
