@@ -35,6 +35,10 @@ agent-development-kit/
      [docs/integrations/vendors/](docs/integrations/vendors/README.md).
    - "Deliver an agent for my customer", "what do we do first":
      [delivery/](delivery/README.md), the stages from requirements to production.
+   - "Build a new agent end to end", "create the Flight Book", a project that already has a Flight Book: the
+     NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill `nfb-harness`). It leads for
+     a whole new agent; the delivery skills below lead for one task on an existing agent. The safety rules of this
+     file apply in both.
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
      - "Here are my call notes", "start a new agent", "start discovery":

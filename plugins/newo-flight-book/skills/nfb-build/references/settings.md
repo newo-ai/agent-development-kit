@@ -1,0 +1,59 @@
+# Form, functions, test mode and test addresses
+
+> **Pack note** (C8): with `test_mode` = `True` the agent does not transfer, so the user's phone does not ring. Say the "incoming call" sentence only for a real transfer test (`test_mode` = `False`).
+
+> **Pack note** (C9): §6.3 writes settings with a raw `PUT`; §0.2 uses `update_attribute`. Use `update_attribute`.
+
+> **Pack note** (run lesson): the greeting is stored in several places, and the phone says a separate copy. After you write it, follow "Greeting places" in `../../nfb-change/references/impact-map.md`.
+
+### 6.3 Business form and persona
+Write from the notes (§4.1, §4.2) with `newo_request` (`PUT /api/v1/customer/attributes/{attribute_id}`, §0.2): business name, time zone, working hours, agent
+name, primary language, greeting, speaking style, voice (Alnilam / Kore), and the country code of the business's
+phone. The greeting never carries a recording notice ("this call may be recorded"): the platform says it before the
+greeting, so the caller would hear it twice; remove it if the creator's greeting has one. For a rare language or a dialect, write the greeting, the disclaimer and the speaking style by §6.10. Then `cv2_install` and check the
+report.
+**One fact, many settings**: the business name, the agent's name, the hours and the country each appear in several
+settings (greetings, schedule texts, the routing directory, the phone region). When you set one, set or check all of
+them in the same step (§7, check B).
+### 6.4 Functions and capabilities
+- **Booking**: set the booking mode from §4.3 and the services; disable everything that belongs to a booking system
+  the business does not have (in request mode no slot search, no patient lookup).
+- **Fields**: the profile's fields plus the user's choices, each with its level from the §4.3 table (hard = required, soft = desirable); every question the agent asks must match the field it fills
+  (a field asking for "full name" while the greeting asks only for a first name produces a second question).
+- **Routing directory** (IVR): one JSON setting, `project_attributes_setting_routing_directory`; the old transfer map
+  `project_attributes_setting_transfer_call_phone_numbers` must be empty. Shape, rules and how to apply it: §6.4a (intents with
+  policies, slots, destinations, schedule, rules with a catch-all last). Also set `project_attributes_setting_transfer_call_enabled`
+  to `True`: a creator leaves it off when it got no transfer number, and then the platform refuses every transfer the
+  directory chooses ("Call Transfer feature is not enabled"); the install report warns `routing_without_platform_transfer`.
+- **No transfer**: if phase 1 has no transfer, turn the transfer tool off in settings; the template adds the "no
+  transfer" rule itself (check `install_report.no_transfer_rule = true`). Do not write your own rule into prompts.
+
+### 6.6 Test mode and test addresses
+Set `project_attributes_setting_test_mode` to `True`. In test mode the agent goes up to the transfer, tells the caller it is a
+test call and it will not transfer, and ends the call (the `test_mode` line of `route_call`). A case that expects a transfer
+passes when the session shows `route_call` to the expected destination and the agent said that line. Only cases that must
+ring a phone (a real transfer test) run with `test_mode` `False`, and only while every number in the routing directory, the
+transfer settings and the connectors is a tester's; set it back to `True` right after and write both times into the notes.
+**The test phone and e-mail are never a question.** Asking "which phone numbers and e-mails should the testers use?" stops the person building the agent: at this stage they cannot answer it. Set them by default to that person (the owner, or whoever works with you now): their mobile number for every transfer (working hours and after hours) and for lead and text alerts, their e-mail for call reports and lead notifications.
+
+_No number yet._ If you do not have their mobile number yet, ask for it with its reason: "Please send me your mobile number: during the tests I will forward calls and send text alerts to it. You can change it later."
+
+_Tell the user._ Then tell them in one plain line, without making a point of it, for example: "By our test protocol I have set your number +1 ... for transfers (working hours and after hours) and lead alerts, and your e-mail ... for call reports. If you call the agent from this same number and ask for a transfer, your phone will show an incoming call while you are still talking: it is your own call coming back, and you cannot answer it; it only shows that the transfer works. You can change these at any time."
+
+_Other testers._ Use another number or e-mail only when the user offers one; add colleagues only when the user names them.
+
+Put only the testers' e-mails and phone numbers (by default the user's own, above) into every report,
+notification and escalation setting. Search all settings for any e-mail address or phone number that is not the
+testers' or the agent's own, and clear it, before the first call. This includes the voice connectors' settings
+(`get_connectors`): the creator copies the business's public number from the website into the bypass and emergency
+numbers, and a test call could reach the real business. For a medical or dental practice set
+`project_attributes_setting_hipaa_mode_enabled` to `True`. Read back every value you wrote (check O).
+
+---
+Where the § references lead (open one only when the step needs it):
+- §0.2: `../../nfb-harness/references/platform-tools.md`
+- §4.1, §4.2, §4.3: `../../nfb-design/references/interview.md`
+- §6.4a: `routing-directory.md`
+- §6.10: `voice-and-languages.md`
+- §7: `checks-a-r.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`

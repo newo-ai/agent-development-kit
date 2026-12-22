@@ -1,0 +1,26 @@
+# Knowledge base: AKB or Knowledge Studio
+
+> **Pack note** (C13): the template's plan row 3.1 says "AKB under 100 articles". The rule here is newer: up to 30 pages the AKB, 31 or more Knowledge Studio.
+
+### 3.4 The knowledge base (level 2)
+Ask one question first: "Do you already have a knowledge base for your support, with an API we can query?"
+- **Yes**: ask for access to it. It is wired in phase 1 as a read-only source (§3.2, the exception for a knowledge or search API): `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves, never in the chat.
+- **No**: we build it. With up to 30 pages the platform's simpler method, the Active Knowledge Base (AKB), is always used; with 31 pages or more, Newo Knowledge Studio gives semantic search over up to tens of thousands of articles. Ask for what fills it: the articles, the documents and the links to the pages of the website the system should read.
+- **Building it in Knowledge Studio** (31 pages or more only; up to 30 pages the knowledge goes into the AKB through `newo_request`, §6.5, and none of the steps below are used), in this order (your work; the user only says yes to the estimate): `add_web_sources` (and `add_text_source` for documents) → `estimate_build` → show the user the estimate and get a yes → `start_rebuild` approved at no less than the estimate (never set a lower cap of your own: it stops the build half-way) → publish the version → `get_connection_snippet` (platform newo) → connect it to the agent (to confirm with Newo: which setting) → one test question. A build runs in the background: go on with other steps meanwhile.
+
+### 6.5 Knowledge
+**Up to 30 pages: the AKB, always**. Count the pages that hold what callers ask (website pages, documents).
+
+_How._ Up to 30: put each page or article into the agent's AKB with `newo_request` `POST /api/v1/akb/append-manual` (the persona of `GeneralManagerAgent`; ADK api.md, AKB): `topic_name` a clear title, `topic_summary` the answer, `topic_facts` the facts and the ways callers ask, `labels` copied from the existing topics. First read the existing topics (`GET /api/v1/akb/topics`), because the creator may already have added some, and add only what is missing. Check that `project_attributes_setting_knowledge_source` is not `akb_studio`.
+
+_Never._ For such an agent never call `add_web_sources`, `estimate_build`, `start_rebuild`, `publish_to_staging`, `promote_to_production` or Autopublish: they build a Knowledge Studio search index, spend Studio tokens and are not needed.
+
+_Check._ Check one knowledge question in the sandbox chat.
+
+**Two different publications; never mix them.** (a) Publishing a search index in Knowledge Studio: only on the Knowledge Studio path below. (b) The agent itself has no publish step: an attribute takes effect when it is written, the contract after `reinstall_agent`. With the AKB there is nothing to publish: never ask the user to publish anything, never send them to a Knowledge Studio page for it.
+31 pages or more, and only then: Knowledge Studio (sources, build, the top questions as tests, connection to the agent
+).
+
+---
+Where the § references lead (open one only when the step needs it):
+- §3.2: `../../nfb-plan/references/phases-and-levels.md`
