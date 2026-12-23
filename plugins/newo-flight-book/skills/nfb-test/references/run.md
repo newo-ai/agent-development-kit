@@ -36,7 +36,7 @@ Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller
 2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester; in an assessor run also its IDN and the line).
 3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the AI assessor (§8.2b) when the user chose it, or the user's own calls (§8.4) and a web call, following column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line.
 4. After each call: read it (`list_sessions`, `get_session`, logs), grade it (Success A / Success B / Fail, §5.2)
-   against the failure criteria (column D) and the grades of §5.2, write the cell at once, before the next call (one by one, never batched).
+   against the failure criteria (column D) and the grades of §5.2, write the cell at once (one by one, never batched).
 
 ### 8.2a Test-run playbook: one column until Fail is below 15%, then a full regression
 _The caller_ below is whoever plays the cases: the AI assessor, or you in the sandbox chat. **A new column is a full regression run, from the first case to the last. A retest never opens a column.**
@@ -51,6 +51,7 @@ _The caller_ below is whoever plays the cases: the AI assessor, or you in the sa
 **B. At the end of the column, look at its Fail rate.**
 - **15% or more:** stay in this column. Take the Fails one by one: a precise fix, a retest of that case only, in its cell. Repeat until the rate is below 15%.
 - **Below 15%, and lower than in the column before it (or 0%):** open the next column and run **all** cases again, from the first to the last, on the current build, in the same way (A, then B). It shows whether the fixes broke something else. When its cells come from several versions of the contract (a fix in the middle), say so with the rate.
+- **Below 15%, but not lower than in the column before it:** the fixes broke something, or did not help. Compare text with text and voice with voice; the first voice column has nothing to compare with. Take the cases that were good before and are a Fail now first, and stay in this column until the rate is lower. Only unresolved Fails are left (3 attempts each): stop, tell the user which cases fail and what a caller loses, and let them decide.
 
 Each column should end more reliable than the one before it. Fails come first; a Success B rate above 50% is also a bad sign: generalise the causes of the Success B grades and fix those classes. Step 5.4 is Done at 95% (§8.3).
 
@@ -65,11 +66,11 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 |---|---|
 | **80%** or more | the user's own first calls (§8.4). The automatic runs go on |
 | Fail **below 15%** | the next column, a full regression run (§8.2a) |
-| **95%** or more | step 5.4 is Done |
+| **95%** or more in a full regression column with no fix installed during it, so that every result is from the same build | step 5.4 is Done |
 ### 8.4 The user's own calls
 **From 80%, offer them yourself, and do not stop the automatic runs for them.** One case per message, with the number, what to say and a link to its row. In this order:
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
-2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write the new grade on top in the same cell with the reason "accepted by the user", and correct the failure criteria (column D) of that case. One exception: private data given without identification stays a Fail.
+2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write the new grade on top in the same cell with the reason "accepted by the user", and correct the failure criteria (column D) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.
 3. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 
 **Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.
