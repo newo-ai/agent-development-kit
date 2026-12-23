@@ -14,22 +14,25 @@ fine.
 
 ## Numbers
 
-From [agent-session-audit](../../../skills/agent-session-audit/SKILL.md). CSS, LSS and goal
-reached: see the Sessions page in the Newo portal.
+From [agent-session-audit](../../../skills/agent-session-audit/SKILL.md). A missed step is not a failed
+conversation: the platform's verdict is "Auto assessment" on the Conversations page of the portal.
 
-| Calls (phone / web / chat / text) | Leads | Units used | Goal not reached | Null result |
-|---|---|---|---|---|
-| | | | | |
+| Conversations (phone / website call / chat / text) | Caller said nothing | Leads | Missed step | No result | Units used |
+|---|---|---|---|---|---|
+| | | | | | |
 
-## Failed calls by reason
+## Missed steps by reason
 
-From [review-agent](../../../skills/review-agent/SKILL.md). One group per call; tags can overlap.
+From [review-agent](../../../skills/review-agent/SKILL.md). One group per conversation; tags can overlap.
+Verdicts read: <number> of <number>.
 
-| Group or tag | Calls | Pattern | Session ids |
+| Group or tag | Conversations | Pattern | Session ids |
 |---|---|---|---|
-| Spam or sales call | | | |
+| Goal not reached | | | |
 | Caller declined or ended | | | |
-| Other / needs review | | | |
+| Handled another way | | | |
+| Spam or sales call | | | |
+| No verdict | | | |
 | Tag: Technical problem | | | |
 | Tag: Agent mistake | | | |
 

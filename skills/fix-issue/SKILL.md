@@ -1,99 +1,109 @@
 ---
 name: fix-issue
-description: Propose one fix for one problem found in an agent's calls - a setting, a knowledge change, or a draft support request to Newo - apply it through the Newo MCP only after the partner's explicit "yes", keep the old value, never delete, then check a few new calls. Script and scenario changes go to the Workflow Builder by hand or to Newo support. Use when a partner says "fix this", "the agent keeps saying X", "the agent gave the wrong price", "change the agent so it...", "apply the fix", "send this to Newo", "write it up for support".
+description: Fix one problem found in a live agent's conversations - confirm the cause, choose the lowest level (setting, knowledge, scenario, or a request to Newo), change one thing after an explicit "yes", then check new conversations. Use after review-agent, or when a partner says "fix this", "the agent keeps saying X", "the agent gave the wrong price", "apply the fix". A new behavior nobody built yet goes to adjust-scenarios.
 ---
 
 # Fix one issue
 
-Stage: [05-operate](../../delivery/05-operate/README.md), "Fixing an issue". This skill can change
-a live agent: every change reaches real callers at once and waits for a clear "yes". One change
-at a time.
+Stage: [05-operate](../../delivery/05-operate/README.md), "Fixing an issue". A change here reaches real
+callers. One problem, one change, one "yes" at a time.
 
 ## Before you start
 
-1. **The account.** Name the customer and its IDN from `get_customers` and get a "yes" once per
-   session ([setup check, check 3](../../docs/setup-check.md#3-the-right-account)). With a
-   `build-notes.md`, compare with its `Account idn`; if they differ, stop.
-2. **Test mode.** Read `project_attributes_setting_test_mode` with `get_customer_attribute`.
-   Explain it in plain words and follow rule 10 in [AGENTS.md](../../AGENTS.md): on an account
-   with real callers, never switch it on.
-3. **The problem.** From [review-agent](../review-agent/SKILL.md), or the partner's own words.
-   One problem, with at least one session that shows it.
+1. **The account.** Name the customer and its IDN from `get_customers` and get a "yes" once per session
+   ([setup check, check 3](../../docs/setup-check.md#3-the-right-account)). With a `build-notes.md`,
+   compare its `Account idn`; if they differ, stop.
+2. **Test mode.** Read `project_attributes_setting_test_mode`, say in plain words whether it is on, and
+   follow [AGENTS.md, rule 10](../../AGENTS.md#3-rules-always).
+3. **The problem.** One, with at least one session id that shows it, from
+   [review-agent](../review-agent/SKILL.md) or the partner. A conversation from before an earlier fix
+   says nothing about that fix: check its date.
 
 ## 1. Confirm the cause
 
-Read one session that shows the problem (`get_session`) and its logs (`search_logs` with that
-`session_id`, `levels` `error` and `warning`). Check
-[common issues](../../docs/debugging/common-issues.md) and the
-[improve-and-fix table](../../playbooks/improve-and-fix.md#1-find-the-cause). Say the cause in
-one sentence. **Not sure of the cause:** don't guess a change; go to step 2, "Support request".
+Read one conversation that shows the problem (`get_session`), the caller's lines first, then its logs
+(`search_logs` with that `session_id`, `levels` `error` and `warning`). Compare with the
+[symptom table](../../playbooks/improve-and-fix.md#1-find-the-cause) and
+[common issues](../../docs/debugging/common-issues.md). Say the cause in one sentence, with what shows it.
+
+**Not sure of the cause:** don't try a change to see what happens. Say what is missing, and read a
+second conversation. Still not sure: [draft-support-request](../draft-support-request/SKILL.md).
 
 ## 2. Choose the lowest level
 
-The ladder in [docs/03](../../docs/03-configure-and-customize.md#the-ladder-always-try-the-lowest-step-first):
+From the ladder in
+[docs/03](../../docs/03-configure-and-customize.md#the-ladder-always-try-the-lowest-step-first):
 
-| Level | How | Who applies it |
-|---|---|---|
-| **Setting** (hours, prices, FAQ, greeting, transfers) | `search_customer_attributes`, then `get_customer_attribute` for the full current value. Meaning and format: [attribute reference](../../reference/attributes/index.md) (search the index, never read whole files) | this skill, `set_customer_attribute_value` |
-| **Knowledge** | a new topic: `create_knowledge_base_topic` ([docs/06](../../docs/06-knowledge.md)). When the knowledge source is `akb_studio`, changes go through Knowledge Studio instead | this skill (new topic) or the partner |
-| **Scenario** (how the conversation runs) | the exact text to type in the Workflow Builder, as in [adjust-scenarios](../adjust-scenarios/SKILL.md) | the partner, by hand |
-| **Script, skill code, NAF, platform bug** | a support request | Newo support |
+| Level | How |
+|---|---|
+| **Setting** (hours, prices, FAQ, greeting, transfers) | `search_customer_attributes` to find it, `get_customer_attribute` for the whole value (the search cuts long ones), the [attribute reference](../../reference/attributes/index.md) for its format. Then step 3 |
+| **Knowledge** | read `project_attributes_setting_knowledge_source` first. `akb_studio`: the partner changes it in Knowledge Studio. Otherwise see "Knowledge topics" below |
+| **Scenario** (how the conversation runs) | [adjust-scenarios](../adjust-scenarios/SKILL.md), which has its own proof, "yes" and checks. Stop here |
+| **Framework code, a platform bug, or anything only Newo can do** | [draft-support-request](../draft-support-request/SKILL.md) with the session ids. Stop here |
 
-**Assumption:** the MCP has no tool to edit an existing knowledge topic, and replacing one means a
-delete. Give the partner the new text to change it in the portal.
+Leave alone: read-only settings, those marked "(DON'T CHANGE)", the canvas and its compiled settings
+(`…_ami_*`, `…_itm_*`), and any setting that holds a key or password.
 
-**Support request.** Fill the [bug report](../../docs/support/README.md#bug-report): account
-IDN, channel, time (UTC), session ids, expected, what happened, the relevant log lines without
-personal data, how often, impact. It goes to Newo support or as an email draft in the partner's
-mailbox; never send it yourself. Never in a public issue.
+**Knowledge topics.** `create_knowledge_base_topic` only adds: a topic with the same name does not
+replace the old one, and both stay. So use it only for a fact the agent doesn't have yet
+(`search_knowledge_base_topics` first; the agent's knowledge base belongs to `GeneralManagerAgent` in the
+project `naf`). To correct a topic that exists, give the partner the new text
+for the portal. A new topic has no undo here either: removing it is a delete, which the person asks
+Newo for ([rule 2](../../AGENTS.md#3-rules-always)). Say so before the "yes".
 
 ## 3. Show the change and wait for "yes"
 
-In plain words, then the details:
+- What callers will notice: "Callers who ask about Sunday will hear that you're closed."
+- "This will change your live agent: `<setting>`, <old value> → <new value>. Yes?" For a long value,
+  show the changed part and say that the rest stays the same.
+- When: at once for new conversations, or at a quiet hour if the partner prefers.
+- Where the old value is kept: `work/<agent-name>/changes/YYYY-MM-DD-<setting>.txt`, and a row in
+  "Changes made" of `weekly-review.md`.
 
-- what the agent will do differently ("Callers asking for Sunday hours will hear you're
-  closed");
-- the setting idn, the **old value** and the **new value**;
-- where the old value is saved: `work/<agent-name>/changes/YYYY-MM-DD-<setting>.txt`, and a row
-  in "Changes made" of `weekly-review.md`;
-- whether it needs a publish (below), and that it reaches real callers at once. Agree on a quiet
-  hour if the partner wants one.
-
-Wait for a clear "yes" for this exact change. Save the old value first, then apply.
+A "yes" covers this change only. Then save the old value, whole, before you write.
 
 ## 4. Apply and read back
 
-`set_customer_attribute_value`, then `get_customer_attribute`: the stored value must be the new
-one, byte for byte. If not, say so and put the old value back (after a "yes").
+`set_customer_attribute_value` overwrites the whole value: send all of it, not only the changed part.
+Then `get_customer_attribute`: the stored value must be exactly the new one. If it is not, say so and
+offer to put the old value back.
 
-**Publish.** Settings compiled at start (working hours, time zone, languages, voice) need a
-publish of `naf` ([docs/03, "When a change takes effect"](../../docs/03-configure-and-customize.md#when-a-change-takes-effect)).
-**Assumption, to confirm:** whether a change through the MCP reaches the agent without one. This
-skill does not publish. If the old behavior is still there after 5 minutes, ask Newo support.
+Reading it back shows that it is saved, not that the agent uses it. Hours, time zone, languages and
+voice settings are compiled and may need a publish. This skill doesn't publish: follow
+[improve and fix, "Before you publish"](../../playbooks/improve-and-fix.md#before-you-publish) with the
+partner, because a publish can take the account off Newo's updates.
 
-## 5. Check new calls
+Tell the partner in three lines: **Changed**, **Not changed**, **Check it by**.
 
-- **Something a chat can show:** a new sandbox chat (`send_message` to a sandbox connector, then
-  `search_conversations` for the reply). Booking or ordering in the sandbox follows the test-mode
-  rule.
-- **Phone behavior:** `list_sessions` from the time of the change. Read the result of the next
-  three to five real calls of the same kind (`session_type`), and the dialogue of one. Calls take
-  time to come in: if there are none yet, say so and offer to check later.
+## 5. Check new conversations
 
-Report: what changed, what the new calls show, how to undo it (the saved old value), what to
-watch. A fix that holds becomes a scripted test if a chat can show it
-([05-operate, step 3](../../delivery/05-operate/README.md#fixing-an-issue)).
+Only conversations that **started after the change** count.
+
+1. **Repeat the problem.** What a chat can show: `send_message` to a sandbox connector (from
+   `get_connectors`), then the reply with `search_conversations`. The sandbox sends no call, SMS or
+   email, but a booking in another system is real without test mode (rule 10). What only a call can
+   show: ask the partner to call, and
+   [prove the change is live](../../playbooks/improve-and-fix.md#prove-a-change-is-live).
+2. **Rerun the scripted tests,** all of them, if the agent has any ([run-tests](../run-tests/SKILL.md)). A
+   problem a chat can show becomes a new one.
+3. **Watch real callers.** `list_sessions` from the time of the change: the next three to five
+   conversations of the same `session_type`. None yet: say so, and offer to look later. Don't call the
+   fix confirmed before that.
+
+Still broken: put the old value back after a "yes", and return to step 1 with what you learned. The
+same failure twice: stop, and follow [get-unstuck](../get-unstuck/SKILL.md).
+
+Report what changed, what the new conversations show, how to undo it and what to watch. Update "Issues"
+and "Changes made" in `weekly-review.md` after a "yes".
 
 ## Never
 
-- Call any `delete_*` tool, or delete anything another way.
-- Write, publish or activate project versions (`write_project_version_files`,
-  `publish_project_version`, `activate_project_version`): no script or NAF code.
-- Make more than one change before checking the last one.
-- Change anything without the account check and a "yes" for that exact change.
-- Switch test mode on for an account with real callers.
+- Call a `delete_*` tool.
+- Write, publish or activate project code (`write_project_version_files`, `publish_project_version`,
+  `activate_project_version`).
+- Make a second change before the first one is checked.
 
 ## Next
 
-Back to [review-agent](../review-agent/SKILL.md) for the next reason, or
+[review-agent](../review-agent/SKILL.md) for the next reason, or
 [agent-session-audit](../agent-session-audit/SKILL.md) next week.
