@@ -1,0 +1,69 @@
+# The phase interview
+
+> **Pack note** (C5): `TA` and `TU` for test cases are old names. Use `SDA-` and `SDU-`. `TU-xx` now means only a test user.
+
+## 4. The phase-1 interview
+Ask only what phase 1 needs. Every question below changes one setting (§6). Skip what the website already answered:
+show it as a hypothesis instead.
+### 4.1 The business card (confirm the draft from §2.1)
+1. Name as callers should hear it; country; languages (primary first); time zone.
+2. Locations: how many; for more than one, does the caller choose a location, or is it decided by something else?
+3. Opening hours per location, holidays that matter.
+4. The user's work e-mail (the account owner). Never ask for testers' e-mails or phone numbers: the tests use the user's own (§6.6); ask for the user's mobile number only if you do not have it yet, with the reason given in §6.6.
+5. Test agent or replacing a live line? (Phase 1 is always a test agent until approval.)
+The **country** is asked once and drives the phone-number region, date formats and the default voice. Never ask it
+twice in different words, and never set it in more than one place by hand.
+When that country is not one where the platform issues a number at creation (the United States, Canada, the United Kingdom, Australia, the Netherlands), tell the user before creation and follow §6.8.
+### 4.2 The agent's persona
+Propose, do not ask from zero: first name, voice (male or female; the standard voices are Alnilam and Kore), the tone
+in a few words, the greeting with the business name. The user edits one line.
+### 4.3 Per phase-1 call reason
+For each call reason in phase 1, depending on what the agent does with it:
+**Booking** (the target action is an appointment):
+1. How do you book today? (clickable): booking software or calendar → phase 1 in request mode or mock, real system in
+   phase 2 / we take the request and call back → `request` / only callbacks → `callback`.
+2. Which services can be booked, and their durations? Propose the list from the site.
+3. The lead's fields: required and desirable, asked formally. Which details must a booking, a request or a new lead contain? These fields are what the CRM and the booking system receive, so settle them as a table, not in prose. Propose the profile's fields with two columns of checkboxes, Required and Desirable (for example name, phone, preferred day and time, insurance type, new or existing customer, reason for the visit).
+   - Required (requirement: hard): the request does not go out without it; the agent asks again, up to the template's limit. Keep this list short and say so to the user: every required field costs leads, because callers hang up on a long questionnaire. Recommend at most 3-4 besides the phone; ask the user to justify each extra one ("what does the team do with a request that lacks it?").
+   - Desirable (requirement: soft): asked once, at a natural moment; "I don't know" or a refusal is a complete answer, and the agent never asks for it again in the same call. Losing a desirable field is acceptable; losing the caller or their goodwill is not (5A.3b).
+   - Anything else stays out of the call: the team asks for it when they call back.
+   - **The caller's phone number: offer Newo's default as the recommended option** (Newo, 22.12.2026). The agent takes the number from caller ID and asks the caller to confirm only its last 4 digits. On a yes the whole number is accepted. On a no the caller dictates the new number, the agent repeats it aloud, and accepts it once the caller confirms. It applies to newly created support and sales agents only: the first install writes the account attribute `project_attributes_setting_phone_last4_check_enabled` as True, and existing agents keep their current behaviour. If the business wants no phone check, set that attribute to False. If it insists on a different rule (read back the whole number, always ask), take the business's rule: write it in the Requirements tab and set it in the account layer, never in a prompt: `gates.gate_relay_ready`, `nouns.phone_ask` (the wording used when taking a message) and, for the booking or link wording and the field's own question, `nouns.phone_confirm`. **(planned: the support pack's default, not yet proven in a live call)**
+   - A preferred day and time is answered by a part of the week or day ("end of the week, in the morning") as fully as by a date: never mark an exact date or hour as required for a request.
+   Write the table into build-notes.md (Phase-1 details) and the Requirements tab, one row per field with its level. It becomes the template's field settings (§6.4), never text in the services or the prompt.
+4. Anything the agent must say or must not promise (prices, waiting times)?
+**Knowledge-based questions:**
+1. How much documentation do people answering the phone use? (clickable): up to 30 pages → the built-in knowledge base
+   (AKB) / 31 pages or more → Knowledge Studio / we have a question-answering system with an API → record it, phase 2.
+2. Where is it (site sections, files)? Ask to attach it now.
+3. The top 10–20 questions, with the right answers if the user knows them. These become test cases.
+**Account-specific requests** (existing customers):
+1. The top 3–5 things they want (reschedule, repair status, an order, a bill).
+2. In phase 1: hand over (message to the team, or transfer) or mock? Default: hand over.
+3. **How are callers verified?** Which fields (phone, name, date of birth, an ID, e-mail), checked against which system or API. Never assume ("phone and full name"). If phase 1 includes verified (authenticated) cases, say before creation which template and scenario can verify them, and what it cannot; e-mail or a spelled name by voice means Grok (§6.7, check Q). In the sheet, write verified (TA) and unverified (TU) cases separately (§5.2).
+**Routing (IVR)**: only when phase 1 includes transfers to more than one destination. Then collect destinations,
+hours, the questions that split a reason between destinations, emergencies and the rules, as one table, and confirm it
+(the routing directory, §6.4). Simple track: one transfer number and its hours at most.
+**Sales consultation and qualification**: only when phase 1 sells. What is sold, to whom, how (a short role-play of
+6–10 turns where the user plays their best salesperson), the qualifying questions (which may be asked freely, which
+only with consent), what makes a hot lead, the target action for it, what happens to other leads.
+### 4.4 When a person is needed, and where results go
+1. **Transfer**: allowed in phase 1? At which hours? (In phase 1 transfers go to the user's own number, §6.6, not a question; real numbers come at go-live.)
+2. **Messages and reports**: to which e-mail (in phase 1: the user's own, §6.6, not a question). Which fields the team needs in the report;
+   propose the profile's default. The End of Session Report is on for every support agent by default; who gets which report is set in the report criteria attribute, so ask only who gets it and which fields. After the call only what is new since a message already sent goes out, so the team never gets the same request twice; this is the account attribute `project_attributes_setting_session_ended_report_only_new_information_enabled`. Both defaults are written only when a new support agent is created; an existing agent keeps its settings until they are set by hand. **(planned: the support pack's default from 22.12.2026, not yet proven in a live call)**
+3. **After hours**: what the agent says and does.
+4. **Urgent cases**: is there a case where the agent must send the caller elsewhere at once (an emergency number, a
+   duty line)?
+### 4.5 Never
+What the agent must never do or say: promises, prices it may not quote, medical or legal advice, data it must not ask
+for.
+
+---
+Where the § references lead (open one only when the step needs it):
+- §2.1: `../../nfb-discovery/references/website-and-connectors.md`
+- §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
+- §5A.3b: `contract.md`
+- §6: `../../nfb-build/SKILL.md`
+- §6.4, §6.6: `../../nfb-build/references/settings.md`
+- §6.7: `../../nfb-build/references/voice-and-languages.md`
+- §6.8: `../../nfb-build/references/phone-number.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AO: `../../nfb-build/references/checks-from-runs.md`

@@ -1,0 +1,37 @@
+---
+name: nfb-change
+description: Carry one change through every place of a Newo agent that depends on it, after sample dialogs, requirements, a greeting, a question order, a field, a language, a name or a rule changed. Finds all copies of the old behaviour (contract, greetings, connectors, test cases), changes them together, reads them back and checks each channel. Use after any edit of sample dialogs or requirements on an agent that already exists, and when the user says the agent still does it the old way. Only for a project run with a Flight Book.
+---
+
+# Change an agent that already exists
+
+If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
+
+**Why this skill exists:** one behaviour lives in several places. In a real run the sample dialogs and the scenario were changed, but the phone still said the old greeting, and the agent reported "it works" after a chat test only.
+
+## Steps
+
+1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first.
+2. **Make the list of places.** Read `references/impact-map.md` and take every row that fits. Then search for the old text itself: a distinctive piece of the old phrase in all settings (`newo_request` on the attributes with `match`), in the contract layer, in the connectors, and in the sheet. Add each hit to the list.
+3. **Save the old values** in `build-notes.md`, for a roll-back.
+4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included.
+5. **Check the design again:** the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-design/references/collecting-data.md` when the change touches a question or a greeting.
+6. **Get the "yes", then change the agent.** Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
+7. **Read back every place on the list.** Search for the old text again: there must be no hit. A masked value (`***`) cannot be read, so it counts as **not verified** until a call proves it.
+8. **Test each channel with a new conversation:** one chat and one phone call, and a call-back if the returning greeting changed. A chat test proves nothing about the phone.
+9. **Report** what changed, what you verified and in which channel, and what is not verified yet.
+
+## Easy to get wrong
+
+- The greeting and the first step of the scenario are one conversation. If the greeting asks for something, the first step takes the answer; it does not ask again.
+- `reinstall_agent` installs the contract. It does not rebuild the phone copy of the greeting.
+- A rule that forbids the new behaviour can stay in the persona, the speaking style or another scenario. Search for it too.
+
+## Done when
+
+- [ ] Every place on the list is changed or marked "not affected", with the reason.
+- [ ] The old text has no hit in the settings, the layer or the sheet.
+- [ ] Each channel that callers use was tested after the change.
+- [ ] The change is in the Implementation Log.
+
+Next: back to the skill you came from, usually `nfb-test`.

@@ -153,7 +153,8 @@ def yaml_scalar(raw):
 
 
 def check_skills(problems):
-    for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    skills = list((ROOT / "skills").glob("*/SKILL.md")) + list((ROOT / "plugins").glob("*/skills/*/SKILL.md"))
+    for skill in sorted(skills):
         where = skill.relative_to(ROOT)
         text = skill.read_text(encoding="utf-8")
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)

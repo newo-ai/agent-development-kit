@@ -1,0 +1,75 @@
+# Newo Flight Book Harness (plugin)
+
+The process for building a Newo voice agent, from the business website to go-live, split into eleven
+skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
+the chat. Version 3.3 (23.12.2026; 2.1 is the frozen Google Doc).
+
+**Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
+Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
+Antigravity. Not in a chat, not in Claude Code in a browser (claude.ai/code) and not in any cloud
+session: there the harness asks the user to switch, and does nothing else.
+
+**Who leads.** Building a new agent end to end, with a Flight Book: the NFB Harness (`nfb-harness`)
+leads and decides the order of work. One task on an existing agent without a Flight Book (a change, a
+test run, a fix): the ADK delivery skills lead. The ADK's safety rules apply in both cases.
+
+**This plugin is the only source of the NFB Harness.** The Google Doc "Newo Flight Book Harness" and
+the Markdown copy in Newo's own repository are frozen at 2.1 and are not updated. Every change goes
+here, as a pull request.
+
+## Install
+
+- **Claude desktop app (Code tab) or Claude Code:** add the marketplace `newo-ai/agent-development-kit` and
+  install `newo-flight-book` together with `newo-knowledge` (Knowledge Studio, the only way to create
+  the agent). In Claude Code:
+
+  ```
+  /plugin marketplace add newo-ai/agent-development-kit
+  /plugin install newo-knowledge@newo
+  /plugin install newo-flight-book@newo
+  ```
+
+  Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
+  link. `nfb-harness` starts first and loads one stage skill at a time.
+- **Codex and other clients:** copy the eleven `skills/nfb-*` folders to the project's
+  `.agents/skills/` and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
+
+Remove an old personal skill that reads the whole Google Doc (for example
+`~/.claude/skills/newo-flight-book`): it reacts to the same words.
+
+## Why skills and not one document
+
+The whole harness is about 180 KB (roughly 45,000 tokens, an estimate at 4 characters a token). Read as
+one document, it stays in the context and is sent to the model on every turn, and the rules of the
+current step compete with the rules of every other stage. Here only `nfb-harness` (about 12 KB) and
+the one-line descriptions of the other skills are always loaded; a stage skill (about 3 KB) loads when
+its stage starts, and a reference file (1 to 13 KB) when its step starts.
+
+## What is inside
+
+| Part | Purpose |
+|---|---|
+| `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
+| `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
+| `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
+| `skills/nfb-change` | carries one change through all places that depend on it |
+| `nfb-harness/references/run-lessons.md` | feedback from runs, its cause, and the file that now holds the rule |
+| `nfb-harness/references/section-map.md` | which file holds each § |
+| `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
+| `AGENTS.md` | the entry point when the folder is copied into a Codex project |
+| `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
+
+## Change the harness
+
+1. One rule lives in one file. Link to it; do not copy it.
+2. `SKILL.md` holds the order, the traps and the "done" list; details go to `references/`.
+3. A remark from a run: find the cause, change the rule in one file, add a check if the problem can
+   come back, then add a row to `nfb-harness/references/run-lessons.md`.
+4. Resolve a row of `known-conflicts.md` in the rule's own file, then delete the row and its Pack note.
+5. Raise the version: the minor number for rules and texts, the major number when the Flight Book's
+   structure changes (tabs, columns, the header). Change it in `nfb-harness/SKILL.md`,
+   `.claude-plugin/plugin.json` and the marketplace entry, and in the template sheet's
+   `Harness version` cell for a major change.
+6. No secrets, no personal data, no customer identifiers: this repository is public
+   ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
