@@ -2,7 +2,7 @@
 
 The process for building a Newo voice agent, from the business website to go-live, split into eleven
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.7 (23.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.8 (23.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -58,6 +58,7 @@ its stage starts, and a reference file (1 to 13 KB) when its step starts.
 | `nfb-harness/references/section-map.md` | which file holds each § |
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
+| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue and checks them (and the English translation) |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 
 ## Change the harness

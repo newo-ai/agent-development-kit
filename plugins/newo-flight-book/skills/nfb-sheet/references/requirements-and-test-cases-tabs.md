@@ -11,10 +11,23 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | E Requirement IDs | F, G, … one column per run` (F = Run 1, G = Run 2, …). No Phase, Channel or
      Priority columns: they crowd the sheet.
    - **A test case is a whole sample dialog** (the standard since 20.12.2026). Each row is one sample dialog of the R2 tab, under the same ID, graded as a whole on its business result. Atomic cases cut out of a dialog (one skill, one fragment of a conversation) are no longer written: a fragment graded Fail in isolation inflates the Fail rate, and the Fail rate is what the business owner decides go-live on.
-   - **Column B, Caller / User Dialog**: the whole dialog in one cell, one turn per line, a line break inside the cell between turns (`\n` through the API): `A: ` before each agent line, `U: ` before each user (caller) line. User lines are bold blue (`#0000FF`), agent lines plain black (rich text inside the cell; through the API, `textFormatRuns`). A plain value write drops the runs and leaves the whole cell black: write B with `updateCells` and one run per line, then read the cell back and check every `U:` line before you go on. The template's example row shows the format. Tool calls are not written in B: they are in C and in the R2 tab.
+   - **Column B, Caller / User Dialog**: the whole dialog in one cell, one turn per line, a line break inside the cell between turns (`\n` through the API): `A: ` before each agent line, `U: ` before each user (caller) line. User lines are bold blue (`#0000FF`), agent lines plain black (rich text inside the cell; through the API, `textFormatRuns`). The template's example row shows the format. **A plain value write leaves the whole cell black, so the colour is always a second step, after every write to column B** ("How to colour", below). Tool calls are not written in B: they are in C and in the R2 tab.
+   - **How to colour the user lines** (seen in two of three real sheets: not one user line was blue):
+     1. Write the texts (`update_values` is fine).
+     2. Read the cells back with `get_spreadsheet` (ranges `Test Cases!B9:B60`; fields `sheets.properties`, `sheets.data.startRow`, `sheets.data.startColumn`, `sheets.data.rowData.values.formattedValue`, `sheets.data.rowData.values.textFormatRuns`) and save the answer to a file.
+     3. Run `python3 <plugin folder>/tools/dialog_cells.py fix <file>`. It prints the requests for `update_spreadsheet` for every wrong cell. They change the colour, never the text. Send them.
+     4. Read again and run `dialog_cells.py check <file>`, with `--translated` when the agent does not speak English. The step is done when it says that all cells are right.
+
+     No Python: build the request yourself. One run at the start of each speaker's part; `startIndex` counts UTF-16 units from the start of the cell (a line break is 1, an emoji 2). For `U: Hello?` / `A: Hi.` in B9 of the tab with sheet ID 575752966:
+     ```json
+     {"updateCells": {"start": {"sheetId": 575752966, "rowIndex": 8, "columnIndex": 1}, "fields": "textFormatRuns",
+       "rows": [{"values": [{"textFormatRuns": [
+         {"startIndex": 0, "format": {"bold": true, "foregroundColorStyle": {"rgbColor": {"blue": 1}}}},
+         {"startIndex": 10, "format": {"bold": false, "foregroundColorStyle": {"rgbColor": {}}}}]}]}]}}
+     ```
    - **Column C, Expected behaviour**: which searches and tool calls the agent makes and where (knowledge base, back end, CRM, team queue), what it must find there, and what it must say and do.
    - **Column D, Failure criteria**: what turns this dialog into a Fail - the Fail definition under Grades below, made concrete for the dialog: which contact details must reach which CRM or queue, which facts must be said and said right, what must not be said before identification. Whatever is not a Fail is graded Success A or Success B.
-   - **English in brackets (columns B, C, D)**: every phrase in a language other than English - the caller's lines, the agent's expected words, quoted words in the failure criteria - is followed by its English translation in brackets, so a tester who does not know the agent's language can read and replay the case. Examples: `"Ich möchte einen Hörtest machen." ("I would like to do a hearing test.")`, `says "Wir rufen Sie zurück" ("We will call you back")`. This holds for every language (German, Spanish, Armenian, …); English text needs nothing. The run cells (F, G, …) follow the same rule when they quote the agent.
+   - **English in brackets (columns B, C, D, and the lines of the Sample Dialogs tab)**: written together with the phrase, not added later. Every phrase in a language other than English - the caller's lines, the agent's expected words, quoted words in the failure criteria - is followed by its English translation in brackets, so a tester who does not know the agent's language can read and replay the case. Examples: `"Ich möchte einen Hörtest machen." ("I would like to do a hearing test.")`, `says "Wir rufen Sie zurück" ("We will call you back")`. This holds for every language (German, Spanish, Armenian, …); English text needs nothing. The run cells (F, G, …) follow the same rule when they quote the agent.
    - **Rows 1–8** (the run header): A1 the tab's title, `Test Cases · <Business name>`, as on every other tab (the business, not the agent or the bench), never wrapped - it runs over the empty cells to its right; column D holds the labels, each run column its values:
      | row | label (column D) | run column (F, G, …) |
      |---|---|---|
@@ -69,7 +82,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      Also used, without a grade: `NOT RUN` (why), `BLOCKED` (what blocks it), `RETEST` (the run could not judge it).
    - **What the result cell holds**:
      - **every** graded cell, Success A included, carries the **session ID** of the call or chat, so anyone can open
-       it: `Success A (t) · 2b0c…` (the full session ID). A case called by the AI assessor always names its line, `(w)` or `(p)`, and carries both sessions, the tested agent's first: `Success A (w) · 2b0c… · assessor 91fe…`;
+       it: `Success A (t) · 2b0c…` (the full session ID). A case called by the AI assessor always names its line, `(w)` or `(p)`, and carries both sessions, the tested agent's first: `Success A (w) · 2b0c… · assessor 91fe…`. From the second attempt on, the line also says which attempt it is and on which version of the contract: `Success A (w) · attempt 3 · v26 · 2b0c…`. No extra column for the number of calls;
      - **Success B and Fail** also carry the comment: what went wrong, the defect ID;
      - **Success A** carries nothing else by default, so the reader's attention goes to the cases that need it. A
        comment on Success A only in the rare case when there really is something to say.

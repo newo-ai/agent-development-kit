@@ -46,7 +46,10 @@ The Flight Book must show the real state of the work, so the user sees where we 
 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
 - [ ] Every case that ran is in the Test Cases tab, with its grade and full session ID, and every run is in the Implementation Log.
-- [ ] Every defect found is in the Defects tab.
+- [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
+- [ ] Every cell of Test Cases column B written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets).
+- [ ] The last Implementation Log row is not older than the user's last message.
+- [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
 - [ ] The assessor fields on the Executive Summary match its row on the Agents tab, or the status is `none`.
 - [ ] The Executive Summary formulas show values, not errors.
 - [ ] The rows you added look like body text, not like the header (read the format of the last Implementation Log row).
@@ -59,7 +62,7 @@ Fix what differs in the same turn and log the fix.
 
 - [ ] The name is `<Business Name> - Newo Flight Book [NFB]`.
 - [ ] All twelve tabs are there, in order (Executive Summary first, Implementation Log last), each with its A1 title and the standard look.
-- [ ] Test Cases column B: every `U:` line bold blue (#0000FF), read back from the sheet.
+- [ ] Test Cases column B: every `U:` line bold blue (#0000FF), read back from the sheet with `tools/dialog_cells.py check`. A wrong one is repaired with `fix`, in older sheets too.
 - [ ] The Executive Summary is filled as far as the project has got.
 - [ ] The header and the `Harness version` cell are filled.
 - [ ] The link is in the agent's attribute, or on the list for step 5.1.

@@ -16,7 +16,7 @@
       "name": "newo-flight-book",
       "source": "./plugins/newo-flight-book",
       "description": "Newo Flight Book Harness: builds a Newo voice agent from the business website to go-live, stage by stage, with a Google Sheet Flight Book. Use with newo-knowledge.",
-      "version": "3.7.0",
+      "version": "3.8.0",
       "homepage": "https://github.com/newo-ai/agent-development-kit/tree/main/plugins/newo-flight-book"
     }
   ]

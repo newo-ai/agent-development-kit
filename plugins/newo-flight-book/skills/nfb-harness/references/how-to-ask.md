@@ -32,6 +32,21 @@
 - Documents (call flows, routing tables, scripts, FAQs, help-center links) can be pasted or attached at any time. Read
   them; never ask the user to retype what a document already says.
 
+### What confused users in real projects
+| Seen | Do this |
+|---|---|
+| "What is Knowledge Studio?", "What does phase 1 mean?" | Explain a word where it first appears, in half a sentence: "Knowledge Studio, the Newo page where your agent is built and its knowledge is kept". |
+| A list of fields or call reasons, and the user asks "Is this from the table?" | Name the source of each list: the website, a document, or your own proposal. |
+| A question the user cannot place ("Who is Emma?" in a dialog, a name in a question) | Say what the answer changes: "This is the name the agent says in its greeting." |
+| "Connect the connector" | The exact command or menu path, ready to copy, and what the user will see when it worked. |
+| "And what is the ID of my agent?" | After the creation give the name, the ID and the phone number without being asked, and again in every report about a run. |
+| Ten answers "yes" in a row, with half an hour of waiting between them | Ask once for the whole run (`../../nfb-test/references/run.md`, "Before the run"). |
+| "Give me an update" | You were silent too long. One line at the start, at each Fail and about every ten minutes. |
+| A report of forty lines after every step | The result in one line, a link to the rows, and the one thing you need. |
+| "95%" and in the next message "90%" | Say what is counted: how many cases, how many not run, text or voice. |
+| "Fixed, please call again", after each single remark | Collect the remarks, fix them together, test them yourself, then ask for one call. |
+| An error of yours or of the platform hidden in the middle of a report | Say it first, in one plain line, with what it means for the user. |
+
 **The memo at the end of every turn.** End every message to the user, after the next action, with a two-line memo in the user's language.
 
 _Line 1._ Line 1, where we are and how far: `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`. <N> is the number of stages in the plan (six). <K> is the number of steps of the current stage, Not needed steps included, as in the Implementation Plan tab. <p> is the stage's progress as the sheet computes it from its steps. The link always opens the Implementation Plan tab of the project sheet.

@@ -33,12 +33,12 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
-- [ ] Before a layer change: the current layer value is in `build-notes.md`, for a roll-back.
+- [ ] Before a layer change: you read the live layer just now, your change is made on that text (G18), and the old value is in `build-notes.md`, for a roll-back.
 - [ ] Before a deploy: a probe event was handled (check Z).
 
 ## After every write
 
-Read the value back. Report the value you read, not the value you meant to write.
+Read the value back. Report the value you read, not the value you meant to write. After an install or a publish read back the whole list of settings this project changed (`references/apply-rules.md`, G17).
 
 ## Done when
 

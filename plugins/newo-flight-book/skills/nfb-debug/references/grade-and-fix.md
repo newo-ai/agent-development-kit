@@ -11,6 +11,7 @@ Find the layer first: read the call's record before you name a cause. Then walk 
 | Layer | What you do |
 |---|---|
 | **Business data** (hours, services, fields, knowledge) | fix the setting from the notes, re-run the case |
+| **The client's own integration** (a separate project in the account: a search, a CRM flow, a webhook) | it is code, neither the template nor business data. Look here when the tool's answer is wrong, cut off or late. Change it only with a "yes" for this one change, with the old version saved, and retest every dialog that uses it. Keep its answers short: a list of a few items, the best match first. In a real run a long answer reached the model cut off, and the agent never saw the third result |
 | **Template** (the agent behaves wrongly with correct data) | record it in **Defects** as a template defect and send it to Newo with the session ID; do not patch the account |
 | **Platform** (telephony, speech recognition, model) | record it and send it to Newo |
 

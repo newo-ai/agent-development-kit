@@ -23,6 +23,20 @@ Annotated sample dialogs, the first one the happy path. Columns: `Line ID | Star
 - **Every person named in a dialog is a test user** (since 20.12.2026): the caller, a friend or relative the caller mentions, a name read back. This holds in SDU dialogs too, where nobody is identified: the person is still taken from the Test Users tab (§5A.2a), with that user's name, and never invented (`Alex Tester`, `Jordan Sample`). The test cases copy the dialogs, so they carry the same names, the name fields in the notes included (`lastName='Carter'`). Spelling words (`s as in Sam`) and a deliberate mishearing by the agent are not people. The Test Users tab lists, for each user, the dialogs it appears in (SDU and SDA IDs).
 - A later fix to the contract is reflected **in the same cells** of R2 (update those cells), never in a new copy of the tab.
 
+- **The lines are in the agent's language, the English translation follows in brackets in the same cell** (column E): `¿Me lo repite? (Can you repeat it?)`. Write both at once, for the caller and for the agent, also when you show a dialog in the chat. The translation is for the reader of the sheet: never copy it into the contract, a greeting or a setting.
+- **Prices, addresses and stock in a dialog are examples.** When they come from live data, say so in the source row (`live data, example values`): the case is graded on the value the source gave in that call.
+- **After an emergency hand-off the caller may stay on the line.** When a dialog sends the caller to an emergency or crisis number, write the next lines too: what the agent says when the caller goes on talking, what it must not do (go back to selling or to the form), and how the call ends. The user approves these lines.
+- **When the client's requirement and this harness differ.** Put it to the user in one message, do not decide it silently:
+  | About | Who decides |
+  |---|---|
+  | what the agent says, asks and offers; the tone; the fields | the client |
+  | the law and the business's own duties (a recording notice, a disclaimer) | the client; you say what the platform already says, so that the caller does not hear it twice |
+  | IDs, tabs, grades and the layout of the Flight Book | the harness |
+  | the model, the voice line, the platform settings | the harness; the user may choose another value after you named the known effect |
+  | safety, secrets, personal data, production accounts | the harness; no exception |
+
+  An exception to the harness is a row in R1, with who agreed to it in Notes, so that nobody "repairs" it later.
+
 ---
 Where the § references lead (open one only when the step needs it):
 - §5A.2a: `../../nfb-data/references/test-users-and-mock.md`

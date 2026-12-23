@@ -9,6 +9,7 @@ The assessor is a separate Newo agent of the user that calls the tested agent an
   3. None found: say what it costs and what it needs ("Paid" and "Two levels" below), and offer two buttons: "Create my assessor", "I will call myself". Create it only on the first one.
   4. Fill the fields in the same turn: status `creating` when the creation starts; the name, IDN, phone, organization ID and `ready` when the install report says so. Knowledge Studio will fill them itself **(planned)**; until then you do. Add or update its row in the Agents tab.
   5. Split the cases by direction and line (the next point) and tell the user in one line how many go each way and how many wait.
+  6. **One probe call first**, early, when the cases are being written and not on the day of the run: account, payment, number, line. If no call has started about five minutes after the request, stop waiting: say so in one line, write it into Defects, and offer the user's own calls with the table of `run.md`, §8.4. In a real run a request stood in `requested` for an hour before anyone was told.
 - **The direction of the case decides the line.** The direction is in the case ID: `(out)` is outbound, no mark is inbound.
   | Case | Who dials whom | Line | Today |
   |---|---|---|---|

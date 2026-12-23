@@ -19,7 +19,7 @@ _Tabs._ The tabs, in this order: **Executive Summary** (first), **Implementation
 
 _Link and state._ Send the user the link in one line. In the same message say that this project's messages, theirs and yours, are recorded in its Implementation Log, and that everyone with access to the sheet can read them. Do it before you move `session-log.md` into the sheet. The Implementation Plan tab is the project's state: in the same turn that a step changes, set its Status (Not started, In progress, Done, Not needed), its Progress (0% to 100%) and Updated (today's date); the progress of a stage and of the whole project is computed by the sheet.
 
-_Language._ Labels stay in English; the content is in the user's language, with the English translation in brackets when that is not English.
+_Language._ Labels stay in English. The content of **every** tab (plan, defects, log summaries and run notes too) is in the **client's** main language, with the English translation in brackets when that is not English. The language you speak with the user in the chat does not change this: an English-speaking client gets an English sheet, also when a colleague builds it in another language. One exception: a user's message in the log stays in the language it was written in.
 
 - C7. One results sheet per agent from the start, with the tab layout R1, R2, R3, Test Cases, with the run header written when the run starts (§5.2).
 
