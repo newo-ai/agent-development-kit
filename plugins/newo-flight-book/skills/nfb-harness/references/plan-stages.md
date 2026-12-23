@@ -6,12 +6,12 @@ _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (lev
 
 _Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
 
-_Step 5.3._ Step 5.3 needs nothing from the user when their AI assessor (the AI auto-tester) is `ready` on the Executive Summary tab; otherwise offer to create one (§8.2b), or the user makes the test calls and you grade them.
+_Step 5.3._ The AI assessor (the AI auto-tester) makes the voice runs when it is `ready` on the Executive Summary tab; otherwise offer to create one (§8.2b), or the user makes the voice calls and you grade them. From 80%, the user is invited to call in any case (§8.4).
 
 | Step | Stage / step | Time | What we need from you | What we deliver |
 |---|---|---|---|---|
 | **Stage 1** | **Getting started and your materials** | **20-40 min** | | |
-| 1.1 | Getting acquainted and the website | 3-5 min | your website; connect Knowledge Studio and Google Sheets when I ask | the business card drafted from your website, with the page of each fact |
+| 1.1 | Getting acquainted and the website | 3-5 min | your website; then the materials you have, and your earlier agent if there was one; connect Knowledge Studio and Google Sheets when I ask | the business card drafted from your website, with the page of each fact |
 | 1.2 | Your materials | 5-10 min | a link to a shared folder (Google Drive or your data room) with what you already have: your requirements, the instructions of your call center, the routing matrix or charts of your current IVR, other materials for your human operators, a scope-of-work document | a list of what you shared and what each covers, and the questions it leaves open; the folder link kept in the plan |
 | 1.3 | NDA (when you want one) | 1 day | sign the NDA we send through PandaDoc, before you share call data | the signed NDA linked in the plan |
 | 1.4 | Anonymized call transcripts (strongly recommended) | 5 min | a link to anonymized transcripts or recordings of your operators' calls | the call reasons with their real shares, and sample dialogs and tests close to your real calls: the fastest path to success |
@@ -32,7 +32,7 @@ _Step 5.3._ Step 5.3 needs nothing from the user when their AI assessor (the AI 
 | **Stage 5** | **Building and testing** | **a few hours to a few days** | | |
 | 5.1 | Creating and setting up the agent | 5-10 min | say "yes" to the creation; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
 | 5.2 | Test cases | 5-10 min | look through them | the Test cases tab: one row per sample dialog, SDU (no identification) and SDA (an identified caller, built on the test users), the whole dialog in one cell |
-| 5.3 | Test runs | 30-90 min | nothing with the AI auto-tester; without it, a few test calls from you | every test case run and graded in the sheet |
+| 5.3 | Test runs | 30-90 min | a few calls from you once the agent passes 80% of its tests, the main conversations first; without the AI auto-tester, the voice test calls too | every test case run and graded in the sheet |
 | 5.4 | Error analysis and fixes | 1-3 hours, repeated | a business answer when a fix needs one | the agent at 95% reliability or higher |
 | **Stage 6** | **Going live** | **a few days** | | |
 | 6.1 | Your real systems (level 3) | depends on the system | access to your real back end; API keys only through a secure channel (below), never in the chat or the sheet | the mock replaced by your system, and the SDA dialogs run again on it |

@@ -1,9 +1,5 @@
 # Create the agent and check it came up
 
-> **Pack note** (C7): §6.1 and §0.4 put the first call before the full contract, but the "Functions into the contract" paragraph and check R want every function in the contract before the first test call. Treat the first call as a smoke call. Pass check R before the first graded run.
-
-> **Pack note** (C15): item (6) puts the routing directory before the first call; §0.4 puts it after. Do it before only if routing is the main function of phase 1.
-
 ## 6. Build the agent
 Tell the user in one line what you are about to do. The "yes" on the notes and the creation "yes" (§6.1) cover
 the first setup: everything on the list shown with the creation question ("Right after creation" and the knowledge,
@@ -20,19 +16,19 @@ the first setup: everything on the list shown with the creation question ("Right
   - _Path._ **All setup and checks after creation go through the Knowledge Studio connector; no separate Newo MCP connector is needed**: `newo_request` makes any v1/v3 Newo API request for this organization's own agent (settings, connectors, sessions, logs, project versions; no DELETE; the key stays in Studio), and `reinstall_agent` runs `cv2_install` through the `system`/`system` connector. API reference: https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md (`api-v1.md` when `projects_v2_enabled` is off). Use the Newo MCP only if the user already has it and it sees the agent.
   - _Rights._ Without "Full Newo access" the connector reads only a short list of non-secret settings; other reads and every change need it. With "New organization" it is ticked by default at the first sign-in and applies to the organization `create_agent` created, so never ask for a second sign-in. Only if a call returns `forbidden_scope` (the user unticked it), ask the user once to reconnect, choose the organization `create_agent` created (not "New organization": a new connection does not reach the organizations the old one created) and tick "Full Newo access".
   - _No questions about access._ **Access to the new agent is never a question for the user.** Every change needs the user's confirmation. For a new test agent, show the full "Right after creation" list below in the creation question (§6 intro) and get one "yes" for it; after that, ask before each further change. Never print a key or token, write it to a file or log, or show it in the chat. Tell the user one line: "I work on the new agent through Knowledge Studio."
-**The first call comes first**. As soon as `get_agent_creation` ends, without asking:
+**The user's first call comes last.** Do not ask the user for a call right after the creation: the agent is not ready, and an early call only confuses. As soon as `get_agent_creation` ends, go on without asking for one:
 
-(1) the settings of "Right after creation" below;
+(1) the settings of "Right after creation" below, the routing directory included when the agent routes calls;
 
 (2) the knowledge into the AKB (§6.5);
 
-(3) two or three smoke cases through the sandbox chat connector (§8.2): the greeting, one knowledge question, one step of the main function;
+(3) the contract layer (`../../nfb-design/references/method-checklist.md`, steps 4 and 5): show what it changes, get the "yes", apply it, check R;
 
-(4) give the user the agent's phone number (`agent_phone_number` of the `newo_voice` connector) and one test case in the same message: "Call +1 ..., say «...». The agent should answer «...» and then ..." (the target behavior), with a link to that row of the Test cases tab if the sheet already exists;
+(4) two or three cases of your own through the sandbox chat connector (§8.2): the greeting, one knowledge question, one step of the main function;
 
-(5) after the user's first call, continue by the plan (the project sheet, the contract, the other tests).
+(5) the Test Cases tab filled, one row per sample dialog (step 5.2), and the test run (step 5.3).
 
-_Rule._ Never delay the first call to build the project sheet, the full contract or the test suite.
+_When to ask for the first call._ Only when **both** are true: the contract is set up (check R passed), and the Test Cases tab is filled. The usual moment is 80% Success A + B (§8.3). Then give the phone number (`agent_phone_number` of the `newo_voice` connector) and one case with a link to its row: "Call +1 ..., say «...». The agent should answer «...» and then ..."
 
 **Right after creation, covered by the creation "yes".** A test agent must not keep these creator defaults; each is a check in §7.
 (1) `project_attributes_setting_transfer_call_enabled` = `True` when the plan has transfers (check M). (2) The business's
@@ -42,7 +38,7 @@ dental practice, and `test_mode` = `True` (§6.6). (5) The voice standard (§6.7
 settings from the notes (§6.3–§6.5). (7) `reinstall_agent` (`cv2_install` through `system`/`system`), then read every value back (check O)
 and run checks A–R. Then report once, in five lines. Changing a creator default on this list needs no second "yes" and is not
 a template defect. Never create the agent with the Newo MCP `create_customer`: only the Knowledge Studio path is checked to give the Newo template. If the Knowledge Studio MCP cannot be connected, offer the Knowledge Studio web app (next point); never fall back to `create_customer` or ask for access to a creator account.
-**Functions into the contract, after creation.** The Creator gives one support scenario; build the rest from the functions in the notes (§2.4), as an account layer, in their order. The starting function is the starting scenario (e.g. lead capture, its fields, no knowledge lookup, exiting through a gate that also passes on "declined", then help). Support with verification gets its tools: verify the caller and read their record (mock with fictional records in phase 1, §3.2). Sales gets lead capture and its target action. Every function must be visible in the contract as a scenario or a tool before the first test call (check R).
+**Functions into the contract, after creation.** The Creator gives one support scenario; build the rest from the functions in the notes (§2.4), as an account layer, in their order. The starting function is the starting scenario (e.g. lead capture, its fields, no knowledge lookup, exiting through a gate that also passes on "declined", then help). Support with verification gets its tools: verify the caller and read their record (mock with fictional records in phase 1, §3.2). Sales gets lead capture and its target action. Every function must be visible in the contract as a scenario or a tool before the first test run (check R).
 - **In Knowledge Studio (web app)**, when the MCP cannot be connected: the user creates the agent there and gives you the IDN. This also gives the Newo template; check it with `newo_request` GET `/api/v3/designer/customer-links` as above.
 - **On an existing account** (a bench or a re-build): **never wipe or delete anything.** If it takes real
   calls, the live-agent rule applies (§0.1): stop. Otherwise read the settings, the connectors and the knowledge topics,

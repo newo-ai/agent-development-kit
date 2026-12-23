@@ -1,11 +1,9 @@
 # Checks A to R and AL: settings
 
-> **Pack note** (C10): "The checks are A to R" is out of date. The full set is A to AL; the rest is in `checks-s-ak.md`.
-
-## 7. The harness: checks before the first call
+## 7. The harness: checks before the first test run
 Run every check and show the result to the user as a short list. A failed check is fixed **in the template's settings
 or reported to Newo as a template defect**, never patched with account-specific prompt text.
-The checks are A to R; each row names the class and the check.
+The full set is A to AO, and you run all of it: A to R and AL here, S to AK in `checks-s-ak.md`, AM to AO in `checks-from-runs.md`. Each row names the class and the check.
 Each check covers a **class of problems** we have already met on real agents, not one case.
 | # | Class | Check |
 |---|---|---|

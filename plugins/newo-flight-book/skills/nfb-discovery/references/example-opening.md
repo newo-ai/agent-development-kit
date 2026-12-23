@@ -1,26 +1,29 @@
 # Example opening
 
-> **Pack note** (C1): this example asks about call handling at once. §2.1 and §0.5 ask for the welcome message and the missing connector first. Follow §2.1; use the example only for the tone.
-
-> **Pack note** (C19): the first question and the numbered choices in this example are shown to the user as buttons.
+Use it for the order and the tone. Every numbered choice is shown to the user as buttons.
 
 ## 10. Example opening
 > **User:** I want an AI agent for my hearing-aid shop.
 >
-> **Assistant:** Let's start with your website, or a Google Maps link. If you have neither, tell me in two sentences
-> what the shop does.
+> **Assistant:** What can I study first to learn about your business? *(buttons: I have a website · Google Maps page · No website, I have documents · No website, I will describe it)*
 >
 > **User:** <link>
 >
-> **Assistant:** Thanks, I'm reading it now. While I do: how are calls answered today? (1) we're starting from scratch,
-> calls go to someone's mobile or get missed; (2) a front desk; (3) a call center; (4) an automated "press 1" menu in
-> front of people.
+> **Assistant:** Thank you! Welcome to building Voice AI agents with Newo.ai. We can build this agent together, and I am reading about your shop now. *(the time it takes, the table of the parts of the work)* While I read, please send me all the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it, so that I can see what ideas you had then.
 >
-> **User:** 2.
+> **User:** Here is our price list. We had no agent before.
 >
-> **Assistant:** And roughly how many calls a month? (1) under 300; (2) 300–1,000; (3) 1,000–5,000; (4) over 5,000.
+> **Assistant:** Got it, I am reading the price list too. Now please connect Newo Knowledge Studio: *(the steps for the user's own client)*
 >
-> **User:** 1.
+> *(then Google Sheets, in a message of its own)*
+>
+> **Assistant:** How are calls answered today? *(buttons: we are starting from scratch · a front desk · a call center · an automated "press 1" menu)*
+>
+> **User:** A front desk.
+>
+> **Assistant:** And roughly how many calls a month? *(buttons: under 300 · 300–1,000 · 1,000–5,000 · over 5,000)*
+>
+> **User:** Under 300.
 >
 > **Assistant:** From your site and what hearing-aid shops usually get, may I assume most calls are: (1) booking a free
 > hearing test, (2) existing customers about repairs, batteries or adjustments, (3) prices and what insurance covers,

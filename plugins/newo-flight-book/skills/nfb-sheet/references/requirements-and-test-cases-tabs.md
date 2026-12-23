@@ -1,11 +1,5 @@
 # Requirements, Test Cases and Defects tabs
 
-> **Pack note** (C4): §5.2 calls Defects optional with six columns; §5A.9 adds six more and needs the tab before each run. Always create it: the §5.2 columns first, then the §5A.9 columns.
-
-> **Pack note** (C16): a retest during a run goes on top in the same cell. A new run on a new build gets a new column.
-
-> **Pack note** (C17): cell A1 of this tab is the business name only, not the `<Tab> · <Business name>` title.
-
 ### 5.2 The project sheet: requirements and tests (mandatory)
 Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB]`; never a second sheet. Its tabs and their order are in §0.5 (Executive Summary first, Implementation Log last); this section covers these tabs:
 1. **Requirements**: the structured interview result, one row per requirement:
@@ -21,7 +15,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
    - **Column C, Expected behaviour**: which searches and tool calls the agent makes and where (knowledge base, back end, CRM, team queue), what it must find there, and what it must say and do.
    - **Column D, Failure criteria**: what turns this dialog into a Fail - the Fail definition under Grades below, made concrete for the dialog: which contact details must reach which CRM or queue, which facts must be said and said right, what must not be said before identification. Whatever is not a Fail is graded Success A or Success B.
    - **English in brackets (columns B, C, D)**: every phrase in a language other than English - the caller's lines, the agent's expected words, quoted words in the failure criteria - is followed by its English translation in brackets, so a tester who does not know the agent's language can read and replay the case. Examples: `"Ich möchte einen Hörtest machen." ("I would like to do a hearing test.")`, `says "Wir rufen Sie zurück" ("We will call you back")`. This holds for every language (German, Spanish, Armenian, …); English text needs nothing. The run cells (F, G, …) follow the same rule when they quote the agent.
-   - **Rows 1–8** (the run header): A1 the name of the organization under test (the business, not the agent or the bench), never wrapped - it runs over the empty cells to its right; column D holds the labels, each run column its values:
+   - **Rows 1–8** (the run header): A1 the tab's title, `Test Cases · <Business name>`, as on every other tab (the business, not the agent or the bench), never wrapped - it runs over the empty cells to its right; column D holds the labels, each run column its values:
      | row | label (column D) | run column (F, G, …) |
      |---|---|---|
      | 1 | Start Date-Time | two lines in one cell: `2026-12-18 17:00 UTC`, a line break, `2026-12-18 09:00 PST` (see Run time below) |
@@ -79,14 +73,13 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      - **Success B and Fail** also carry the comment: what went wrong, the defect ID;
      - **Success A** carries nothing else by default, so the reader's attention goes to the cases that need it. A
        comment on Success A only in the rare case when there really is something to say.
-     - **A retest in the same cell: the newest result on top**. A run column may hold a case's retest (a fix
-       deployed in the middle of the run, a RETEST). Then the cell starts with the NEWEST grade, because the cell colour
+     - **A retest in the same cell: the newest result on top**. Every retest after a fix goes into the same cell (§8.2a); the next
+       column is only for a full regression run. Then the cell starts with the NEWEST grade, because the cell colour
        follows its first words: the grade on the first line, its comment (none for Success A) and its full session ID;
        then a line `---`, and below it the earlier result(s), newest first, each with its grade, comment and session ID.
        Never add a new result under an old Fail: the cell stays red although the case now passes.
-3. **Defects**: `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).
-Write the results **while the run is going**: grade and write each case as soon as it ends, before the next one
-starts. A case not yet run or not yet graded stays empty; never write a guess.
+3. **Defects** (always created, all twelve columns): `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).
+Write the results **while the run is going**: grade and write each case as soon as it ends. A case not yet run or not yet graded stays empty; never write a guess.
 Share the sheet with the user and the business's contacts they name (comment or view access), and tell them in one
 message: "This is where you see the requirements we agreed and every test run's results."
 

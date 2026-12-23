@@ -1,7 +1,5 @@
 # Knowledge base: AKB or Knowledge Studio
 
-> **Pack note** (C13): the template's plan row 3.1 says "AKB under 100 articles". The rule here is newer: up to 30 pages the AKB, 31 or more Knowledge Studio.
-
 ### 3.4 The knowledge base (level 2)
 Ask one question first: "Do you already have a knowledge base for your support, with an API we can query?"
 - **Yes**: ask for access to it. It is wired in phase 1 as a read-only source (§3.2, the exception for a knowledge or search API): `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves, never in the chat.

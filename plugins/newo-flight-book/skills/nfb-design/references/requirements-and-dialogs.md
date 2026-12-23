@@ -1,7 +1,5 @@
 # Requirements tab (R1) and Sample Dialogs tab (R2)
 
-> **Pack note** (C5): the call-back dialog has no `SD-xx` ID of its own: give it the next `SDU-` or `SDA-` number.
-
 ### 5A.1 Requirements tab (R1)
 One row per requirement: `ID | Requirement | Phase | Area (card / persona / reason / booking / knowledge / hand-over / never) | Source (document, call, person, date) | Legacy test plan IDs | Owner | Status (Agreed / OPEN) | Notes`. The newest source wins. A conflict between sources stays OPEN until the user decides it; never model an OPEN requirement in a dialog (say so in the dialogs tab's last row).
 ### 5A.2 Sample dialogs tab (R2)

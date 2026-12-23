@@ -1,7 +1,5 @@
 # The phase interview
 
-> **Pack note** (C5): `TA` and `TU` for test cases are old names. Use `SDA-` and `SDU-`. `TU-xx` now means only a test user.
-
 ## 4. The phase-1 interview
 Ask only what phase 1 needs. Every question below changes one setting (§6). Skip what the website already answered:
 show it as a hypothesis instead.
