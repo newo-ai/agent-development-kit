@@ -48,11 +48,14 @@ These steps are often missed in a build (the translation switch left off, the cr
 
 For the values: take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
 
-**When the write fails.** `update_connector_settings` failed on every voice connector until 23.12.2026 (17:03 UTC); that is fixed in Knowledge Studio. If your project's log or `build-notes.md` says that the language codes were not written, write them now. A failure today is a new one:
+**When the write fails.** `update_connector_settings` failed on every voice connector until 23.12.2026 (17:03 UTC); that is fixed in Knowledge Studio. If your project's log or `build-notes.md` says that the language codes were not written, write them now. A failure today is a new one.
+
+**A phone number of the real business comes first.** When the value that did not write replaces such a number (bypass, emergency, shared numbers; check N), try steps 1 and 2. If the number is still in the connector, stop: no test call, by you, the user or the assessor, until a read-back shows it is gone. Tell the user in one plain line that the test calls wait, and draft the request to Newo support for them to send. Step 4 is for the languages only.
+
 1. Read the connector: the value may be there. Then try once more, with only the settings you change.
-2. Still not there, and the user's session has the Newo MCP connected, with access to this account: write with its `update_connector`. Never ask the user to connect it for this.
+2. Still not there, and the user's session has the Newo MCP connected, with access to this account: write with its `update_connector`. It is made to keep the other settings, but that is proven on a chat connector only **(to confirm on voice)**: save the non-secret settings in `build-notes.md` first, and after the write compare all of them, not only yours. Never ask the user to connect it for this.
 3. **Never** send a list of settings yourself with `newo_request`. A list that is not complete can be accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
-4. Go on with the build. Write "For Newo: language codes not written" and the tool's exact error in `build-notes.md`, and do not send the user to the portal for it.
+4. Only languages are missing: go on with the build. Write "For Newo: language codes not written" and the tool's exact error in `build-notes.md`, and do not send the user to the portal for it.
 
 ---
 Where the § references lead (open one only when the step needs it):

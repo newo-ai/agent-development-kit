@@ -26,7 +26,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 4. Voice run: the AI assessor (the user's own test agent) or the user's calls. Read `references/ai-assessor.md` before you offer it.
    - Read the assessor fields on the Executive Summary. Empty: look for the assessor the user already has, then offer to create one through Knowledge Studio, then write it into the Flight Book.
    - The direction picks the line: an inbound case goes assessor to agent over WebRTC; an SMS or phone-line case by phone; an outbound case is agent to assessor by phone, which is **not available yet**.
-   - Before the "yes", say that it is paid, buys a US number, needs a monthly plan for phone runs, and that WebRTC runs are not yet proven.
+   - Before the "yes", say that it is paid, buys a US number, needs a monthly plan for phone runs, and that WebRTC runs are new (first complete call on 23.12.2026).
+   - Before **every** run, a `ready` assessor included: say the number of calls and the estimated price, and get a "yes".
 5. **A Fail: load `nfb-debug` and work on its fix at once, while the caller goes on with the cases below.** Fix ready: let the current call end, stop the caller, apply the fix, retest in the **same cell**, go on. At the end: Fail 15% or more, stay in this column and fix the Fails one by one; below 15%, open the next column for a full regression run. The full order: `references/run.md`, §8.2a.
 5a. **At 80% Success A + B, invite the user to call**, happy paths first, then the Fails, while the automatic runs go on (`references/run.md`, §8.4).
 6. Grade from the agent's own session record. **Write each case into the Test Cases tab as soon as it ends** (the dialog, the grade, the full session ID). A case that is not in the sheet was not run. Never keep grades for a later batch. Tell the user in one line how the run goes: at the start, at each Fail, about every ten minutes.
