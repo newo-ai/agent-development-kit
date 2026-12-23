@@ -14,7 +14,7 @@ Example (23.12.2026). An agent with an empty knowledge base said "let me check t
 
 ## Only the core can do it
 
-A patch of the core inside one account cuts that account off from Newo's updates, so it is the last resort. It is allowed only after these steps, in this order:
+A patch of the core inside one account cuts that account off from Newo's updates, so it is the last resort. It is the one exception to "fix the template, not the account". Everyone may use it, partners too, but only after these steps, in this order:
 
 1. **The contract cannot do it.** The five questions above are answered, with the list from question 5.
 2. **The user insists: propose to go on testing first.** Say what the core change costs (no more updates from Newo), and offer to watch how often the defect comes back: "It happened in 1 call of 12. Let us run the next cases and see whether it repeats." Count it in the Defects tab.
@@ -39,4 +39,5 @@ After the change:
 | Why not the contract | each mechanism tried or ruled out, with the reason |
 | Who else | general (any agent) or only this business |
 | Proposed change | what the core would do, and what it could break |
-| What we did now | detached with a local change: which files, and the result of the retest |
+| What we did now | detached with a local change: the version it was detached from, which files |
+| Result of the fix | the retest: how many calls, how many still show the defect, what else changed |

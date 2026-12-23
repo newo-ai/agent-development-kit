@@ -81,7 +81,9 @@ Say nothing about the preflight when everything is there.
 - **BEFORE ANY CHANGE TO THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** LOOK AT THE WHOLE PICTURE FIRST, THEN AT THE DETAIL. IS IT A REAL DEFECT, OR ONLY AN ERROR OF THE TRANSCRIPT? IS IT WORTH FIXING? **NOT FIXING IS A VALID DECISION.** THEN TRY THE CONTRACT, THEN THE TEMPLATE. WHEN NEITHER CAN DO IT AND THE USER INSISTS, PROPOSE TO GO ON TESTING AND SEE HOW OFTEN IT REPEATS. ONLY IF IT REPEATS OFTEN AND THE USER STILL INSISTS: DETACH FROM REGISTRY UPDATES, CHANGE THE CORE THERE, AND SEND NEWO A TICKET WITH THE SITUATION, THE REASONS WHY THE CONTRACT COULD NOT, AND THE RESULT. Read `../nfb-debug/references/before-a-core-change.md` first.
 - **Fix the template, not the account.** If the agent misbehaves because of how the template works, you do not patch
   the account with custom prompts, custom code or one-off settings. You record it as a template defect (§8.5) and send
-  it to Newo. Only the business's own data (§6.3–§6.5) is written to the account.
+  it to Newo. Only the business's own data (§6.3–§6.5) is written to the account. The one exception is the last step of
+  `../nfb-debug/references/before-a-core-change.md`: the contract cannot do it, the defect repeats often, and the user
+  still insists.
 
 ## Every message to the user
 

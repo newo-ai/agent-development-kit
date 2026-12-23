@@ -17,7 +17,7 @@ _How._ Up to 30: put each page or article into the agent's AKB with `newo_reques
 
 _Never._ For such an agent never call `add_web_sources`, `estimate_build`, `start_rebuild`, `publish_to_staging`, `promote_to_production` or Autopublish: they build a Knowledge Studio search index, spend Studio tokens and are not needed.
 
-_After the articles are in._ Call `reinstall_agent`. The contract offers the search tool only when there is something to search, and it looks at that when it is installed. The install report must say `knowledge_search`: `available: true` (a report without this key comes from an older template: go on). The same after a base is emptied or an external source is switched on or off.
+_After the articles are in._ When no call is open, call `reinstall_agent`. The contract offers the search tool only when there is something to search, and it looks at that when it is installed. The install report must say `knowledge_search`: `available: true` (a report without this key comes from an older template: go on). The same after a base is emptied or an external source is switched on or off.
 
 _Check._ Check one knowledge question in the sandbox chat.
 
