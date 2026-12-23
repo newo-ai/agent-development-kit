@@ -42,7 +42,7 @@ _Other testers._ Use another number or e-mail only when the user offers one; add
 
 Put only the testers' e-mails and phone numbers (by default the user's own, above) into every report,
 notification and escalation setting. Search all settings for any e-mail address or phone number that is not the
-testers' or the agent's own, and clear it, before the first call. This includes the voice connectors' settings
+testers' or the agent's own, and clear it, before the first test of any kind, your own sandbox chat included. This includes the voice connectors' settings
 (`get_connectors`): the creator copies the business's public number from the website into the bypass and emergency
 numbers, and a test call could reach the real business. For a medical or dental practice set
 `project_attributes_setting_hipaa_mode_enabled` to `True`. Read back every value you wrote (check O).

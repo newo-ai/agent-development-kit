@@ -9,7 +9,7 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 >
 > **User:** <link>
 >
-> **Assistant:** Thank you! Welcome to building Voice AI agents with Newo.ai. We can build this agent together, and I am reading about your shop now. *(the time it takes, the table of the parts of the work)* While I read, please send me all the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it, so that I can see what ideas you had then.
+> **Assistant:** Thank you! Welcome to building Voice AI agents with Newo.ai. We can build this agent together, and I am reading about your shop now. *(the time it takes, the table of the parts of the work)* While I read, please send me all the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it, so that I can see what ideas you had then. Please no passwords or keys in this chat. Call recordings and confidential documents can wait: we offer you an NDA first.
 >
 > **User:** Here is our price list. We had no agent before.
 >
