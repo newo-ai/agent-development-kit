@@ -24,7 +24,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
 | 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
 | 11 | Checks A to R, AL, and AM to AO. Fix, then report in five lines. | `references/checks-a-r.md`, `references/checks-from-runs.md` |
-| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case. | `references/create.md` |
+| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case, and in the same message offer the test run (`nfb-test`, step 5.3). | `references/create.md` |
 | 13 | After the user's first call: the routing directory if it is still open, then write and apply the contract layer. Run checks S to AK that you can see in the layer and the live texts. | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md`, `references/checks-s-ak.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
@@ -47,4 +47,4 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
 - [ ] The user made a first call.
 
-Next: `nfb-test`.
+Next: `nfb-test`, offered in the same message, not on request.

@@ -2,7 +2,7 @@
 
 The process for building a Newo voice agent, from the business website to go-live, split into eleven
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.0 (22.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.1 (22.12.2026; 2.1 is the frozen Google Doc).
 
 **Who leads.** Building a new agent end to end, with a Flight Book: the NFB Harness (`nfb-harness`)
 leads and decides the order of work. One task on an existing agent without a Flight Book (a change, a

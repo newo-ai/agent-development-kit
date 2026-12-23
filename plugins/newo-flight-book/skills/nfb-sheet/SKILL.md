@@ -40,6 +40,19 @@ Rules for each case: `references/create-and-share.md`.
 - When you name a tab, row or column to the user, link straight to it.
 - Ask before you share the sheet with a person the user has not named.
 
+## Sync check (end of every step)
+
+The Flight Book must show the real state of the work, so the user sees where we are without asking.
+
+- [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
+- [ ] Every case that ran is in the Test Cases tab, with its grade and full session ID, and every run is in the Implementation Log.
+- [ ] Every defect found is in the Defects tab.
+- [ ] The Executive Summary formulas show values, not errors.
+
+Fix what differs in the same turn and log the fix.
+
+`Current step` is a formula: the last step that is In progress, leaving out the stage rows and step 1.6 (the Working Group stays open for the whole project). An older sheet whose header still takes the first In progress step shows 1.6 for the whole project: replace that formula from the template.
+
 ## Check after you create or repair a sheet
 
 - [ ] The name is `<Business Name> - Newo Flight Book [NFB]`.

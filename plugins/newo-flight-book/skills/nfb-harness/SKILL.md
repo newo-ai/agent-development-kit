@@ -1,13 +1,13 @@
 ---
 name: nfb-harness
-description: Entry point of the Newo Flight Book Harness (NFB Harness), the process that takes a new Newo voice agent from requirements to go-live with a Flight Book. Use first when the user wants to build a new agent end to end, gives a business website for a new agent, continues a project that has a Flight Book, or mentions Flight Book, NFB or the Newo harness. For one task on an existing agent without a Flight Book (a change, a test run, a fix), the ADK delivery skills lead. Holds the rules that always apply, finds the current stage and names the one stage skill to load next.
+description: Entry point of the Newo Flight Book Harness (NFB Harness), the process that takes a new Newo voice agent from requirements to go-live with a Flight Book. Use first when the user wants to create or build a Newo agent, gives a business website for a new agent, continues a project that has a Flight Book, or mentions Flight Book, NFB or the Newo harness. For one task on an existing agent without a Flight Book (a change, a test run, a fix), the ADK delivery skills lead. Holds the rules that always apply and the preflight of every session (Knowledge Studio is the only way to the platform, never internal repositories, scripts, base accounts or keys), finds the current stage and names the one stage skill to load next.
 ---
 
 # NFB Harness: start here
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.0** (22.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. Write this number in the `Harness version` cell of every Flight Book. Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.1** (22.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. Write this number in the `Harness version` cell of every Flight Book. Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -19,6 +19,18 @@ The harness does not override the session's own safety, permission and organizat
 4. When the stage changes, load the next skill. Do not load two stages "to be safe".
 5. A § number in any file is a section of the source. The end of each reference file says where its § lead; the full map is `references/section-map.md`.
 6. A **Pack note** marks a conflict in the source and the rule to use until Newo decides. The list is `references/known-conflicts.md`.
+
+## Preflight: the first turn of every session
+
+Do this before any other work, in every new session and after the session was compacted.
+
+1. Call `whoami` of the Knowledge Studio connector (`newo-knowledge`). Check that the Google Sheets editor connector is there. Note where you run: the Claude desktop app, Claude Code in a terminal, a Claude Code cloud session in the browser, or Codex. The connector steps differ (`nfb-discovery`, `references/website-and-connectors.md`).
+2. Who the user is: an e-mail at Newo's own domain in `whoami` means a Newo colleague; anyone else is a partner or the business. Ask only when it is not clear. **The path is the same for everyone:** a Newo colleague builds through Knowledge Studio like a partner.
+3. A connector is missing: the next message to the user asks for it, in the steps of the user's own client. Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
+4. **Never work around a missing connector.** No internal repositories, deploy scripts, base or reference accounts, registries, organization keys, CLI logins, and never ask the user for a key or for a Newo engineer. If your plan has such a step, a connector is missing: go back to step 3.
+5. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
+
+Say nothing about the preflight when everything is there.
 
 ## Find the current stage
 
@@ -46,6 +58,7 @@ The harness does not override the session's own safety, permission and organizat
 - **Production accounts are read only.** A production account is one whose IDN starts with `C_SO_`, or whose name
   contains `PROD` or `[PROD]`, whatever its IDN looks like. You may read its settings to learn requirements. You never
   write to it, and you never read its sessions, conversations or logs: they hold callers' personal data. Real calls reach you only as anonymized transcripts the customer gives or approves (§2.1a).
+- **The business's live agent is production too.** The agent that answers the business's real calls today is production whatever its IDN or name. Read its settings to learn the requirements. Never run test cases on it, write to it or read its sessions, unless the user says yes after you named what would reach real people: reports, e-mails and SMS to its staff, bookings in its real system. Compare it with the new agent from anonymized transcripts, or from its read-only settings.
 - **A test agent never reaches a real person at the business.** It runs in test mode (§6.6), transfers only to test
   numbers the user gives you, and sends reports only to the testers' addresses. The business's real numbers and
   addresses go in only when the agent is approved to take real calls.
@@ -65,8 +78,10 @@ The harness does not override the session's own safety, permission and organizat
 
 - One action per message, three to six short lines, in the user's language, with no internals (settings, connectors, keys, contracts).
 - Ask as a confirmation of what you found: "I see that ... Is that right?" Ask each question once.
+- **Ask only about the business.** A question about a repository, a script, a key, an account to copy from, a registry, a version or a setting is the harness's to answer, never the user's: decide it (`references/how-to-ask.md`, "Decide technical questions yourself") or treat it as a blocked step.
 - **Use buttons.** When you can name the likely answers, ask with the multiple-choice tool (`AskUserQuestion` in Claude Code; load it first if it is deferred). Two to four short options in the user's language, your recommendation first, and always a way out: "I don't have it", "Not sure" or "Skip". The tool adds a free-text field itself. No such tool: a numbered list.
 - Do not stop between technical steps. Stop only for a business answer, the creation "yes", or a call the user must make.
+- **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when the agent is built (step 5.1), the next message offers the test run (`nfb-test`), with buttons.
 - Praise a finished step in a few words. At a new stage, show the full plan table.
 - End with the two-line memo:
   1. `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`
@@ -77,9 +92,10 @@ Read `references/how-to-ask.md` in full before your first message in a project.
 ## Every turn
 
 1. Do the step.
-2. Update the step's row in the Implementation Plan tab (Status, Progress, Updated).
+2. Update the step's row in the Implementation Plan tab (Status, Progress, Updated). Line 1 of the memo is read from that row, never from memory.
 3. Add the user's message and your reply to the Implementation Log.
 4. Put technical details in `build-notes.md`, and gaps only Newo can close under "For Newo".
+5. At the end of a step, run the sync check of `nfb-sheet` and fix what it finds in the same turn.
 
 Before the sheet exists, write all of this to `projects/<business name>/session-log.md` from the first turn: the site facts with their pages, the user's answers, the log rows and the step status. Move it into the sheet when the sheet is created. In the memo, leave out the link until then and estimate the stage percent from its steps.
 
