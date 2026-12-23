@@ -3,12 +3,18 @@
 One standard for every assistant and every partner, so Newo can act fast and learn from every
 case.
 
-## Where (November 2026)
+## Where
+
+As of November 2026:
 
 - **Now:** Newo support at https://help.newo.ai (chat), or the partner's Newo contact. Copy the
   matching template below into the request.
+- **By email:** `partner-support@newo.ai`. If the person's assistant is connected to their email
+  (for example Gmail or Outlook), offer to write the request as a **draft** in their own mailbox,
+  with the matching template below filled in. Never send it: the person reads the draft and sends
+  it. No keys, passwords or callers' personal data in the email.
 - **For public, non-confidential findings** about this knowledge base: an issue in this
-  repository with the matching template. **Never** put account-specific details, personal data or
+  repository with the matching template (`newo feedback` in the Newo CLI fills it in). **Never** put account-specific details, personal data or
   secrets into a public issue.
 - **(Planned)** A ticket tool for coding assistants, available through the Newo MCP server.
   Requests will then go straight into Newo's helpdesk.
@@ -19,14 +25,20 @@ case.
 Type: Bug report
 Account idn: C_XX_EXAMPLE
 Channel: phone | chat | SMS | email | API | plugin
-When (UTC): 2026-11-12 14:05
-Session id / external_event_id: ...
+When (UTC): 2026-11-12 14:05 (local: 2026-11-12 09:05 EST)
+IDs: session id, external_event_id, runtime context id, user persona id, agent persona id
+Conversation link: the conversation in the Builder
 Expected: ...
 What happened: ...
 Steps to reproduce: ...
-Frequency: once | sometimes | always
+Setup at the time: settings, connectors and versions then; anything changed since (no keys,
+tokens or passwords)
+Log evidence: counts and timestamps ("12 of 40 calls, 14:05-16:30 UTC"), not transcripts
+Frequency: once | sometimes | always; against real traffic ("3 of 120 calls today")
 What you checked: settings, logs (quote only the relevant lines, no personal data)
+Ruled out: what it was not, and how you know (settings, account, the person's side)
 Impact: how many calls or customers
+Questions for support: the specific questions you need answered
 ```
 
 ## Operations request
@@ -35,17 +47,17 @@ For things only Newo can do:
 - allowlist SIP/RTP IP addresses;
 - a phone number in a country;
 - porting a number;
-- an Assessor test run;
-- checking a SIP registration.
+- checking a SIP registration;
+- enabling outbound calling or SMS ([outbound playbook](../../playbooks/outbound-agent.md)).
 
 ```text
 Type: Operations request
 Account idn: C_XX_EXAMPLE
-Request: allowlist IPs | phone number | porting | Assessor run | SIP registration check | other
+Request: allowlist IPs | phone number | porting | SIP registration check | enable outbound | other
 Details:
   - IP allowlist: provider name, SIP signaling IPs, RTP IPs
   - Phone number: country, type (local/national/mobile/toll-free), area code, calls or calls+SMS, demo or production
-  - Assessor run: scenarios (attach), channel (voice/chat), number of runs
+  - Outbound: calling, SMS or both, expected volume (per day or month), start date
 Deadline: ...
 ```
 

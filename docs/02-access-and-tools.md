@@ -3,51 +3,61 @@
 How an AI assistant reaches a Newo account, and what to tell a person so they can give you access
 safely.
 
-## Which assistant to use
-
-Prefer a **desktop or terminal** assistant: Claude Code, Codex, Cursor, or the ChatGPT or Claude
-desktop apps. They can fetch this repository, so they work from the current playbooks.
-
-A **browser chat with a custom MCP server turned on cannot read this repository.** ChatGPT's page
-fetch ends with `DisabledError` whenever a custom MCP server is on in that chat (observed
-2026-11-13; the same link opens in a chat without the server). The assistant then has the tools to
-change a live agent but none of the practices for changing it safely, and neither it nor the person
-can tell: it still answers confidently, from memory.
-
-This is temporary. Once the Newo plugin and the Newo connector are published in the OpenAI and
-Claude stores, the published versions carry the playbooks and practices with them, and a browser
-chat becomes a full place to work again. Until then:
-
-| If the person is in... | Do this |
-|---|---|
-| a browser chat, and the work is one small setting | continue, but say plainly that you cannot read the playbooks and that a desktop assistant is safer |
-| a browser chat, and the work is diagnosis or several changes | ask them to move to a desktop assistant ([A](#a-terminal-assistants) or [D](#d-newo-customer-mcp-server)) before you change anything |
-| a desktop or terminal assistant | read [AGENTS.md](../AGENTS.md) and the playbook for the task first |
-
-The older Newo plugin ([B](#b-the-older-newo-plugin)) has a `read_guide` tool; in a browser chat it
-is the only way in, and it reaches the setup guide, not this repository.
-
 ## Which path
 
-| The person uses | You reach Newo through | Section |
+Do not ask the person to choose a tool. Pick it from this table, say which one you use, and go.
+
+| Task | Use | Section |
 |---|---|---|
-| Claude Code, Codex, Cursor or another assistant with a terminal | the Newo HTTP API or the Newo CLI, with the account's API key in an environment variable; Claude Code and Codex can also sign in to the **Newo Customer MCP server** | [A](#a-terminal-assistants), or [D](#d-newo-customer-mcp-server) for Claude Code and Codex |
-| ChatGPT or Claude in the browser (or the Claude apps) | the **Newo Customer MCP server**: the person signs in with their Newo account | [D](#d-newo-customer-mcp-server) |
-| ChatGPT or Claude, for an agent the older Newo plugin created in that same chat | the older **Newo plugin** (a custom MCP server without sign-in) | [B](#b-the-older-newo-plugin) |
-| Any assistant, for knowledge only | **Newo Knowledge Studio** | [C](#c-newo-knowledge-studio) |
+| Find the account and its IDN (the account check) | the **Newo Customer MCP** (`get_customers`) **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| Create a new agent from a website or Google Maps link | the MCP (`create_customer`, then `get_run`) **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| Read conversations and logs | the MCP **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| Read and change project files, versions; activate a version. Project files include NAF code: rule 6 and [04](04-naf-change-policy.md) apply | the MCP **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| A practice chat with the agent (sandbox) | the MCP **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| Read and change settings (attributes) | the MCP **(to confirm)** | [D](#d-newo-customer-mcp-server) |
+| The knowledge base | the MCP **(to confirm)**; search debugging in Knowledge Studio | [D](#d-newo-customer-mcp-server), [C](#c-newo-knowledge-studio) |
+| Connector settings | the MCP **(to confirm)** | [D](#d-newo-customer-mcp-server), [08](08-connector-settings.md) |
+| Saved `newo test` files and CI | the **Newo CLI**; sign in with `newo login` | [A](#a-terminal-assistants) |
+| Export or backup of an agent | the CLI; sign in with `newo login` | [A](#a-terminal-assistants) |
+| Work without a sign-in (scripts, automation) | the CLI or the HTTP API with an API key; key sign-in is deprecated, use it only where `newo login` is refused | [A](#a-terminal-assistants) |
+| An agent the older Newo plugin created in that same chat | the older **Newo plugin** | [B](#b-the-older-newo-plugin) |
+| Phone numbers, porting, SIP allowlist | Newo only: [draft-support-request](../skills/draft-support-request/SKILL.md) | [support](support/README.md) |
+| Edit a scenario card | the CLI (`newo workflow`, 5.7.0+); otherwise the person, by hand in the Workflow Builder ([SOP](sop/edit-a-scenario.md)) | [05](05-scenarios.md#edit-a-scenario-through-the-cli) |
+
+MCP rows: checked against the live tool list on: **(to confirm)**. Until a date is here, treat each
+MCP row as a plan, not a fact. Section [D](#d-newo-customer-mcp-server) lists what the server is
+known to cover. After connecting, the server's own tool list is the source of truth: if a row's
+tool is missing, say so and use the CLI for that task.
+
+- The MCP is the default. Use the CLI only for saved `newo test` files, CI, export or backup, or
+  when the MCP has no tool for the task. Then set it up for that task: the person signs in with
+  their Newo account with `newo login` ([SOP: sign in to the CLI](sop/sign-in-cli.md)).
+- If an MCP tool for a row fails, say so, try once more, then follow
+  [get-unstuck](../skills/get-unstuck/SKILL.md).
+- If a step marked (to confirm) stalls on the MCP, the assistant switches to the CLI for that
+  step (sign in with `newo login`; no API key).
 
 ## A. Terminal assistants
 
-**The API key.** The owner (or a partner with access) creates it once:
-1. Sign in at https://app.newo.ai, choose the account, open **Builder**.
-2. Go to **Integrations**, find **API Integration**, and create a connector with any name, for
-   example `newo-cli`. Save it.
-3. Open the connector again and copy the key. It appears only after saving.
+**Sign-in.** The person signs in to the CLI with their Newo account in the browser; no API key
+(the person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md)):
+- `newo login` opens the browser and keeps the session on this computer. EU accounts
+  (app.eu.newo.ai): `newo login eu`. Later commands use the EU platform on their own: the
+  folder's `.env` needs no `NEWO_BASE_URL` (one set there or in the shell still wins). If the
+  browser shows "127.0.0.1 refused to connect" after the sign-in, the assistant's shell runs in
+  a sandbox or a virtual machine: [setup check, check 2](setup-check.md#2-signed-in).
+- `newo auth status` says, offline, whether the person is signed in: exit 0 yes, exit 1 run
+  `newo login` first.
+- `newo customer switch <idn>`, run in the agent's folder, checks that the sign-in can open the
+  account and saves it in that folder's `.env` (`NEWO_DEFAULT_CUSTOMER`). One agent, one folder,
+  one account: see the [folder layout](../README.md#set-up).
+- **A key in `.env` (or in the shell) turns the browser login off.** Signing in with a key is
+  deprecated. Use one only where the browser login is refused: a viewer or contractor role, or an
+  account with a signed BAA. The key steps are in the SOP; never ask for a key in a chat.
 
-The person puts the key into a `.env` file in the project folder **themselves**, for example
-`NEWO_API_KEY=...`, and `.env` must be in `.gitignore`. Never ask them to paste the key into a chat.
+Then run the [setup check](setup-check.md).
 
-**The API.**
+**The API.** The HTTP API takes an API key (the key steps: [SOP](sop/sign-in-cli.md)).
 - Base URL: `https://app.newo.ai`.
 - Exchange the key for a 15-minute token:
   ```bash
@@ -56,21 +66,37 @@ The person puts the key into a `.env` file in the project folder **themselves**,
   ```
 - Send `Authorization: Bearer <access_token>` with every request. On 401 or 403, get a new token
   and retry once.
-- First call of every session: `GET /api/v1/customer/profile`. Check that its `idn` is the account
-  the person means.
+- First call of every session, and again before every change: `GET /api/v1/customer/profile`.
+  If the agent has a `build-notes.md`, check that its `idn` equals `Account idn` there; otherwise
+  say the account's name and `idn` back and get a "yes" once per session.
 - Full reference: [reference/api.md](../reference/api.md) (Flow Designer V2) and
   [reference/api-v1.md](../reference/api-v1.md) (old designer, V1).
 - Connector settings: [08-connector-settings.md](08-connector-settings.md). The CLI's `newo push`
   does not change them.
 
-**The CLI.** `npm i -g newo`, then run `newo init` in an empty folder. It writes instructions and
-skills for coding assistants, an empty `.env` and a `.gitignore`. Useful commands:
+**The CLI.** `npm i -g newo`, version 5.7.0 or later (scenario editing needs 5.7.0; Node.js
+22.12 or later). Do not run `newo init` inside `work/`: it writes its own assistant instructions
+and skills there, which compete with the ADK's. Create the agent's folder and run
+`newo customer switch <idn>` there; the root `.gitignore` already ignores `work/` and `.env`. The
+CLI reads the `.env` of the folder you run it in, so run every command there.
+Useful commands:
+- `newo profile` — which account this folder opens; run it before every change.
 - `newo pull` / `newo push` — download / upload the projects and the customer attributes (the
   agent's code and settings); works for Flow Designer V2.
+- `newo pull-attributes` — download the customer attributes (scenario canvas included).
+- `newo update-attribute <attr_idn> --file <path>` — write one attribute's whole value; only for
+  settings the person approved, never the scenario canvas.
+- `newo workflow list` / `newo workflow show <idn>` — the Workflow Builder cards, and one card's
+  text and mentions (5.7.0+).
+- `newo workflow edit <idn>` / `clone <library-idn>` / `revert <copy-idn>` — change a card, copy a
+  library card, or put the library card back; live at once
+  ([05](05-scenarios.md#edit-a-scenario-through-the-cli)).
 - `newo sandbox` — test chat.
 - `newo test <scenario.yaml>` — scripted chat tests.
 - `newo logs --session-id <id>` — the logs of one conversation.
-- `newo conversations` — transcripts.
+- `newo session <id> --json` — one conversation's transcript.
+- `newo conversations` — every transcript of the account, with no limit: slow on a busy agent and
+  full of callers' personal data. For one conversation use `newo session`.
 
 The CLI masks secrets in its output. Changing framework (NAF) code needs explicit confirmation
 (`NEWO_UNRESTRICTED`, default off); see [04-naf-change-policy.md](04-naf-change-policy.md).
@@ -127,8 +153,40 @@ MCP server without sign-in that gives them tools.
   - autotests;
   - versions and publishing.
 
-  Access is granted inside Studio. The exact steps change while the feature is rolling out: follow
-  the instructions Studio shows, or ask Newo support.
+  It also creates Studio organizations and Newo voice agents (`create_organization`,
+  `create_agent`). You sign in with Google (OAuth) once and press Allow on Studio's consent
+  screen; no key. By default each `create_agent` call creates a new Studio organization for that
+  business, with no Studio login (up to 10 organizations per person per 24 hours). Verified on
+  2026-12-18.
+  For the organization's own Newo agent it adds `newo_request` (any v1 or v3 API request for that
+  agent: settings, connectors, sessions, logs, project versions) and `reinstall_agent` (reinstalls
+  the agent template). Studio keeps the agent's key; the assistant never sees it. Without the
+  "Full Newo access" right it can read only a short list of non-secret data (account, projects,
+  versions, agents, knowledge topics); every other read and every change needs that right. On the
+  consent screen it is already ticked for "New organization" (you can untick it). For an existing
+  organization it starts unticked, and only the organization's owner can tick it. No DELETE. Paths and
+  bodies are in the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a
+  live agent.
+- **Add it in the Claude desktop app:** Plugins → **newo-knowledge** (your organization's library)
+  → Install. No command line is needed.
+- **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
+
+  ```text
+  /plugin marketplace add newo-ai/agent-development-kit
+  /plugin install newo-knowledge@newo
+  ```
+
+  Then open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
+  skill with the working rules ([plugins/newo-knowledge](../plugins/newo-knowledge/README.md)).
+- **Add it without the plugin:** in Claude Code,
+  `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
+  in Claude in the browser, Settings → Connectors → **Add custom connector** with the same address
+  (your organization's admin may need to allow custom connectors).
+  In the desktop app, `claude mcp add` can fail with "command not found: claude" even when the CLI
+  is installed: the app's shell does not load the PATH from `~/.zshrc`. Run it in a separate
+  Terminal window. Add the server once, not also in a project `.mcp.json`.
+- **New session after adding it:** a session loads its connectors when it starts. After adding the
+  connector, start a new session, then sign in under `/mcp`.
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).

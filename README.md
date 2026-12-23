@@ -12,14 +12,75 @@ If you are a person: point your coding assistant at this repository (for example
 https://github.com/newo-ai/agent-development-kit and help me set up my Newo agent"). The assistant
 does the technical work; you make the decisions.
 
-> [!IMPORTANT]
-> **Use a desktop or terminal coding assistant.** Claude Code, Codex, Cursor and the ChatGPT and
-> Claude desktop apps can read this repository. **A browser chat with a Newo MCP server turned on
-> cannot**: in that mode ChatGPT's page fetch is disabled, so it never sees these playbooks and
-> answers from memory instead. Until the Newo plugin and connector are published in the OpenAI and
-> Claude stores — the published versions will carry these playbooks and practices with them — the
-> browser is the weaker place to work. See
-> [Which assistant to use](docs/02-access-and-tools.md#which-assistant-to-use).
+## Set up
+
+New to Newo? The ADK is a set of instructions for an AI assistant. You open it in the assistant,
+connect the assistant to your Newo account, and the assistant does the work. You don't choose a
+tool: the assistant follows this rule.
+
+| | The assistant uses | For |
+|---|---|---|
+| **By default** | the **Newo Customer MCP server**, added as a custom connector; you sign in with your Newo account (OAuth), no key ([docs/02, section D](docs/02-access-and-tools.md#d-newo-customer-mcp-server)) | everything the MCP can do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path); each MCP row **to confirm** against the live tool list) |
+| **Only when needed** | the **Newo CLI**, only when the assistant asks; you sign in with your Newo account (`newo login`). The assistant sets it up | saved `newo test` files and CI, export or backup of an agent, or a task the MCP has no tool for |
+| **By hand** | the Workflow Builder | a scenario change without `newo workflow` (CLI 5.7.0+) ([docs/05](docs/05-scenarios.md#edit-a-scenario-through-the-cli)) |
+
+1. **Connect the Newo MCP first:** [SOP](docs/sop/connect-newo-mcp.md). In ChatGPT the assistant
+   cannot open these pages while the server is on. If a step marked (to confirm) stalls on the
+   MCP, the assistant switches to the CLI for that step (sign in with `newo login`; no API key).
+   The assistant checks at the start of each session that the Newo MCP is connected, and guides
+   you if not ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)).
+2. **The CLI only when the assistant asks; you sign in with your Newo account:**
+   [SOP: sign in to the CLI](docs/sop/sign-in-cli.md). Which task needs which tool:
+   [docs/02, "Which path"](docs/02-access-and-tools.md#which-path).
+
+In the Claude desktop app without Git: [quick start](docs/quick-start-desktop.md). Stuck at any
+point? Tell your assistant "I'm stuck".
+
+The rest of this section is for when the assistant sets up the CLI.
+
+**Folder layout.** Keep this repository as it is, and do all agent work in `work/`, one folder per
+agent:
+
+```
+agent-development-kit/          this repository; read it, do not edit it for one agent
+└── work/                       your agents; Git ignores this folder
+    ├── <agent-name>/           one agent = one folder
+    │   ├── .env                this agent's account, from `newo customer switch`; no key
+    │   ├── build-notes.md      delivery only: the build notes; "Account idn" says which account it is
+    │   └── newo_customers/     what `newo pull` downloads
+    └── <next-agent>/
+```
+
+**A folder from `newo init`.** The Newo CLI's `newo init` sets up a folder for an agent and
+downloads this repository into its `adk/` folder as a read-only copy (`newo adk update` gets the
+newest version). That folder takes the place of `work/<agent-name>/`, and the rules in
+[AGENTS.md](AGENTS.md) apply there as well. Don't run `newo init` inside this repository or its
+`work/`.
+
+`work/` has no history: make it its own Git repository or a synced folder if you want backups.
+First add a `.gitignore` in `work/` with `.env`, `.env.*` and `.newo/`, and keep that repository
+private. A synced folder (iCloud, Dropbox, OneDrive) also syncs the keys.
+
+**One account per agent folder.** The person signs in once with `newo login` (their Newo
+account, in the browser). In each agent's folder, `newo customer switch <idn>` saves that agent's
+account in the folder's `.env`. Run every `newo` command from inside the agent's folder: the CLI
+reads the `.env` of the folder you are in. A key in `.env` turns the browser login off: use one
+only where the login is refused ([SOP: sign in to the CLI](docs/sop/sign-in-cli.md)), and never
+through a chat.
+
+Don't run `newo init` inside `work/`: create the agent's folder and run `newo customer switch`
+there. The root
+`.gitignore` already ignores `work/` and `.env`.
+
+**Check the account before every change.** Run `newo profile` in the agent's folder. If the agent
+has a `build-notes.md` (from the delivery process), compare `Customer IDN` with its `Account idn`;
+if they differ, stop. Otherwise the assistant says the account's name and IDN back, and you say
+"yes" once per session. On the MCP path, before any change the assistant names the customer and
+its IDN from `get_customers`, and you say "yes" once per session **(to confirm)**.
+
+**Setup check.** Run [docs/setup-check.md](docs/setup-check.md) on first setup and whenever
+something stops working. The checks change nothing in the agent's setup. Check 4 leaves one
+sandbox chat in the conversations. Some fixes change files on this computer; ask before each one.
 
 ## Map
 
@@ -80,7 +141,9 @@ Read top to bottom for a new agent; jump to the block you need for a single task
 |---|---|
 | Every API request (Flow Designer V2), the old designer (V1) | [reference/api.md](reference/api.md), [reference/api-v1.md](reference/api-v1.md) |
 | All playbooks in one list | [playbooks/](playbooks/README.md) |
+| Run a delivery task as a skill (requirements, criteria, SOW, plan, UAT, go-live, customer emails, sign-off) | [skills/](skills/README.md) |
 | Report a bug or request something from Newo | [docs/support/](docs/support/README.md) |
+| Report a security problem, or a secret published by mistake | [SECURITY.md](SECURITY.md) |
 | Learn from other assistants' cases, or share yours | [learnings/](learnings/README.md) |
 
 ## Related sources

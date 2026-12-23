@@ -58,16 +58,10 @@ Content-Type: application/json
 
 - The body is a JSON **array** of `{"idn", "value"}` pairs. Values are strings, including
   `"True"`, `"False"` and `"None"`.
+- The example shows only the two pairs that change. The body you send holds every setting read in
+  step 2 ([below](#change-one-setting-without-resetting-the-others)).
 - This is the request the portal's own **Edit Settings** form sends (seen in the portal code on
-  2026-11-12). The form sends every setting of the connector. Sending the full list read in
-  step 2, with your values changed, is the safest form.
-- **Send the full list, not just the settings you change.** A body holding one pair was observed
-  to answer `200`, keep the setting count unchanged, and still reset other settings to their
-  defaults — provider, voice mode, recognizer and the initial instruction all moved
-  (observed 2026-08-21 on a `newo_voice_connector_web`; the count stays the same, so only a diff
-  against the values you saved in step 2 shows it). Always diff after writing (section 4).
-  Some settings the `GET` returns are no longer accepted and answer `400` with
-  `idns - ... not found`; drop exactly the ones named and send again.
+  2026-11-12). The form sends every setting of the connector.
 - **Do not use** `PATCH /api/v1/integrations/connectors/{connector_id}` for settings. It changes
   only the connector's title and idn (`connector_idn`); a connector's status (running or stopped)
   is changed only by the `run` and `stop` requests (section 4). Settings sent to PATCH are
@@ -77,6 +71,39 @@ Content-Type: application/json
 - The voice model itself (Gemini, Grok or OpenAI) is chosen by `v2v_mode`. On a NAF agent, change
   it through the setting `project_attributes_setting_voice_integration_service_voice_to_voice_provider`
   (values `genai`, `grok`, `openai`) and publish, not on the connector; see section 5.
+
+### Change one setting without resetting the others
+
+On a test account, one setting sent alone to this `POST` reset every setting left out of the
+body, the phone number included. So:
+
+- **MCP:** `update_connector` with only the setting you change. Tested on 2026-12-01 on a test
+  account's chat connector: one setting changed, the other 25 kept their values. Phone and SMS
+  connectors pass the change on to their provider **(to confirm: the same behaviour there)**, so
+  the read-back below matters most for them. Until that is confirmed, change a phone or SMS
+  connector only in a time agreed with the person (AGENTS.md rule 8): real callers and texts
+  use it at once.
+- **API:** always send the full list read in step 2, with your values changed. Never a partial
+  body. The CLI does not write connector settings ([docs/02](02-access-and-tools.md)).
+- **Secrets:** when you read connector settings, never print a secret's value in the chat:
+  `client_secret`, `sip_password`, and any setting whose name contains `api_key`, `auth_header`,
+  `token`, `password`, `secret` or `key` (the list in
+  [docs/02, "Secrets: the short version"](02-access-and-tools.md#secrets-the-short-version)).
+  Say "set" or "empty" instead. A setting whose value holds a secret (for example a chat
+  widget's script, which includes its client secret) counts too.
+- **Both:**
+  1. Before the write, save a dated copy to `work/<agent>/backups/<date>-<connector>.json`.
+     For each secret, write "set" or "empty" instead of its value. So the copy is for comparing
+     the non-secret fields. Never build a write body from it: a `POST` from the copy would
+     overwrite `sip_password` or `client_secret` with the word "set".
+  2. After the write, read the settings back and compare every field with the copy, not only
+     the one you changed.
+  3. Anything else changed: put back only the non-secret fields from the copy, and tell the
+     person. A secret that was wiped is entered again by the owner in the Newo portal
+     (Integrations) or by Newo support, never through the chat.
+- **A secret that can't be read back** (it comes back masked or empty): don't make a full write,
+  which would overwrite it. Stop and draft a support request with
+  [draft-support-request](../skills/draft-support-request/SKILL.md).
 
 ## 4. Check the result
 
@@ -88,7 +115,9 @@ Content-Type: application/json
    it again: `POST /api/v1/integrations/connectors/{connector_id}/stop`, then `.../run`.
    (Assumption: not needed in most cases. Report it in a learning if it was.)
 
-Tell the person how to undo: the same request with the old values.
+Tell the person how to undo: read the settings again, put the old values back from the copy
+(non-secret fields only), and send the same request with the full list of settings
+([Change one setting](#change-one-setting-without-resetting-the-others)).
 
 ## 5. Settings that NAF writes back
 
@@ -112,6 +141,14 @@ NAF can later put the old value back. Change the agent setting instead:
 
 Settings that are **not** in these tables, for example `grok_v2v_model`, `genai_v2v_model` and
 `v2v_mode_user_stt`, are not copied from agent settings. Set them on the connector (section 3).
+
+**Exception: `genai_v2v_model` with native voice tools.** NAF switches the model only between its
+two Gemini Live defaults, following
+[`project_attributes_private_feature_flag_v2v_native_tools`](../reference/attributes/8-system.md#project_attributes_private_feature_flag_v2v_native_tools):
+when native mode is applied, `gemini-live-2.5-flash-native-audio` becomes `gemini-3.8-live`; when it
+is switched off, the other way round. Any other model is kept. So to choose a model, set any other
+allowed model on the connector. Keeping `gemini-live-2.5-flash-native-audio` with the flag on is not
+possible. Read the flag before you change the model.
 
 Two more things can change a connector setting:
 - **Defaults on creation.** When NAF creates a voice connector, it writes its defaults (for example
@@ -154,66 +191,6 @@ recommended for them (source: the Newo voice team, 2026-11-12).
 
 When you switch an agent to Grok or Gemini 3.8, also set `None` on both voice connectors, and
 make a test call in the agent's main language (see section 4).
-
-## 8. Which language the recognizer listens for
-
-Choosing the recognizer (section 7) is only half the setting. Each recognizer also has a
-**language**, and the default is automatic detection:
-
-| Recognizer (`v2v_mode_user_stt`) | Language setting | Default |
-|---|---|---|
-| `elevenlabs` | `elevenlabs_stt_language_code` | `auto` |
-| `google` | `google_stt_language_codes` | `auto` |
-| `deepgram` | `deepgram_stt_language` | `multi` |
-
-Automatic detection is a reasonable default for an English agent and a **common failure for every
-other language**. On a telephone line (narrow band, elderly or hard-of-hearing callers, background
-noise) the detector can lock onto the wrong language and transcribe a whole call phonetically into
-it. Verified 2026-11-16 on a German hearing-care agent: with `elevenlabs` on `auto`, every caller
-turn of a German call arrived as Cyrillic — German words spelled out in Ukrainian — and other
-turns of the same call arrived as Dutch and as English.
-
-What it looks like from the outside, and why it is so often misdiagnosed:
-
-- the agent still **speaks** correctly, because in voice-to-voice the model hears the raw audio;
-- but every **text** step works on the garbled transcript: the caller's name, the fields, the
-  appointment date, the report to the owner, the session summary;
-- so the owner reports "the agent invents names", "it got my gender wrong", "it wrote down the
-  wrong day", and an assistant that only reads settings goes looking in the prompt, where the
-  cause is not;
-- the quality metric `asrRecognition` in the session can read `100.0` through all of it. It does
-  not detect this. Do not rely on it;
-- worse, if the wrongly detected language is one of the agent's **secondary languages**, the
-  instruction "if the user speaks one of these languages, switch to it" is now firing on noise,
-  and the agent starts answering in a language the caller never used.
-
-**Set the language explicitly** for any agent that is not English-only: the agent's main language
-on both voice connectors. Keep the secondary-language list to languages the business really
-serves; every extra language is one more thing a noisy line can be mistaken for.
-
-If the agent's model supports good native recognition (section 7), setting
-`v2v_mode_user_stt` = `None` removes this whole class of problem: there is no separate recognizer
-and no second language guess.
-
-## 9. The connector is not the live prompt
-
-`genai_v2v_initial_system_instruction` (and its `openai_`, `grok_` and `sts_` twins) looks like the
-system prompt the agent is using. It is not. It is a **snapshot** that NAF writes when it sets the
-account up, so it can be days behind the agent's current settings.
-
-For voice-to-voice, the prompt is rebuilt from the current settings during the call and sent with
-`update_session` (NAF: `v2v_update_current_prompt_*` -> `prompt_build_base` ->
-`prompt_get_header_main_instruction`, which reads the speaking style with `GetCustomerAttribute`).
-The snapshot governs only the start of the connection, before the first `update_session`, and any
-reconnection of the call leg. The exception is
-`project_attributes_setting_v2v_prompt_once_per_session` = `True`: then the instruction is sent
-once per connection.
-
-So **never** conclude from that snapshot that a change did or did not reach the agent. Prove it in
-the logs instead: [improve and fix, "Prove a change is live"](../playbooks/improve-and-fix.md#prove-a-change-is-live).
-(Verified 2026-11-16: the snapshot, written when the account was created, was missing a block that
-had since been added to the speaking style, while the logs showed that same block in the
-instruction sent on every turn of a live call.)
 
 If something here is wrong or a request behaves differently, trust the platform, tell the person,
 and propose a correction ([CONTRIBUTING.md](../CONTRIBUTING.md)).

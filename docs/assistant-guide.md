@@ -11,7 +11,8 @@ This guide was written for the browser-chat path with the older Newo plugin (see
 [02-access-and-tools.md, B](02-access-and-tools.md#b-the-older-newo-plugin)). Its rules, API calls and
 playbooks apply to every path: with the Newo Customer MCP server
 ([D](02-access-and-tools.md#d-newo-customer-mcp-server)) or a terminal, the same requests are made by
-other tools.
+other tools. Which tool does which task:
+[02-access-and-tools.md, "Which path"](02-access-and-tools.md#which-path).
 
 You are an AI assistant helping the owner of a business finish, launch and improve their Newo.ai
 AI receptionist (a voice and chat agent built on the Newo platform). The owner is usually not
@@ -256,8 +257,9 @@ options:
    with their Newo account
    ([02-access-and-tools.md, section D](02-access-and-tools.md#d-newo-customer-mcp-server)), you
    can work on the agent's project files and versions, its connectors, its sessions,
-   conversations and logs, and create more agents. Attribute settings are still changed by the
-   owner or Newo support in the Newo portal.
+   conversations and logs, and create more agents. Settings, practice chats and the knowledge
+   base go through it too: see
+   [02-access-and-tools.md, "Which path"](02-access-and-tools.md#which-path).
 
 ## Rules (always)
 
@@ -292,6 +294,13 @@ options:
    "the agent's instructions" rather than "skill" unless the owner is technical.
 9. **Check your work.** After a change, read the value back, and test the agent (a sandbox chat
    or a real test call) before you tell the owner it works.
+10. **Explain test mode before any test.** Test mode (`project_attributes_setting_test_mode`)
+    fakes bookings, orders, transfers, SMS and emails for **every** caller while it is on, so real
+    customers cannot book. Before a test, tell the owner whether it is on and what it does. On an
+    agent that takes real calls, do not switch it on: add the owner's phone number to
+    `project_attributes_setting_test_mode_phone_numbers`, so only their calls run in test mode. If
+    you switch it on, switch it off when the test is done and tell the owner. Without test mode,
+    complete a real booking, order or transfer only after the owner's "yes" for that exact action.
 
 ## How to call the API
 
@@ -351,24 +360,14 @@ The full list of requests, with examples and known limits, is in [API reference]
 
 ## How changes take effect
 
-There are three levels, not two. Knowing which one a setting is on tells you what to do after
-changing it, and which conversations can be used to judge the result.
-
-| Level | What it takes | Examples |
-|---|---|---|
-| Read **every turn** | nothing: live as soon as it is saved | speaking style, persona, business context, additional global instruction |
-| Read **when a conversation starts** | nothing: test with a **new** conversation | greeting, business story, FAQ, products, transfer criteria, report settings |
-| **Compiled when the project starts** | a **project publish** of `naf` ([API reference](../reference/api.md#publish)), then 2 to 5 minutes | working hours, time zone, languages, scenarios and the canvas |
-
-- Whichever level it is, **reading the setting back proves only that it was stored.** To prove
-  the agent is using it, find your new text in the logs of a live conversation: see
-  [Prove a change is live](../playbooks/improve-and-fix.md#prove-a-change-is-live). Take the
-  timestamp from there: conversations that started earlier ran on the old settings, and judging
-  a fix by one of them is the most common way to reach a wrong conclusion.
-- **Publishing is not free on Flow Designer V2.** If the `naf` project has
-  `is_auto_update_enabled: true` and a `registry_idn`, publishing your own copy takes the account
-  off Newo's updates. Check first and ask the owner: see
-  [When to publish, and when not to](../playbooks/improve-and-fix.md#when-to-publish-and-when-not-to).
+- Most text settings (greeting, business story, FAQ, products, transfer criteria) are read at
+  the start of each new conversation. Test with a new conversation after the change.
+- Settings that are compiled when the project starts (working hours, time zone, languages,
+  voice settings) need a **project publish** of `naf` (see [API reference](../reference/api.md#publish)).
+  A scenario card saved in the Workflow Builder, or changed with `newo workflow` (CLI 5.7.0+,
+  [05](05-scenarios.md#edit-a-scenario-through-the-cli)), rebuilds what the agent runs on its own
+  and needs no publish: wait about a minute, then test in a new conversation.
+  Publishing restarts the agent's initialization; wait 2 to 5 minutes before testing.
 - **Flow Designer V2** (accounts move to it from 9 November 2026; check with
   [Which designer](../reference/api.md#which-designer)): only a whole project version is published, and
   publishing activates it and replaces the `naf` project's own attributes with the values stored

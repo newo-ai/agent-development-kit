@@ -6,6 +6,19 @@ them anywhere except back to the owner.
 
 ## 1. Collect the conversations
 
+**Default size.** If the owner names no period and no number, review the **10 most recent
+conversations**. Take more only when the owner asks. Do not download the whole history
+(`newo conversations`) for a review: it has no limit, on a busy agent it runs for minutes, and it
+copies every caller's personal data to your machine.
+
+**Quick path for the newest conversations:**
+`GET /api/v1/bff/conversations/user-personas?page=1&per=10` (newest first) gives each person's
+`last_session_id`. Read each session with `newo session <id> --json`, or with the chat history in
+step 3. A text-message session can hold the person's older history too: split it into
+conversations as in step 4 and keep only the newest one.
+
+For a period the owner names:
+
 1. `GET /api/v1/bff/conversations/user-personas?page=1&per=50` (newest first). Keep personas
    whose `last_act_time` falls in the period the owner asked about. Page on while the last item
    is still inside the period.
@@ -19,23 +32,7 @@ them anywhere except back to the owner.
    `datetime` and split them into conversations where two messages are more than two minutes
    apart. `is_agent: true` is the agent; the text is `payload.text`.
 
-## 2. Check the transcript before you judge the agent
-
-Read a few of the caller's lines first and ask one question: **is this the language the caller
-actually spoke?** If the caller's turns are phonetic nonsense, or in a language the business does
-not serve, the speech recognizer is set to the wrong language, and everything downstream — names,
-dates, fields, the report, the summary — is built on noise.
-
-When that is what you see, stop judging the agent's behavior. Almost every "the agent invents
-things" complaint on such a call is the transcript, not the agent, and no prompt change will fix
-it. Go to [connector settings, section 8](../docs/08-connector-settings.md#8-which-language-the-recognizer-listens-for),
-fix the recognition language, and review conversations recorded after that.
-
-The agent may still *speak* the right language while this happens: in voice-to-voice the model
-hears the raw audio, so only the text side is broken. The session metric `asrRecognition` can read
-`100.0` on a completely garbled transcript; it does not detect this.
-
-## 3. Judge each conversation
+## 2. Judge each conversation
 
 For each conversation, write down:
 
@@ -54,7 +51,7 @@ caller, so also read `levels=error` for the minutes of the call without the acto
 Errors in the agent's own logic (not caused by a setting) are for Newo support: collect the
 time, the error message and the skill name, and give them to the owner to forward.
 
-## 4. Report to the owner
+## 3. Report to the owner
 
 Keep it short:
 
@@ -64,3 +61,6 @@ Keep it short:
    (missing information, wrong setting, agent behavior).
 4. Proposed fixes, each as a concrete setting change. Ask which ones to apply, then follow
    [Improve and fix](improve-and-fix.md).
+
+When the report is done, delete the transcripts you downloaded to your machine. This is about
+local files only; nothing on the platform is deleted.

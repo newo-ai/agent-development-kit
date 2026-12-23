@@ -4,11 +4,17 @@ Give the person the steps for their tool in one message.
 
 ## Claude Code, Codex, Cursor (terminal or IDE)
 
-1. Install Node.js. Then: `npm i -g newo`.
-2. Make a folder for the business (or one per partner), open a terminal there and run `newo init`.
-   It writes instructions and skills for coding assistants, an empty `.env` and a `.gitignore`.
-3. The person creates an API key in the Newo portal (Builder → Integrations → API Integration →
-   new connector → copy the key) and pastes it into `.env` themselves. See
+By default the assistant uses the Newo Customer MCP
+([02-access-and-tools.md, section D](../02-access-and-tools.md#d-newo-customer-mcp-server)). Set up
+the CLI as below when a task needs it.
+
+1. Install Node.js. Then: `npm i -g newo` (5.7.0 or later; scenario editing needs 5.7.0).
+2. In this repository, make the agent's folder in `work/`, for example `work/<agent-name>/`
+   ([README.md, "Set up"](../../README.md#set-up)). Do not run `newo init` in it: it writes its own
+   assistant instructions, which compete with this repository's.
+3. The person signs in with their Newo account: `newo login`, then `newo customer switch <idn>` in
+   the agent's folder ([SOP: sign in to the CLI](../sop/sign-in-cli.md)). An API key only where the
+   browser login is refused; see
    [02-access-and-tools.md](../02-access-and-tools.md#a-terminal-assistants).
 4. Open the assistant in that folder. Point it to this repository:
    > Read https://github.com/newo-ai/agent-development-kit (start with AGENTS.md) and help me with
@@ -36,4 +42,5 @@ ChatGPT cannot open web pages (see
 
 ## What a browser assistant cannot do yet
 
-- **Run voice tests.** Ask Newo for an Assessor run.
+- **Run voice tests.** Call the agent from a browser or a phone ([voice tests](../testing/voice-tests.md#manual));
+  automated voice tests run only on accounts that already use Assessor.
