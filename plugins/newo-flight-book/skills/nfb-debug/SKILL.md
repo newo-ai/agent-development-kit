@@ -19,7 +19,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
    - 3: the instruction was in the model's context at that turn
    - 4: it was there, and the model still deviated: size, contradiction or weak form
 3. **Set apart** consequences of another defect, and artifacts of the channel or the test caller.
-4. **Name the layer** with `references/grade-and-fix.md`. Fix only business data and this account's layer. Send core, industry pack and platform defects to Newo with the session ID. Do not work around them.
+4. **Name the layer** with `references/grade-and-fix.md`. Fix only business data and this account's layer. Send core, industry pack and platform defects to Newo with the session ID. Do not work around them. **BEFORE YOU CALL IT A CORE DEFECT, ANSWER THE FIVE QUESTIONS** of `references/before-a-core-change.md`.
 5. **Write the chain** into the Defects tab before you deploy.
 6. **Fix the class**, not the one case. Tell the user in plain words what the fix changes and get a "yes" before you apply it; fixes from one run can share one "yes".
 7. **Carry the fix through** with the skill `nfb-change`: documents, contract, greetings, connectors, read-back. Update R3 in the same cells.

@@ -9,6 +9,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **Why this skill exists:** one behaviour lives in several places. In a real run the sample dialogs and the scenario were changed, but the phone still said the old greeting, and the agent reported "it works" after a chat test only.
 
+**An old agent that gets an update?** Read `references/old-agent-update.md` first: it says which known mistakes to look for and how to tell the user about them before anything changes.
+
 ## Steps
 
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first.
