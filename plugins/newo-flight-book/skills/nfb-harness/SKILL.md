@@ -32,7 +32,7 @@ Do this before any other work, in every new session and after the session was co
    - On the user's computer: say nothing about this step and go on.
 1. Call `whoami` of the Knowledge Studio connector (`newo-knowledge`). Check that the Google Sheets editor connector is there. Note where you run: the Claude desktop app, Claude Code in a terminal, Codex or Antigravity. The connector steps differ (`nfb-discovery`, `references/website-and-connectors.md`).
 2. Who the user is: an e-mail at Newo's own domain in `whoami` means a Newo colleague; anyone else is a partner or the business. Ask only when it is not clear. **The path is the same for everyone:** a Newo colleague builds through Knowledge Studio like a partner.
-3. A connector is missing: the next message to the user asks for it, in the steps of the user's own client. Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
+3. A connector is missing: ask for it in the steps of the user's own client, one connector per message. For a new agent, never in the first message: the website question comes first, and the welcome message ends with the first missing connector (`nfb-discovery`). Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
 4. **Never work around a missing connector.** No internal repositories, deploy scripts, base or reference accounts, registries, organization keys, CLI logins, and never ask the user for a key or for a Newo engineer. If your plan has such a step, a connector is missing: go back to step 3.
 5. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
 
@@ -72,8 +72,9 @@ Say nothing about the preflight when everything is there.
   for an open voice or web session.
 - **No real customer data** (names, phones, e-mails, card or account numbers) in examples, notes, sheets, logs or chat.
   Card numbers: never more than the last 4 digits.
-- **Never print or ask for secrets** in the chat: API keys, passwords, webhook secrets. Never ask the user to paste a key; the user types it into the env file, the Keychain or the setting themselves. When you list hidden settings, print only their name, title and `is_hidden`, never their values; never run a command whose output would show a key.
+- **Never print or ask for secrets** in the chat: API keys, passwords, webhook secrets. Never ask the user to paste a key; the user types it into the env file, the Keychain or the setting themselves. When you list hidden settings, print only their name, title and `is_hidden`, never their values; never run a command whose output would show a key. If a platform log or an answer shows a secret anyway, tell the user at once so that it can be replaced, and report the log to Newo as a platform defect with every secret and key removed; never copy the value anywhere.
 - **A human approves before the agent takes real callers.**
+- **Ask before every change to the agent.** The creation "yes" covers only the setup list shown with it (`nfb-build`). For each later change (a setting, a connector, the knowledge, the contract layer, a fix), show the old and the new behaviour in plain words and wait for a "yes". Changes that belong together can go in one list with one "yes". Never wipe or delete anything on an account.
 - **Create exactly one agent.** Every creation call makes a new real account. If creation seems stuck, poll
   `get_agent_creation` with the same job; never call `create_agent` twice "to be sure" (keep the same `idempotency_key`).
 - **Fix the template, not the account.** If the agent misbehaves because of how the template works, you do not patch
@@ -86,8 +87,8 @@ Say nothing about the preflight when everything is there.
 - Ask as a confirmation of what you found: "I see that ... Is that right?" Ask each question once.
 - **Ask only about the business.** A question about a repository, a script, a key, an account to copy from, a registry, a version or a setting is the harness's to answer, never the user's: decide it (`references/how-to-ask.md`, "Decide technical questions yourself") or treat it as a blocked step.
 - **Use buttons.** When you can name the likely answers, ask with the multiple-choice tool (`AskUserQuestion` in Claude Code; load it first if it is deferred). Two to four short options in the user's language, your recommendation first, and always a way out: "I don't have it", "Not sure" or "Skip". The tool adds a free-text field itself. No such tool: a numbered list.
-- Do not stop between technical steps. Stop only for a business answer, the creation "yes", or a call the user must make.
-- **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when the agent is built (step 5.1), the next message offers the test run (`nfb-test`), with buttons.
+- Do not stop between technical steps. Stop only for a business answer, the creation "yes", the "yes" for a later change, or a call the user must make.
+- **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when step 5.1 is done (the contract layer applied, check R passed), the next message offers the test run (`nfb-test`), with buttons.
 - Praise a finished step in a few words. At a new stage, show the full plan table.
 - End with the two-line memo:
   1. `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`

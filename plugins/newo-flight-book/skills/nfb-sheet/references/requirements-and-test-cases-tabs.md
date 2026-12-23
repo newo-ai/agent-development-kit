@@ -85,8 +85,8 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
        then a line `---`, and below it the earlier result(s), newest first, each with its grade, comment and session ID.
        Never add a new result under an old Fail: the cell stays red although the case now passes.
 3. **Defects**: `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).
-Write the results **while the run is going**: grade and write each case when its call ends, or at least every 30
-minutes. A case not yet run or not yet graded stays empty; never write a guess.
+Write the results **while the run is going**: grade and write each case as soon as it ends, before the next one
+starts. A case not yet run or not yet graded stays empty; never write a guess.
 Share the sheet with the user and the business's contacts they name (comment or view access), and tell them in one
 message: "This is where you see the requirements we agreed and every test run's results."
 

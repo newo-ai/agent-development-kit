@@ -1,6 +1,6 @@
 ---
 name: nfb-build
-description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AL. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number.
+description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AL. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
 ---
 
 # Step 5.1: build the agent
@@ -13,7 +13,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 | # | Do | Read first |
 |---|---|---|
-| 1 | Get the explicit creation "yes" (agent, Terms of Service, Privacy Policy). Say that it covers the settings that follow. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
+| 1 | Get the explicit creation "yes" (agent, Terms of Service, Privacy Policy). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
 | 3 | Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
@@ -24,12 +24,13 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
 | 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
 | 11 | Checks A to R, AL, and AM to AO. Fix, then report in five lines. | `references/checks-a-r.md`, `references/checks-from-runs.md` |
-| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case, and in the same message offer the test run (`nfb-test`, step 5.3). | `references/create.md` |
-| 13 | After the user's first call: the routing directory if it is still open, then write and apply the contract layer. Run checks S to AK that you can see in the layer and the live texts. | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md`, `references/checks-s-ak.md` |
+| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case for a first call. | `references/create.md` |
+| 13 | After the user's first call: the routing directory if it is still open, then show what the contract layer changes, get a "yes", and apply it. Run check R, and checks S to AK that you can see in the layer and the live texts. When they pass, offer the test run in the same message (`nfb-test`, step 5.3). | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md`, `references/checks-s-ak.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
 ## Before every write to the agent
 
+- [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
 - [ ] Before a layer change: the current layer value is in `build-notes.md`, for a roll-back.

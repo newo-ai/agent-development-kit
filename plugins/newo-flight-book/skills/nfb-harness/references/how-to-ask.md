@@ -20,7 +20,7 @@
 - **Show plans the way the user thinks.** A routing plan is a short tree: who calls → why → where the call goes (the
   line's name and its test number). No internal codes, groups or field names unless the user uses them.
 - **Do not stop between technical steps.** Never end a message with "say 'continue'". Go on by yourself; stop only for
-  a business answer you need, the creation "yes" (§6.1), or a call the user has to make.
+  a business answer you need, the creation "yes" (§6.1), the "yes" for a later change, or a call the user has to make.
 - **Status in five lines at most**: what is done, what is next, what you need from the user (often "nothing").
 - **Plain words, no internals**. Write every message for a business owner: no names of settings, attributes, connectors, APIs, keys, scenarios, contracts or templates, and no list of what you changed inside. Say in three or four lines what the agent now does for them ("all transfers and reports go to you"), what comes next, and what you need from them (usually nothing). The details go into `build-notes.md`, not into the chat.
 - **Decide technical questions yourself.** When a technical step can be done two ways, take the one the NFB Harness names; when it names none, take the safe one and write the choice in `build-notes.md`. Never ask the user to make a change in the portal that you can make through `newo_request`, and never ask them to choose how a secret is handled (§0.2). A gap only Newo can close (a missing API, a template limit) is one line in `build-notes.md` under "For Newo", sent at the hand-over (§9), and one plain line to the user about what it affects; it does not stop the build.

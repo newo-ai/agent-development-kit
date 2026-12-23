@@ -2,7 +2,7 @@
 
 This folder holds the process that takes a Newo voice agent from requirements to go-live. It is split into skills, one for each stage, so that you read only what the current step needs.
 
-**For any work on a Newo agent, load the skill `nfb-harness` first.** It holds the rules that always apply and the preflight of every session, finds the current stage and names the next skill. Do not start from a stage skill or from memory. The platform is reached only through the Knowledge Studio connector, never through repositories, scripts or keys.
+**To build a new Newo agent end to end, or to continue a project that has a Flight Book, load the skill `nfb-harness` first.** For one task on an existing agent without a Flight Book, the ADK delivery skills lead. `nfb-harness` holds the rules that always apply and the preflight of every session, finds the current stage and names the next skill. Do not start from a stage skill or from memory. In the harness, the platform is reached only through the Knowledge Studio connector, never through repositories, scripts or keys.
 
 | Skill | Use |
 |---|---|
