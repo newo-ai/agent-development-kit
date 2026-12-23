@@ -28,7 +28,7 @@ _The assessor fields._ Five rows in the Agents section, right after the tested a
 | `Assessor phone` | `assessor_phone` | E.164, from its voice connector |
 | `Assessor Studio organization ID` | `assessor_studio_organization_id` | the UUID `start_assessor_run` takes as `assessor_organization_id` |
 
-Status `none` with four empty cells is valid. In these five rows an unknown value is an empty cell, not `N/A`. One assessor serves all agents of a user, so the same values stand in each of their Flight Books. An older Flight Book without these rows gets them, with the named ranges, when you bring it up to date: put them in place of its one `Assessor` row and keep the IDN it holds. How they are filled and used: `../../nfb-test/references/ai-assessor.md`.
+Status `none` with four empty cells is valid only before the agent exists, or with the line `No test caller: <reason>` in the Implementation Log (`tools/book_check.py` looks for it). In these five rows an unknown value is an empty cell, not `N/A`. One assessor serves all agents of a user, so the same values stand in each of their Flight Books. An older Flight Book without these rows gets them, with the named ranges, when you bring it up to date: put them in place of its one `Assessor` row and keep the IDN it holds. How they are filled and used: `../../nfb-test/references/ai-assessor.md`.
 
 _Rules._ Formulas wherever another tab already holds the value (the plan's percent and current step, the count of OPEN requirements, the harness version); never type over them. A success rate is written with its run date and source; a production rate with its period. No secrets and no callers' personal data.
 

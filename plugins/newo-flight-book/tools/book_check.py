@@ -138,6 +138,11 @@ def check(sheets, report):
             ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
             if ran and not all(part in head for part in ran):
                 wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
+        if tab == "Executive Summary" and agent:
+            status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v == "Assessor status"), "")
+            log = " ".join(t for t, f in grids.get("Implementation Log", {}).values())
+            if status not in ("ready", "creating") and "no test caller:" not in log.lower():
+                wrong.append("no automatic test caller (Assessor status is '%s'): create it, or log 'No test caller: <reason>'" % (status or "empty"))
         if tab == "Implementation Plan":
             version = text(tab, 2, 10)
             if version != current_version():
