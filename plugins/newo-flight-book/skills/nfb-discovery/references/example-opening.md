@@ -9,13 +9,17 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 >
 > **User:** <link>
 >
-> **Assistant:** Thank you! Welcome to building Voice AI agents with Newo.ai. We can build this agent together, and I am reading about your shop now. *(the time it takes, the table of the parts of the work)* While I read, please send me all the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it, so that I can see what ideas you had then.
+> **Assistant:** Thank you! I am reading your shop's site now. Welcome to building a voice agent with Newo.ai. I will lead you through six stages: *(six lines, "we are here" on the first)* First, please connect Newo Knowledge Studio: *(the steps for the user's own client)*
+>
+> **User:** Done.
+>
+> **Assistant:** It works, thank you! One more and we are set: please connect Google Sheets. *(the steps)*
+>
+> **User:** Done.
+>
+> **Assistant:** Here is your Flight Book, the sheet where we keep everything: *(link)* Now please send me the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it.
 >
 > **User:** Here is our price list. We had no agent before.
->
-> **Assistant:** Got it, I am reading the price list too. Now please connect Newo Knowledge Studio: *(the steps for the user's own client)*
->
-> *(then Google Sheets, in a message of its own)*
 >
 > **Assistant:** How are calls answered today? *(buttons: we are starting from scratch · a front desk · a call center · an automated "press 1" menu)*
 >

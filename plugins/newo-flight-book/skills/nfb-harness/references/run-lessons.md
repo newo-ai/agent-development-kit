@@ -43,5 +43,6 @@ One row for each remark from a real run. The rule itself lives in the named file
 | 23.12.2026 | A user was asked to dial an agent that is built to call out. After many calls the Test Cases tab held only the example row. | Session compacted several times: rules were remembered as read, but not followed. Checks were not seen as test runs. | `nfb-harness/SKILL.md`, "Preflight"; `nfb-test/references/run.md` §8.2, §8.4 |
 | 23.12.2026 | Three "yes" were needed to create one account, and an older agent of the same business was found afterwards. | The parts of the consent came one by one; nobody looked first. | `nfb-build/references/create.md`, "One question, not three" |
 | 23.12.2026 | A defect was reported as fixed after one good retest and came back in the next call. | One retest cannot prove a defect that comes only sometimes. | `nfb-test/references/run.md` §8.2a |
+| 23.12.2026 | Right after the website a user got a table of thirty steps with times and tasks, before anything was connected. | The welcome message had to show the whole plan, and the connectors came after the materials. | `nfb-discovery/references/website-and-connectors.md`, "The welcome message" |
 
 To add a remark: find the cause first (why did the present rule not work?), change or add the rule in one file, add a check if the problem can come back, then add the row.

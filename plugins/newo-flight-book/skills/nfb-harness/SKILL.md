@@ -32,7 +32,7 @@ Do this before any other work, in every new session and after the session was co
    - On the user's computer: say nothing about this step and go on.
 1. Call `whoami` of the Knowledge Studio connector (`newo-knowledge`). Check that the Google Sheets editor connector is there. Note where you run: the Claude desktop app, Claude Code in a terminal, Codex or Antigravity. The connector steps differ (`nfb-discovery`, `references/website-and-connectors.md`).
 2. Who the user is: an e-mail at Newo's own domain in `whoami` means a Newo colleague; anyone else is a partner or the business. Ask only when it is not clear. **The path is the same for everyone:** a Newo colleague builds through Knowledge Studio like a partner.
-3. A connector is missing: ask for it in the steps of the user's own client, one connector per message. For a new agent, never in the first message or in the welcome message: the website question comes first, then the materials, then the first missing connector (`nfb-discovery`). Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
+3. A connector is missing: ask for it in the steps of the user's own client, one connector per message. For a new agent the website question comes first, then the welcome message with the first missing connector, then the second one, and only then the materials and all other questions (`nfb-discovery`). Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
 4. **Never work around a missing connector.** No internal repositories, deploy scripts, base or reference accounts, registries, organization keys, and never ask the user for a key, for a CLI login or for a Newo engineer. If your plan has such a step, a connector is missing: go back to step 3. The Newo CLI is a faster tool for the same agent only when it is already installed and signed in (`references/platform-tools.md`, "Write settings in one go"); it never replaces the connector.
 5. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
 
@@ -98,7 +98,7 @@ Say nothing about the preflight when everything is there.
 - **Say a thing once.** Not in a line before the work, again in the summary and again in the question. The short lines between tool calls are in the user's language too.
 - Do not stop between technical steps. Stop only for a business answer, the creation "yes", the "yes" for a later change, or a call the user must make.
 - **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when step 5.1 is done (the contract layer applied, check R passed), fill the Test Cases tab and offer the test run (`nfb-test`), with buttons. **Do not ask the user for a call before that.**
-- Praise a finished step in a few words. At a new stage, show the full plan table.
+- Praise a finished step in a few words. At a new stage, show the six stages in six lines, with "done" and "we are here", and the steps of **this** stage only. The table with all steps stays in the sheet; draw it in the chat only when the user asks.
 - End with the two-line memo:
   1. `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`
   2. One short, warm line, based on the real progress. Change the wording each time. After a Fail, a bad call or a complaint it does not cheer: it says what you do about it.
@@ -120,7 +120,7 @@ Before the sheet exists, write all of this to `projects/<business name>/session-
 | File | Read it when |
 |---|---|
 | `references/how-to-ask.md` | before the first message in a project |
-| `references/plan-stages.md` | you show the plan table, or a stage changes |
+| `references/plan-stages.md` | a stage changes, you write or repair the plan tab, or the user asks for the whole plan |
 | `references/platform-tools.md` | before the first platform or connector call |
 | `references/agent-anatomy.md` | you choose functions, capabilities or the pack |
 | `references/about.md` | the user asks what the harness is |
