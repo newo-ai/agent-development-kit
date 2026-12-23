@@ -38,7 +38,7 @@ here, as a pull request.
 - **Codex and other clients:** copy the eleven `skills/nfb-*` folders to the project's
   `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
   continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
-- **Antigravity:** the same folders, `.agents/skills/` in the project. Knowledge Studio is connected separately;
+- **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
 

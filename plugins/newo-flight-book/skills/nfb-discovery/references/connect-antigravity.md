@@ -6,7 +6,7 @@ Correct on 23.12.2026: checked against Google's own pages ([MCP](https://antigra
 
 ## 1. Your part: add the server yourself
 
-Do this before you send the steps, so that the user only has to sign in. Open `~/.gemini/config/mcp_config.json` (Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`), keep everything that is there, and add this one entry under `mcpServers`:
+Do this before you send the steps, so that the user only has to sign in. The file belongs to the user and holds their other servers too, so ask first, in one line: "May I add Newo Knowledge Studio to the settings of your Antigravity? Nothing else in them changes." After the "yes", save a copy of the file next to it, open `~/.gemini/config/mcp_config.json` (Windows: `%USERPROFILE%\.gemini\config\mcp_config.json`), keep everything that is there, and add this one entry under `mcpServers`:
 
 ```json
 {
@@ -21,7 +21,7 @@ Do this before you send the steps, so that the user only has to sign in. Open `~
 - The key is `serverUrl`. `httpUrl` and `sseUrl` do not work in Antigravity. No key, no token, no `headers`: the user signs in with Google.
 - Read the file back: valid JSON, the other servers still there, `newo-knowledge` only once, and not also in the project's `.agents/mcp_config.json`.
 - Installing the plugin `newo-knowledge` does not add the server here: Antigravity ignores the plugin's `.mcp.json`.
-- Say in one line that you added it. If you may not write the file, the user adds the server by hand (section 3).
+- The user says no, or you may not write the file: the user adds the server by hand (section 3).
 
 ## 2. The user's part: the message
 

@@ -16,7 +16,7 @@ Whatever the user chose, always ask first for: a new or changed requirement, a w
 **Calls stopped? First guess: the free units are over**, on the assessor or on the tested agent. The caller cannot dial, the agent does not pick up, the chat is silent: check both accounts (`free-units.md`, "Calls stopped") before you look for a defect.
 
 ### 8.2 Run
-**Session timeouts: 60 s while you test, the old values after it.** By default an unfinished chat stays open for 580 s and an unfinished call for 300 s, so every case waits up to ten minutes for its session to close and its report to arrive.
+**Session timeouts: 60 s while you test, the old values after it.** By default an unfinished chat stays open for 580 s and an unfinished call for 90 s (300 s on older template versions), so every case waits up to ten minutes for its session to close and its report to arrive.
 - _Before the first case._ Read `project_attributes_setting_conversation_session_timeout_unfinished_chat` and `project_attributes_setting_conversation_session_timeout_unfinished_voice`. Write both old values into `build-notes.md` and the Implementation Log ("to restore"). Then set both to `60` and read them back. If the log still has an open "to restore" line from an earlier run, the values in that line are the old ones, not the 60 you read now.
 - _After the last case._ Fixes were installed during the run: write the Contract Design tab again, once (`tools/contract_tab.py`). Write the old values back (an empty one stays empty), read them back and close the line in the log. Do it also when the run is stopped or breaks off, at the end of your work day, and always before the hand-over and the launch.
 - _Exceptions._ The call-back dialog, and a dialog with a pause or a lookup longer than 60 s, run last, with the old values.
@@ -60,7 +60,7 @@ Write every grade into its cell as soon as its call or chat ends, one by one, un
 When you tell the user about a part of the sheet or a doc (a tab, a run column, a row, a cell range, a heading), give a link straight to it: `.../edit#gid=<sheetId>&range=G1:G40` for a run column, `&range=A15:D15` for a row, a heading link for a section of a doc. Never name a column or a tab without its link.
 ### 8.3 The bars
 The rate is Success A + Success B in percent of the graded cases, in a column where every case has run, with **no account-specific patches** of the core.
-**Say the rate the same way every time:** "19 of 21 cases graded, 2 not run; 17 of 19 good (12 A, 5 B): 89%, by voice." A text rate and a voice rate are two numbers, never mixed: the bars below count voice. A text rate opens only the voice run.
+**Say the rate the same way every time:** "19 of 21 cases graded, 2 not run; 17 of 19 good (12 A, 5 B): 89%, by voice." A text rate and a voice rate are two numbers, never mixed: the bars below count voice. A text rate opens only the voice run. **No AI assessor:** the user's own calls are the voice run, so the text rate opens them: Fail below 15% and 80% Success A + B in text. Tell the user that these are the first voice calls of this agent.
 
 | Rate | What it opens |
 |---|---|

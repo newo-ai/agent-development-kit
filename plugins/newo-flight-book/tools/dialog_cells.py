@@ -70,7 +70,9 @@ def wrong_lines(text, runs):
         end = start + u16(line)
         at_start = [r for r in runs if r.get("startIndex", 0) <= start]
         inside = [r for r in runs if start < r.get("startIndex", 0) < end]
-        looks = [is_blue(r.get("format", {})) for r in at_start[-1:] + inside] or [False]
+        # No run at the start of the line: its first characters have the cell's own look, plain black.
+        looks = [is_blue(r.get("format", {})) for r in at_start[-1:] or [{}]] + [
+            is_blue(r.get("format", {})) for r in inside]
         if any(look != user for look in looks):
             bad.append(line.strip())
     return bad

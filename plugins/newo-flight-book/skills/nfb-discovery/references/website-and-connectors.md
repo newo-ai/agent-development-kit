@@ -52,7 +52,7 @@ _Six lines, no table._ Do not show the steps of a stage (1.1, 1.2, …), their t
 
 _Then, one message each:_
 1. Knowledge Studio answers `whoami`: ask for the Google Sheets editor.
-2. Google Sheets works: create the Flight Book, send its link in one line, and in the same message ask for the materials: "Now please send me the materials you have about this agent. **If you have built it before, on Newo or on another platform, send me its instructions and give me access to it**, so that I can see what ideas you had then." How to take them: `materials-and-secrets.md`.
+2. Google Sheets works: create the Flight Book, send its link in one line, and in the same message ask for the materials: "Now please send me the materials you have about this agent. **If you have built it before, on Newo or on another platform, send me its instructions and give me access to it**, so that I can see what ideas you had then. Please no passwords or keys in this chat. Call recordings and confidential documents can wait: we offer you an NDA first." How to take them: `materials-and-secrets.md`.
 3. After the answer: the first question of §2.2.
 
 A connector that is already there is skipped without a word. When both are there, the welcome message ends with the request for the materials. A connector that does not work after two attempts does not hold up the start: say so in one line, go on with the materials, and come back to it.

@@ -17,7 +17,7 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 >
 > **User:** Done.
 >
-> **Assistant:** Here is your Flight Book, the sheet where we keep everything: *(link)* Now please send me the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it.
+> **Assistant:** Here is your Flight Book, the sheet where we keep everything: *(link)* Now please send me the materials you have about this agent. If you have built it before, on Newo or on another platform, send me its instructions and give me access to it. Please no passwords or keys in this chat. Call recordings and confidential documents can wait: we offer you an NDA first.
 >
 > **User:** Here is our price list. We had no agent before.
 >

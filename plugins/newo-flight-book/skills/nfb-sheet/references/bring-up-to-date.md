@@ -12,7 +12,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 ## Steps
 
-1. **Check.** `python3 <plugin folder>/tools/book_check.py`: its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
+1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
 2. **Form and look.** Add missing tabs, columns and rows from the template, in the standard order; give a tab its current name; repair the title, header row, fonts and colours (`look.md`).
 3. **Content.** Fill every tab that the project has reached from the source in the table. Example rows and `<...>` texts are replaced or removed.
 4. **Check again** until nothing is left to FIX.
@@ -41,5 +41,6 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 ## What never happens in an update
 
 - Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
+- What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
 - Grades of earlier runs stay as they are.
 - A value you do not know is not invented: it stays open and is named.
