@@ -17,6 +17,13 @@ _How._ Up to 30: put each page or article into the agent's AKB with `newo_reques
 
 _Never._ For such an agent never call `add_web_sources`, `estimate_build`, `start_rebuild`, `publish_to_staging`, `promote_to_production` or Autopublish: they build a Knowledge Studio search index, spend Studio tokens and are not needed.
 
+_After the articles are in._ When no call is open, call `reinstall_agent` (the "yes" to the articles covers it; name it in that list). The contract offers the search tool only when there is something to search, and it looks at that when it is installed. Then read `knowledge_search` in the install report:
+- `available: true`, and `why` names the articles or the source: done.
+- `available: false`: read the topics back. They are missing: add them and install again. They are there: write it under "For Newo" in `build-notes.md` and go on.
+- No such key: an older template, which always offers the tool. Go on.
+
+Do the same after a base is emptied (then `available: false` is right), and after an external source or Knowledge Studio is connected or switched off.
+
 _Check._ Check one knowledge question in the sandbox chat.
 
 **Two different publications; never mix them.** (a) Publishing a search index in Knowledge Studio: only on the Knowledge Studio path below. (b) The agent itself has no publish step: an attribute takes effect when it is written, the contract after `reinstall_agent`. With the AKB there is nothing to publish: never ask the user to publish anything, never send them to a Knowledge Studio page for it.
