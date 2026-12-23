@@ -11,7 +11,7 @@ Find the layer first: read the call's record before you name a cause. Then walk 
 | Layer | What you do |
 |---|---|
 | **Business data** (hours, services, fields, knowledge) | fix the setting from the notes, re-run the case |
-| **Template** (the agent behaves wrongly with correct data) | record it in **Defects** as a template defect and send it to Newo with the session ID; do not patch the account |
+| **Template** (the agent behaves wrongly with correct data) | record it in **Defects** as a template defect and send it to Newo with the session ID; do not patch the account (the one exception: `before-a-core-change.md`) |
 | **Platform** (telephony, speech recognition, model) | record it and send it to Newo |
 
 - G6. Known open core defects are graded, not worked around. Open on 19.12: the state turn after a scenario change opens a model turn; "Still on it - one moment." said when the caller asks the agent to wait; a silence check-in sent while the caller is still speaking; a standing auto_start pulling a finish scenario back. A case that fails only on one of them is graded with that defect's ID in the Defects tab; no account text works around a core defect (§7 intro).
