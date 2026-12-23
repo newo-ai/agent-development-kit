@@ -12,19 +12,24 @@ No callers' personal data in this file. Session ids are fine.
 
 ## By criterion
 
-| Criterion | Priority | Check (scripted, call, other system) | Runs | Result | Session id of a failure |
-|---|---|---|---|---|---|
-| AC-001 | critical | scripted `tests/AC-001-booking.yaml` | 3 | pass | |
-| AC-001 | critical | call | 1 | pass | |
+| Criterion | Priority | Check | Environment or destination | Runs | Result | Evidence reference |
+|---|---|---|---|---|---|---|
+| AC-001 | critical | scripted `tests/AC-001-booking.yaml` | sandbox and mock calendar | 3 | pass | local mock state check |
+| AC-001 | critical | call | test phone and mock calendar | 1 | pass | scoped session ID |
+
+For a booking check, record the result of each state check and the cleanup status. Keep any
+record IDs and detailed evidence with the partner's local test material.
 
 ## Failures
 
 For each: what was expected, what happened, the cause if known, what was changed, and the result
-of the re-run.
+of the re-run. Keep the original result and note any change to the acceptance criteria.
 
 -
 
 ## Not tested, and why
+
+For a blocked check, name the missing prerequisite, such as an assigned test number.
 
 -
 

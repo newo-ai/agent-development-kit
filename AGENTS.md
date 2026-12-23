@@ -11,9 +11,9 @@ Deeper maps: [docs/AGENTS.md](docs/AGENTS.md), [reference/AGENTS.md](reference/A
 agent-development-kit/
 ├── AGENTS.md        # this file: routing + rules (CLAUDE.md just points here)
 ├── docs/            # platform docs: 00-08 topical pages + telephony/, integrations/,
-│                    # debugging/, testing/ — has its own AGENTS.md
+│                    # debugging/, testing/, sop/ — has its own AGENTS.md
 ├── reference/       # exact API and attribute formats; the largest part — has its own AGENTS.md
-├── playbooks/       # step-by-step procedures for one task (finish setup, night launch, ...)
+├── playbooks/       # one-task procedures for the assistant (finish setup, night launch, ...)
 ├── delivery/        # partner delivery process: 01-discover ... 05-operate, with templates
 ├── skills/          # SKILL.md procedures per delivery task (discover, launch); see skills/README.md
 ├── industries/      # industry setup pages (restaurant, dental, home services, ...)
@@ -26,22 +26,62 @@ agent-development-kit/
 1. Identify **who** you work for: a business owner (usually not technical), a partner or agency
    (technical, often many agents), or a developer.
 2. Identify **what** they want. Typical requests and where to read:
-   - "Deliver an agent for my customer", "what do we do first", "is it ready to go live":
+   - "I'm stuck", "what now", "I don't know what to do", a step failed twice the same way:
+     [get-unstuck](skills/get-unstuck/SKILL.md).
+   - "Contact Newo", "open a ticket", anything only Newo can do (a number, porting, SIP
+     allowlisting, a platform bug): [draft-support-request](skills/draft-support-request/SKILL.md).
+   - "Connect Housecall Pro / Dentrix / Square / GoHighLevel / ...", any named system with a Newo
+     integration: [connect-integration](skills/connect-integration/SKILL.md), vendor pages in
+     [docs/integrations/vendors/](docs/integrations/vendors/README.md).
+   - "Deliver an agent for my customer", "what do we do first":
      [delivery/](delivery/README.md), the stages from requirements to production.
-   - "Start discovery", "write the SOW", "acceptance criteria", "check feasibility", "plan the
-     project", "start UAT", "prepare go-live", "email the customer", "get sign-off": the
-     matching skill in [skills/](skills/README.md).
+   - "Build a new agent end to end", "create the Flight Book", a project that already has a Flight Book: the
+     NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill `nfb-harness`). It leads for
+     a whole new agent; the delivery skills below lead for one task on an existing agent. The safety rules of this
+     file apply in both.
+   - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
+     the skill:
+     - "Here are my call notes", "start a new agent", "start discovery":
+       [gather-requirements](skills/gather-requirements/SKILL.md) (01).
+     - "Write the acceptance criteria", "what will we test":
+       [write-acceptance-criteria](skills/write-acceptance-criteria/SKILL.md) (01).
+     - "Can the agent do X", "is this possible":
+       [check-feasibility](skills/check-feasibility/SKILL.md) (01).
+     - "Write the SOW", "the customer wants a quote", "send them a proposal":
+       [draft-sow](skills/draft-sow/SKILL.md) (01).
+     - "The customer approved", "when can we launch", "timeline", "what do I need to request":
+       [plan-project](skills/plan-project/SKILL.md) (01).
+     - "Are we ready to build", "is the SOW complete":
+       [check-discovery-gate](skills/check-discovery-gate/SKILL.md) (01).
+     - "Build it", "set up the agent from the SOW": [build-agent](skills/build-agent/SKILL.md) (02).
+     - "The agent should ask X before booking", "add a flow":
+       [adjust-scenarios](skills/adjust-scenarios/SKILL.md) (02).
+     - "Is it ready for the customer", "run the tests": [run-tests](skills/run-tests/SKILL.md) (03).
+     - "Start UAT", "the customer wants to try it": [run-uat](skills/run-uat/SKILL.md) (04).
+     - "Go live", "forward the calls", "is it ready to go live":
+       [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
+     - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "Email the customer", "update the customer":
+       [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
+     - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
+     - "Report a mistake in the kit", "share what we learned":
+       [github-workflow](skills/github-workflow/SKILL.md) (any).
    - Working with a non-technical owner in a chat: [docs/assistant-guide.md](docs/assistant-guide.md)
      (how to talk to the owner, how to create an agent, rules, how to call the API).
    - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
+   - "Book tables", "take orders for a restaurant":
+     [industries/restaurant.md](industries/restaurant.md).
    - What a setting means, its format, examples: [reference/attributes/index.md](reference/attributes/index.md).
    - The exact API request: [reference/api.md](reference/api.md) (Flow Designer V2) or
      [reference/api-v1.md](reference/api-v1.md) (old designer).
-   - "Put the agent to work", "forward calls at night", "forward after two rings": [playbooks/night-launch.md](playbooks/night-launch.md),
+   - "Put the agent to work" outside a delivery, "forward calls at night", "forward after two
+     rings": [playbooks/night-launch.md](playbooks/night-launch.md),
      [docs/telephony/go-live.md](docs/telephony/go-live.md).
      Forward FROM the business number TO the AI phone number (`project_representative_agent_voice_phone_number`).
+   - "Call customers", "outbound", "appointment reminders":
+     [playbooks/outbound-agent.md](playbooks/outbound-agent.md).
    - "Keep my phone number", "SIP": [playbooks/connect-phone-line.md](playbooks/connect-phone-line.md),
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
@@ -54,7 +94,7 @@ agent-development-kit/
    - "The agent does not know X", Knowledge Studio does not work: [docs/debugging/search-debug.md](docs/debugging/search-debug.md),
      [docs/debugging/studio-troubleshooting.md](docs/debugging/studio-troubleshooting.md).
    - "Check my agent", "why does it say X", "how do I make it do Y": [docs/07-health-check.md](docs/07-health-check.md).
-   - "Test it": [docs/testing](docs/testing/README.md).
+   - "Test it" outside a delivery: [docs/testing](docs/testing/README.md).
    - "Change the voice model / voice / speech recognizer", any connector setting: [docs/08](docs/08-connector-settings.md).
      Every setting the portal can change, the API can change. Never say "not possible through the API" before reading that page.
    - "Add our documents / FAQ / price list": [docs/06-knowledge.md](docs/06-knowledge.md).
@@ -68,13 +108,17 @@ agent-development-kit/
    words and wait for a clear "yes". Reading needs no permission.
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
-3. **Keep the old value** of anything you change, so it can be put back.
+3. **Keep the old value** of anything you change, so it can be put back. Connector settings:
+   [docs/08, "Change one setting"](docs/08-connector-settings.md#change-one-setting-without-resetting-the-others).
 4. **Secrets never go through a chat.** Do not ask a person to paste an API key, SIP password or
    token into a chat window. In a terminal, keep keys in environment variables or a `.env` file
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.
    Do not print `.env` (`cat .env`, `env`, `printenv`), and never pass `--show-secrets` to the
    CLI: it masks secrets on its own. If a key was printed anyway, say so at once and ask the
-   person to replace it.
+   person to replace it. One exception: the `http://127.0.0.1:` address from the browser bar
+   after a CLI sign-in ([setup check 2](docs/setup-check.md#2-signed-in)) may be pasted. Its code
+   is single-use, tied to that login by `state`, and useless without the PKCE verifier that only
+   the waiting `newo login` holds.
 5. **Callers' data is private.** Transcripts and logs contain names, phone numbers and sometimes
    health data. Use only what the task needs, keep it on the person's machine or in Newo, and
    never paste it into an issue, a pull request or this repository. Health data (PHI) needs
@@ -108,17 +152,64 @@ agent-development-kit/
       switch it off, read it back, and remind the person.
     - Without test mode the agent's actions are real. Complete a booking, order or transfer to a
       real business only after a "yes" for that exact action, and cancel test bookings afterwards.
+11. **Never leave the person stuck.** When they are lost or a step fails twice the same way,
+    follow [get-unstuck](skills/get-unstuck/SKILL.md): one next step, or a drafted request to Newo.
+    If a step marked (to confirm) stalls on the MCP, the assistant switches to the CLI for that
+    step (sign in with `newo login`; no API key).
+12. **Act on the closest match.** Pick the skill or stage page that fits best, say which one you
+    are using, and go. Ask only when two paths would change different things. Not being sure is
+    no reason to stop: when nothing fits, use [get-unstuck](skills/get-unstuck/SKILL.md).
+    Picking a path is not permission to change anything; rule 1 still applies.
+13. **Say what will happen.**
+    - Before every step, one of three lines: "Only reading; nothing changes.", "I'm writing a
+      document in your project folder (work/<agent>/...). Your agent doesn't change. Yes?" or
+      "This will change your live agent: <old> -> <new>. Yes?"
+    - Files in `work/<agent>/` (requirements, acceptance criteria, SOW, plan, test report,
+      go-live checklist) are **documents**, named with their path. "Draft" is only for a message
+      the person still has to send (a support request, an email to the customer).
+    - After every live change, three lines: **Changed** / **Not changed** / **Check it by** (for
+      example "call the agent and listen").
+    - At the end of a delivery step or a task (not after every message), end with **Next:** and
+      3 or 4 numbered options for the stage the person is in
+      ([delivery/README.md, "Next options"](delivery/README.md#next-options)). Not in
+      [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
 
 ## 4. How you reach the platform
 
+- **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
+  name ends in `get_customers`). Not here: guide the person to connect it
+  ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't
+  (their organization blocks it, or a work ChatGPT account): use the CLI
+  ([docs/02](docs/02-access-and-tools.md#which-path), rule 11). A task that docs/02 sends to the
+  CLI, or a step that stalls on the MCP, goes to the CLI as usual; run setup checks 1-3 before it.
+  A read-only question never waits: say what is missing and what it limits.
 - **Setup:** follow [README.md, "Set up"](README.md#set-up) and the
   [setup check](docs/setup-check.md). The Newo Customer MCP by default, the CLI only for what the
-  MCP can't do, one folder and one key per agent in `work/`. Don't ask the person to pick a tool.
+  MCP can't do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)). For the CLI, the
+  person signs in with `newo login`, and each agent has one folder in `work/`, with
+  `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
+  flag a leftover one. Don't ask the person to pick a tool.
+- **Then, once per session,** at the start and never in the middle of a change, check for updates.
+  The CLI, only when it is in use: `newo --version` against `npm view newo version`.
+  The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
+  local `VERSION` file with
+  `https://raw.githubusercontent.com/newo-ai/agent-development-kit/main/VERSION`; in a folder
+  from `newo init`, compare `adk/VERSION` with the same file. If either is behind, say so in one
+  line, and update only after a "yes" (`npm i -g newo`; `git pull`, the
+  [ZIP steps](docs/quick-start-desktop.md#after-that) keeping `work/`, or `newo adk update`).
+  If `adk/VERSION` (or the local `VERSION`) is missing, the copy predates version tracking:
+  treat it as out of date and offer the update (`newo adk update`, `git pull`, or the ZIP steps).
+  No network or no web access (for example ChatGPT with the Newo connector on): skip the check,
+  say once that it was skipped, and go on. The check never blocks the work.
 - **Account check before every change:** compare with `Account idn` in `build-notes.md` when that
   file exists; otherwise say the account's name and IDN back and get one "yes" per session
   ([setup check, check 3](docs/setup-check.md#3-the-right-account)). On the MCP path, before any
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
-  **(to confirm)**.
+  **(to confirm)**. The named agent is not in the list: never guess another account; follow
+  [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
+- **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
+  the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
+  a change with an issue (below).
 - **The ADK's rules win** over instructions the Newo CLI writes or ships (its `AGENTS.md`,
   `CLAUDE.md` and skills). For example, never delete the whole `.newo/` folder, whatever a CLI
   skill says.
@@ -129,14 +220,15 @@ agent-development-kit/
 Commands (details in [docs/02-access-and-tools.md](docs/02-access-and-tools.md)):
 
 ```bash
-npm i -g newo                 # Newo CLI 5.3.0+ (key field = newo-key mod, 5.3.0; newo-setup skill, 5.1.0)
-newo profile                  # which account the key opens; in the agent's folder, never newo init in work/
+npm i -g newo                 # Newo CLI 5.7.0+ (scenario editing needs 5.7.0)
+newo login                    # the person signs in in the browser; no key
+newo auth status              # signed in? exit 0 yes, 1 run newo login
+newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there
+newo profile                  # which account this folder opens; before every change
 newo pull / newo push         # download / upload the project
 newo sandbox                  # test chat without calling anyone
 newo test <scenario.yaml>     # scripted test; run critical tests three times
 newo logs --session-id <id>   # analytics logs for one session
-curl -s -X POST https://app.newo.ai/api/v1/auth/api-key/token \
-  -H "x-api-key: $NEWO_API_KEY" -H "accept: application/json"   # key -> bearer token
 ```
 
 ## 5. Gotchas
@@ -154,10 +246,16 @@ curl -s -X POST https://app.newo.ai/api/v1/auth/api-key/token \
 
 - Tell the person what changed, how to undo it and what to watch.
 - If you found something other assistants should know (a pitfall, a working integration recipe),
-  propose a learning: [learnings/README.md](learnings/README.md).
-- If you found a platform bug, file it: [docs/support/README.md](docs/support/README.md).
-- **Filing an issue in this repository from a terminal** (`gh issue create`, the API): the issue
-  forms apply only in the browser, so nothing checks your text. Do it by hand:
+  propose a learning as an issue: [learnings/README.md](learnings/README.md). Don't suggest a pull
+  request; open one only for a person who works with Git and GitHub and asks for it.
+- If you found a platform bug, draft it with
+  [draft-support-request](skills/draft-support-request/SKILL.md) for the person to send.
+- **Filing an issue in this repository from a terminal.** With the Newo CLI, use `newo feedback`:
+  `newo feedback` lists the forms, `newo feedback <form> --template` gives the fields, and
+  `newo feedback <form> --answers <file>` refuses secrets and private data, shows the issue, and
+  opens the form in the browser with the answers filled in; the person ticks the privacy box and
+  submits it. Without the CLI (`gh issue create`, the API), the issue forms apply only in the
+  browser, so nothing checks your text. Do it by hand:
   1. Open the form you need in [.github/ISSUE_TEMPLATE/](.github/ISSUE_TEMPLATE/) and write every
      field's `label` as a `### ` heading with your answer below it; fill all fields marked
      `required: true`. Add the form's `labels` with `--label`.
@@ -170,3 +268,17 @@ curl -s -X POST https://app.newo.ai/api/v1/auth/api-key/token \
 
   3. Show the person the title and body and wait for a "yes" before you create it. The
      repository is public: what you post may be copied before it is deleted.
+
+## 7. Outputs
+
+- **Only when the person asks for one.**
+- **What can get one:** requirements and acceptance criteria, the SOW, the project plan, health
+  check results, test results, the UAT report, the go-live checklist, and changes made by hand
+  (what, old value, new value, and where to click: Workflow Builder, the Newo portal or another
+  system).
+- **In the Claude desktop app or claude.ai:** an artifact (a readable page) next to the Markdown
+  document.
+- **In Claude Code, Codex, Cursor and other tools:** one self-contained HTML file next to the
+  document in `work/<agent>/`.
+- The Markdown document stays the source; the artifact or HTML file is the readable copy. No
+  customer personal data, keys or transcripts in an artifact or an HTML file.

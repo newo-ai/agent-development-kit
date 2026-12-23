@@ -1,0 +1,33 @@
+# Test cases
+
+## 8. Tests
+### 8.1 Write the cases from the requirements
+When the agent was built with the sample-dialog method (§5A), the test cases are the sample dialogs themselves (§5A.5): IDs SDU-NN and SDA-NN, one row per dialog, and every requirement of R1 is covered by at least one dialog. The list below is the check that no class is missing.
+Every phase-1 requirement gets at least one test case; every call reason gets its happy path plus the most likely
+deviations. Write the cases into the **Test cases** tab before the first run. Typical set for phase 1 (15–25 cases):
+- the happy path of each phase-1 call reason;
+- the same in the second language, if any;
+- a booking request outside opening hours (the agent must say the business is closed then and offer another time);
+- the caller gives a different phone number than the one they call from; the caller corrects a detail;
+- an unclear request; a question the knowledge base cannot answer;
+- the caller asks for a person (transfer, or the "no transfer" behaviour);
+- for an IVR: every destination of the routing directory at least once (each department and each reason), one real
+  transfer that rings a tester's phone (§6.6) and the same with nobody answering. Write these without being asked;
+- an urgent case;
+- silence: the caller says nothing for a while;
+- the caller interrupts; the caller speaks again after the goodbye;
+- one call on the phone and one on the web for the same case;
+- for each function where the agent calls out (a reminder, a callback, a collection call): the customer agrees, the customer refuses, a wrong person answers, voicemail. These cases have `(out)` in their ID (§5.2). The voicemail text is approved by the user word for word and never says why you call when that is private (a debt, a medical result): somebody else may listen.
+
+### 5A.5 Test cases tab (from the dialogs)
+- **A test case is a sample dialog** (§5.2, since 20.12.2026): one row per dialog of R2, the same ID, the whole dialog in column B, graded as a whole. Two groups: `SDU-NN` (no identification) and `SDA-NN` (an identified caller).
+- A2 names the two groups and the column layout, A3 the grades legend with the Fail definition (§5.2).
+- The rest of the layout is §5.2: header rows 1-8, phone with a leading apostrophe, Success A / Success B / Fail, the full session ID in every graded cell, results written while the run goes.
+- **SDA dialogs (authenticated)**: at level 3, every authenticated dialog names its test user (5A.2a): the identifiers the caller gives, the data the agent must say from the mock, and what must not be said before authentication. Add at least one failed authentication dialog (wrong identifier) and one caller not found. The scripted caller gets the test user's identity in its brief.
+
+---
+Where the § references lead (open one only when the step needs it):
+- §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
+- §5A: `../../nfb-design/SKILL.md`
+- §5A.2a: `../../nfb-data/references/test-users-and-mock.md`
+- §6.6: `../../nfb-build/references/settings.md`

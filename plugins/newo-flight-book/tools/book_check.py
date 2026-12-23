@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Check that every tab of a Flight Book has the current form AND real content.
+
+1. get_spreadsheet with fields ["sheets.properties.title"]; save the answer to titles.json.
+2. python3 book_check.py ranges titles.json     prints two reads, "text" and "look", each with "ranges" and "fields".
+3. get_spreadsheet for each of them; save the answers to text.json and look.json (a client that saves a
+   long answer to a file by itself: use that file).
+4. python3 book_check.py check text.json look.json [--report report.json]
+   report.json: the agent's attribute project_attributes_private_dynamic_cv2_install_report. With it the
+   check also finds a Contract Design that is older than the installed contract.
+
+It prints one line for each tab (OK, NOT YET, or FIX with every reason) and ends with exit code 0 only
+when nothing is left to fix. Only then does the sheet get the current Harness version.
+Standard library only. Python 3.8 or newer.
+"""
+import json
+import pathlib
+import re
+import sys
+
+# tab: (first cell of the header row, columns in order, names the tab had in older versions)
+TABS = {
+    "Executive Summary": ("Item", ["Item", "Value", "Source, as of"], []),
+    "Implementation Plan": ("Step", ["Step", "Name", "Status", "Progress", "", "Time", "What we need from you", "What we deliver", "Materials and links", "Updated"], []),
+    "Working Group": ("#", ["#", "Role", "Name", "Title", "Phone", "E-mail", "Responsible for", "Notes"], []),
+    "Requirements": ("ID", ["ID", "Requirement", "Phase", "Area", "Source", "Legacy test plan IDs", "Owner", "Status", "Notes"], ["Requirements (R1)"]),
+    "Sample Dialogs": ("Line ID", ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"], ["Sample Dialogs (R2)", "Sample dialogs"]),
+    "Test Cases": ("ID", ["ID", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"], ["Test cases"]),
+    "Test Users": ("User ID", ["User ID", "Name", "Gender", "Age", "Phone", "E-mail", "Identifiers", "Situation", "Data", "Used in"], []),
+    "Agents": ("IDN", ["IDN", "Name in the Newo platform", "Agent", "Role", "Version", "Phone", "Status", "Created by", "Notes"], []),
+    "Defects": ("ID", ["ID", "Case", "Run", "What happened", "In sample dialog", "Derived into", "Transferred to instruction", "In model context", "Root cause", "Layer"], []),
+    "Contract Design": ("Section", ["Section", "Count", "Notes"], ["Contract", "Contract design"]),
+    "Scenario Blocks": ("Layout", ["Layout", "Scenario", "Block", "Kind", "Text the model reads", "Source in the contract", "Chars"], ["Scenario Blocks (R3)"]),
+    "Implementation Log": ("Time (UTC)", ["Time (UTC)", "User e-mail", "Actor", "Message"], []),
+}
+SECTIONS = {"1 · Scenarios": "SC-", "2 · Tools": "TL-", "3 · Fields": "FD-", "4 · Gates": "GT-", "5 · Attributes": "AT-", "8 · Self-check": "CK-"}
+PLACE = ["sheets.properties.title", "sheets.data.startRow", "sheets.data.startColumn"]
+TEXT = PLACE + ["sheets.data.rowData.values.formattedValue"]
+LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
+                ("textFormat.fontFamily", "textFormat.fontSize", "textFormat.bold", "backgroundColorStyle")]
+EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
+IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
+UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
+
+
+def content(path):
+    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    while isinstance(data, (str, list)) or (isinstance(data, dict) and "sheets" not in data):
+        if isinstance(data, str):
+            data = json.loads(data)
+        elif isinstance(data, list):
+            data = data[0]
+        else:
+            data = data.get("content", data.get("text"))
+    return data["sheets"]
+
+
+def grid(sheet, cells):
+    """Add the sheet to {(row, column): (text, format)}, rows and columns from 1."""
+    for block in sheet.get("data") or []:
+        for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1):
+            for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1):
+                if value:
+                    text, look = cells.get((r, c), ("", {}))
+                    cells[r, c] = (str(value.get("formattedValue", "")).strip() or text, value.get("effectiveFormat") or look)
+    return cells
+
+
+def dark(fmt):
+    rgb = (fmt.get("backgroundColorStyle") or {}).get("rgbColor")
+    return rgb is not None and bool(fmt) and rgb.get("red", 0) < 0.5 and rgb.get("green", 0) < 0.3 and rgb.get("blue", 0) < 0.3
+
+
+def current_version():
+    text = (pathlib.Path(__file__).resolve().parent.parent / "skills/nfb-harness/SKILL.md").read_text(encoding="utf-8")
+    return re.search(r"Newo Flight Book Harness \*\*([\d.]+)\*\*", text).group(1)
+
+
+def check(sheets, report):
+    grids = {}
+    for sheet in sheets:
+        grid(sheet, grids.setdefault(sheet["properties"]["title"], {}))
+    titles = list(grids)
+    text = lambda tab, r, c: grids.get(tab, {}).get((r, c), ("", {}))[0]
+    plan = grids.get("Implementation Plan", {})
+    steps = {t[0]: text("Implementation Plan", r, 3) for (r, c), t in plan.items() if c == 1 and re.match(r"\d\.\d$", t[0])}
+    # In progress is not enough: a requirement or a dialog may just have been started.
+    done = lambda step: steps.get(step) == "Done"
+    agent = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
+    grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c > 5 and re.match(r"(Fail|Success)", t[0])]
+    due = {"Executive Summary": True, "Implementation Plan": True, "Implementation Log": True, "Working Group": True,
+           "Requirements": done("4.1"), "Sample Dialogs": done("4.2"), "Test Cases": done("5.2") or bool(grades), "Test Users": done("3.3"),
+           "Agents": agent, "Contract Design": agent, "Scenario Blocks": bool(grades), "Defects": any("Fail" in g for g in grades)}
+    failed, order = 0, []
+    for tab, (first, columns, old) in TABS.items():
+        cells, wrong = grids.get(tab), []
+        if cells is None:
+            was = [o for o in old if o in titles]
+            print("FIX      %s: %s" % (tab, "still has its old name '%s'" % was[0] if was else "the tab is missing"))
+            failed += 1
+            continue
+        order.append(titles.index(tab))
+        title, look = cells.get((1, 1), ("", {}))
+        if not title:
+            wrong.append("no title in A1")
+        elif look and ((look.get("textFormat") or {}).get("fontSize") != 20 or not (look.get("textFormat") or {}).get("bold")):
+            wrong.append("A1 is not 20 pt bold")
+        header = next((r for r in range(1, 21) if text(tab, r, 1) == first), 0)
+        if not header:
+            wrong.append("no header row (column A: '%s')" % first)
+        else:
+            missing = [name for c, name in enumerate(columns, 1) if name and not text(tab, header, c).startswith(name)]
+            if missing:
+                wrong.append("columns missing or moved: " + ", ".join(missing))
+            if cells[header, 1][1] and not dark(cells[header, 1][1]):
+                wrong.append("the header row has not the standard colour")
+            fonts = {(f.get("textFormat") or {}).get("fontFamily") for (r, c), (t, f) in cells.items() if t and f} - {None, "Manrope"}
+            if fonts:
+                wrong.append("other fonts than Manrope: " + ", ".join(sorted(fonts)))
+            striped = sorted(r for (r, c), (t, f) in cells.items() if c == 1 and r > header and t and dark(f) and tab not in ("Contract Design", "Scenario Blocks", "Working Group"))
+            if striped:
+                wrong.append("rows that look like a header: " + ", ".join(map(str, striped[:8])))
+        body = {k: t for k, (t, f) in cells.items() if t and k[0] > (header or 2)}
+        examples = sorted("%s%d" % (chr(64 + c), r) for (r, c), t in body.items() if EXAMPLE.fullmatch(t) and not (tab == "Scenario Blocks" and c == 5))
+        head = " ".join(text(tab, r, 1) for r in (1, 2))
+        if due[tab]:
+            if not body:
+                wrong.append("EMPTY")
+            if examples:
+                wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
+            if UNFILLED.search(head) or "<" in head:
+                wrong.append("line 2 says it is not filled")
+        if tab == "Contract Design" and agent and header:
+            ids = [t for (r, c), t in body.items() if c == 1]
+            empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
+            if empty:
+                wrong.append("sections without a row: " + ", ".join(empty))
+            ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
+            if ran and not all(part in head for part in ran):
+                wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
+        if tab == "Implementation Plan":
+            version = text(tab, 2, 10)
+            if version != current_version():
+                wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))
+        failed += bool(wrong)
+        print("%-8s %s%s" % ("FIX" if wrong else "OK" if due[tab] else "NOT YET", tab, ": " + "; ".join(wrong) if wrong else "" if due[tab] else ": its step is not reached"))
+    if order != sorted(order):
+        print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
+        failed += 1
+    print("\n%s" % ("Every tab is up to date." if not failed else "%d to fix. The sheet is NOT up to date." % failed))
+    return 1 if failed else 0
+
+
+def main():
+    args = sys.argv[1:]
+    if len(args) >= 2 and args[0] == "ranges":
+        titles = [s["properties"]["title"] for s in content(args[1])]
+        have = [tab for tab in TABS if tab in titles]
+        rows = ["%s!A1:J400" % tab for tab in have]
+        look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
+        print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
+        return 0
+    if len(args) >= 2 and args[0] == "check":
+        report, files = None, args[1:]
+        if "--report" in args:
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            from contract_tab import load
+            at = files.index("--report")
+            report = load(files[at + 1])
+            files = files[:at] + files[at + 2:]
+        return check([sheet for name in files for sheet in content(name)], report)
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

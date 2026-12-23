@@ -1,6 +1,6 @@
 ---
 name: check-feasibility
-description: Check each acceptance criterion against what the Newo platform can do, map it to the lowest step that delivers it (setting, knowledge, tool, scenario), and flag integrations without test accounts and requests only Newo can fulfil. Use before drafting a SOW, or when a partner asks "can the platform do this", "is this possible".
+description: Check each acceptance criterion against what the Newo platform can do, map it to the lowest step that delivers it (setting, knowledge, tool, scenario), and flag integrations without test accounts and requests only Newo can fulfil. Use before writing the SOW, or when a partner asks "can the platform do this", "is this possible".
 ---
 
 # Check feasibility
@@ -23,6 +23,8 @@ Stage: [01-discover](../../delivery/01-discover/README.md), step 5. Produces
    2. knowledge: [docs/06-knowledge.md](../../docs/06-knowledge.md);
    3. a tool or integration: [docs/integrations/](../../docs/integrations/README.md);
    4. a scenario change: [docs/05-scenarios.md](../../docs/05-scenarios.md).
+   Dental practice: what settings and cards cover in
+   [industries/dental.md](../../industries/dental.md).
    Write the step and the setting or document involved.
 2. **Mark the confidence.** `verified` (you read the setting or ran the request), `documented`
    (this repository says so), or `assumption`.

@@ -1,0 +1,33 @@
+---
+name: nfb-data
+description: Stage 3 of the NFB Harness (steps 3.1-3.4). Choose and fill the knowledge base of a Newo agent (AKB up to 30 pages, Knowledge Studio from 31), list the customer data systems, and create synthetic test users and the mock back end. Use when a phase-1 call reason needs knowledge-base answers or the caller's own data.
+---
+
+# Stage 3: knowledge and customer data
+
+If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
+
+**Needs:** the level of each call reason (`nfb-plan`). Do only the rows that apply.
+
+| Step | Level | Do | Read first |
+|---|---|---|---|
+| 3.1 | 2 | Ask if a knowledge base with an API exists. If not, collect the articles, documents and pages, and count the pages. | `references/knowledge.md` |
+| 3.2 | 3 | Ask which systems hold the callers' data and if they have an API. Explain "mock first, real system in step 6.1". | `references/test-users-and-mock.md` |
+| 3.3 | 3 | Propose about 10 synthetic test users yourself. Write the Test Users tab. Ask the user to correct it. | `references/test-users-and-mock.md` |
+| 3.4 | 3 | Define the mock from the Test Users tab and nothing else. | `references/test-users-and-mock.md` |
+
+The agent does not exist yet for a new project. Collect and prepare the knowledge now; write it into the agent in step 5.1 (`nfb-build` sends you back to `references/knowledge.md`).
+
+## Easy to get wrong
+
+- Up to 30 pages: always the AKB. Do not use the Knowledge Studio build tools for it, and never ask the user to publish.
+- The user enters API keys in the settings or through the secure channel, never in the chat or the sheet.
+- Test users are synthetic: reserved fictional phone numbers, no real person.
+- Include a caller who fails authentication and a caller who is not found.
+
+## Done when
+
+- [ ] The knowledge source is chosen, and its link is in the row of step 3.1.
+- [ ] At level 3: the user corrected the Test Users tab, and the mock returns exactly its data.
+
+Next: `nfb-design`.

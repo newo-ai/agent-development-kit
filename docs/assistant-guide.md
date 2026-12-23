@@ -11,7 +11,8 @@ This guide was written for the browser-chat path with the older Newo plugin (see
 [02-access-and-tools.md, B](02-access-and-tools.md#b-the-older-newo-plugin)). Its rules, API calls and
 playbooks apply to every path: with the Newo Customer MCP server
 ([D](02-access-and-tools.md#d-newo-customer-mcp-server)) or a terminal, the same requests are made by
-other tools.
+other tools. Which tool does which task:
+[02-access-and-tools.md, "Which path"](02-access-and-tools.md#which-path).
 
 You are an AI assistant helping the owner of a business finish, launch and improve their Newo.ai
 AI receptionist (a voice and chat agent built on the Newo platform). The owner is usually not
@@ -256,8 +257,9 @@ options:
    with their Newo account
    ([02-access-and-tools.md, section D](02-access-and-tools.md#d-newo-customer-mcp-server)), you
    can work on the agent's project files and versions, its connectors, its sessions,
-   conversations and logs, and create more agents. Attribute settings are still changed by the
-   owner or Newo support in the Newo portal.
+   conversations and logs, and create more agents. Settings, practice chats and the knowledge
+   base go through it too: see
+   [02-access-and-tools.md, "Which path"](02-access-and-tools.md#which-path).
 
 ## Rules (always)
 
@@ -361,8 +363,16 @@ The full list of requests, with examples and known limits, is in [API reference]
 - Most text settings (greeting, business story, FAQ, products, transfer criteria) are read at
   the start of each new conversation. Test with a new conversation after the change.
 - Settings that are compiled when the project starts (working hours, time zone, languages,
-  voice settings, scenarios) need a **project publish** of `naf` (see [API reference](../reference/api.md#publish)).
+  voice settings) need a **project publish** of `naf` (see [API reference](../reference/api.md#publish)).
+  A scenario card saved in the Workflow Builder, or changed with `newo workflow` (CLI 5.7.0+,
+  [05](05-scenarios.md#edit-a-scenario-through-the-cli)), rebuilds what the agent runs on its own
+  and needs no publish: wait about a minute, then test in a new conversation.
   Publishing restarts the agent's initialization; wait 2 to 5 minutes before testing.
+- The **voice** speaking style and the additional global instruction are read at the start of a
+  conversation too, but with native voice tools on they need a full setup
+  ([docs/08, section 9](08-connector-settings.md#9-the-prompt-on-the-connector-is-not-proof)).
+- **Reading a setting back shows that it was saved, not that the agent uses it.** For a voice agent,
+  [prove it in the logs](../playbooks/improve-and-fix.md#prove-a-change-is-live).
 - **Flow Designer V2** (accounts move to it from 9 November 2026; check with
   [Which designer](../reference/api.md#which-designer)): only a whole project version is published, and
   publishing activates it and replaces the `naf` project's own attributes with the values stored

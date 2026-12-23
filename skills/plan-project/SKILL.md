@@ -11,6 +11,10 @@ from requests sent late.
 Produces `work/<agent-name>/project-plan.md` from
 [the template](../../delivery/01-discover/templates/project-plan.md).
 
+On request, make a readable copy of `project-plan.md`
+([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
+claude.ai, or one HTML file next to the document in other tools.
+
 ## Before you start
 
 - Read `sow.md` (stages, systems, inputs), `requirements.md` (go-live wish, tester) and
@@ -24,7 +28,8 @@ Produces `work/<agent-name>/project-plan.md` from
    - **Newo support requests** (only Newo can do them; use the
      [operations request](../../docs/support/README.md#operations-request) format): a phone number
      in a country, porting a number, SIP or RTP IP allowlisting. If the agent makes outbound
-     calls or sends SMS, ask Newo whether outbound needs enabling on the account.
+     calls or sends SMS (row R4), send `Request: enable outbound` early; see
+     [outbound-agent](../../playbooks/outbound-agent.md).
    - **Platform set-up the partner does**: the test agent, connectors, knowledge. Plan Assessor
      runs only if the customer or partner already uses Assessor on this account
      ([voice tests](../../docs/testing/voice-tests.md#automated-voice-tests)).

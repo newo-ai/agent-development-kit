@@ -1,5 +1,8 @@
 # Appointment businesses: dental, medical, beauty, wellness
 
+Dental practice: settings, intents, scenario text and a pre-launch checklist in
+[dental.md](dental.md).
+
 ## Essentials
 
 1. **Services**, and which provider (doctor, hygienist, stylist) does which.

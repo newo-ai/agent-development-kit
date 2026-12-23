@@ -30,6 +30,12 @@ go in the partner's own folder, for example `work/<agent-name>/`, never into thi
 | 04-launch | [collect-signoff](collect-signoff/SKILL.md) | `customer-signoff.md` (short form: an email reply), handover | Live in the agreed mode |
 | Any | [export-docx](export-docx/SKILL.md) | A `.docx` copy of a markdown file | The customer needs a Word document |
 | Any | [github-workflow](github-workflow/SKILL.md) | An issue or a pull request in this repository | Reporting a mistake, sharing a learning, a NAF change notice, proposing a change |
+| Any | [get-unstuck](get-unstuck/SKILL.md) | The next step, or a drafted request | The person is stuck |
+| Any | [draft-support-request](draft-support-request/SKILL.md) | A request for the person to send | Only Newo can do it |
+| 02-build, any | [connect-integration](connect-integration/SKILL.md) | A connected, tested integration, or a drafted request | The partner names a system with a Newo integration (CRM, PMS, POS, calendar, messaging) |
+
+Steps the person does by hand (connect the MCP, get an API key, edit a scenario):
+[docs/sop/README.md](../docs/sop/README.md).
 
 The order in 01-discover:
 
@@ -41,7 +47,7 @@ gather-requirements → write-acceptance-criteria → check-feasibility → draf
 
 The rules in [AGENTS.md](../AGENTS.md) apply. In particular:
 
-1. **Ask before writing.** Show the draft and wait for a clear "yes" before a file is written,
+1. **Ask before writing.** Show the document and wait for a clear "yes" before a file is written,
    an email is drafted for sending, or anything changes on the platform.
 2. **No personal data, keys or passwords** in the files a skill writes. Transcripts and call notes
    stay on the person's machine.
@@ -53,6 +59,7 @@ The rules in [AGENTS.md](../AGENTS.md) apply. In particular:
 ## Status
 
 First version (November 2026). These skills are early: run them, check the output, and report
-what was wrong or missing ([CONTRIBUTING.md](../CONTRIBUTING.md)). Packaging as a Claude Code or
-Codex plugin is planned; until then, open this repository in your coding assistant and ask for
-the task by name ("run gather-requirements on my call notes").
+what was wrong or missing ([CONTRIBUTING.md](../CONTRIBUTING.md)). Open this repository in your
+coding assistant and say what you need ("here are my call notes"): the assistant picks the skill
+from what you ask ([AGENTS.md, section 2](../AGENTS.md#2-find-your-path)). Packaging as a Claude
+Code or Codex plugin is planned.

@@ -1,7 +1,8 @@
 # Question bank: dental and orthodontic practices
 
 Ask after the [discovery call guide](discovery-call-guide.md). Answers feed
-[sow-dental-ortho.md](../templates/sow-dental-ortho.md).
+[sow-dental-ortho.md](../templates/sow-dental-ortho.md). The build blueprint they feed:
+[industries/dental.md](../../../industries/dental.md).
 
 ## Practice and schedule
 

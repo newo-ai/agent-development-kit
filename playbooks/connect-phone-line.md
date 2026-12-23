@@ -71,7 +71,9 @@ On the business phone system (owner or their IT, or you with their admin access)
 On Newo:
 1. The `newo_voice_connector` provider becomes Custom SIP with these values. **Do not ask the
    owner to paste the SIP password into the chat.** Ask Newo support to enter it, or the owner
-   to enter it in the Newo portal (Integrations).
+   to enter it in the Newo portal (Integrations). Every connector write from here follows
+   [docs/08, "Change one setting"](../docs/08-connector-settings.md#change-one-setting-without-resetting-the-others),
+   so the number and the other settings keep their values.
 2. If the phone system accepts only known IP addresses, ask Newo support for Newo's addresses
    and to allow the business's server on Newo's side.
 3. Transfers: set `..._destination_format` to `short_code` when transfers go to internal
