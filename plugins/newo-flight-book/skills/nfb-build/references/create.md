@@ -5,12 +5,12 @@
 > **Pack note** (C15): item (6) puts the routing directory before the first call; §0.4 puts it after. Do it before only if routing is the main function of phase 1.
 
 ## 6. Build the agent
-Tell the user in one line what you are about to do. The "yes" on the notes and the creation "yes" (§6.1) are the only
-approvals the build needs: everything in §6.2–§6.7 then runs by itself, without further questions ("Right after
-creation", §6.1).
+Tell the user in one line what you are about to do. The "yes" on the notes and the creation "yes" (§6.1) cover
+the first setup: everything on the list shown with the creation question ("Right after creation" and the knowledge,
+§6.1) then runs without further questions. Every later change, the contract layer included, needs its own "yes".
 ### 6.1 Create
 - **Only through Knowledge Studio (MCP)**: with the user's explicit "yes" to creating the agent (a new Newo account with its own phone number) and to Newo's Terms of Service and Privacy Policy, call `create_agent` **once**.
-  - _Cost._ Creating the agent is free: never call the account "paid" and never mention a charge when you ask for this yes. A new account starts on Pay As You Go with 50 free units, enough for about the first 50 test calls; no payment method is needed to create, configure or test the agent. A payment method is needed only when those units run out, or for a paid local number (§6.8). Say it to the user in these terms if they ask about cost.
+  - _Cost._ Do not call the account "paid" or "free". If the user asks about cost, point them to Newo's current price list, or draft the question to Newo support. A local number outside the five countries (§6.8) and the AI assessor (§8.2b) are paid: say so before the user chooses them.
   - _The call._ Call `create_agent`, WITHOUT the `organization` field (it creates a new Knowledge Studio organization for this business and the agent in it, in one call; the result carries `organization_id`), with
   a fixed `idempotency_key`, `technical_owner_emails` only when the user's Newo login e-mail differs from the e-mail they signed in to Knowledge Studio with (never repeat the sign-in e-mail: creation fails with "The owner cannot also be a technical owner"; with the same login the user is already the owner and the Newo MCP sees the agent), the website (or `business_facts` when there is no site) and the industry **Support** (`support_industry`; always, whatever the functions, booking-first included; a temporary rule, until Studio drops the industry choice or a unified pack exists; for booking switch the contract to the appointment pack after creation, §1;
   the functions are set up after creation). Follow
@@ -34,20 +34,22 @@ creation", §6.1).
 
 _Rule._ Never delay the first call to build the project sheet, the full contract or the test suite.
 
-**Right after creation, without asking.** A test agent must not keep these creator defaults; each is a check in §7.
+**Right after creation, covered by the creation "yes".** A test agent must not keep these creator defaults; each is a check in §7.
 (1) `project_attributes_setting_transfer_call_enabled` = `True` when the plan has transfers (check M). (2) The business's
 own phone numbers out of every connector setting (`get_connectors`: bypass, emergency) and every other setting, replaced
 by the testers' main number (check N). (3) No recording notice in the greeting (§6.3). (4) HIPAA mode for a medical or
 dental practice, and `test_mode` = `True` (§6.6). (5) The voice standard (§6.7) and the languages on the voice connectors (§6.9). (6) The routing directory and the other
 settings from the notes (§6.3–§6.5). (7) `reinstall_agent` (`cv2_install` through `system`/`system`), then read every value back (check O)
-and run checks A–R. Then report once, in five lines. Changing a creator default is not a question for the user and not
+and run checks A–R. Then report once, in five lines. Changing a creator default on this list needs no second "yes" and is not
 a template defect. Never create the agent with the Newo MCP `create_customer`: only the Knowledge Studio path is checked to give the Newo template. If the Knowledge Studio MCP cannot be connected, offer the Knowledge Studio web app (next point); never fall back to `create_customer` or ask for access to a creator account.
 **Functions into the contract, after creation.** The Creator gives one support scenario; build the rest from the functions in the notes (§2.4), as an account layer, in their order. The starting function is the starting scenario (e.g. lead capture, its fields, no knowledge lookup, exiting through a gate that also passes on "declined", then help). Support with verification gets its tools: verify the caller and read their record (mock with fictional records in phase 1, §3.2). Sales gets lead capture and its target action. Every function must be visible in the contract as a scenario or a tool before the first test call (check R).
 - **In Knowledge Studio (web app)**, when the MCP cannot be connected: the user creates the agent there and gives you the IDN. This also gives the Newo template; check it with `newo_request` GET `/api/v3/designer/customer-links` as above.
-- **On an existing account** (a bench or a re-build): the account is a **blank slate**. Everything is wiped and set
-  from these notes: code, settings, connectors' settings, knowledge base, personas. Only the IDN, the phone numbers and
-  the connectors' keys stay. Nothing from the account's previous life (names, greetings, e-mails, phone numbers) may
-  survive.
+- **On an existing account** (a bench or a re-build): **never wipe or delete anything.** If it takes real
+  calls, the live-agent rule applies (§0.1): stop. Otherwise read the settings, the connectors and the knowledge topics,
+  and save the old values in `build-notes.md`. Show the user one list, old value → new value, and change only what they
+  say "yes" to. Search for what is left of the account's previous life (names, greetings, e-mails, phone numbers).
+  What can only be removed by deleting it goes to Newo support, sent by the user; make no test call while an old
+  phone number or e-mail is still active (check N).
 ### 6.2 Check it came up (5–10 minutes after creation)
 | Setting | Expected |
 |---|---|

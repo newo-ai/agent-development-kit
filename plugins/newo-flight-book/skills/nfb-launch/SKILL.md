@@ -1,6 +1,6 @@
 ---
 name: nfb-launch
-description: Stage 6 of the NFB Harness (steps 6.1-6.5). Hand over a tested Newo agent, replace the mock with the real back end, connect the real phone line by forwarding or SIP, run the trial launches and the full launch, and start the next phase. Use when a Newo agent is prepared for real callers, goes live, or starts phase 2 or 3.
+description: Stage 6 of the NFB Harness (steps 6.1-6.5). Hand over a tested Newo agent, replace the mock with the real back end, connect the real phone line by forwarding or SIP, run the trial launches and the full launch, and start the next phase. Use when a Newo agent is prepared for real callers, goes live, or starts phase 2 or 3. Only for a project run with a Flight Book.
 ---
 
 # Stage 6: go live

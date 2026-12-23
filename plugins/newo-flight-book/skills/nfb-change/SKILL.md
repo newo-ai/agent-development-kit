@@ -1,6 +1,6 @@
 ---
 name: nfb-change
-description: Carry one change through every place of a Newo agent that depends on it, after sample dialogs, requirements, a greeting, a question order, a field, a language, a name or a rule changed. Finds all copies of the old behaviour (contract, greetings, connectors, test cases), changes them together, reads them back and checks each channel. Use after any edit of sample dialogs or requirements on an agent that already exists, and when the user says the agent still does it the old way.
+description: Carry one change through every place of a Newo agent that depends on it, after sample dialogs, requirements, a greeting, a question order, a field, a language, a name or a rule changed. Finds all copies of the old behaviour (contract, greetings, connectors, test cases), changes them together, reads them back and checks each channel. Use after any edit of sample dialogs or requirements on an agent that already exists, and when the user says the agent still does it the old way. Only for a project run with a Flight Book.
 ---
 
 # Change an agent that already exists
@@ -16,7 +16,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 3. **Save the old values** in `build-notes.md`, for a roll-back.
 4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included.
 5. **Check the design again:** the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-design/references/collecting-data.md` when the change touches a question or a greeting.
-6. **Change the agent** when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
+6. **Get the "yes", then change the agent.** Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
 7. **Read back every place on the list.** Search for the old text again: there must be no hit. A masked value (`***`) cannot be read, so it counts as **not verified** until a call proves it.
 8. **Test each channel with a new conversation:** one chat and one phone call, and a call-back if the returning greeting changed. A chat test proves nothing about the phone.
 9. **Report** what changed, what you verified and in which channel, and what is not verified yet.

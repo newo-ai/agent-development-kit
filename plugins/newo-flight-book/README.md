@@ -27,8 +27,8 @@ here, as a pull request.
   Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
   link. `nfb-harness` starts first and loads one stage skill at a time.
 - **Codex and other clients:** copy the eleven `skills/nfb-*` folders to the project's
-  `.agents/skills/` and add one line to the project's `AGENTS.md`: "For any work on a Newo agent, load
-  the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
+  `.agents/skills/` and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
 
 Remove an old personal skill that reads the whole Google Doc (for example
 `~/.claude/skills/newo-flight-book`): it reacts to the same words.
@@ -37,9 +37,9 @@ Remove an old personal skill that reads the whole Google Doc (for example
 
 The whole harness is about 180 KB (roughly 45,000 tokens, an estimate at 4 characters a token). Read as
 one document, it stays in the context and is sent to the model on every turn, and the rules of the
-current step compete with the rules of every other stage. Here only `nfb-harness` (about 8 KB) and
+current step compete with the rules of every other stage. Here only `nfb-harness` (about 12 KB) and
 the one-line descriptions of the other skills are always loaded; a stage skill (about 3 KB) loads when
-its stage starts, and a reference file (4 to 12 KB) when its step starts.
+its stage starts, and a reference file (1 to 13 KB) when its step starts.
 
 ## What is inside
 

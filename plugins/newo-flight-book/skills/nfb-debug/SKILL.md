@@ -1,6 +1,6 @@
 ---
 name: nfb-debug
-description: Step 5.4 of the NFB Harness. Find why a Newo agent said or did something wrong by reading the context the model really had at that turn, name the layer (account, industry pack, core, platform), fix the class of the defect and retest. Use for any Fail or Success B, a wrong answer, a missed or wrong tool call, a loop, silence or a bad transfer of a Newo agent.
+description: Step 5.4 of the NFB Harness. Find why a Newo agent said or did something wrong by reading the context the model really had at that turn, name the layer (account, industry pack, core, platform), fix the class of the defect and retest. Use for any Fail or Success B, a wrong answer, a missed or wrong tool call, a loop, silence or a bad transfer of a Newo agent. Only for a project run with a Flight Book.
 ---
 
 # Step 5.4: analyse and fix
@@ -21,7 +21,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 3. **Set apart** consequences of another defect, and artifacts of the channel or the test caller.
 4. **Name the layer** with `references/grade-and-fix.md`. Fix only business data and this account's layer. Send core, industry pack and platform defects to Newo with the session ID. Do not work around them.
 5. **Write the chain** into the Defects tab before you deploy.
-6. **Fix the class**, not the one case.
+6. **Fix the class**, not the one case. Tell the user in plain words what the fix changes and get a "yes" before you apply it; fixes from one run can share one "yes".
 7. **Carry the fix through** with the skill `nfb-change`: documents, contract, greetings, connectors, read-back. Update R3 in the same cells.
 8. **Retest** the same case: in the same cell, newest result on top, while the run goes on; in a new run column when you start a new run on a new build (Pack note C16).
 

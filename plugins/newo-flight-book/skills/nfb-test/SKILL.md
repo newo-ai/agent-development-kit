@@ -1,6 +1,6 @@
 ---
 name: nfb-test
-description: Steps 5.2-5.3 of the NFB Harness. Turn sample dialogs into test cases, run them on a Newo agent by sandbox chat, by the user's calls or by the AI assessor, and grade each one as Success A, Success B or Fail in the Flight Book. Use when test cases for a Newo agent are written, run, re-run or graded, or when automatic test calls are set up. Offered by the harness itself right after the agent is built.
+description: Steps 5.2-5.3 of the NFB Harness. Turn sample dialogs into test cases, run them on a Newo agent by sandbox chat, by the user's calls or by the AI assessor, and grade each one as Success A, Success B or Fail in the Flight Book. Use when test cases for a Newo agent are written, run, re-run or graded, or when automatic test calls are set up. Offered by the harness itself right after the agent is built. Only for a project run with a Flight Book.
 ---
 
 # Steps 5.2-5.3: test the agent
@@ -17,9 +17,9 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Step 5.3: runs
 
-0. **Offer the run yourself** as soon as step 5.1 is done, in the same message, with buttons: "Text run now" (recommended first), "AI assessor calls", "I will call myself". The user should not have to ask for tests.
+0. **Offer the run yourself** as soon as step 5.1 is done (the contract layer applied, check R passed), in the same message, with buttons: "Text run now" (recommended first), "AI assessor calls", "I will call myself". The user should not have to ask for tests.
 1. Read `references/run.md`. Write the run header when the run starts.
-2. Before the run: check that the test data still answers, that a probe event is handled, and that the session timeout is right (`references/scripted-voice-runs.md`).
+2. Before the run: check that the test data still answers, that a probe event is handled, and that the session timeout is right (`references/scripted-voice-runs.md`). If the timeout must change, name it when you offer the run: the "yes" to the run covers it.
 3. **Text run first**, by you, in the sandbox chat. Go to voice when it reaches 90% Success A + B.
 4. Voice run: the user's calls, or the AI assessor if the user chose it (`references/ai-assessor.md`: read it before you offer it. It is paid, phone runs need a monthly plan and a US number, and WebRTC runs are not yet proven: say all this first, then get a "yes").
 5. While Fail is 15% or more: stop at the first Fail and load `nfb-debug`. Below 15%: run the whole suite, then fix.
