@@ -1,6 +1,6 @@
 # Updating an agent that already exists
 
-An old agent keeps its contract. A new template version brings new core code and creates missing connectors, but the contract is installed only by `reinstall_agent`, and neither of the two changes the settings of a connector that exists. So an old agent can carry mistakes that Newo has already solved for new ones. When you open an old agent to update or change it, look for them and tell the user **before** you change anything.
+An old agent keeps its contract. A new template version brings new core code and creates missing connectors, but the contract is installed only by `reinstall_agent`, and neither of the two fills empty language settings on a connector that exists. So an old agent can carry mistakes that Newo has already solved for new ones. When you open an old agent to update or change it, look for them and tell the user **before** you change anything.
 
 ## Steps
 
