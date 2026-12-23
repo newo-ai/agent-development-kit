@@ -18,7 +18,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 3. **Save the old values** in `build-notes.md`, for a roll-back.
 4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included.
 5. **Check the design again:** the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-design/references/collecting-data.md` when the change touches a question or a greeting.
-6. **Get the "yes", then change the agent.** Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
+6. **Get the "yes", then change the agent.** Several changes: one list, one "yes", one install. Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
 7. **Read back every place on the list.** Search for the old text again: there must be no hit. A masked value (`***`) cannot be read, so it counts as **not verified** until a call proves it.
 8. **Test each channel with a new conversation:** one chat and one phone call, and a call-back if the returning greeting changed. A chat test proves nothing about the phone.
 9. **Report** what changed, what you verified and in which channel, and what is not verified yet.
@@ -34,6 +34,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - [ ] Every place on the list is changed or marked "not affected", with the reason.
 - [ ] The old text has no hit in the settings, the layer or the sheet.
 - [ ] Each channel that callers use was tested after the change.
+- [ ] The Contract Design tab was written again after the install (`tools/contract_tab.py`): its line 2 shows the last install time.
 - [ ] The change is in the Implementation Log.
 
 Next: back to the skill you came from, usually `nfb-test`.

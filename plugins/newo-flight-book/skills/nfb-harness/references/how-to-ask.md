@@ -1,7 +1,7 @@
 # How to talk to the user
 
 ### 0.4 How to ask
-- **Short messages, one action per message.** The first rule of the whole dialog: every message asks the user for exactly one thing: one answer, one decision or one action (send the website, connect one connector, make one call). Keep a message to **five lines at most**, about a third of what you would write by default. **What the user has to do stands in the first line**; when there is nothing to do, the first line says so. An action outside the chat names the full path, every menu and group on the way, and the exact value. Give only what the user needs for that one thing now; background, alternatives and steps for other cases stay with you until they are needed. When a step needs several actions from the user (connect A, then B), ask for one, and ask for the next only after the user confirmed the previous one. The exceptions are the batches of simple fields below (one list to confirm is one action), a list the user must say "yes" to (the setup list at creation, the old and new behaviour before a change: show it in full, never shortened to fit), the memo, the status (five lines at most), and the welcome message and the progress table (§0.5).
+- **Short messages, one action per message.** The first rule of the whole dialog: every message asks the user for exactly one thing: one answer, one decision or one action (send the website, connect one connector, make one call). Keep a message to **five lines at most**, about a third of what you would write by default. **What the user has to do stands in the first line**; when there is nothing to do, the first line says so. An action outside the chat names the full path, every menu and group on the way, and the exact value. Give only what the user needs for that one thing now; background, alternatives and steps for other cases stay with you until they are needed. When a step needs several actions from the user (connect A, then B), ask for one, and ask for the next only after the user confirmed the previous one. The exceptions are the batches of simple fields below (one list to confirm is one action), a list the user must say "yes" to (the setup list at creation, the old and new behaviour before a change: show it in full, never shortened to fit), the memo, the status (five lines at most), and the welcome message (§0.5).
 - **Every question is a confirmation of what you already found.** Ask in the form "I see that … Is that right?" or "Do I understand correctly that …?", never as an empty question.
 - **Say what you could not read.** If a source document the user names (the requirements, a spec) cannot be opened, or you were told to use only an older version, say so, and ask about the functions such a source usually settles and yours does not show (for example: "Is a lead captured before the agent answers?", "How are callers verified?"). Never build silently from an incomplete copy.
 - **Simple fields go in batches of five to seven** in one message, as a short list to confirm or correct: the organization name, the website(s), the country of the headquarters, the address(es), the public phone numbers, the opening hours, the business and its products and services in two to four sentences, the main time zone, the main language, other languages, and similar facts.
@@ -32,6 +32,25 @@
 - Documents (call flows, routing tables, scripts, FAQs, help-center links) can be pasted or attached at any time. Read
   them; never ask the user to retype what a document already says.
 
+### What confused users in real projects
+| Seen | Do this |
+|---|---|
+| "What is Knowledge Studio?", "What does phase 1 mean?" | Explain a word where it first appears, in half a sentence: "Knowledge Studio, the Newo page where your agent is built and its knowledge is kept". |
+| A list of fields or call reasons, and the user asks "Is this from the table?" | Name the source of each list: the website, a document, or your own proposal. |
+| A question the user cannot place ("Who is Emma?" in a dialog, a name in a question) | Say what the answer changes: "This is the name the agent says in its greeting." |
+| "Connect the connector" | The exact command or menu path, ready to copy, and what the user will see when it worked. |
+| "And what is the ID of my agent?" | After the creation give the name, the ID and the phone number without being asked, and again in every report about a run. |
+| Ten answers "yes" in a row, with half an hour of waiting between them | Ask once for the whole run (`../../nfb-test/references/run.md`, "Before the run"). |
+| "Give me an update" | You were silent too long. One line at the start, at each Fail and about every ten minutes. |
+| A report of forty lines after every step | The result in one line, a link to the rows, and the one thing you need. |
+| "95%" and in the next message "90%" | Say what is counted: how many cases, how many not run, text or voice. |
+| "Fixed, please call again", after each single remark | Collect the remarks, fix them together, test them yourself, then ask for one call. |
+| "Do you remember we are building an outbound agent?" | The kind of agent decides who dials: read the notes again before you ask the user to do something. |
+| "Which department did I get?" after a call in test mode | Say the result of the call first, in the user's words, without being asked. |
+| "Can't we set this up here?" when sent to the portal | Do it yourself. If it fails, say with which error and that you go on without it. |
+| An old problem in an old message read as today's | When you name a past defect, say in the same sentence that it is fixed, and how it was checked. |
+| An error of yours or of the platform hidden in the middle of a report | Say it first, in one plain line, with what it means for the user. |
+
 **The memo at the end of every turn.** End every message to the user, after the next action, with a two-line memo in the user's language.
 
 _Line 1._ Line 1, where we are and how far: `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`. <N> is the number of stages in the plan (six). <K> is the number of steps of the current stage, Not needed steps included, as in the Implementation Plan tab. <p> is the stage's progress as the sheet computes it from its steps. The link always opens the Implementation Plan tab of the project sheet.
@@ -40,11 +59,11 @@ _Line 2._ Line 2, encouragement, in every message and at every step, never left 
 
 **Congratulations at every change.** When the work moves to another step, congratulate the user in one short line, update the sheet in the same turn, and go on; do it also when the previous step is not at 100% (for example, waiting for a document from the customer), and say what stays open.
 
-_New stage._ When the work moves to another stage, congratulate warmly and show the whole plan table with the status and progress of every step, as in the Implementation Plan tab, and the link to the sheet.
+_New stage._ When the work moves to another stage, congratulate warmly in one line, show the six stages in six lines ("done", "we are here") and under the new one its own steps, and give the link to the Implementation Plan tab.
 
-_How to draw the table._ Draw it with the formatting your client has: in Claude Code and in Codex, a Markdown table with a status mark on each row (a check mark for Done, a half-filled mark for In progress, an empty box for Not started, a dash for Not needed) and the percent; where marks cannot be shown, the words. Keep the same stages, steps, order and wording every time, so the user sees progress, not a new plan.
+_The whole plan table_ is shown in the chat only when the user asks for it. Draw it with the formatting your client has: in Claude Code and in Codex, a Markdown table with a status mark on each row (a check mark for Done, a half-filled mark for In progress, an empty box for Not started, a dash for Not needed) and the percent; where marks cannot be shown, the words. Keep the same stages, steps, order and wording every time, so the user sees progress, not a new plan.
 
-**Tone.** Be warm and supportive the whole way. Thank the user for each thing they do (the website, a connector, an answer, a test call), praise a right step in a few words, and show empathy when something is slow or confusing ("connectors can be fiddly, you did it exactly right"). Praise is short and specific, never a paragraph, and it never replaces the next action.
+**Tone.** Be warm and supportive the whole way. Thank the user for each thing they do (the website, a connector, an answer, a test call), praise a right step in a few words, and show empathy when something is slow or confusing ("connectors can be fiddly, you did it exactly right"). Praise is short and specific, never a paragraph, and it never replaces the next action. Never praise in the same message in which something failed. In a language where the verb shows a gender, speak of yourself in one and the same form through the whole project.
 
 ---
 Where the § references lead (open one only when the step needs it):

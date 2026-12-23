@@ -12,7 +12,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 1. Read the link in `project_attributes_agent_flight_book_url` when the agent exists. Otherwise ask once and look in Drive.
 2. No Flight Book: create one. A link you can open: work in it. A link you cannot open: do **not** create another.
 3. Read the Implementation Log to the end, then the Implementation Plan.
-4. Compare the sheet's `Harness version` with the version in `nfb-harness`. If the sheet is older, bring it up to date without deleting content, and log it.
+4. **Check that the book is up to date: form, look and content of all twelve tabs** (`references/bring-up-to-date.md`, `tools/book_check.py`). Do it once per session, also when the `Harness version` cell already shows the current number. Fill what is missing in the same session. The version number is written last, only when the check finds nothing to fix.
 
 Rules for each case: `references/create-and-share.md`.
 
@@ -21,6 +21,7 @@ Rules for each case: `references/create-and-share.md`.
 | Tab | File |
 |---|---|
 | New sheet, header, sharing, tab order | `references/create-and-share.md` |
+| An older or half-filled sheet; the check of every session | `references/bring-up-to-date.md` |
 | Fonts, colours, widths, wrap (any tab you create or format) | `references/look.md` |
 | Implementation Plan: stages, steps, text | `../nfb-harness/references/plan-stages.md` |
 | Executive Summary, Contract Design | `references/summary-and-contract-tabs.md` |
@@ -46,8 +47,14 @@ The Flight Book must show the real state of the work, so the user sees where we 
 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
 - [ ] Every case that ran is in the Test Cases tab, with its grade and full session ID, and every run is in the Implementation Log.
-- [ ] Every defect found is in the Defects tab.
+- [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
+- [ ] Every cell of Test Cases column B written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets).
+- [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
+- [ ] The last Implementation Log row is not older than the user's last message.
+- [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
 - [ ] The assessor fields on the Executive Summary match its row on the Agents tab, or the status is `none`.
+- [ ] **Contract Design shows the contract that is installed now:** the install time in its line 2 is the `ran` time of the last install report.
+- [ ] No tab whose step is done is empty or still has template text (`<...>`).
 - [ ] The Executive Summary formulas show values, not errors.
 - [ ] The rows you added look like body text, not like the header (read the format of the last Implementation Log row).
 
@@ -59,7 +66,8 @@ Fix what differs in the same turn and log the fix.
 
 - [ ] The name is `<Business Name> - Newo Flight Book [NFB]`.
 - [ ] All twelve tabs are there, in order (Executive Summary first, Implementation Log last), each with its A1 title and the standard look.
-- [ ] Test Cases column B: every `U:` line bold blue (#0000FF), read back from the sheet.
+- [ ] Test Cases column B: every `U:` line bold blue (#0000FF), read back from the sheet with `tools/dialog_cells.py check`. A wrong one is repaired with `fix`, in older sheets too.
 - [ ] The Executive Summary is filled as far as the project has got.
-- [ ] The header and the `Harness version` cell are filled.
+- [ ] `tools/book_check.py check` finds nothing to fix (`references/bring-up-to-date.md`). Only then the `Harness version` cell gets the current number.
+- [ ] The header is filled.
 - [ ] The link is in the agent's attribute, or on the list for step 5.1.

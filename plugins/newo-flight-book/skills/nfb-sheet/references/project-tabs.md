@@ -21,6 +21,8 @@ _At session start._ Before your first message in a session, read the log to the 
 
 _Never in the log._ Never write keys, passwords, tokens or other secrets, or callers' personal or health data, into the log; write "[secret given]" or "[personal data omitted]" in their place.
 
+_When._ The user's message is logged as the **first** action of your turn and your reply as the last. A log that is filled "at the end" is forgotten when the work is long.
+
 **The Agents tab.** An inventory of every agent (IDN) that ever took part in the project, between Test Users and Defects, with no tab colour (it is opened rarely).
 
 _Columns._ Columns: `IDN | Name in the Newo platform | Agent | Role | Version | Phone | Status | Created by | Notes`. Version says what the agent runs and its exact version: the framework (MUL, LeanNAF, NAF or another, so a reader sees at once whether it is MUL) and the version of the module it runs, for example `MUL 2.1.10 (production_mul/naf)`, `LeanNAF 1.0.17`, `NAF 4.18 (not MUL)`, `assessor_caller 1.0.3`. Read it from the agent's projects (the registry, module and version each project runs, `GET /api/v1/designer/projects`), never from memory, and update it in the same turn as an upgrade or a rollback. Role is what the agent does in this project: Tested agent (the agent this Flight Book builds), Assessor (the user's test caller, §8.2b), Source (an existing agent or account the work copies from), Reference (an agent kept for comparison), or another role in a few words. Status is one of Production (live callers), Bench (the test agent of this Flight Book), Frozen (kept for reference, no deploys), Demo, Retired.

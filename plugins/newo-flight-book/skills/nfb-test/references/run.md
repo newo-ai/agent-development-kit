@@ -1,6 +1,35 @@
 # Run, playbook and the bar
 
+### Before the run: one offer, one answer
+Offer the run in one message: how many cases, text or voice, your estimate of the time, the link to the run column. Ask one more thing in the same buttons, because a run with fixes otherwise stops for a "yes" after every Fail:
+- **"Run, fix and retest by yourself" (recommended on a test agent).** The user's "yes" then covers, until this run ends, every contract fix that brings the agent back to an **agreed** requirement or dialog. Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
+- **"Ask me before each fix."** Collect the fixes that are ready and ask for them in one list, not one by one.
+
+**Count the units before you offer it** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run.
+
+Whatever the user chose, always ask first for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. The first choice is never open for an agent that takes real calls.
+
+**Say how it goes, without being asked.** One line when the run starts, one line at every Fail, and one line about every ten minutes: "9 of 21 done: 7 good, 2 Fail; I am fixing SDU-07; about 25 minutes left." Never more than that in the middle of a run: the details are in the sheet. When you wait for something (an install, a call that does not start), say what and for how long.
+
+**At about 20 calls or 20 units on either account, tests included, warn the user** that the free units end and a card is needed to go on (`free-units.md`, "Warn"). Do not wait to be asked, and do not wait for the end.
+
+**Calls stopped? First guess: the free units are over**, on the assessor or on the tested agent. The caller cannot dial, the agent does not pick up, the chat is silent: check both accounts (`free-units.md`, "Calls stopped") before you look for a defect.
+
 ### 8.2 Run
+**Session timeouts: 60 s while you test, the old values after it.** By default an unfinished chat stays open for 580 s and an unfinished call for 90 s (300 s on older template versions), so every case waits up to ten minutes for its session to close and its report to arrive.
+- _Before the first case._ Read `project_attributes_setting_conversation_session_timeout_unfinished_chat` and `project_attributes_setting_conversation_session_timeout_unfinished_voice`. Write both old values into `build-notes.md` and the Implementation Log ("to restore"). Then set both to `60` and read them back. If the log still has an open "to restore" line from an earlier run, the values in that line are the old ones, not the 60 you read now.
+- _After the last case._ Fixes were installed during the run: write the Contract Design tab again, once (`tools/contract_tab.py`). Write the old values back (an empty one stays empty), read them back and close the line in the log. Do it also when the run is stopped or breaks off, at the end of your work day, and always before the hand-over and the launch.
+- _Exceptions._ The call-back dialog, and a dialog with a pause or a lookup longer than 60 s, run last, with the old values.
+- Name it in the run offer in plain words ("for the tests I let the agent close a finished chat after one minute, and put it back afterwards"): the "yes" to the run covers both changes.
+
+**An agent that works by the clock** (day, evening, closed) gets its cases in groups, one group for each time window. You set the window for the test, as a setting of the agent (never by asking the user to edit it), note the old value next to the timeouts ("to restore"), and tell the user which window is on while it is on. When the user wants to try another window by hand, you switch it.
+
+**Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its grade and session ID in the tab. In a real project the user found one row there, the template's example, after a day of calls.
+
+**Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and two or three chats can run side by side **(to confirm: try it with two first)**. While one session closes, write the grade of the last one.
+
+**Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool is `BLOCKED (t): needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
+
 Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller line, never kill a runner mid-call, probe the test data first); grade them per §5A.7, and a call where the script fell out of step is RETEST, not Fail.
 1. Get the agent's number: `get_connectors`, connector `newo_voice`, setting `agent_phone_number`; write it into the
    notes and the run header.
@@ -15,13 +44,13 @@ _The caller_ below is whoever plays the cases: the AI assessor, or you in the sa
 **A. Go down the column.**
 1. Run the cases from the first to the last. Success A or Success B: go to the next case.
 2. **A Fail: start on its fix at once, while the caller goes on with the cases below it.** Find the cause with the context chain of 5A.9 (what the model really saw, the rule, the context, its size, contradictions, weak wording) and prepare a precise fix by layer (5A.7). **The contract comes first:** most fixes are changes of the contract.
-3. **The fix is ready: stop the caller.** Let the current call end, never cut it. Then apply the fix, with no call open and with the user's "yes" (§0.1), and read it back.
-4. **Retest that Fail, in the same cell.** The new result goes on top, the old one stays below it (§5.2): the first line is the grade, then the session ID, then for a Success B why it is not an A, and nothing more for a Success A. Still a Fail: write that too, change the fix precisely, retest again. After 3 failed attempts write it in Defects as unresolved, with what was tried, and go on.
+3. **The fix is ready: stop the caller.** Let the current call end, never cut it. Then apply the fix, with no call open and with the user's "yes" ("Before the run", above), and read it back. **Install in batches:** each install takes 1 to 4 minutes, so put all fixes that are ready into one.
+4. **Retest that Fail, in the same cell.** The new result goes on top, the old one stays below it (§5.2): the first line is the grade, then the session ID, then for a Success B why it is not an A, and nothing more for a Success A. Still a Fail: write that too, change the fix precisely, retest again. A defect that came only sometimes needs three good retests in a row: one can be luck. Write the number of the attempt into the result line (§5.2). **After 3 failed attempts stop fixing this case:** write it in Defects as unresolved, with what was tried, tell the user in one line, and go on.
 5. The caller goes on from the first case that has not run yet, until the last one.
 
 **B. At the end of the column, look at its Fail rate.**
 - **15% or more:** stay in this column. Take the Fails one by one: a precise fix, a retest of that case only, in its cell. Repeat until the rate is below 15%.
-- **Below 15%, and lower than in the column before it (or 0%):** open the next column and run **all** cases again, from the first to the last, on the current build, in the same way (A, then B). It shows whether the fixes broke something else.
+- **Below 15%, and lower than in the column before it (or 0%):** open the next column and run **all** cases again, from the first to the last, on the current build, in the same way (A, then B). It shows whether the fixes broke something else. When its cells come from several versions of the contract (a fix in the middle), say so with the rate.
 - **Below 15%, but not lower than in the column before it:** the fixes broke something, or did not help. Compare text with text and voice with voice; the first voice column has nothing to compare with. Take the cases that were good before and are a Fail now first, and stay in this column until the rate is lower. Only unresolved Fails are left (3 attempts each): stop, tell the user which cases fail and what a caller loses, and let them decide.
 
 Each column should end more reliable than the one before it. Fails come first; a Success B rate above 50% is also a bad sign: generalise the causes of the Success B grades and fix those classes. Step 5.4 is Done at 95% (§8.3).
@@ -31,6 +60,8 @@ Write every grade into its cell as soon as its call or chat ends, one by one, un
 When you tell the user about a part of the sheet or a doc (a tab, a run column, a row, a cell range, a heading), give a link straight to it: `.../edit#gid=<sheetId>&range=G1:G40` for a run column, `&range=A15:D15` for a row, a heading link for a section of a doc. Never name a column or a tab without its link.
 ### 8.3 The bars
 The rate is Success A + Success B in percent of the graded cases, in a column where every case has run, with **no account-specific patches** of the core.
+**Say the rate the same way every time:** "19 of 21 cases graded, 2 not run; 17 of 19 good (12 A, 5 B): 89%, by voice." A text rate and a voice rate are two numbers, never mixed: the bars below count voice. A text rate opens only the voice run. **No AI assessor:** the user's own calls are the voice run, so the text rate opens them: Fail below 15% and 80% Success A + B in text. Tell the user that these are the first voice calls of this agent.
+
 | Rate | What it opens |
 |---|---|
 | **80%** or more | the user's own first calls (§8.4). The automatic runs go on |
@@ -41,6 +72,16 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
 2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write the new grade on top in the same cell with the reason "accepted by the user", and correct the failure criteria (column D) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.
 3. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
+
+**Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.
+
+**No invitation to call** while the same case fails in the chat, or before the conversation logic is installed.
+
+**Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Add the three rules once: wait about two minutes between two calls; if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done". You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
+
+**What the user reports from a call is a defect like any other.** Do not fix one remark and ask for the next call. Write down all remarks first, give each its requirement, dialog line and case (`../../nfb-debug/SKILL.md`, step 6), fix them in one batch, run the affected cases yourself in text, and only then invite the user to call again.
+
+**An agent that calls out does the dialling.** Do not ask the user to dial it. Ask for one "yes" to a series of calls to the user's own number ("up to five calls in the next hour"), say before each one that it is coming, and which case it is. Retry limits, "already called today" marks and results of the call before are reset before each case, or they stop the next one.
 
 Never apply a fix while the user is on a call (§0.1).
 

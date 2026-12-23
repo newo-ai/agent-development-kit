@@ -36,7 +36,17 @@ _Rules._ Formulas wherever another tab already holds the value (the plan's perce
 
 The contract layer of the agent in one tab, read from the contract installed on the agent (read it back after each apply), never from the plan. It replaces any separate "Contract" or "Contract design" tab: when you bring an older Flight Book up to date, merge them into this one without losing content. The texts the model really reads, per layout, stay in the Scenario Blocks tab (R3, `../../nfb-design/references/scenario-blocks.md`).
 
-_Layout._ A1 `Contract Design · <Business name>`. A2 one grey line: "Read back from the installed contract on <date>." Then the sections below, each a section row (bone, 12 pt) followed by its own header row (oxblood) and one row per item. Every item's ID in column A starts with its section's prefix, so the Summary counts them with formulas (`=COUNTIF(A:A,"SC-*")`).
+_When it is filled._ Right after the first install of step 5.1, also when only the template's contract is installed, and again after **every** later install (`reinstall_agent`, a publish, a change of the layer); in a test run with several installs once, at its end. Before the agent exists the tab stays as in the template. A project with an agent and an empty Contract Design is a defect of the Flight Book.
+
+_How: `tools/contract_tab.py`, never by hand._
+1. Read three attributes of the agent with `newo_request` GET, each into its own file: `project_attributes_private_dynamic_cv2_contract`, `project_attributes_private_dynamic_cv2_scenario_texts`, `project_attributes_private_dynamic_cv2_install_report`.
+2. Run the tool; its first lines show the call. It writes sections 0 to 7 with the full scenario texts, and the install time in line 2. It copies names of settings, never their values.
+3. Clear A3:H of the tab, then write its `parts` one by one with `update_values`, unchanged, and send its `requests` with `update_spreadsheet`. Keep what a person wrote in a Notes column: put it back into the row of the same item.
+4. Section 8 is your own work: answer the three angles from the contract you just read (§5A.3c) and replace the `<...>` texts.
+5. Agent texts not in English get the English translation in brackets where the tab is read by people: titles, commit phrases, questions. The full scenario text stays as installed.
+6. Read the tab back; `tools/book_check.py` must say OK.
+
+_Layout._ A1 `Contract Design · <Business name>`. A2 one grey line: "Read back on <date> from the contract installed on the agent at <install time> UTC." Then the sections below, each a section row (bone, 12 pt) followed by its own header row (oxblood) and one row per item. Every item's ID in column A starts with its section's prefix, so the Summary counts them with formulas (`=COUNTIF(A:A,"SC-*")`).
 
 | # | Section (prefix) | Columns |
 |---|---|---|
@@ -52,7 +62,7 @@ _Layout._ A1 `Contract Design · <Business name>`. A2 one grey line: "Read back 
 
 _Colours come from rules, not from fixed rows._ The sections grow, so a fill copied from the template's example rows lands on item rows (dark and light bands in the middle of a list). The template colours this tab with two conditional formatting rules on A3:H: a row whose A is `ID` or `Section` is a header row (oxblood, bold cream text), a row whose A is a section number without a leading zero and ` · ` (`2 · Tools`, formula `=REGEXMATCH($A3,"^([0-9]|[1-9][0-9]) · ")`, so an item such as `01 · Identity` stays plain) is a section row (bone, bold). Keep both rules, never fill these rows by hand, and before you write the sections clear the static format of every row below row 2 (Manrope 9 pt, no fill, no border); then set 12 pt on the section rows you wrote. Read the tab back and check that no item row is coloured.
 
-_Rules._ One row per item; a scenario's full text may make its row tall, that is expected. After every apply that changes the contract, update the rows it changed in place (never a second copy of the tab) and the date in A2. A field, gate or tool named in one section and missing from its own section is a defect of the contract: fix the contract, then the tab.
+_Rules._ One row per item; a scenario's full text may make its row tall, that is expected. After every install write the tab again in place with the tool (never a second copy of the tab). A field, gate or tool named in one section and missing from its own section is a defect of the contract: fix the contract, then the tab.
 
 ---
 Where the § references lead (open one only when the step needs it):

@@ -35,7 +35,8 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 1. Read `references/contract.md`.
 2. Start from the contract the agent already has, never from an empty file. For a new agent this means: prepare fields, gates and scenarios now, and write the final layer after `create_agent` (`nfb-build`).
 3. Reconcile R2 with the fields and gates. Run the self-check from its three angles and write the answers down.
-4. Build R3 with `references/scenario-blocks.md` after the layer is installed, from the live texts and later from a real call.
+4. The Contract Design tab is filled from the **installed** contract, so for a new agent it is filled in step 5.1, right after the install, not here. If the agent already exists, fill it now.
+5. Build R3 with `references/scenario-blocks.md` after the layer is installed, from the live texts and later from a real call.
 
 ## Easy to get wrong
 

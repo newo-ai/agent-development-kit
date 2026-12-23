@@ -14,6 +14,8 @@ working rules for it. The connector covers the knowledge base and the organizati
   command can fail with "command not found: claude" even when the CLI is installed, because the app's shell does not
   load the PATH from `~/.zshrc`; run it in a separate Terminal window. Add the server once: not as a user server and
   again in a project `.mcp.json`.
+- **Google Antigravity:** it does not read this plugin's `.mcp.json`, and one of its two layouts hides the list of MCP
+  servers. Follow the [step-by-step guide](../newo-flight-book/skills/nfb-discovery/references/connect-antigravity.md).
 
 ## Sign in
 

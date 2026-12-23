@@ -1,6 +1,6 @@
 # The plan: six stages and their steps
 
-**The plan: six stages and their steps.** Show it in the user's language as this two-level table, the same stages and steps as the Implementation Plan tab; the times are estimates, say so.
+**The plan: six stages and their steps.** This is the content of the Implementation Plan tab. In the chat the user sees the six stages in six lines, and at a new stage the steps of that stage; the whole table only when they ask for it, in their language, with the times named as estimates.
 
 _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (level 2 needs 3.1; level 3 needs 3.2 to 3.4 and later 6.1); a step that does not apply stays in the table marked Not needed.
 
@@ -11,7 +11,7 @@ _Step 5.3._ The AI assessor (the AI auto-tester) makes the voice runs when it is
 | Step | Stage / step | Time | What we need from you | What we deliver |
 |---|---|---|---|---|
 | **Stage 1** | **Getting started and your materials** | **20-40 min** | | |
-| 1.1 | Getting acquainted and the website | 3-5 min | your website; then the materials you have, and your earlier agent if there was one; connect Knowledge Studio and Google Sheets when I ask | the business card drafted from your website, with the page of each fact |
+| 1.1 | Getting acquainted and the website | 3-5 min | your website; connect Knowledge Studio and Google Sheets; then the materials you have, and your earlier agent if there was one | the business card drafted from your website, with the page of each fact |
 | 1.2 | Your materials | 5-10 min | a link to a shared folder (Google Drive or your data room) with what you already have: your requirements, the instructions of your call center, the routing matrix or charts of your current IVR, other materials for your human operators, a scope-of-work document | a list of what you shared and what each covers, and the questions it leaves open; the folder link kept in the plan |
 | 1.3 | NDA (when you want one) | 1 day | sign the NDA we send through PandaDoc, before you share call data | the signed NDA linked in the plan |
 | 1.4 | Anonymized call transcripts (strongly recommended) | 5 min | a link to anonymized transcripts or recordings of your operators' calls | the call reasons with their real shares, and sample dialogs and tests close to your real calls: the fastest path to success |
