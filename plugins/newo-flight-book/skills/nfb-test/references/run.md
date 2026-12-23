@@ -5,9 +5,15 @@ Offer the run in one message: how many cases, text or voice, your estimate of th
 - **"Run, fix and retest by yourself" (recommended on a test agent).** The user's "yes" then covers, until this run ends, every contract fix that brings the agent back to an **agreed** requirement or dialog. Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
 - **"Ask me before each fix."** Collect the fixes that are ready and ask for them in one list, not one by one.
 
+**Count the units before you offer it** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run.
+
 Whatever the user chose, always ask first for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. The first choice is never open for an agent that takes real calls.
 
 **Say how it goes, without being asked.** One line when the run starts, one line at every Fail, and one line about every ten minutes: "9 of 21 done: 7 good, 2 Fail; I am fixing SDU-07; about 25 minutes left." Never more than that in the middle of a run: the details are in the sheet. When you wait for something (an install, a call that does not start), say what and for how long.
+
+**At about 20 calls or 20 units on either account, tests included, warn the user** that the free units end and a card is needed to go on (`free-units.md`, "Warn"). Do not wait to be asked, and do not wait for the end.
+
+**Calls stopped? First guess: the free units are over**, on the assessor or on the tested agent. The caller cannot dial, the agent does not pick up, the chat is silent: check both accounts (`free-units.md`, "Calls stopped") before you look for a defect.
 
 ### 8.2 Run
 **Session timeouts: 60 s while you test, the old values after it.** By default an unfinished chat stays open for 580 s and an unfinished call for 300 s, so every case waits up to ten minutes for its session to close and its report to arrive.

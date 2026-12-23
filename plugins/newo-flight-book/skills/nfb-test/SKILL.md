@@ -28,6 +28,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
    - The direction picks the line: an inbound case goes assessor to agent over WebRTC; an SMS or phone-line case by phone; an outbound case is agent to assessor by phone, which is **not available yet**.
    - Before the "yes", say that it is paid, buys a US number, needs a monthly plan for phone runs, and that WebRTC runs are new (first complete call on 23.12.2026).
    - Before **every** run, a `ready` assessor included: say the number of calls and the estimated price, and get a "yes".
+4a. **The free units end, and you say so first.** A new account has 50 free units, the assessor's account its own 50. At about 20 calls or units on either one, tests included, tell the user: to go on without a break, attach a card and choose at least Pay As You Go; a monthly plan is cheaper for regular use. **When the caller cannot dial or the agent does not answer, this is your first guess**, on both accounts, before any debugging. Read `references/free-units.md` before the first run.
 5. **A Fail: load `nfb-debug` and work on its fix at once, while the caller goes on with the cases below.** Fix ready: let the current call end, stop the caller, apply the fix, retest in the **same cell**, go on. At the end: Fail 15% or more, stay in this column and fix the Fails one by one; below 15%, open the next column for a full regression run. The full order: `references/run.md`, §8.2a.
 5a. **At 80% Success A + B, invite the user to call**, happy paths first, then the Fails, while the automatic runs go on (`references/run.md`, §8.4).
 6. Grade from the agent's own session record. **Write each case into the Test Cases tab as soon as it ends** (the dialog, the grade, the full session ID). A case that is not in the sheet was not run. Never keep grades for a later batch. Tell the user in one line how the run goes: at the start, at each Fail, about every ten minutes.
@@ -52,6 +53,7 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.
 - [ ] The main dialogs ran by voice. A rate from text runs only is written and said as "text only", never as the agent's success rate.
 - [ ] The Fail rate of the last full column is below 15%, with no account-specific patch.
+- [ ] The units used on both accounts are in `build-notes.md`; from about 20 on, the user knows that a card is needed.
 - [ ] The user approved the happy paths by their own calls.
 - [ ] The findings of the user and the business are new rows.
 

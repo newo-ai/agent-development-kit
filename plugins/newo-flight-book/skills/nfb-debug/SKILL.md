@@ -9,6 +9,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The rule:** a bad agent line means a bad context at that turn. Never fix from the transcript alone.
 
+**The agent does not pick up, does not answer, or everything stopped at once?** That is not yet a defect. First guess: the 50 free units of the account are used up and no card is attached. Check both accounts, the agent and the assessor (`../nfb-test/references/free-units.md`, "Calls stopped"). Only when units and card are fine, go on here.
+
 Read `references/debugging-algorithm.md` in full before the first fix of a session. Then, for each defect:
 
 1. **Dump** the real prompt of that turn. Chat and voice have different prompts.
