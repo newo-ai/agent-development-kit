@@ -153,8 +153,40 @@ MCP server without sign-in that gives them tools.
   - autotests;
   - versions and publishing.
 
-  Access is granted inside Studio. The exact steps change while the feature is rolling out: follow
-  the instructions Studio shows, or ask Newo support.
+  It also creates Studio organizations and Newo voice agents (`create_organization`,
+  `create_agent`). You sign in with Google (OAuth) once and press Allow on Studio's consent
+  screen; no key. By default each `create_agent` call creates a new Studio organization for that
+  business, with no Studio login (up to 10 organizations per person per 24 hours). Verified on
+  2026-12-18.
+  For the organization's own Newo agent it adds `newo_request` (any v1 or v3 API request for that
+  agent: settings, connectors, sessions, logs, project versions) and `reinstall_agent` (reinstalls
+  the agent template). Studio keeps the agent's key; the assistant never sees it. Without the
+  "Full Newo access" right it can read only a short list of non-secret data (account, projects,
+  versions, agents, knowledge topics); every other read and every change needs that right. On the
+  consent screen it is already ticked for "New organization" (you can untick it). For an existing
+  organization it starts unticked, and only the organization's owner can tick it. No DELETE. Paths and
+  bodies are in the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a
+  live agent.
+- **Add it in the Claude desktop app:** Plugins → **newo-knowledge** (your organization's library)
+  → Install. No command line is needed.
+- **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
+
+  ```text
+  /plugin marketplace add newo-ai/agent-development-kit
+  /plugin install newo-knowledge@newo
+  ```
+
+  Then open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
+  skill with the working rules ([plugins/newo-knowledge](../plugins/newo-knowledge/README.md)).
+- **Add it without the plugin:** in Claude Code,
+  `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
+  in Claude in the browser, Settings → Connectors → **Add custom connector** with the same address
+  (your organization's admin may need to allow custom connectors).
+  In the desktop app, `claude mcp add` can fail with "command not found: claude" even when the CLI
+  is installed: the app's shell does not load the PATH from `~/.zshrc`. Run it in a separate
+  Terminal window. Add the server once, not also in a project `.mcp.json`.
+- **New session after adding it:** a session loads its connectors when it starts. After adding the
+  connector, start a new session, then sign in under `/mcp`.
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).
