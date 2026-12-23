@@ -14,9 +14,21 @@ _Layout._ A1 `Executive Summary · <Business name>`. A2 one grey line: "Read thi
 | Dates | Project start. Requirements agreed. First test run. Planned go-live. Actual go-live. |
 | Status | Current stage and step (formula from the Implementation Plan's current step). Overall progress (formula from the plan's overall percent). Next milestone and its date. Open decisions (formula: the count of OPEN requirements). Biggest risk, one line. |
 | Reliability | Last test run: Success rate (A+B) and Fail rate, the run's date and a link to its column in Test Cases. Production: Success rate (A+B) over the last 7 days, or N/A before go-live. Live calls in the last 24 hours and in the last 7 days (the production agent's sessions on the platform, with the time you counted them). |
-| Agents | Production agent: IDN and the public phone number to call it. Test or staging agents: IDN and phone. Assessor: IDN. Each as on the Agents tab, which holds the full list. |
+| Agents | Production agent: IDN and the public phone number to call it. Test or staging agents: IDN and phone. The assessor (the user's test agent): five rows, below. Each agent as on the Agents tab, which holds the full list. |
 | Contacts | Main client contact (name, role, e-mail). Main vendor contact (name, role, e-mail). Others are on the Working Group tab. |
 | Links | Website. Knowledge base. Harness version (formula from the plan's header). Last updated: date and who. |
+
+_The assessor fields._ Five rows in the Agents section, right after the tested agent's. A program or an agent finds the value cell (column B) by its named range, or by the label in column A, never by the row number: rows move.
+
+| Label (column A) | Named range | Value |
+|---|---|---|
+| `Assessor status` | `assessor_status` | `none`, `creating` or `ready` (drop-down; lower case) |
+| `Assessor name` | `assessor_name` | its name in the Newo platform |
+| `Assessor IDN` | `assessor_idn` | `C_NE_…` |
+| `Assessor phone` | `assessor_phone` | E.164, from its voice connector |
+| `Assessor Studio organization ID` | `assessor_studio_organization_id` | the UUID `start_assessor_run` takes as `assessor_organization_id` |
+
+Status `none` with four empty cells is valid. In these five rows an unknown value is an empty cell, not `N/A`. One assessor serves all agents of a user, so the same values stand in each of their Flight Books. An older Flight Book without these rows gets them, with the named ranges, when you bring it up to date: put them in place of its one `Assessor` row and keep the IDN it holds. How they are filled and used: `../../nfb-test/references/ai-assessor.md`.
 
 _Rules._ Formulas wherever another tab already holds the value (the plan's percent and current step, the count of OPEN requirements, the harness version); never type over them. A success rate is written with its run date and source; a production rate with its period. No secrets and no callers' personal data.
 

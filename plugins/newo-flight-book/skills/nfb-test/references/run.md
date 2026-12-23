@@ -6,8 +6,8 @@
 Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller line, never kill a runner mid-call, probe the test data first); grade them per §5A.7, and a call where the script fell out of step is RETEST, not Fail.
 1. Get the agent's number: `get_connectors`, connector `newo_voice`, setting `agent_phone_number`; write it into the
    notes and the run header.
-2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester).
-3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2. **Then the user's voice run** (a new column): the user calls the agent's number and makes a web call, following column B; you read each session and grade it. The AI assessor (§8.2b), when the user chose it, adds automatic voice runs.
+2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester; in an assessor run also its IDN and the line).
+3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2. **Then the user's voice run** (a new column): the user calls the agent's number and makes a web call, following column B; you read each session and grade it. The AI assessor (§8.2b), when the user chose it, makes the voice run instead: read its fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line.
 4. After each call: read it (`list_sessions`, `get_session`, logs), grade it (Success A / Success B / Fail, §5.2)
    against the failure criteria (column D) and the grades of §5.2, write the cell at once, before the next call (one by one, never batched).
 

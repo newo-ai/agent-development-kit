@@ -47,6 +47,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
 - [ ] Every case that ran is in the Test Cases tab, with its grade and full session ID, and every run is in the Implementation Log.
 - [ ] Every defect found is in the Defects tab.
+- [ ] The assessor fields on the Executive Summary match its row on the Agents tab, or the status is `none`.
 - [ ] The Executive Summary formulas show values, not errors.
 
 Fix what differs in the same turn and log the fix.

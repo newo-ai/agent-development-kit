@@ -27,7 +27,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | 1 | Start Date-Time | two lines in one cell: `2026-12-18 17:00 UTC`, a line break, `2026-12-18 09:00 PST` (see Run time below) |
      | 2 | Agent IDN | `C_NE_…` |
      | 3 | Agent phone | `'+<country> <number>` (leading apostrophe) |
-     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name) |
+     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name); in an assessor run also the assessor's IDN and the line: `<name>'s Claude Code · AI assessor C_NE_… · WebRTC` |
      | 5 | Success rate (A + B), % (count) | computed, e.g. `73% (8)` |
      | 6 | Success A, Success B, % (count) | computed, both in one cell, e.g. `A = 18% (2), B = 55% (6)` |
      | 7 | Fail, % (count) | computed, e.g. `27% (3)` |
@@ -57,7 +57,9 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | `SDA-12(p)` | the phone variant of dialog SDA-12 |
      | `SDA-12(w)` | the web-call variant |
      | `SDA-12(t)` | the text-chat variant |
-     Without brackets the case is channel-free. When a run executes a case on another channel than written, the
+     | `SDU-21(out)` | outbound: the agent places the call (a reminder, a callback). No `(out)`: inbound, the caller calls the agent |
+     `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides the line of an assessor run (§8.2b): an inbound case goes over WebRTC, an outbound one over the ordinary phone. There is no Direction column.
+     Without a channel in brackets the case is channel-free. When a run executes a case on another channel than written, the
      result cell carries the channel: `Success A (t)`.
    - **Grades** (the result cell starts with one of them):
      | grade | definition |
@@ -73,7 +75,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      Also used, without a grade: `NOT RUN` (why), `BLOCKED` (what blocks it), `RETEST` (the run could not judge it).
    - **What the result cell holds**:
      - **every** graded cell, Success A included, carries the **session ID** of the call or chat, so anyone can open
-       it: `Success A (t) · 2b0c…` (the full session ID);
+       it: `Success A (t) · 2b0c…` (the full session ID). A case called by the AI assessor always names its line, `(w)` or `(p)`, and carries both sessions, the tested agent's first: `Success A (w) · 2b0c… · assessor 91fe…`;
      - **Success B and Fail** also carry the comment: what went wrong, the defect ID;
      - **Success A** carries nothing else by default, so the reader's attention goes to the cases that need it. A
        comment on Success A only in the rare case when there really is something to say.
@@ -91,3 +93,4 @@ message: "This is where you see the requirements we agreed and every test run's 
 ---
 Where the § references lead (open one only when the step needs it):
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `create-and-share.md`, the look `look.md`, Log, Working Group, Agents `project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
+- §8.2b: `../../nfb-test/references/ai-assessor.md`
