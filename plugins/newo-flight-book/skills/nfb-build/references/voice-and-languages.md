@@ -1,7 +1,5 @@
 # Voice standard, languages and dialects
 
-> **Pack note** (C18): §0.4 says never to send the user to the portal. For the languages there is one exception, in "From our runs" below, and only when every other way is closed.
-
 ### 6.7 Voice standard
 The voice standard applies to every new agent, at creation and at every migration, unless the user names an exception and its reason (the Newo voice standard, set through Knowledge Studio):
 - native voice model (Gemini or Grok) with tools enabled, the standard voice (Alnilam / Kore);
@@ -50,13 +48,11 @@ These steps are often missed in a build (the translation switch left off, the cr
 
 For the values: take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
 
-**When the write fails** with `newo_exchange_failed` ("Newo did not confirm the requested state"). It is a known fault of Knowledge Studio with the `newo_voice` connectors, on every account (found 23.12.2026): Studio sends back the full settings list, and Newo refuses it because of eight settings it does not accept back. Nothing was changed, your value is not wrong, and a second try gives the same answer.
-1. Read the connector once, to be sure the value is not there.
-2. The user's session has the Newo MCP connected, with access to this account: write with its `update_connector` (both connectors, only these settings). It keeps the other settings. Never ask the user to connect it for this.
-3. A setting that also exists as an attribute of the account (the emergency number, the voice, the choice of Gemini or Grok): write the attribute, `reinstall_agent`, and read the connector again. The language codes have no attribute, so a reinstall does not help them.
-4. **Never** send a list of settings yourself with `newo_request`. A list that is not complete is accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
-5. Go on with the build; the agent takes calls without the codes. Write "For Newo: language codes not written" in `build-notes.md`.
-6. Only when the model is `gemini-3.8-live` **and** the primary language is not English, ask the user for one action before the first call, with the full path: "Please open the Newo portal → Builder → Integrations → Newo Voice → `newo_voice_connector` → Edit Settings, find the group **Voice to Voice: GenAI**, and set Transcription language codes to `<codes>` and Speech language code to `<code>`." After they confirm, ask for the same on `newo_voice_connector_web`. Read both back.
+**When the write fails.** `update_connector_settings` failed on every voice connector until 23.12.2026 (17:03 UTC); that is fixed in Knowledge Studio. If your project's log or `build-notes.md` says that the language codes were not written, write them now. A failure today is a new one:
+1. Read the connector: the value may be there. Then try once more, with only the settings you change.
+2. Still not there, and the user's session has the Newo MCP connected, with access to this account: write with its `update_connector`. Never ask the user to connect it for this.
+3. **Never** send a list of settings yourself with `newo_request`. A list that is not complete can be accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
+4. Go on with the build. Write "For Newo: language codes not written" and the tool's exact error in `build-notes.md`, and do not send the user to the portal for it.
 
 ---
 Where the § references lead (open one only when the step needs it):
