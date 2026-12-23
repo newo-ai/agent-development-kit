@@ -1,13 +1,13 @@
 ---
 name: nfb-harness
-description: Entry point of the Newo Flight Book Harness (NFB Harness), the process that takes a new Newo voice agent from requirements to go-live with a Flight Book. Use first when the user wants to create or build a Newo agent, gives a business website for a new agent, continues a project that has a Flight Book, or mentions Flight Book, NFB or the Newo harness. For one task on an existing agent without a Flight Book (a change, a test run, a fix), the ADK delivery skills lead. Holds the rules that always apply and the preflight of every session (Knowledge Studio is the only way to the platform, never internal repositories, scripts, base accounts or keys), finds the current stage and names the one stage skill to load next.
+description: Entry point of the Newo Flight Book Harness (NFB Harness), the process that takes a new Newo voice agent from requirements to go-live with a Flight Book. Use first when the user wants to create or build a Newo agent, gives a business website for a new agent, continues a project that has a Flight Book, or mentions Flight Book, NFB or the Newo harness. For one task on an existing agent without a Flight Book (a change, a test run, a fix), the ADK delivery skills lead. Holds the rules that always apply and the preflight of every session (it runs only in a coding agent with a local project folder, such as Claude Code or Codex, never in a plain chat; Knowledge Studio is the only way to the platform, never internal repositories, scripts, base accounts or keys), finds the current stage and names the one stage skill to load next.
 ---
 
 # NFB Harness: start here
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.1** (22.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. Write this number in the `Harness version` cell of every Flight Book. Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.2** (23.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. Write this number in the `Harness version` cell of every Flight Book. Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -24,6 +24,9 @@ The harness does not override the session's own safety, permission and organizat
 
 Do this before any other work, in every new session and after the session was compacted.
 
+0. **Are you a coding agent with a project folder?** The harness keeps its working files in a folder on the user's computer (`projects/<business name>/`, `build-notes.md`, `session-log.md`), crawls the website in the background and signs in to connectors with `/mcp`. That needs a coding agent: Claude Code (the **Code** tab of the Claude desktop app, or `claude` in a terminal), Codex or a similar agent that can read and write files in a local folder and run commands. A plain chat cannot: the Chat tab of the Claude app, claude.ai in a browser, or any client where you cannot write a file into the user's own folder. A sandbox that is wiped after the chat does not count.
+   - In a chat, your **only** reply is three or four lines in the user's language: building an agent needs a project folder, which this chat does not have; open the **Code** tab of the Claude app (or Claude Code, or Codex), choose or create a folder for the project, check that the plugins `newo-knowledge` and `newo-flight-book` are installed there, and send the same request again. Do not start the interview, do not troubleshoot connectors in the chat, and do not explain more unless the user asks.
+   - In a coding agent, say nothing about this step and go on.
 1. Call `whoami` of the Knowledge Studio connector (`newo-knowledge`). Check that the Google Sheets editor connector is there. Note where you run: the Claude desktop app, Claude Code in a terminal, a Claude Code cloud session in the browser, or Codex. The connector steps differ (`nfb-discovery`, `references/website-and-connectors.md`).
 2. Who the user is: an e-mail at Newo's own domain in `whoami` means a Newo colleague; anyone else is a partner or the business. Ask only when it is not clear. **The path is the same for everyone:** a Newo colleague builds through Knowledge Studio like a partner.
 3. A connector is missing: the next message to the user asks for it, in the steps of the user's own client. Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.

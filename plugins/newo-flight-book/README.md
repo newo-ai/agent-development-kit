@@ -2,7 +2,11 @@
 
 The process for building a Newo voice agent, from the business website to go-live, split into eleven
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.1 (22.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.2 (23.12.2026; 2.1 is the frozen Google Doc).
+
+**Where it runs.** Only in a coding agent with a project folder on the user's computer: Claude Code (the
+Code tab of the Claude desktop app, or `claude` in a terminal) or Codex. Not in a Claude chat (the Chat
+tab or claude.ai in a browser): there the harness asks the user to switch, and does nothing else.
 
 **Who leads.** Building a new agent end to end, with a Flight Book: the NFB Harness (`nfb-harness`)
 leads and decides the order of work. One task on an existing agent without a Flight Book (a change, a
@@ -14,7 +18,7 @@ here, as a pull request.
 
 ## Install
 
-- **Claude desktop app or Claude Code:** add the marketplace `newo-ai/agent-development-kit` and
+- **Claude desktop app (Code tab) or Claude Code:** add the marketplace `newo-ai/agent-development-kit` and
   install `newo-flight-book` together with `newo-knowledge` (Knowledge Studio, the only way to create
   the agent). In Claude Code:
 
