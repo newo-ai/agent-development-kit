@@ -12,7 +12,7 @@ Whatever the user chose, always ask first for: a new or changed requirement, a w
 ### 8.2 Run
 **Session timeouts: 60 s while you test, the old values after it.** By default an unfinished chat stays open for 580 s and an unfinished call for 300 s, so every case waits up to ten minutes for its session to close and its report to arrive.
 - _Before the first case._ Read `project_attributes_setting_conversation_session_timeout_unfinished_chat` and `project_attributes_setting_conversation_session_timeout_unfinished_voice`. Write both old values into `build-notes.md` and the Implementation Log ("to restore"). Then set both to `60` and read them back. If the log still has an open "to restore" line from an earlier run, the values in that line are the old ones, not the 60 you read now.
-- _After the last case._ Write the old values back (an empty one stays empty), read them back and close the line in the log. Do it also when the run is stopped or breaks off, at the end of your work day, and always before the hand-over and the launch.
+- _After the last case._ Fixes were installed during the run: write the Contract Design tab again, once (`tools/contract_tab.py`). Write the old values back (an empty one stays empty), read them back and close the line in the log. Do it also when the run is stopped or breaks off, at the end of your work day, and always before the hand-over and the launch.
 - _Exceptions._ The call-back dialog, and a dialog with a pause or a lookup longer than 60 s, run last, with the old values.
 - Name it in the run offer in plain words ("for the tests I let the agent close a finished chat after one minute, and put it back afterwards"): the "yes" to the run covers both changes.
 

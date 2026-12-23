@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.8** (23.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. Write this number in the `Harness version` cell of every Flight Book. Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.9** (23.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -34,7 +34,12 @@ Do this before any other work, in every new session and after the session was co
 2. Who the user is: an e-mail at Newo's own domain in `whoami` means a Newo colleague; anyone else is a partner or the business. Ask only when it is not clear. **The path is the same for everyone:** a Newo colleague builds through Knowledge Studio like a partner.
 3. A connector is missing: ask for it in the steps of the user's own client, one connector per message. For a new agent the website question comes first, then the welcome message with the first missing connector, then the second one, and only then the materials and all other questions (`nfb-discovery`). Until it answers, do only work that needs no platform: the website, the materials, the interview and the sheet.
 4. **Never work around a missing connector.** No internal repositories, deploy scripts, base or reference accounts, registries, organization keys, and never ask the user for a key, for a CLI login or for a Newo engineer. If your plan has such a step, a connector is missing: go back to step 3. The Newo CLI is a faster tool for the same agent only when it is already installed and signed in (`references/platform-tools.md`, "Write settings in one go"); it never replaces the connector.
-5. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
+5. **Is this harness the published one?** Read the `version` of `newo-flight-book` in https://raw.githubusercontent.com/newo-ai/agent-development-kit/main/.claude-plugin/marketplace.json and compare it with the version at the top of this file. The published one is higher: your copy is old, because plugins do not update by themselves unless the user turned that on. Tell the user in one line and offer to update now:
+   - Claude Code or the Claude desktop app: `claude plugin marketplace update newo`, then `claude plugin update newo-flight-book@newo` (the same for `newo-knowledge`). The user then types `/reload-plugins` or opens a new session and says "Continue <business>". For the future, once: `/plugin`, Marketplaces, `newo`, turn on auto-update.
+   - Codex, Antigravity and others: copy the skill folders and `tools` again (`README.md`, "Install").
+   The same number or a higher one here, or no internet: say nothing and go on. The user does not want to update now: go on and ask again in the next session.
+6. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
+7. **Check the Flight Book once per session** (`nfb-sheet`, "Start of a session", step 4): look and content of all tabs, not only the version number.
 
 Say nothing about the preflight when everything is there.
 

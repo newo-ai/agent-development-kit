@@ -24,7 +24,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 6. **No change of the contract before the fix stands in three places:** a requirement (its ID, new or existing), the line of the sample dialog that shows the right behaviour, and the test case that will prove it. This holds for a remark from the user's own call too. A fix without a grade of its case in the sheet is not done, whatever the chat says.
 6a. **Fix the class**, not the one case. Tell the user in plain words what the fix changes and get a "yes" before you apply it; the user may have given it for the whole run (`../nfb-test/references/run.md`, "Before the run"). Collect the fixes and install them together.
 6b. **Ask "what text do I remove?" before "what do I add?"** Search the whole layer for a sentence that already covers this or says the opposite, and change that one. Write the size of the layer into `build-notes.md` with each version: a layer that grows with every fix is a warning, not progress.
-7. **Carry the fix through** with the skill `nfb-change`: documents, contract, greetings, connectors, read-back. Update R3 in the same cells.
+7. **Carry the fix through** with the skill `nfb-change`: documents, contract, greetings, connectors, read-back. Update R3 in the same cells and write the Contract Design tab again after the install (`tools/contract_tab.py`).
 8. **Retest** the same case in the same cell, newest result on top. A new column is only for a full regression run (`../nfb-test/references/run.md`, §8.2a).
 
 ## Stop and think again
@@ -37,6 +37,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 
 - [ ] No open Fail has a cause in this account.
 - [ ] Every fix has its requirement, dialog line, case and grade.
+- [ ] Contract Design shows the last install.
 - [ ] The agent is at 95% Success A + B in a full column (`../nfb-test/references/run.md`, §8.3).
 - [ ] Newo has the list of open core and industry defects, sent with the user's "yes".
 

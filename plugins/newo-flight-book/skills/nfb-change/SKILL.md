@@ -34,6 +34,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - [ ] Every place on the list is changed or marked "not affected", with the reason.
 - [ ] The old text has no hit in the settings, the layer or the sheet.
 - [ ] Each channel that callers use was tested after the change.
+- [ ] The Contract Design tab was written again after the install (`tools/contract_tab.py`): its line 2 shows the last install time.
 - [ ] The change is in the Implementation Log.
 
 Next: back to the skill you came from, usually `nfb-test`.
