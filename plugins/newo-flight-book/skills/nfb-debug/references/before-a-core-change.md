@@ -14,12 +14,20 @@ Example (23.12.2026). An agent with an empty knowledge base said "let me check t
 
 ## Only the core can do it
 
-A patch of the core inside one account cuts that account off from Newo's updates, so it is the last resort. Explain this to the user in plain words and get a "yes" for each step.
+A patch of the core inside one account cuts that account off from Newo's updates, so it is the last resort. It is allowed only after these steps, in this order:
 
-1. **Send Newo the ticket first** (below). Usually the right end is a new template version for everyone, and you wait for it (C6).
-2. **If the business cannot wait:** detach the agent's `naf` project from registry updates (work on its own copy of the version), change the core there, and test the changed path and the paths that share it.
-3. **Write in the Implementation Log and in `build-notes.md`:** the date, the version it was detached from, the files changed, the ticket, and what must happen to return to registry updates.
-4. When Newo publishes the fix, go back to registry updates and remove the copy.
+1. **The contract cannot do it.** The five questions above are answered, with the list from question 5.
+2. **The user insists: propose to go on testing first.** Say what the core change costs (no more updates from Newo), and offer to watch how often the defect comes back: "It happened in 1 call of 12. Let us run the next cases and see whether it repeats." Count it in the Defects tab.
+3. **It repeats often and the user still insists.** Only now, with a "yes" for each step:
+   - detach the agent's `naf` project from registry updates (work on its own copy of the version), change the core there, and test the changed path and the paths that share it;
+   - send Newo support the ticket (below): the matter, the reasons, what really happens, the result of the change.
+
+A rare defect does not reach step 3: it stays recorded in the Defects tab.
+
+After the change:
+
+- **Write in the Implementation Log and in `build-notes.md`:** the date, the version it was detached from, the files changed, the ticket, and what must happen to return to registry updates.
+- When Newo publishes the fix, go back to registry updates and remove the copy.
 
 **The ticket to Newo** (the user approves sending it; no caller data, no keys):
 
@@ -31,4 +39,4 @@ A patch of the core inside one account cuts that account off from Newo's updates
 | Why not the contract | each mechanism tried or ruled out, with the reason |
 | Who else | general (any agent) or only this business |
 | Proposed change | what the core would do, and what it could break |
-| What we did now | nothing, or detached with a local change (which files) |
+| What we did now | detached with a local change: which files, and the result of the retest |
