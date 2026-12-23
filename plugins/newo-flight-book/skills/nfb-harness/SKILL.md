@@ -66,7 +66,7 @@ Say nothing about the preflight when everything is there.
   for an open voice or web session.
 - **No real customer data** (names, phones, e-mails, card or account numbers) in examples, notes, sheets, logs or chat.
   Card numbers: never more than the last 4 digits.
-- **Never print or ask for secrets** in the chat: API keys, passwords, webhook secrets. Never ask the user to paste a key; the user types it into the env file, the Keychain or the setting themselves. When you list hidden settings, print only their name, title and `is_hidden`, never their values; never run a command whose output would show a key.
+- **Never print or ask for secrets** in the chat: API keys, passwords, webhook secrets. Never ask the user to paste a key; the user types it into the env file, the Keychain or the setting themselves. When you list hidden settings, print only their name, title and `is_hidden`, never their values; never run a command whose output would show a key. If a platform log or an answer shows a secret anyway, tell the user at once so that it can be replaced, and report the log to Newo as a platform defect with every secret and key removed; never copy the value anywhere.
 - **A human approves before the agent takes real callers.**
 - **Ask before every change to the agent.** The creation "yes" covers only the setup list shown with it (`nfb-build`). For each later change (a setting, a connector, the knowledge, the contract layer, a fix), show the old and the new behaviour in plain words and wait for a "yes". Changes that belong together can go in one list with one "yes". Never wipe or delete anything on an account.
 - **Create exactly one agent.** Every creation call makes a new real account. If creation seems stuck, poll
