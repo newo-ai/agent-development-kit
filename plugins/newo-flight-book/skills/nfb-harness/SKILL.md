@@ -56,7 +56,7 @@ Say nothing about the preflight when everything is there.
 | 5.4 | Error analysis and fixes | `nfb-debug` |
 | 6.1-6.5 | Real systems, telephony, launches, next phase | `nfb-launch` |
 | any | Create, read or write the Flight Book sheet | `nfb-sheet` |
-| any, an agent built before this harness version | Update it: find the mistakes Newo has already solved and tell the user first | `nfb-change`, `references/old-agent-update.md` |
+| any, an agent on an older template version | Before you update or change it: find the mistakes Newo has already solved and tell the user | `nfb-change`, `references/old-agent-update.md` |
 | any, once the agent exists | A dialog, requirement, greeting, question, language or name changed | `nfb-change` |
 
 ## Rules you never break (§0.1)
@@ -81,9 +81,8 @@ Say nothing about the preflight when everything is there.
 - **BEFORE ANY CHANGE TO THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** LOOK AT THE WHOLE PICTURE FIRST, THEN AT THE DETAIL. IS IT A REAL DEFECT, OR ONLY AN ERROR OF THE TRANSCRIPT? IS IT WORTH FIXING? **NOT FIXING IS A VALID DECISION.** THEN TRY THE CONTRACT, THEN THE TEMPLATE. WHEN NEITHER CAN DO IT AND THE USER INSISTS, PROPOSE TO GO ON TESTING AND SEE HOW OFTEN IT REPEATS. ONLY IF IT REPEATS OFTEN AND THE USER STILL INSISTS: DETACH FROM REGISTRY UPDATES, CHANGE THE CORE THERE, AND SEND NEWO A TICKET WITH THE SITUATION, THE REASONS WHY THE CONTRACT COULD NOT, AND THE RESULT. Read `../nfb-debug/references/before-a-core-change.md` first.
 - **Fix the template, not the account.** If the agent misbehaves because of how the template works, you do not patch
   the account with custom prompts, custom code or one-off settings. You record it as a template defect (§8.5) and send
-  it to Newo. Only the business's own data (§6.3–§6.5) is written to the account. The one exception is the last step of
-  `../nfb-debug/references/before-a-core-change.md`: the contract cannot do it, the defect repeats often, and the user
-  still insists.
+  it to Newo. Only the business's own data (§6.3–§6.5) is written to the account. The one exception is
+  "Changing the core in this account" in `../nfb-debug/references/before-a-core-change.md`.
 
 ## Every message to the user
 
