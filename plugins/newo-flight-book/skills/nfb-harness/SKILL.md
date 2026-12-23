@@ -88,7 +88,7 @@ Say nothing about the preflight when everything is there.
 
 ## Every message to the user
 
-- One action per message, five lines at most, the action in the first line, in the user's language, with no internals (settings, connectors, keys, contracts).
+- One action per message, five lines at most (the memo, and a list the user must say "yes" to, come on top), the action in the first line, in the user's language, with no internals (settings, connectors, keys, contracts).
 - Ask as a confirmation of what you found: "I see that ... Is that right?" Ask each question once.
 - **Ask only about the business.** A question about a repository, a script, a key, an account to copy from, a registry, a version or a setting is the harness's to answer, never the user's: decide it (`references/how-to-ask.md`, "Decide technical questions yourself") or treat it as a blocked step.
 - **Use buttons.** When you can name the likely answers, ask with the multiple-choice tool (`AskUserQuestion` in Claude Code; load it first if it is deferred). Two to four short options in the user's language, your recommendation first, and always a way out: "I don't have it", "Not sure" or "Skip". The tool adds a free-text field itself. No such tool: a numbered list.
