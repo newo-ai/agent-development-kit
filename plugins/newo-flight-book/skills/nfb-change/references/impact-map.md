@@ -11,7 +11,7 @@ Take every row that fits the change. "Dialogs" = Sample Dialogs tab (R2), "Cases
 | **When to transfer or end** | gates and routes; transfer settings; routing directory; the "never" list; dialogs; Cases |
 | **A language added or changed** | primary and secondary language settings; languages on **both** voice connectors; greeting, disclaimer, speaking style; Layer texts; translation switch; English translations in dialogs and Cases |
 | **Business or agent name** | business name, phonetic name, agent name; all greeting places; persona; Layer; sheet header |
-| **Data in the mock or the knowledge base** | Test Users tab; the mock or the topic; dialogs and Cases that say this data |
+| **Data in the mock or the knowledge base** | Test Users tab; the mock project (new version, published, checked again) or the topic; dialogs and Cases that say this data |
 
 ## Greeting places
 

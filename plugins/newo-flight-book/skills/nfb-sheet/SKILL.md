@@ -30,6 +30,13 @@ Rules for each case: `references/create-and-share.md`.
 | Scenario blocks (R3) | `../nfb-design/references/scenario-blocks.md` |
 | Test Users | `../nfb-data/references/test-users-and-mock.md` |
 
+## Tools for the sheet
+
+- **Create:** copy the template file with the Drive connector (`copy_file`, the new name, the user's own Drive). One call brings all tabs with their look. Copy tab by tab only when Drive is not there.
+- **Read:** only the range you need (`get_values`). Never the whole spreadsheet, and grid data only when you check a format.
+- **Write values:** `update_values`, `append_values`. Their definitions are small.
+- **Format or change structure:** `update_spreadsheet`. Its definition is very large: load it only when you are about to do such a change.
+
 ## Always
 
 - One Flight Book per agent. Use the Google Sheets connector; never upload an xlsx or csv.

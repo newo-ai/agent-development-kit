@@ -12,7 +12,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 Read `references/hand-over-and-launch.md`, then the rows of stage 6 in `../nfb-harness/references/plan-stages.md`.
 
 1. **Hand over phase 1:** the IDN, the phone number, `build-notes.md`, the sheet and the list of open defects.
-2. **Step 6.1** (level 3 only): replace the mock with the real system. Credentials go only through the secure channel (`../nfb-discovery/references/materials-and-secrets.md`). Run the SDA dialogs again on it.
+2. **Step 6.1** (level 3 only): replace the mock with the real system. Credentials go only through the secure channel (`../nfb-discovery/references/materials-and-secrets.md`). Run the SDA dialogs again on it, and check that no tool still points to the mock project.
 3. **Get the approvals** (first two boxes below) before anything connects the real line. If the user wants to go live below the target of step 5.4, do not agree in passing: say which cases still fail and what a caller would lose, and get the business owner's decision too.
 4. **Step 6.2:** ask who manages the phone line. Prepare forwarding or SIP with the ADK. Switch it on only for a short window agreed with the business, make one test call through the real number, then switch it off again until the launch.
 5. **Steps 6.3-6.5:** a few hours at night, then a whole night, then the full launch. After each one, analyse the calls and fix the defects (`nfb-debug`) before the next.

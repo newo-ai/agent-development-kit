@@ -11,7 +11,7 @@ _Where the e-mails come from._ The Knowledge Studio connector cannot list the ac
 
 _Limits._ Never share with anyone outside that circle, and never open the sheet to anyone with the link. The Drive connector can share only a Flight Book it created itself; for one made by someone else, ask its owner to share it.
 
-**The project sheet: the Newo Flight Book (NFB).** As soon as the Google Sheets connector works (§2.1) and the check above finds no Flight Book, create the project sheet without being asked: one Google Sheet per agent, named `<Business Name> - Newo Flight Book [NFB]` (the business name always comes first, so a file list cut short still shows whose Flight Book it is; never `Newo Flight Book · <Business Name>`), built from the template `Template - Newo Flight Book [NFB]` (https://docs.google.com/spreadsheets/d/1Dfk_0gy3WfCzgoCebN-Dzbx65bbWg25T1k7RJQfEibc/edit): copy its tabs into the new sheet as they are (layout, colours, formulas, drop-downs; the colours: Done #80D29E with dark green bold text, In progress #FCD9AE with dark text, every progress bar in one of these two colours by its value (100% = the Done colour), the overall percent in dark green #1E7B45), or rebuild them with the same layout when you cannot open the template.
+**The project sheet: the Newo Flight Book (NFB).** As soon as the Google Sheets connector works (§2.1) and the check above finds no Flight Book, create the project sheet without being asked: one Google Sheet per agent, named `<Business Name> - Newo Flight Book [NFB]` (the business name always comes first, so a file list cut short still shows whose Flight Book it is; never `Newo Flight Book · <Business Name>`), built from the template `Template - Newo Flight Book [NFB]` (https://docs.google.com/spreadsheets/d/1Dfk_0gy3WfCzgoCebN-Dzbx65bbWg25T1k7RJQfEibc/edit): copy the template file (`../SKILL.md`, "Tools for the sheet"), so that its tabs stay as they are (layout, colours, formulas, drop-downs; the colours: Done #80D29E with dark green bold text, In progress #FCD9AE with dark text, every progress bar in one of these two colours by its value (100% = the Done colour), the overall percent in dark green #1E7B45), or rebuild them with the same layout when you cannot open the template.
 
 _Header._ Fill the header (business, agent, agent IDN, agent phone) as soon as each is known, and the `Harness version` cell (I2:J2) with the version at the top of this document when you create the sheet and each time you bring it up to date.
 
@@ -27,6 +27,6 @@ _Language._ Labels stay in English; the content is in the user's language, with 
 
 ---
 Where the § references lead (open one only when the step needs it):
-- §2.1: `../../nfb-discovery/references/website-and-connectors.md`
+- §2.1 (connectors): `../../nfb-discovery/references/connectors.md`
 - §5.2: `requirements-and-test-cases-tabs.md`
 - §5A: `../../nfb-design/SKILL.md`

@@ -21,6 +21,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
 | 7 | Routing directory now only if routing is the main function of phase 1; otherwise after the first call (row 13). | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
+| 8a | A reason at level 3: install the mock project, check that its `urgent_message` has `cv2_passthrough="tool_result"`, connect the lookup tool, and prove found, not found and error: in the log **and** in what the agent says. | `../nfb-data/references/mock-project.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
 | 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
 | 11 | Checks A to R, AL, and AM to AO. Fix, then report in five lines. | `references/checks-a-r.md`, `references/checks-from-runs.md` |
@@ -46,6 +47,7 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
+- [ ] At level 3: the log shows a request to the mock project and its answer; no test records are in the knowledge base.
 - [ ] The user made a first call.
 
 Next: `nfb-test`, offered in the same message, not on request.

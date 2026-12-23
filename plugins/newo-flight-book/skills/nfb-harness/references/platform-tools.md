@@ -31,7 +31,7 @@ The NFB Harness decides the order of work. The ADK's safety rules always apply: 
 ---
 Where the § references lead (open one only when the step needs it):
 - §0.4: `how-to-ask.md`
-- §2.1: `../../nfb-discovery/references/website-and-connectors.md`
+- §2.1 (connectors): `../../nfb-discovery/references/connectors.md`
 - §5: `../../nfb-design/references/build-notes.md`
 - §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
 - §5A: `../../nfb-design/SKILL.md`

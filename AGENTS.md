@@ -15,6 +15,7 @@ agent-development-kit/
 ├── reference/       # exact API and attribute formats; the largest part — has its own AGENTS.md
 ├── playbooks/       # one-task procedures for the assistant (finish setup, night launch, ...)
 ├── delivery/        # partner delivery process: 01-discover ... 05-operate, with templates
+├── plugins/         # newo-flight-book (the Flight Book harness, for a new agent), newo-knowledge
 ├── skills/          # SKILL.md procedures per delivery task (discover, launch); see skills/README.md
 ├── industries/      # industry setup pages (restaurant, dental, home services, ...)
 ├── learnings/       # dated case reports from real work; check before hard problems
@@ -23,25 +24,54 @@ agent-development-kit/
 
 ## 2. Find your path
 
+### A new agent: offer the Flight Book first
+
+**When:** the person wants a new agent, in any words and with any amount of detail: "I want to create an
+agent", "build an agent for my customer", a full list of requirements in the first message, or "where do I
+start" when there is no agent and no folder in `work/` yet.
+
+1. **Do nothing else first.** Do not read other pages, load tools, call the platform, or run the
+   start-of-session checks of section 4. A look at the folder names in `work/` is enough.
+2. **Offer it in your first reply,** in the person's language, with the multiple-choice tool if you have one,
+   otherwise as a numbered list. If they gave requirements, show in one line that you understood them.
+   Then one sentence: "I suggest the Flight Book: I lead you step by step to go-live, and the plan, the
+   dialogs and the tests are in one Google Sheet." Then the choices:
+   - **Flight Book, step by step (recommended):** a production agent; about 30 to 90 minutes of their time
+     before the tests (an estimate).
+   - **A quick agent without the Flight Book:** created from the website or a short description, and
+     adjusted later. Go to [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
+   - **I already have an agent** (only when they asked where to start): use the list below.
+3. **On "yes":** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow it. Open it
+   as a file when it is not in your list of skills; the other `nfb-*` skills are in the folders next to it.
+   What the person already told you counts as answered: do not ask for it again. From here the harness
+   decides what to read, which tools to load and when; it replaces the start-of-session checks of
+   section 4 and the **Next:** options of rule 13. The safety rules of section 3 still apply.
+
+**Do not offer it** when:
+- the project already has a Flight Book or `work/<business name>/session-log.md`: go straight to `nfb-harness`;
+- the person named another way (a delivery skill, an SOW, "just create it quickly") or already chose one: go
+  that way. After a "no", do not come back to it.
+
+### Everything else
+
 1. Identify **who** you work for: a business owner (usually not technical), a partner or agency
    (technical, often many agents), or a developer.
 2. Identify **what** they want. Typical requests and where to read:
-   - "I'm stuck", "what now", "I don't know what to do", a step failed twice the same way:
+   - "I'm stuck", "what now", "I don't know what to do" in work that has started, a step failed twice the same way:
      [get-unstuck](skills/get-unstuck/SKILL.md).
    - "Contact Newo", "open a ticket", anything only Newo can do (a number, porting, SIP
      allowlisting, a platform bug): [draft-support-request](skills/draft-support-request/SKILL.md).
    - "Connect Housecall Pro / Dentrix / Square / GoHighLevel / ...", any named system with a Newo
      integration: [connect-integration](skills/connect-integration/SKILL.md), vendor pages in
      [docs/integrations/vendors/](docs/integrations/vendors/README.md).
-   - "Deliver an agent for my customer", "what do we do first":
-     [delivery/](delivery/README.md), the stages from requirements to production.
-   - "Build a new agent end to end", "create the Flight Book", a project that already has a Flight Book: the
-     NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill `nfb-harness`). It leads for
-     a whole new agent; the delivery skills below lead for one task on an existing agent. The safety rules of this
-     file apply in both.
+   - Deliver an agent for a customer without the Flight Book (they declined it, or already have delivery
+     files): [delivery/](delivery/README.md), the stages from requirements to production.
+   - A new agent: the offer above. "Create the Flight Book", a project that already has one: straight to
+     [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md). It leads for a whole new agent; the
+     delivery skills below lead for one task on an existing agent.
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
-     - "Here are my call notes", "start a new agent", "start discovery":
+     - "Here are my call notes", "start discovery":
        [gather-requirements](skills/gather-requirements/SKILL.md) (01).
      - "Write the acceptance criteria", "what will we test":
        [write-acceptance-criteria](skills/write-acceptance-criteria/SKILL.md) (01).
@@ -68,7 +98,7 @@ agent-development-kit/
        [github-workflow](skills/github-workflow/SKILL.md) (any).
    - Working with a non-technical owner in a chat: [docs/assistant-guide.md](docs/assistant-guide.md)
      (how to talk to the owner, how to create an agent, rules, how to call the API).
-   - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
+   - "Create an agent", after they chose the quick way: [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
    - "Book tables", "take orders for a restaurant":
@@ -173,9 +203,16 @@ agent-development-kit/
       3 or 4 numbered options for the stage the person is in
       ([delivery/README.md, "Next options"](delivery/README.md#next-options)). Not in
       [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
+14. **Be short.** Up to five lines by default: the result, one question or next step. No praise, no retelling
+    of what the person said, no report on what you read or checked, no background they did not ask for. The
+    lines of rule 13 stay. Put
+    long material in a file and link it. Never shorten what the person must approve (rules 1 and 13), a
+    failure, a risk, or an answer they asked to have in detail.
 
 ## 4. How you reach the platform
 
+- **A new agent or a Flight Book project:** skip the two start-of-session checks below; section 2 and
+  `nfb-harness` say what to check and when.
 - **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
   name ends in `get_customers`). Not here: guide the person to connect it
   ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't

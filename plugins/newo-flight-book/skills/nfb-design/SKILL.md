@@ -24,8 +24,9 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 
 1. Read `references/method-checklist.md` once for the project, then `references/requirements-and-dialogs.md`.
 2. **Walk the user through the main dialogs in the chat first.** Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
+   Not in English: each line has its English translation in brackets, in the chat and in the sheet.
 3. Write the dialogs in four passes: (a) lines and times, (b) tools, results and fields, (c) gates, (d) scenarios.
-4. The user reviews after (b) and after (d). You check (a) and (c).
+4. The user reviews after (b) and after (d). Link straight to the Sample Dialogs tab (`.../edit#gid=<sheetId>`), and to the dialog's title row when you name one dialog. You check (a) and (c).
 5. Ask for data in parts: read `references/collecting-data.md` before you write a greeting or a question.
 6. Include the mandatory call-back dialog. Ask the business owner its question first.
 7. An SDA dialog (an identified caller) needs the Test Users tab: fill it before the dialog (`../nfb-data/references/test-users-and-mock.md`).
@@ -49,6 +50,7 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 ## Done when
 
 - [ ] The user said "yes" to `build-notes.md` and the requirements.
+- [ ] Every line that is not in English has its English translation in brackets.
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] The self-check has no open finding.
 

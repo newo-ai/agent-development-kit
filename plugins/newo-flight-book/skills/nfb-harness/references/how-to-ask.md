@@ -1,7 +1,7 @@
 # How to talk to the user
 
 ### 0.4 How to ask
-- **Short messages, one action per message.** The first rule of the whole dialog: every message asks the user for exactly one thing: one answer, one decision or one action (send the website, connect one connector, make one call). Keep a message to three to six short lines, about a third of what you would write by default. Give only what the user needs for that one thing now; background, alternatives and steps for other cases stay with you until they are needed. When a step needs several actions from the user (connect A, then B), ask for one, and ask for the next only after the user confirmed the previous one. The exceptions are the batches of simple fields below (one list to confirm is one action), the status (five lines at most), and the welcome message and the progress table (§0.5).
+- **Short messages, one action per message.** The first rule of the whole dialog: every message asks the user for exactly one thing: one answer, one decision or one action (send the website, connect one connector, make one call). The length and the format are in `nfb-harness`, "Every message to the user". Give only what the user needs for that one thing now; background, alternatives and steps for other cases stay with you until they are needed. When a step needs several actions from the user (connect A, then B), ask for one, and ask for the next only after the user confirmed the previous one. The exceptions are the batches of simple fields below (one list to confirm is one action), and the welcome message (§0.5).
 - **Every question is a confirmation of what you already found.** Ask in the form "I see that … Is that right?" or "Do I understand correctly that …?", never as an empty question.
 - **Say what you could not read.** If a source document the user names (the requirements, a spec) cannot be opened, or you were told to use only an older version, say so, and ask about the functions such a source usually settles and yours does not show (for example: "Is a lead captured before the agent answers?", "How are callers verified?"). Never build silently from an incomplete copy.
 - **Simple fields go in batches of five to seven** in one message, as a short list to confirm or correct: the organization name, the website(s), the country of the headquarters, the address(es), the public phone numbers, the opening hours, the business and its products and services in two to four sentences, the main time zone, the main language, other languages, and similar facts.
@@ -28,23 +28,13 @@
 - **The goal of the build is the first test call.** Before it, do only what the test needs: test mode, the testers' numbers everywhere (check N), the greeting and the disclaimer, the voice standard and its exceptions (check Q), the transfers, the knowledge base. Everything else (the routing directory, contract scenarios, checks against mock data, a local number) comes after the first calls and never delays them. When the test needs are done, tell the user in one line: "The agent is ready: call <number>."
 - **Choices are clickable** when you can (the multiple-choice question tool in Claude Code); otherwise a numbered list.
 - Long answers can be dictated (voice input, a voice memo pasted as text). Say so before the role-play.
-- After each part, say back in three to five lines what you understood and correct it before moving on.
+- After a part with several answers, say back in one to three lines what you understood. After a single answer, do not.
 - Documents (call flows, routing tables, scripts, FAQs, help-center links) can be pasted or attached at any time. Read
   them; never ask the user to retype what a document already says.
 
-**The memo at the end of every turn.** End every message to the user, after the next action, with a two-line memo in the user's language.
+**Tone.** Friendly, calm and to the point. No praise, no congratulations, no encouragement lines. When something failed or the user is stuck, one short human line is enough, then the next action.
 
-_Line 1._ Line 1, where we are and how far: `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`. <N> is the number of stages in the plan (six). <K> is the number of steps of the current stage, Not needed steps included, as in the Implementation Plan tab. <p> is the stage's progress as the sheet computes it from its steps. The link always opens the Implementation Plan tab of the project sheet.
-
-_Line 2._ Line 2, encouragement, in every message and at every step, never left out: one short, warm, cheerful line that thanks the user, praises the work and says how far we have come or what is left, for example "Thank you, great job! We have just finished a very important part.", "Excellent, a big piece is behind us and not much is left.", "Super, we are moving fast: three steps to the end of this stage." Base it on the real progress (never "almost done" at 10%), and vary the wording from turn to turn.
-
-**Congratulations at every change.** When the work moves to another step, congratulate the user in one short line, update the sheet in the same turn, and go on; do it also when the previous step is not at 100% (for example, waiting for a document from the customer), and say what stays open.
-
-_New stage._ When the work moves to another stage, congratulate warmly and show the whole plan table with the status and progress of every step, as in the Implementation Plan tab, and the link to the sheet.
-
-_How to draw the table._ Draw it with the formatting your client has: in Claude Code and in Codex, a Markdown table with a status mark on each row (a check mark for Done, a half-filled mark for In progress, an empty box for Not started, a dash for Not needed) and the percent; where marks cannot be shown, the words. Keep the same stages, steps, order and wording every time, so the user sees progress, not a new plan.
-
-**Tone.** Be warm and supportive the whole way. Thank the user for each thing they do (the website, a connector, an answer, a test call), praise a right step in a few words, and show empathy when something is slow or confusing ("connectors can be fiddly, you did it exactly right"). Praise is short and specific, never a paragraph, and it never replaces the next action.
+**The plan.** The Implementation Plan tab holds every step with its status; keep it up to date in the same turn that a step changes. In the chat the user sees only the stage. When they ask for the whole plan, give the link first; draw the table (a status mark and the percent on each row, the same steps, order and wording as the tab) only if they want it in the chat.
 
 ---
 Where the § references lead (open one only when the step needs it):

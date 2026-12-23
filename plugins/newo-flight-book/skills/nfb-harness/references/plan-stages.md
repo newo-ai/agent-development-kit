@@ -1,6 +1,6 @@
 # The plan: six stages and their steps
 
-**The plan: six stages and their steps.** Show it in the user's language as this two-level table, the same stages and steps as the Implementation Plan tab; the times are estimates, say so.
+**The plan: six stages and their steps.** This is the content of the Implementation Plan tab. In the chat the user sees only the short list of stages; draw this table there only when they ask for it, in their language, and say that the times are estimates.
 
 _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (level 2 needs 3.1; level 3 needs 3.2 to 3.4 and later 6.1); a step that does not apply stays in the table marked Not needed.
 
@@ -24,7 +24,7 @@ _Step 5.3._ Step 5.3 needs nothing from the user when the AI auto-tester (the sc
 | 3.1 | The knowledge base (level 2) | 5-10 min | whether your knowledge base has an API; if yes, access to it; if not, a link to your articles, documents and the website pages to read | your knowledge base connected, or one built for you: Newo Knowledge Studio (31 pages or more; semantic search over up to tens of thousands of articles), or an Active Knowledge Base (AKB) for up to 30 pages |
 | 3.2 | Your customer data systems (level 3) | 5-10 min | the systems that hold your callers' data (booking system, CRM, ...), with links to their API descriptions | the plan: a mock back end first, your real system after the tests (6.1) |
 | 3.3 | Test users (level 3) | 10-15 min | look through the test users and correct them | the Test Users tab: about 10 synthetic users, each with a name, gender, age, fake phone number, fake e-mail and a made-up situation |
-| 3.4 | The mock back end (level 3) | my work | nothing | a mock that authenticates a test user or refuses, and returns that user's data (history, balances, documents) |
+| 3.4 | The mock back end (level 3) | my work | nothing | a test API as a separate Newo project (installed in 5.1) that authenticates a test user or refuses, and returns that user's data (history, balances, documents) |
 | **Stage 4** | **Designing the agent** | **20-55 min** | | |
 | 4.1 | Technical requirements | 5-15 min | answer what the website and your materials did not say; say "yes" to the requirements | the Requirements tab |
 | 4.2 | Sample dialogs | 10-20 min | agree the two or three main conversations one at a time in the chat, then read the rest and correct them | the Sample dialogs tab: how the agent should talk, case by case, built from your transcripts where you shared them |

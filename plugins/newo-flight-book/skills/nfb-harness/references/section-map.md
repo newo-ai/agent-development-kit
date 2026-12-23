@@ -12,7 +12,7 @@ The reference files keep the § numbers of the source document. Use this map whe
 | 0.5 | welcome message: `nfb-discovery/references/website-and-connectors.md`; Flight Book, header, version: `nfb-sheet/references/create-and-share.md`; the look: `nfb-sheet/references/look.md`; Log, Working Group, Agents: `nfb-sheet/references/project-tabs.md`; plan stages: `nfb-harness/references/plan-stages.md`; materials, NDA, secrets: `nfb-discovery/references/materials-and-secrets.md`; memo, congratulations, tone: `nfb-harness/references/how-to-ask.md` |
 | 1 | `nfb-harness/references/agent-anatomy.md` |
 | 2 | `nfb-discovery/SKILL.md` |
-| 2.1 | `nfb-discovery/references/website-and-connectors.md` |
+| 2.1 | website, welcome: `nfb-discovery/references/website-and-connectors.md`; first question: `nfb-discovery/references/first-question.md`; connectors: `nfb-discovery/references/connectors.md` |
 | 2.1a | `nfb-discovery/references/materials-and-secrets.md` |
 | 2.2 | `nfb-discovery/references/calls-and-scope.md` |
 | 2.3 | `nfb-discovery/references/calls-and-scope.md` |
