@@ -1,6 +1,6 @@
 ---
 name: nfb-build
-description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AL. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
+description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AO. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
 ---
 
 # Step 5.1: build the agent
@@ -19,13 +19,13 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
-| 7 | Routing directory now only if routing is the main function of phase 1; otherwise after the first call (row 13). | `references/routing-directory.md` |
+| 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
 | 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
-| 11 | Checks A to R, AL, and AM to AO. Fix, then report in five lines. | `references/checks-a-r.md`, `references/checks-from-runs.md` |
-| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case for a first call. | `references/create.md` |
-| 13 | After the user's first call: the routing directory if it is still open, then show what the contract layer changes, get a "yes", and apply it. Run check R, and checks S to AK that you can see in the layer and the live texts. When they pass, offer the test run in the same message (`nfb-test`, step 5.3). | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md`, `references/checks-s-ak.md` |
+| 11 | Show what the contract layer changes, get a "yes", and apply it. | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md` |
+| 12 | All checks: A to R and AL, S to AK, AM to AO. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
+| 13 | Two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and offer the test run in the same message (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
 ## Before every write to the agent
@@ -46,6 +46,6 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
-- [ ] The user made a first call.
+- [ ] The Test Cases tab is filled. The user was not asked for a call before that.
 
 Next: `nfb-test`, offered in the same message, not on request.

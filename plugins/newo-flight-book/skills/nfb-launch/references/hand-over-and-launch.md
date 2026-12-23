@@ -1,7 +1,5 @@
 # Hand-over, telephony, go-live and next phases
 
-> **Pack note** (C14): §0.1 forbids reading sessions and logs of a production account, but steps 6.3-6.5 want the real calls analysed. Agree with the user before step 6.3 how the calls reach you. Default: anonymized transcripts that the customer gives or approves.
-
 ## 9. Hand-over and the next phases
 Give the user: the account IDN, the phone number, `build-notes.md`, the sheet (requirements, cases, runs), the list of
 open defects.

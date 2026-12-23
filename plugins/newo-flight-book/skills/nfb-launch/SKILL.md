@@ -28,4 +28,4 @@ Use the ADK skills `prepare-go-live`, `run-uat` and `collect-signoff` when they 
 - [ ] Test mode is off, and Newo enabled call transfer on the account.
 - [ ] Phase 1 starts with a soft start where possible: only unanswered or after-hours calls.
 
-Treat an agent that takes real callers as a production account (§0.1; Pack note C14): no writes, and no reading of its sessions or logs. Make each fix on a test agent or in a window with the line switched back, with a new "yes". Agree with the user, before step 6.3, how the calls to analyse reach you: by default, anonymized transcripts that the customer gives or approves.
+Treat an agent that takes real callers as a production account (§0.1): no writes. Make each fix on a test agent or in a window with the line switched back, with a new "yes". Before step 6.3, ask the user once: "Shall I read the calls of the trial launch myself and analyse them?" On a "yes", read them by the rule "Live calls" of `nfb-harness`; where that rule makes the exception for health data, or on a "no", take anonymized transcripts.

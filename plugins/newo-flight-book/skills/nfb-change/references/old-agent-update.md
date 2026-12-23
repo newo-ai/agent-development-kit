@@ -6,7 +6,7 @@ An old agent keeps its contract. A new template version brings new core code and
 
 An old agent often does. Ask the user when it is not clear, then follow "Rules you never break" of `nfb-harness`:
 - **A production account** (IDN `C_SO_…`, or `PROD` in the name): read its settings only. Write nothing; give the user the list of what you found, for them to send to Newo.
-- **The business's live agent:** prove a mistake from the settings, the connectors and the install report, not from its sessions. Your question in step 3 also names what would reach real callers and staff, and the quiet hour you agree on. After the change the user makes the test call.
+- **The business's live agent:** prove a mistake from the settings, the connectors and the install report; from its sessions only when the user asks ("Live calls" in the same rules). Your question in step 3 also names what would reach real callers and staff, and the quiet hour you agree on. After the change the user makes the test call.
 - **A test agent:** the steps below as they are.
 
 ## Steps

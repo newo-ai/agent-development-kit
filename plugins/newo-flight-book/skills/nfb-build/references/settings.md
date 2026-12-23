@@ -1,13 +1,9 @@
 # Form, functions, test mode and test addresses
 
-> **Pack note** (C8): with `test_mode` = `True` the agent does not transfer, so the user's phone does not ring. Say the "incoming call" sentence only for a real transfer test (`test_mode` = `False`).
-
-> **Pack note** (C9): §6.3 writes settings with a raw `PUT`; §0.2 uses `update_attribute`. Use `update_attribute`.
-
 > **Pack note** (run lesson): the greeting is stored in several places, and the phone says a separate copy. After you write it, follow "Greeting places" in `../../nfb-change/references/impact-map.md`.
 
 ### 6.3 Business form and persona
-Write from the notes (§4.1, §4.2) with `newo_request` (`PUT /api/v1/customer/attributes/{attribute_id}`, §0.2): business name, time zone, working hours, agent
+Write from the notes (§4.1, §4.2), all in one go (§0.2, "Write settings in one go"): business name, time zone, working hours, agent
 name, primary language, greeting, speaking style, voice (Alnilam / Kore), and the country code of the business's
 phone. The greeting never carries a recording notice ("this call may be recorded"): the platform says it before the
 greeting, so the caller would hear it twice; remove it if the creator's greeting has one. For a rare language or a dialect, write the greeting, the disclaimer and the speaking style by §6.10. Then `cv2_install` and check the
@@ -38,13 +34,15 @@ transfer settings and the connectors is a tester's; set it back to `True` right 
 
 _No number yet._ If you do not have their mobile number yet, ask for it with its reason: "Please send me your mobile number: during the tests I will forward calls and send text alerts to it. You can change it later."
 
-_Tell the user._ Then tell them in one plain line, without making a point of it, for example: "By our test protocol I have set your number +1 ... for transfers (working hours and after hours) and lead alerts, and your e-mail ... for call reports. If you call the agent from this same number and ask for a transfer, your phone will show an incoming call while you are still talking: it is your own call coming back, and you cannot answer it; it only shows that the transfer works. You can change these at any time."
+_Tell the user._ Then tell them in one plain line, without making a point of it, for example: "By our test protocol I have set your number +1 ... for transfers (working hours and after hours) and lead alerts, and your e-mail ... for call reports. You can change these at any time."
+
+_Will the phone ring?_ In test mode the agent does not transfer, so nothing rings: do not promise it. Only before a real transfer test (`test_mode` = `False`) add: "If you call the agent from this same number and ask for a transfer, your phone will show an incoming call while you are still talking: it is your own call coming back, and you cannot answer it; it only shows that the transfer works."
 
 _Other testers._ Use another number or e-mail only when the user offers one; add colleagues only when the user names them.
 
 Put only the testers' e-mails and phone numbers (by default the user's own, above) into every report,
 notification and escalation setting. Search all settings for any e-mail address or phone number that is not the
-testers' or the agent's own, and clear it, before the first call. This includes the voice connectors' settings
+testers' or the agent's own, and clear it, before the first test of any kind, your own sandbox chat included. This includes the voice connectors' settings
 (`get_connectors`): the creator copies the business's public number from the website into the bypass and emergency
 numbers, and a test call could reach the real business. For a medical or dental practice set
 `project_attributes_setting_hipaa_mode_enabled` to `True`. Read back every value you wrote (check O).

@@ -23,7 +23,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 5. **Write the chain** into the Defects tab before you deploy.
 6. **Fix the class**, not the one case. Tell the user in plain words what the fix changes and get a "yes" before you apply it; fixes from one run can share one "yes".
 7. **Carry the fix through** with the skill `nfb-change`: documents, contract, greetings, connectors, read-back. Update R3 in the same cells.
-8. **Retest** the same case: in the same cell, newest result on top, while the run goes on; in a new run column when you start a new run on a new build (Pack note C16).
+8. **Retest** the same case in the same cell, newest result on top. A new column is only for a full regression run (`../nfb-test/references/run.md`, §8.2a).
 
 ## Stop and think again
 
@@ -34,7 +34,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 ## Done when
 
 - [ ] No open Fail has a cause in this account.
-- [ ] The agent is at the target of step 5.4 (see the note in `../nfb-test/references/run.md`).
+- [ ] The agent is at 95% Success A + B in a full column (`../nfb-test/references/run.md`, §8.3).
 - [ ] Newo has the list of open core and industry defects, sent with the user's "yes".
 
 Next: back to `nfb-test` for the run, or `nfb-launch`.

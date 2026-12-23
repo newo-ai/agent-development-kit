@@ -1,8 +1,6 @@
 # Test users and the mock back end
 
-> **Pack note** (C5): "TA tests" are now the SDA dialogs. `TU-xx` here is a test user ID, not a test case.
-
-### 3.5 Authenticated support (level 3): test users, the mock back end and the TA tests
+### 3.5 Authenticated support (level 3): test users, the mock back end and the SDA dialogs
 When a reason needs the caller's own data (balances, documents, bookings, an application's status), ask which systems hold that data (booking system, CRM, core banking, student or patient records) and whether they have an API, then explain the plan: "We recommend building a mock first: a stand-in that imitates your back end and gives the agent the same kind of answers. When everything is tested, you connect your real system (step 6.1)."
 Propose the test users yourself (do not wait to be asked): about 10 synthetic people, each with a name, gender, age, a fake phone number, a fake e-mail address, the identifiers the agent will ask for, and a made-up situation that matches the requirements: for a student, whether the application and the transcripts were submitted, the grades, the degree; for a patient, the medical conditions that matter (a child, maternity), insured or not; for a bank customer, the balances, an overdue payment, a blocked card. Cover the happy path, a caller who fails authentication, a caller not found, and the situations the requirements single out. They go into the Test Users tab of the sheet (5A.2a); the user looks through them and corrects them.
 The mock back end takes what the agent sends, authenticates the caller against the test users or refuses, and for an authenticated caller returns that user's data (history, balances, documents, whatever is being tested). Its records come from the Test Users tab, and nothing else.
