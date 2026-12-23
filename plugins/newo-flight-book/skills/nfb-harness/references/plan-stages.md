@@ -6,7 +6,7 @@ _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (lev
 
 _Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
 
-_Step 5.3._ Step 5.3 needs nothing from the user when their AI assessor (the AI auto-tester) is `ready` on the Executive Summary tab; otherwise offer to create one (§8.2b), or the user makes the test calls and you grade them.
+_Step 5.3._ Step 5.3 needs only a "yes" to each paid run when the user's AI assessor (the AI auto-tester) is `ready` on the Executive Summary tab; otherwise offer to create one (§8.2b), or the user makes the test calls and you grade them.
 
 | Step | Stage / step | Time | What we need from you | What we deliver |
 |---|---|---|---|---|
