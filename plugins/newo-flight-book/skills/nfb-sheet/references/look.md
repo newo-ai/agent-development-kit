@@ -4,7 +4,7 @@
 
 _Text and titles._ Text 9 pt everywhere, column headers included. A1 of every tab holds the tab's title (`<Tab> · <Business name>`), 20 pt bold, no wrap. One intermediate size only, 12 pt: section rows (the six stage rows of the plan, Customer side / Newo side, the title of each sample dialog) and the overall percent.
 
-_Rows and colours._ Column header rows: fill #54181C (oxblood), bold text #FFF8F3, thin top and bottom border #DEC8AC, 30 px high. Section rows: fill #F4E9DD, bold 12 pt, text #1C0809; the six stage rows of the plan all have the same height (64 px). Body text #1C0809, labels #645554 bold, notes #796B6A; the plan and the working group sit on #FFF8F3.
+_Rows and colours._ Column header rows: fill #54181C (oxblood), bold text #FFF8F3, thin top and bottom border #DEC8AC, 30 px high. Only the header row looks like this: a body row with an oxblood fill took it from the header when it was inserted, and is repaired as `project-tabs.md` says ("Adding a row"). Section rows: fill #F4E9DD, bold 12 pt, text #1C0809; the six stage rows of the plan all have the same height (64 px). Body text #1C0809, labels #645554 bold, notes #796B6A; the plan and the working group sit on #FFF8F3.
 
 _Alignment and wrap._ Every cell is aligned to the top unless a rule says otherwise; word wrap is on, except A1 and the title and source rows of the sample dialogs (the title row: A in 12 pt, 30 px high; both rows run over the empty cells to their right instead of wrapping).
 

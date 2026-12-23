@@ -41,7 +41,7 @@ Read the value back. Report the value you read, not the value you meant to write
 
 ## Done when
 
-- [ ] Both voice connectors show the transcription languages (check AN).
+- [ ] Both voice connectors show the languages (check AN), or the reason stands in `build-notes.md`: Gemini 2.5, Grok, or the known write fault.
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).

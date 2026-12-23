@@ -49,6 +49,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] Every defect found is in the Defects tab.
 - [ ] The assessor fields on the Executive Summary match its row on the Agents tab, or the status is `none`.
 - [ ] The Executive Summary formulas show values, not errors.
+- [ ] The rows you added look like body text, not like the header (read the format of the last Implementation Log row).
 
 Fix what differs in the same turn and log the fix.
 

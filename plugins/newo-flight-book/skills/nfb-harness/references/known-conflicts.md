@@ -18,7 +18,7 @@ Found when the Google Doc was split into these skills on 2026-12-22. Each row gi
 | C15 | Routing directory: before the first call (§6.1, item 6) or after it (§0.4). | Before only if routing is the main function of phase 1; otherwise after. |
 | C16 | A retest goes on top in the same cell (§5.2) or in the next run column (§5A.0 step 9, §5A.7). It changes the success rate. | Same cell while a run goes on; a new column for a new run on a new build. |
 | C17 | Cell A1 of Test Cases: the business name (§5.2) or `<Tab> · <Business name>` (§0.5). | The business name. |
-| C18 | §0.4: never ask the user to change something in the portal. In a run the connector refused the transcription languages through Knowledge Studio. | One exception: the languages, after two failed writes (`nfb-build/references/voice-and-languages.md`). |
+| C18 | §0.4: never ask the user to change something in the portal. In a run the connector refused the transcription languages through Knowledge Studio. | One exception: the languages of a non-English agent on gemini-3.8-live, as the last way (`nfb-build/references/voice-and-languages.md`). |
 | C19 | §2.1 and §10: the first question is plain text and names only the website. §0.4: choices are clickable. | Buttons, with a "no website" option (`nfb-discovery/references/website-and-connectors.md`). |
 
 If you find a new conflict: use the newer or the safer rule, add a row here with the user's "yes", and tell the user in one line.

@@ -1,6 +1,6 @@
 # Voice standard, languages and dialects
 
-> **Pack note** (C18): §0.4 says never to send the user to the portal. For the transcription languages there is one exception, in "From our runs" below: without them the agent mishears the caller.
+> **Pack note** (C18): §0.4 says never to send the user to the portal. For the languages there is one exception, in "From our runs" below, and only when every other way is closed.
 
 ### 6.7 Voice standard
 The voice standard applies to every new agent, at creation and at every migration, unless the user names an exception and its reason (the Newo voice standard, set through Knowledge Studio):
@@ -44,13 +44,19 @@ These steps are often missed in a build (the translation switch left off, the cr
 | Speech language code | `genai_v2v_speech_language_code` | one code for the agent's speech, e.g. `en-US`. Empty = the model's default |
 | Transcription custom vocabulary | `genai_v2v_input_transcription_custom_vocabulary` | JSON list, up to 1000 terms: business, product, street and staff names, e.g. `["Northwind", "Dr. Lee"]`. Never words that answer the agent's questions (yes, no, representative): the model may then hear them in unclear sounds |
 
-**When to set them:** at setup, for every agent, English ones too. Take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
+**When to set them:** read both connectors first and write only what is empty or wrong; a newer template fills them at creation. Which model is on the connector (`genai_v2v_model`) decides:
+- `gemini-3.8-live`: set them for every agent, English ones too. With no speech code the voice starts from American English ([Google](https://ai.google.dev/gemini-api/docs/live-guide)), which can give another language an accent.
+- `gemini-live-2.5-…`: leave both empty. This model picks the language itself and takes no code; the agent works without them.
 
-**When the write fails.** `update_connector_settings` answered `newo_exchange_failed` ("Newo did not confirm the requested state") eight times in one run, for one code and for two.
-1. Read the connector: the value may be there in spite of the error.
-2. Try once more with only this one setting.
-3. Still empty: ask the user for one action, before the first call. In the portal: Builder → Integrations → Newo Voice → the connector → Edit Settings → "Voice to Voice: GenAI" → Transcription language codes. Give the exact value to paste, and name both connectors.
-4. Read both connectors again, and write the failure under "For Newo" in `build-notes.md`.
+For the values: take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
+
+**When the write fails** with `newo_exchange_failed` ("Newo did not confirm the requested state"). It is a known fault of Knowledge Studio with the `newo_voice` connectors, on every account (found 23.12.2026): Studio sends back the full settings list, and Newo refuses it because of eight settings it does not accept back. Nothing was changed, your value is not wrong, and a second try gives the same answer.
+1. Read the connector once, to be sure the value is not there.
+2. The user's session has the Newo MCP connected, with access to this account: write with its `update_connector` (both connectors, only these settings). It keeps the other settings. Never ask the user to connect it for this.
+3. A setting that also exists as an attribute of the account (the emergency number, the voice, the choice of Gemini or Grok): write the attribute, `reinstall_agent`, and read the connector again. The language codes have no attribute, so a reinstall does not help them.
+4. **Never** send a list of settings yourself with `newo_request`. A list that is not complete is accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
+5. Go on with the build; the agent takes calls without the codes. Write "For Newo: language codes not written" in `build-notes.md`.
+6. Only when the model is `gemini-3.8-live` **and** the primary language is not English, ask the user for one action before the first call, with the full path: "Please open the Newo portal → Builder → Integrations → Newo Voice → `newo_voice_connector` → Edit Settings, find the group **Voice to Voice: GenAI**, and set Transcription language codes to `<codes>` and Speech language code to `<code>`." After they confirm, ask for the same on `newo_voice_connector_web`. Read both back.
 
 ---
 Where the § references lead (open one only when the step needs it):

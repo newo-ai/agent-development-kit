@@ -8,7 +8,14 @@ _How to collect._ Collect it gradually, never as a list up front: when a topic c
 
 **The Implementation Log tab.** Several people may work on one Flight Book, each with their own coding agent (for example a Newo engineer with Claude Code and a partner with Codex). So that every person and every agent knows the whole history of the implementation, who said what and when, log every turn in the Implementation Log tab: one row for each user message and one row for each of your replies, appended at the bottom in the same turn, never edited or deleted afterwards.
 
-_Layout._ One frozen header row and four columns: `Time (UTC)` (YYYY-MM-DD HH:MM), `User e-mail` (the person; on your own rows, the e-mail of the person you work for, from `whoami` of the Knowledge Studio connector or asked once), `Actor` (`User`, `Claude Code`, `Codex` or the name of the other agent) and `Message` (the message itself; a long one as a summary of up to three lines, in the language it was written in).
+_Layout._ Two frozen rows (the title, then the column header) and four columns: `Time (UTC)` (YYYY-MM-DD HH:MM), `User e-mail` (the person; on your own rows, the e-mail of the person you work for, from `whoami` of the Knowledge Studio connector or asked once), `Actor` (`User`, `Claude Code`, `Codex` or the name of the other agent) and `Message` (the message itself; a long one as a summary of up to three lines, in the language it was written in).
+
+_Adding a row._ Append under the last entry. A row that Google Sheets inserts takes the look and the height of the row **above** it, so the first entry put straight under the header comes out oxblood with white bold text, and every later row copies it. Therefore:
+- write the first entry **over** the placeholder row (row 3), never above it, and never delete row 3;
+- log rows look like body text: white, #1C0809, not bold, 9 pt, wrapped, top aligned, height fitted to the text;
+- the template's tab has a conditional format that keeps this look (`=ROW()>2` on the whole of A:D). When you find a log whose rows look like the header, or a sheet without that rule, repair it in one `update_spreadsheet` call: add the rule (background white, text #1C0809, `bold` false), then `autoResizeDimensions` on the rows from row 3 down. Never retype the entries.
+
+The same holds for every tab where you add rows: keep the first body row, and add under it.
 
 _At session start._ Before your first message in a session, read the log to the end: what others have already said and decided is part of your context, and you never ask the user again for something already in the log.
 
