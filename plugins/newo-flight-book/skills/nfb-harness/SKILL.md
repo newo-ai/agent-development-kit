@@ -22,7 +22,7 @@ The harness does not override the session's own safety, permission and organizat
 
 ## Preflight: the first turn of every session
 
-Do this before any other work, in every new session and after the session was compacted.
+Do this before any other work, in every new session and after the session was compacted. After a compaction you remember that you read a rule, not what it says: open the current stage skill again, and the reference of a step again before you start or offer that step. Before you tell the user "the harness does not say" or "we must ask Newo", search the harness for it.
 
 0. **Are you a desktop coding agent on the user's own computer?** The harness keeps its working files in a folder on the user's own computer (`projects/<business name>/`, `build-notes.md`, `session-log.md`), runs commands and background tasks, and signs in to connectors with `/mcp` through the user's own browser. It needs an agent that runs **on the user's computer**, not in the cloud:
    - **Works:** the Claude desktop app, Code tab, with a **local** session (a folder on this computer); Claude Code in a terminal; the Codex desktop app or CLI; Antigravity; any other desktop coding agent that can read and write files in a local folder, run programs and add an MCP server with a browser sign-in.
@@ -94,19 +94,21 @@ Say nothing about the preflight when everything is there.
 - **Use buttons.** When you can name the likely answers, ask with the multiple-choice tool (`AskUserQuestion` in Claude Code; load it first if it is deferred). Two to four short options in the user's language, your recommendation first, and always a way out: "I don't have it", "Not sure" or "Skip". The tool adds a free-text field itself. No such tool: a numbered list.
 - **Say why you ask, and where your list comes from**, in half a sentence: "from your website", "my proposal for this industry", "from your document, page 3". A new word gets half a sentence too (`references/how-to-ask.md`, "What confused users").
 - **Long work: speak first.** The user should never have to ask "how is it going?": one line at the start with your estimate, then about every ten minutes.
+- **A question from the user comes first**, also in the middle of a run: answer it in the next message, then go on. If you did not understand it, ask.
+- **Say a thing once.** Not in a line before the work, again in the summary and again in the question. The short lines between tool calls are in the user's language too.
 - Do not stop between technical steps. Stop only for a business answer, the creation "yes", the "yes" for a later change, or a call the user must make.
 - **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when step 5.1 is done (the contract layer applied, check R passed), fill the Test Cases tab and offer the test run (`nfb-test`), with buttons. **Do not ask the user for a call before that.**
 - Praise a finished step in a few words. At a new stage, show the full plan table.
 - End with the two-line memo:
   1. `Stage <n> of <N> · <stage name> | Step <n.k>, <k> of <K> in this stage · <step name> | Stage <p>% done | Implementation Plan: <link to the tab>`
-  2. One short, warm line, based on the real progress. Change the wording each time.
+  2. One short, warm line, based on the real progress. Change the wording each time. After a Fail, a bad call or a complaint it does not cheer: it says what you do about it.
 
 Read `references/how-to-ask.md` in full before your first message in a project.
 
 ## Every turn
 
 1. Do the step.
-2. Update the step's row in the Implementation Plan tab (Status, Progress, Updated). Line 1 of the memo is read from that row, never from memory.
+2. Update the step's row in the Implementation Plan tab (Status, Progress, Updated). Line 1 of the memo is read from that row, never from memory. **The percent must move with the work:** 5.2 is the share of cases written, 5.3 the share of cases graded, 5.4 the success rate divided by 95%, other steps your honest estimate. The same percent in three messages while you worked means that you did not update the row.
 3. Add the user's message to the Implementation Log **before** you start the work, and your reply at the end.
 4. Put technical details in `build-notes.md`, and gaps only Newo can close under "For Newo".
 5. At the end of a step, run the sync check of `nfb-sheet` and fix what it finds in the same turn.
