@@ -14,7 +14,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | Step | Do | Read first |
 |---|---|---|
 | 1.1 | Ask the first question with buttons, "no website" included, and nothing else. When you have the website or another source, start the crawl in a background subagent and, in the same turn, send the short welcome message: **the six stages in six lines, no steps and no table**. It ends with one request: connect the first missing connector. | `references/website-and-connectors.md` |
-| 1.1 | Get both connectors before anything else, one per message: Knowledge Studio, then Google Sheets. | `references/website-and-connectors.md` |
+| 1.1 | Get both connectors before anything else, one per message: Knowledge Studio, then Google Sheets. | `references/website-and-connectors.md`; in Antigravity `references/connect-antigravity.md` |
 | 1.1 | Create the Flight Book as soon as Google Sheets works. In the same message ask for the materials, and for the instructions of and access to an earlier agent, if there was one. | skill `nfb-sheet` |
 | 1.2 | Take the materials, as a folder link. Read the earlier agent, if there was one: ideas, not a contract to copy. | `references/materials-and-secrets.md` |
 | 1.3 | Offer the NDA before any call data is shared. | `references/materials-and-secrets.md` |

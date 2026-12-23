@@ -34,6 +34,9 @@ here, as a pull request.
 - **Codex and other clients:** copy the eleven `skills/nfb-*` folders to the project's
   `.agents/skills/` and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
   continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
+- **Antigravity:** the same folders, `.agents/skills/` in the project. Knowledge Studio is connected separately;
+  the steps, with what is on the screen, are in
+  [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
 
 Remove an old personal skill that reads the whole Google Doc (for example
 `~/.claude/skills/newo-flight-book`): it reacts to the same words.
