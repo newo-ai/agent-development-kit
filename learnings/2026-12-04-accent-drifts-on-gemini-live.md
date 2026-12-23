@@ -63,7 +63,7 @@ connectors. **Not yet verified on live calls** (to confirm): whether the accent 
   (Scottish).
 - Before changing the Gemini model on NAF 5.x, read the native voice tools flag: NAF switches only
   between its two Gemini Live defaults and keeps any other model.
-- After changing the speaking style, run a full NAF setup (usually a publish), then read the
+- With native voice tools on, as here: after changing the speaking style, run a full NAF setup (usually a publish), then read the
   connector's initial instruction, not only the
   attribute. Then test with a call that includes a tool call.
 
