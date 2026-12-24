@@ -84,7 +84,7 @@ CONTRACT = {
     "voice_tools": {"always": ["relay_message"]},
     "scenarios": {
         "care": {"phases": [{"step": "Help at once."}, {"slot": "details", "native": "relay_message", "step": "Take what is missing."}]},
-        "booking": {"exit_gate": "gate_booking_done", "phases": [{"native": "book", "step": "Book it."}]}}}
+        "booking": {"exit_gate": "gate_booking_done", "phases": [{"native": "book", "tool": "tool_book", "step": "Book it."}]}}}
 
 
 def install(contract, layer):
@@ -105,7 +105,25 @@ def install(contract, layer):
                                             for k, v in new.items()}}
         else:
             out[key] = value
+    for name, scenario in out["scenarios"].items():
+        marker = scenario.pop("repeat_once", None)
+        if marker:
+            second_record(out, name, marker)
     return out
+
+
+def second_record(contract, scenario, marker):
+    """What the install makes of `repeat_once`, for the one action of these tests: copies of the fields, the gate and the tool."""
+    own = {f: f + "_second" for f in ("user_name", "chosen_slot", "user_phone", "agreed", "fact_booked") if f not in marker["shared"]}
+    for field, copied in own.items():
+        contract["fields"][copied] = dict(contract["fields"][field])
+    contract["gates"]["gate_booking_ready_second"] = {
+        "reqs": [own.get(r, r) for r in contract["gates"]["gate_booking_ready"]["reqs"]]}
+    contract["platform_tools"]["tool_book_second"] = {
+        **contract["platform_tools"]["tool_book"], "entry_gate": "gate_booking_ready_second", "produces": ["fact_booked_second"]}
+    contract["second_records"] = [{
+        "scenario": scenario, "second": scenario + "_second", "after": marker["after"], "after_second": marker["after"] + "_second",
+        "fields": own, "tools": {"tool_book": "tool_book_second"}, "native": {"book": "book_second"}, "subject": marker["subject"]}]
 
 
 def texts(contract):
@@ -208,40 +226,101 @@ class Repeats(unittest.TestCase):
     def setUp(self):
         self.dialogs, self.plan, self.notes = decide(sheet(TWO), CONTRACT, book=("booking", ""))
 
-    def loop(self):
+    def second(self):
         repeat = self.plan["repeats"][0]
-        repeat.update(handling="loop", unit="person", pending="people_left")
+        repeat.update(handling="second", unit="visit", applies_when="A visit is booked and the caller wants another one.",
+                      step="The first visit stays. Ask who the second one is for.", third_say="I pass this one to the team.")
         return repeat
+
+    def layer(self, contract=CONTRACT):
+        return forge.build_layer(self.plan, forge.Contract(contract), {})
 
     def test_read_sees_the_second_person_and_the_early_time(self):
         self.assertTrue([n for n in self.notes if "runs 2 times" in n])
         self.assertTrue([n for n in self.notes if "is said before the first" in n])
+        repeat = self.plan["repeats"][0]
+        self.assertEqual((repeat["subject"], repeat["shared"]), (["user_name"], ["user_phone"]))
 
-    def test_repeat_without_a_reset_is_red(self):
-        repeat = self.loop()
-        repeat["clear"] = ["user_name", "chosen_slot"]
+    def test_one_record_is_red(self):
+        self.second()
         found = red(self.dialogs, self.plan, CONTRACT)
-        self.assertTrue([t for t in found if "nothing forgets" in t])
+        self.assertTrue([t for t in found if "holds no second visit" in t])
         self.assertTrue([t for t in found if "still true from the first time" in t])
 
-    def test_loop_builds_the_reset(self):
-        repeat = self.loop()
-        repeat.update(clear=["user_name", "chosen_slot"], keep=["user_phone"])
-        layer, problems = forge.build_layer(self.plan, forge.Contract(CONTRACT), {})
-        self.assertTrue([p for p in problems if p.startswith("BY HAND")])
-        self.assertEqual(layer["fields"]["next_person"]["clears"], ["fact_booked", "user_name", "chosen_slot", "agreed"])
-        self.assertEqual(red(self.dialogs, self.plan, install(CONTRACT, layer), layer), [])
+    def test_second_builds_the_marker_and_the_check_is_green(self):
+        self.second()
+        layer, problems = self.layer()
+        self.assertEqual(problems, [])
+        marker = layer["scenarios"]["booking"]["repeat_once"]
+        self.assertEqual((marker["after"], marker["shared"], marker["subject"]), ("fact_booked", ["user_phone"], ["user_name"]))
+        self.assertEqual(marker["third"]["role"], "relay")
+        self.assertNotIn("fields", layer)  # nothing is written by hand for the second one
+        self.assertEqual(forge.unread_keys(layer), [])
+        done = install(CONTRACT, layer)
+        self.assertEqual(red(self.dialogs, self.plan, done, layer), [])
+        again, problems = forge.build_layer(self.plan, forge.Contract(done), layer)
+        self.assertEqual((again, problems), (layer, []))
 
-    def test_reset_set_by_a_tool_call_is_red(self):
-        repeat = self.loop()
-        repeat.update(clear=["user_name", "chosen_slot"], keep=["user_phone"])
-        layer, _ = forge.build_layer(self.plan, forge.Contract(CONTRACT), {})
-        layer["native_tools"] = {**layer.get("native_tools", {}), "next_one": {"implies": {"next_person": "true"}}}
-        self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer)) if "clears nothing" in t])
+    def test_a_value_shared_by_mistake_is_red(self):
+        self.second().update(shared=["user_phone", "user_name"])
+        layer, _ = self.layer()
+        self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer), layer) if "the first one's place" in t])
 
-    def test_message_for_the_rest_needs_no_reset(self):
-        self.loop()["handling"] = "message"
-        self.assertFalse([t for t in red(self.dialogs, self.plan, CONTRACT) if "nothing forgets" in t])
+    def test_nothing_in_common_is_a_valid_answer(self):
+        self.second()["shared"] = []
+        self.assertEqual(forge.plan_errors(self.plan), [])
+        del self.plan["repeats"][0]["shared"]
+        self.assertTrue([e for e in forge.plan_errors(self.plan) if "has no \"shared\"" in e])
+
+    def test_a_value_of_the_call_that_is_not_shared_is_shown(self):
+        self.second()["shared"] = []
+        layer, _ = self.layer()
+        found = forge.check(self.plan, forge.Contract(install(CONTRACT, layer)), self.dialogs, None, None, layer)
+        self.assertTrue([text for level, text in found if level == "LOOK" and "takes user_phone anew" in text])
+
+    def test_a_plan_that_changes_to_message_takes_the_marker_out(self):
+        self.second()
+        first, _ = self.layer()
+        done = install(CONTRACT, first)
+        self.plan["repeats"][0]["handling"] = "message"
+        self.assertTrue([t for t in red(self.dialogs, self.plan, done, first) if "still marks booking" in t])
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertNotIn("scenarios", layer)
+        self.assertIn("repeat_once", first["scenarios"]["booking"])  # the live layer itself is not touched
+        first["scenarios"]["booking"]["title"] = "Visits"  # written by hand: stays
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertEqual(layer["scenarios"]["booking"], {"_merge": True, "title": "Visits"})
+
+    def test_an_agent_that_only_takes_requests_cannot_do_it_twice(self):
+        self.second()
+        contract = copy.deepcopy(CONTRACT)
+        contract["platform_tools"]["tool_book"]["enabled"] = False
+        layer, problems = self.layer(contract)
+        self.assertTrue([p for p in problems if "cannot run a second time" in p])
+        self.assertNotIn("scenarios", layer)
+
+    def test_a_third_request_is_red(self):
+        third = copy.deepcopy(TWO)
+        third += dialog("SDU-02", "", ("Caller", "And one for my wife, Ida Reed."),
+                        ("Tool call", "book(person='Ida Reed', slot='2027-01-07 12:00', phone='caller')"), ("Tool result", "booked"))[2:]
+        self.dialogs, self.plan, notes = decide(sheet(third), CONTRACT, book=("booking", ""))
+        self.assertTrue([n for n in notes if "succeeds 3 times" in n])
+        self.second()
+        layer, _ = self.layer()
+        self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer), layer) if "a third book" in t])
+
+    def test_the_old_reset_is_refused(self):
+        self.second()["handling"] = "loop"
+        self.assertTrue([e for e in forge.plan_errors(self.plan) if "failed on live calls" in e])
+        self.second()
+        self.assertEqual(forge.plan_errors(self.plan), [])
+        layer, _ = self.layer()
+        layer["fields"] = {"next_person": {"kind": "signal", "clears": ["fact_booked", "user_name"]}}
+        self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer), layer) if "This reset failed" in t])
+
+    def test_message_for_the_rest_needs_no_second_record(self):
+        self.second()["handling"] = "message"
+        self.assertFalse([t for t in red(self.dialogs, self.plan, CONTRACT) if "holds no second" in t])
 
 
 class Layer(unittest.TestCase):

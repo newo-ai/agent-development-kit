@@ -67,7 +67,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 ## Done when
 
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
-- [ ] Every action done twice in a call has a decision: loop, list or message.
+- [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] The number of scenarios is written down with the reason for each one after the first.
 - [ ] Every row of `references/pitfalls.md` was answered: no, or fixed.
 - [ ] Requirements, dialogs, contract and test cases say the same (`references/two-sides.md`).
