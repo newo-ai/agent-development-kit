@@ -18,7 +18,8 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 - `assistant-guide.md` — long-form guide for working with an owner (the most linked page)
 - `debugging/` — conversation logs, search answers, Studio troubleshooting, common issues
 - `telephony/` — forwarding, go-live, phone numbers, transfers, WebSocket voice API
-- `integrations/` — HTTP/REST and MCP procedures, PMS appointment example
+- `integrations/` — HTTP/REST and MCP procedures, PMS appointment example; `vendors/` holds
+  the 34 one-format vendor pages plus their index
 - `testing/` — scripted text tests, voice tests
 - `humans/` — how to talk to the owner
 - `support/` — bug reports and operations requests
@@ -38,6 +39,7 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 | Connector or speech-recognizer settings | [08-connector-settings.md](08-connector-settings.md) |
 | Phone numbers, forwarding, go-live | [telephony/](telephony/README.md) |
 | Connect a CRM / booking / PMS | [integrations/](integrations/README.md) |
+| A named vendor system (Housecall Pro, Dentrix, Square, ...) | [integrations/vendors/](integrations/vendors/README.md) |
 | Why a call went wrong | [debugging/](debugging/README.md) |
 | Prove it works | [testing/](testing/README.md) |
 
@@ -48,6 +50,9 @@ Topical platform docs. One-task procedures live in ../playbooks/, exact formats 
 - Hub pages link to detail pages instead of repeating them; keep it that way.
 - Anchors are lowercase hyphenated slugs and other pages link to them
   (`#d-newo-customer-mcp-server`, `#scripted-tests-newo-test`) — rename headings carefully.
+- The 34 vendor pages in [integrations/vendors/](integrations/vendors/README.md) share one
+  column format (How it connects / Partner does / Assistant does / Newo only, plus the Newo
+  side route); a format change ripples through all of them.
 
 ## ANTI-PATTERNS
 

@@ -20,13 +20,27 @@ This folder holds the process that takes a Newo voice agent from requirements to
 | `nfb-change` | any time the agent exists and a dialog, greeting, question or rule changes |
 | `nfb-launch` | stage 6: hand-over and go-live |
 
-Skills are in `skills/`. If your client does not load skills, open `skills/<skill>/SKILL.md` as a file.
+Skills are in `skills/` — [skills/AGENTS.md](skills/AGENTS.md) maps the folders, the reference
+files and the format rules. If your client does not load skills, open `skills/<skill>/SKILL.md`
+as a file. On Codex and Antigravity the skill folders are copied side by side to
+`.agents/skills/`.
 
 ## How to read
 
 - One stage skill at a time. Open a reference only when its step starts, and read it in full.
 - The state of a project is in its Flight Book and in `build-notes.md`, not in the chat. Start a new session for a new stage and continue from there.
 - Put each agent's files in `projects/<business name>/`. Do not put secrets or callers' personal data in this folder.
+- Remove an old personal skill that reads the whole Google Doc (for example
+  `~/.claude/skills/newo-flight-book`): it reacts to the same words.
+
+## tools/
+
+Six Python scripts, standard library only (Python 3.8+). `contract_forge.py` turns sample
+dialogs into a checked contract layer: its `check` prints RED (must be fixed before a test run)
+and LOOK (yours to decide, with a reason); no test runs while a RED line stands. Run its suite
+with `python3 tools/test_contract_forge.py` (unittest, invented dialogs only).
+`contract_tab.py` copies setting names, never values. On Codex and Antigravity the tools are
+copied to `.agents/tools/`.
 
 ## When you change the harness
 
@@ -34,3 +48,6 @@ Skills are in `skills/`. If your client does not load skills, open `skills/<skil
 - `SKILL.md` holds the order, the traps and the "done" list. Details go to `references/`.
 - Feedback from a run goes in as `nfb-harness/references/run-lessons.md` describes.
 - Keep the § numbers: they connect the files to each other and to the frozen Google Doc 2.1.
+- The harness version is pinned in `skills/nfb-harness/SKILL.md` and the plugin version in
+  `.claude-plugin/plugin.json`; check freshness against `.claude-plugin/marketplace.json` on
+  GitHub `main`.
