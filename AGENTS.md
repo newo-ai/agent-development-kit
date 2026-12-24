@@ -48,6 +48,8 @@ start" when there is no agent and no folder in `work/` yet.
    section 4 and the **Next:** options of rule 13. The safety rules of section 3 still apply.
 
 **Do not offer it** when:
+- you have no folder on the person's own computer (a chat, a browser or cloud session): the Flight Book does not run
+  there. Use the quick way, and say in one line that the Flight Book needs a desktop coding assistant;
 - the project already has a Flight Book or `work/<business name>/session-log.md`: go straight to `nfb-harness`;
 - the person named another way (a delivery skill, an SOW, "just create it quickly") or already chose one: go
   that way. After a "no", do not come back to it.
