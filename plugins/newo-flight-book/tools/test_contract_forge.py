@@ -266,6 +266,31 @@ class Repeats(unittest.TestCase):
         layer, _ = self.layer()
         self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer), layer) if "the first one's place" in t])
 
+    def test_nothing_in_common_is_a_valid_answer(self):
+        self.second()["shared"] = []
+        self.assertEqual(forge.plan_errors(self.plan), [])
+        del self.plan["repeats"][0]["shared"]
+        self.assertTrue([e for e in forge.plan_errors(self.plan) if "has no \"shared\"" in e])
+
+    def test_a_value_of_the_call_that_is_not_shared_is_shown(self):
+        self.second()["shared"] = []
+        layer, _ = self.layer()
+        found = forge.check(self.plan, forge.Contract(install(CONTRACT, layer)), self.dialogs, None, None, layer)
+        self.assertTrue([text for level, text in found if level == "LOOK" and "takes user_phone anew" in text])
+
+    def test_a_plan_that_changes_to_message_takes_the_marker_out(self):
+        self.second()
+        first, _ = self.layer()
+        done = install(CONTRACT, first)
+        self.plan["repeats"][0]["handling"] = "message"
+        self.assertTrue([t for t in red(self.dialogs, self.plan, done, first) if "still marks booking" in t])
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertNotIn("scenarios", layer)
+        self.assertIn("repeat_once", first["scenarios"]["booking"])  # the live layer itself is not touched
+        first["scenarios"]["booking"]["title"] = "Visits"  # written by hand: stays
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertEqual(layer["scenarios"]["booking"], {"_merge": True, "title": "Visits"})
+
     def test_an_agent_that_only_takes_requests_cannot_do_it_twice(self):
         self.second()
         contract = copy.deepcopy(CONTRACT)
