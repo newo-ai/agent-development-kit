@@ -20,6 +20,8 @@ import pathlib
 import re
 import sys
 
+from result_cells import problems
+
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
 TABS = {
     "Executive Summary": ("Item", ["Item", "Value", "Source, as of"], []),
@@ -46,7 +48,11 @@ UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read b
 
 
 def content(path):
-    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    return content_of(json.loads(pathlib.Path(path).read_text(encoding="utf-8")))
+
+
+def content_of(data):
+    """The sheets of a get_spreadsheet answer, in every form a client saves it."""
     while isinstance(data, (str, list)) or (isinstance(data, dict) and "sheets" not in data):
         if isinstance(data, str):
             data = json.loads(data)
@@ -137,6 +143,12 @@ def check(sheets, report):
                 wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
             if UNFILLED.search(head) or "<" in head:
                 wrong.append("line 2 says it is not filled")
+        if tab == "Test Cases":
+            ran = [c for (r, c), t in body.items() if r > 8 and c > 5 and re.match(r"Fail|Success", t)]
+            bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
+            bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
+            if bad:
+                wrong.append("result cells without the standard form: %s%s; tools/result_cells.py" % (", ".join(bad[:4]), " and %d more" % (len(bad) - 4) if len(bad) > 4 else ""))
         if tab == "Contract Design" and agent and header and not demo:
             ids = [t for (r, c), t in body.items() if c == 1]
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
@@ -164,11 +176,14 @@ def check(sheets, report):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
     args = sys.argv[1:]
     if len(args) >= 2 and args[0] == "ranges":
         titles = [s["properties"]["title"] for s in content(args[1])]
         have = [tab for tab in TABS if tab in titles]
         rows = ["%s!A1:J%s" % (tab, "" if tab == "Implementation Log" else 400) for tab in have]  # the log grows without a limit
+        rows = [r.replace("Test Cases!A1:J", "Test Cases!A1:Z") for r in rows]  # one column for each run: more than five
         look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
         print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
         return 0

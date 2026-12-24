@@ -58,7 +58,7 @@ The same sheet from the same template, honest and short. The quickest way is one
 | Implementation Plan | 1.1, 4.1, 4.2, 5.1, 5.2 and 5.3 with their real status; every other step `Not needed` |
 | Requirements | your decisions, one row each, Source `my decision, from <page>`, Status `Agreed` only after the user's "yes" to the creation message, else `OPEN` |
 | Sample Dialogs | four dialogs, one for each check: a price question that ends at the link, a message for the team, a question the agent cannot answer, the opening hours. Empty the template's example text, columns I and J included |
-| Test Cases | the four checks, with grade and session ID |
+| Test Cases | the four checks, each with its result cell (a chat: `No recording · <session ID>`) |
 | Agents, Implementation Log | as always; in the log one line `No test caller: demo` |
 | the rest | stay as in the template |
 

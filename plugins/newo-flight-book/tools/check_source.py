@@ -19,11 +19,13 @@ def norm(text):
     return text.strip()
 
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
 if len(sys.argv) != 2:
     sys.exit(__doc__)
 root = pathlib.Path(__file__).resolve().parent.parent / "skills"
-pack = " \n ".join(norm(p.read_text()) for p in sorted(root.rglob("*.md")))
-source = pathlib.Path(sys.argv[1]).read_text()
+pack = " \n ".join(norm(p.read_text(encoding="utf-8")) for p in sorted(root.rglob("*.md")))
+source = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 total, missing = 0, []
 for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*#|]|\\-|\d+\\?\.)\s?)", source):
     for sentence in re.split(r"(?<=[.!?:;])\s+", norm(block)):
@@ -32,6 +34,8 @@ for block in re.split(r"\n\s*\n|\n(?=\s*(?:[-*#|]|\\-|\d+\\?\.)\s?)", source):
         total += 1
         if sentence not in pack:
             missing.append(sentence)
+if not total:
+    sys.exit("No sentence in this file. Was the document exported as Markdown?")
 print(f"{total} sentences checked, {len(missing)} not in the skills")
 for sentence in missing:
     print("-", sentence)

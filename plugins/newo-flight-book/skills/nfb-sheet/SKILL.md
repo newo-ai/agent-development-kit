@@ -53,7 +53,7 @@ Rules for each case: `references/create-and-share.md`.
 The Flight Book must show the real state of the work, so the user sees where we are without asking.
 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
-- [ ] Every case that ran is in the Test Cases tab, with its grade and full session ID, and every run is in the Implementation Log.
+- [ ] Every case that ran is in the Test Cases tab, with its grade and the link to its recording (`tools/result_cells.py check` passes), and every run is in the Implementation Log.
 - [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
 - [ ] Every cell of Test Cases column B written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets).
 - [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).

@@ -12,7 +12,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 ## Steps
 
-1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
+1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. It reads only the text of the result cells: their links and notes are checked with `tools/result_cells.py check`, once a run has started. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
 2. **Form and look.** Add missing tabs, columns and rows from the template, in the standard order; give a tab its current name; repair the title, header row, fonts and colours (`look.md`).
 3. **Content.** Fill every tab that the project has reached from the source in the table. Example rows and `<...>` texts are replaced or removed.
 4. **Check again** until nothing is left to FIX.
@@ -30,7 +30,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates | the agreed dialogs and the changes since |
-| Test Cases | one row per dialog, the user lines bold blue, every run in its column | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Test Cases | one row per dialog, the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
 | Agents | every agent and the assessor, with IDN, phone, version | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
@@ -42,5 +42,5 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 - Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
 - What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
-- Grades of earlier runs stay as they are.
+- Grades of earlier runs stay as they are; only the form of the newest run column's cells is brought up to date (`requirements-and-test-cases-tabs.md`, "What the result cell holds").
 - A value you do not know is not invented: it stays open and is named.

@@ -35,7 +35,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 4a. **The free units end, and you say so first.** A new account has 50 free units, the assessor's account its own 50. At about 20 calls or units on either one, tests included, tell the user: to go on without a break, attach a card and choose at least Pay As You Go; a monthly plan is cheaper for regular use. **When the caller cannot dial or the agent does not answer, this is your first guess**, on both accounts, before any debugging. Read `references/free-units.md` before the first run.
 5. **A Fail: load `nfb-debug` and work on its fix at once, while the caller goes on with the cases below.** Fix ready: let the current call end, stop the caller, apply the fix, retest in the **same cell**, go on. At the end: Fail 15% or more, stay in this column and fix the Fails one by one; below 15%, open the next column for a full regression run. The full order: `references/run.md`, §8.2a.
 5a. **At 80% Success A + B, invite the user to call**, happy paths first, then the Fails, while the automatic runs go on (`references/run.md`, §8.4).
-6. Grade from the agent's own session record. **Write each case into the Test Cases tab as soon as it ends** (the dialog, the grade, the full session ID). A case that is not in the sheet was not run. Never keep grades for a later batch. Tell the user in one line how the run goes: at the start, at each Fail, about every ten minutes.
+6. Grade from the agent's own session record. **Write each case into the Test Cases tab as soon as it ends** (line 1 the grade alone, line 2 the link to the recording, line 3 the reason for a Success B or a Fail; `tools/result_cells.py add` writes it, §5.2). The recording ID is not the session ID: it is in `recordingUrl` of the `conversation_ended` event. A case that is not in the sheet was not run. Never keep grades for a later batch. Tell the user in one line how the run goes: at the start, at each Fail, about every ten minutes.
 7. **Never build your own test caller:** no local web page or browser call with a synthetic microphone, no home-made script. Such a caller sends noise or no silence, the agent hears a caller who never stops talking and stays silent, and the run proves nothing. Voice runs are the user's calls or the AI assessor (`references/ai-assessor.md`).
 8. A comparison with the business's live agent follows the live-agent rule of `nfb-harness`.
 
@@ -54,6 +54,7 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 
 - [ ] The session timeouts have their old values again, read back, and the "to restore" line in the log is closed.
 - [ ] Test Cases column B: `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column B").
+- [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
 - [ ] The user was not asked to call before 80%, and never had to ask for the tests.
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.

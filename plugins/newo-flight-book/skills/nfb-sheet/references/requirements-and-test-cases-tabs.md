@@ -39,7 +39,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | 6 | Success A, Success B, % (count) | computed, both in one cell, e.g. `A = 18% (2), B = 55% (6)` |
      | 7 | Fail, % (count) | computed, e.g. `27% (3)` |
      | 8 | the column header: `ID`, `Caller / User Dialog`, `Expected behaviour`, `Failure criteria`, `Requirement IDs`, `Run 1`, `Run 2`, … | |
-     Cases start at row 9. Rows 5–7 count, in each run column, the latest grade of every case cell (a retest goes on top and the older result under `---`, so the first words of a cell are its latest grade), in percent of Success A + Success B + Fail (NOT RUN,
+     Cases start at row 9. Rows 5–7 count, in each run column, the latest grade of every case cell (a retest goes on top, so the first words of a cell are its latest grade), in percent of Success A + Success B + Fail (NOT RUN,
      BLOCKED and RETEST are not counted), e.g. for F5:
      `=LET(r,F9:F200,a,COUNTIF(r,"Success A*"),b,COUNTIF(r,"Success B*"),f,COUNTIF(r,"Fail*"),t,a+b+f,IF(t=0,"",TEXT((a+b)/t,"0%")&" ("&(a+b)&")"))`
      (F6 ends with `"A = "&TEXT(a/t,"0%")&" ("&a&"), B = "&TEXT(b/t,"0%")&" ("&b&")"))`, F7 with `TEXT(f/t,"0%")&" ("&f&")"))`). A run column with no grades yet shows nothing. A new run column copies F1:F7 and changes the letter. Rows 5–7 are formulas: never type a number into them.
@@ -66,8 +66,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | `SDA-12(t)` | the text-chat variant |
      | `SDU-21(out)` | outbound: the agent places the call (a reminder, a callback). No `(out)`: inbound, the caller calls the agent |
      `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides the line of an assessor run (§8.2b): an inbound case goes over WebRTC, or by phone when it checks an SMS, the caller ID or the number itself; an outbound one goes over the ordinary phone (not available yet). There is no Direction column.
-     Without a channel in brackets the case is channel-free. When a run executes a case on another channel than written, the
-     result cell carries the channel: `Success A (t)`.
+     Without a channel in brackets the case is channel-free. The channel of a run stands in its Tester row, never in the result cell.
    - **Grades** (the result cell starts with one of them):
      | grade | definition |
      |---|---|
@@ -81,16 +80,23 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      Everything else is Success A or Success B. Examples (any industry): a listing the caller described exists in the data, but the search did not find it and the agent said there is none - Fail; the agent asked for the caller's name twice but the request reached the team - Success B.
      Also used, without a grade: `NOT RUN` (why), `BLOCKED` (what blocks it), `RETEST` (the run could not judge it).
    - **What the result cell holds**:
-     - **every** graded cell, Success A included, carries the **session ID** of the call or chat, so anyone can open
-       it: `Success A (t) · 2b0c…` (the full session ID). A case called by the AI assessor always names its line, `(w)` or `(p)`, and carries both sessions, the tested agent's first: `Success A (w) · 2b0c… · assessor 91fe…`. From the second attempt on, the line also says which attempt it is and on which version of the contract: `Success A (w) · attempt 3 · v26 · 2b0c…`. No extra column for the number of calls;
-     - **Success B and Fail** also carry the comment: what went wrong, the defect ID;
-     - **Success A** carries nothing else by default, so the reader's attention goes to the cases that need it. A
-       comment on Success A only in the rare case when there really is something to say.
-     - **A retest in the same cell: the newest result on top**. Every retest after a fix goes into the same cell (§8.2a); the next
-       column is only for a full regression run. Then the cell starts with the NEWEST grade, because the cell colour
-       follows its first words: the grade on the first line, its comment (none for Success A) and its full session ID;
-       then a line `---`, and below it the earlier result(s), newest first, each with its grade, comment and session ID.
-       Never add a new result under an old Fail: the cell stays red although the case now passes.
+     The same layout in every graded cell, for the assessor's calls, your own runs and the calls of people alike, one item per line:
+     ```text
+     Fail
+     https://portal.newo.ai/customer/<agent IDN>/recording/<recording ID>
+     D-07: the agent said there is no free table at 20:00; the booking system shows two.
+
+     Success A
+     https://portal.newo.ai/customer/<agent IDN>/recording/<recording ID>
+     ```
+     - **Line 1: the grade and nothing else**, one of `Success A`, `Success B`, `Fail`. No channel, date, version or attempt number.
+     - **Line 2: the link to the recording, clickable**, so that anyone can listen at once. It opens after a sign-in to the Newo portal with access to this agent (that a person hears the call there: **to confirm**). **The recording has an ID of its own; it is not the session ID.** It is the last part of `recordingUrl` in the event `conversation_ended` of that call. Two ways to read it (both requests gave the address of a finished live call on 24.12.2026): `newo_request` `GET /api/v1/analytics/logs` with `session_id`, `message=api/v1/recordings`, `from_datetime`, `to_datetime`, `page=1`, `per=5` (the address `…/api/v1/recordings/newo-voice/<recording ID>` stands in the messages); or `search_conversations` of the Newo MCP with `session_id` and `event_names: ["conversation_ended"]`. Never build the link from the session ID. No audio (a text chat, or a call without a recording): the line is `No recording · <full session ID>`.
+     - **Line 3, only for Success B and Fail: why it got this grade.** Short, clear, formal and useful for the fix: what the agent did, what it should have done, the defect ID. One to three sentences, no empty line inside. **Success A has nothing after the link.**
+     - **Several calls in one cell: the newest on top**, then **one empty line**, then the call before it in the same layout, and so on for any number of calls. The cell colour and rows 5–7 follow the first words, so a new result never goes below an old one: the cell would stay red although the case now passes. The number of attempts is the number of different graded calls in the cell: a `RETEST`, or a new grade for the same call, is not one more. A new column is only for a full regression run (§8.2a).
+     - **The session ID goes into the note of the cell** (Insert → Note), one line per result, the newest on top: `Fail · session <full session ID>`. You and Newo need it for the logs, and the recording does not lead back to it. For an assessor's call it is the tested agent's session. Behind it in the same line, `--detail` of the tool: the version of the contract (it shows later which results come from the same build), the line (`WebRTC`, `phone`, `chat`) when the Tester row names more than one, the assessor's own session ID: `Fail · session <ID> · v26 · phone · assessor <ID>`.
+     - `NOT RUN`, `BLOCKED` and `RETEST` stand first in the cell too, with the reason in the same line: `RETEST: the caller spoke over the agent`. When there was a call, its link is on line 2. `NOT RUN` stands alone on line 1, its reason on line 2.
+     - **How to write it:** a plain value write leaves the address as dead text. `python3 <plugin folder>/tools/result_cells.py add <file> F12 --grade … --session … --recording … --comment …` prints one request for `update_spreadsheet` with the text, the link and the note, and keeps the earlier results below, also for `RETEST`, `BLOCKED` and `NOT RUN`; `result_cells.py check <file>` finds every cell with another form, and `fix <file>` makes the links of cells written by hand clickable. The first lines of the tool show the read it needs. No Python: write text, `textFormatRuns` with `link.uri` on the address, and `note` in one `updateCells` request.
+     - **Older books** (before version 3.15): bring the cells of the newest run column into this form. Write text and note in one `updateCells` request, then `result_cells.py fix`. The grade and the comment stay as they are, the recording is found through the session ID in the cell. **Nothing is lost:** what the new form has no place for goes into the note, in the line of its result: the comment of a Success A, the channel, the attempt, the version, the assessor's session. No session ID, or no recording for it any more: `No recording · <full session ID>`, or `No recording · session unknown` with `session unknown` in the note. Earlier columns stay.
 3. **Defects** (always created, all twelve columns): `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).
 Write the results **while the run is going**: grade and write each case as soon as it ends. A case not yet run or not yet graded stays empty; never write a guess.
 Share the sheet with the user and the business's contacts they name (comment or view access), and tell them in one
