@@ -397,7 +397,8 @@ def read(dialogs, contract, layer=None):
                 notes.append("RED  %s: the second %s is said before the first %s ran. Ask for it after the first one, or give the "
                              "waiting value a field of its own." % (dialog["id"], ", ".join(repeat["early"]), repeat["tool"]))
             if repeat["done"] > 2:
-                notes.append("RED  %s: %s succeeds %d times. One call takes two: the third request goes to the team as a message."
+                notes.append("RED  %s: %s succeeds %d times. A second record takes two in one call. More: one action with "
+                             "a list, or the rest goes to the team as a message."
                              % (dialog["id"], repeat["tool"], repeat["done"]))
             entry = next((r for r in plan["repeats"] if r["action"] == repeat["tool"]), None)
             if entry is None:
@@ -509,7 +510,6 @@ def plan_errors(plan):
         out.append("repeats: \"loop\" (forget the first values, start again) failed on live calls and is gone. Decide \"second\", \"list\" or "
                    "\"message\"; run read again for the new form of the entry")
     for key, needed, choices in (
-
             ("actions", ("tool", "kind"), {"kind": ("action", "lookup", "recorder")}),
             ("fields", ("name", "level", "action"), {"level": (*LEVELS, "template")}),
             ("repeats", ("action", "handling", "unit"), {"handling": ("second", "list", "message")})):
@@ -529,7 +529,8 @@ def plan_errors(plan):
                 if only and not (isinstance(only, dict) and only.get("signal") and only.get("says")):
                     out.append("fields[%d]: only_when needs \"signal\" and \"says\"" % i)
             elif key == "repeats" and item.get("handling") == "second":
-                out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS if not item.get(k)]
+                out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS
+                        if not item.get(k) and not (k == "shared" and item.get(k) == [])]  # nothing in common is an answer too
             elif key == "actions" and item.get("kind") == "action" and not item.get("scenario"):
                 out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
     if not out:
@@ -651,10 +652,15 @@ def build_layer(plan, contract, live):
                 steps += [p for p in before if str(p.get("step", "")) not in made]  # written by hand: stays
                 part("slots")[key] = steps + [keep]  # the template's own step stays: its tool and commit phrase live there
     for repeat in plan.get("repeats", []):
+        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         if repeat["handling"] != "second":
+            marked = objects(layer, "scenarios").get(scenario) or {}
+            if marked.pop("repeat_once", None) and not set(marked) - {"_merge"}:
+                del layer["scenarios"][scenario]  # an earlier plan said "second": nothing else of it is left
+            if not layer.get("scenarios", True):
+                del layer["scenarios"]
             continue
         native, platform = contract.action(repeat["action"])
-        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
         before = objects(layer, "scenarios").get(scenario) or {}
         if contract.second(repeat["action"]) and not before.get("repeat_once"):
@@ -907,14 +913,17 @@ def check(plan, contract, dialogs, texts, report, layer):
                 red("%s: %s runs twice with other data and the plan has no decision for it" % (dialog["id"], repeat["tool"]))
     for repeat in decided.values():
         record = contract.second(repeat["action"])
+        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         if repeat.get("handling") != "second":
-            if record:
+            if (objects(layer, "scenarios").get(scenario) or {}).get("repeat_once"):
+                red("%s: the plan says \"%s\" and the layer still marks %s with repeat_once, so the agent does it twice. Build the layer "
+                    "again" % (repeat["action"], repeat.get("handling"), scenario))
+            elif record:
                 look("%s: the contract can already do a second one in the same call; \"%s\" gives the caller less"
                      % (repeat["action"], repeat.get("handling")))
             continue
         native, platform = contract.action(repeat["action"])
         if not record:
-            scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
             after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
             red("%s: the installed contract holds no second %s: %s" % (repeat["action"], repeat["unit"], second_blocked(
                 contract, scenario, native, platform, after) or "repeat_once is not in the layer, or the agent's version is older than it"))
@@ -927,6 +936,12 @@ def check(plan, contract, dialogs, texts, report, layer):
         asked = [n for n in repeat["shared"] if n in own]
         if asked:
             look("%s: %s is asked again for the second %s, although the plan shares it" % (repeat["action"], ", ".join(asked), repeat["unit"]))
+        anew = [n for n in own if n not in {*asked, *(repeat.get("differs") or []), *repeat["subject"], str(platform.get("consent_field"))}
+                and (contract.fields.get(n) or {}).get("kind", "collected") == "collected"
+                and not (contract.fields.get(n) or {}).get("compute") and not WHEN.search(n)]
+        if anew:
+            look("%s: the second %s takes %s anew. What belongs to the call (a confirmed phone number, the location) goes into \"shared\", "
+                 "or the caller is asked twice" % (repeat["action"], repeat["unit"], ", ".join(anew)))
         if not set(repeat["subject"]) & set(map(str, listed(record.get("subject")))):
             red("%s: nothing says whose data it is (\"subject\"), so two %ss at the same time look like one" % (repeat["action"], repeat["unit"]))
     repeated = {str(f) for r in decided.values() for f in listed(contract.action(r["action"])[1].get("produces"))}
