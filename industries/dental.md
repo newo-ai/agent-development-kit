@@ -134,10 +134,9 @@ from **both**. The link is
 that its A2P 10DLC campaign is registered **and approved**. A text from an unregistered number
 fails with Twilio error [30034](https://www.twilio.com/docs/api/errors/30034), or
 [30024](https://www.twilio.com/docs/api/errors/30024) while the registration is still being set
-up. The agent may still say it sent the text, so it looks like a broken prompt: look for the
-error in the message log (the text's delivery status). Whether US numbers bought through Newo text
-under Newo's own A2P 10DLC campaign, or each business registers its own, is **(to confirm)**. See
-[common issues](../docs/debugging/common-issues.md).
+up. The agent may still say it sent the text, so it looks like a broken prompt. Who registers
+the number, how to test it and where to read the error:
+[us-texting.md](../docs/telephony/us-texting.md).
 
 ### Reports: where the provider gets paged
 
@@ -642,10 +641,9 @@ on-call provider before you test them, and get a "yes" for each.
 **SMS**
 
 - [ ] The sending number is SMS-capable.
-- [ ] The live test text shows as delivered in the message log: no error 30034 or 30024.
-- [ ] Its A2P 10DLC campaign is registered **and approved** (US numbers).
 - [ ] The allowed content and allowed content items agree.
-- [ ] Live test to a real handset on a different carrier.
+- [ ] Live test outside test mode: the text arrived on a real handset, better on two carriers
+  ([how](../docs/telephony/us-texting.md#check-it-before-launch)).
 
 **Emergency**
 

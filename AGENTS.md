@@ -92,6 +92,9 @@ agent-development-kit/
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
      [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md).
+   - "Change the agent's number": [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md#change-an-agents-number).
+     The portal releases the old number at once.
+   - "The text didn't arrive", "can it text in the US": [docs/telephony/us-texting.md](docs/telephony/us-texting.md).
    - "Connect my CRM / booking system / patient management system": [playbooks/connect-external-systems.md](playbooks/connect-external-systems.md),
      [docs/integrations](docs/integrations/README.md).
    - "How did the calls go?": [playbooks/review-conversations.md](playbooks/review-conversations.md).
