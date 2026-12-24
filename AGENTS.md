@@ -63,6 +63,12 @@ agent-development-kit/
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
      - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "How are my agents doing", "weekly numbers", "how many leads this week":
+       [agent-session-audit](skills/agent-session-audit/SKILL.md) (05).
+     - "Why are calls failing", "review this agent":
+       [review-agent](skills/review-agent/SKILL.md) (05).
+     - "Fix this" on a live agent, one problem from its calls:
+       [fix-issue](skills/fix-issue/SKILL.md) (05).
      - "Email the customer", "update the customer":
        [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
      - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
@@ -88,6 +94,9 @@ agent-development-kit/
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
      [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md).
+   - "Change the agent's number": [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md#change-an-agents-number).
+     The portal releases the old number at once.
+   - "The text didn't arrive", "can it text in the US": [docs/telephony/us-texting.md](docs/telephony/us-texting.md).
    - "Connect my CRM / booking system / patient management system": [playbooks/connect-external-systems.md](playbooks/connect-external-systems.md),
      [docs/integrations](docs/integrations/README.md).
    - "How did the calls go?": [playbooks/review-conversations.md](playbooks/review-conversations.md).

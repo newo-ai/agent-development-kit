@@ -146,10 +146,10 @@ def check(sheets, report):
             if ran and not all(part in head for part in ran):
                 wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
         if tab == "Executive Summary" and agent and not demo:
-            status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v == "Assessor status"), "")
-            log = " ".join(t for t, f in grids.get("Implementation Log", {}).values())
-            if status not in ("ready", "creating") and "no test caller:" not in log.lower():
-                wrong.append("no automatic test caller (Assessor status is '%s'): create it, or log 'No test caller: <reason>'" % (status or "empty"))
+            status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v.lower() == "assessor status"), "")
+            refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
+            if status not in ("ready", "creating") and not refused:
+                wrong.append("no automatic test caller (Assessor status is '%s'): take the one the user has, or ask for the 'yes' and create it, or log 'No test caller: <reason>'" % (status or "empty"))
         if tab == "Implementation Plan":
             version = text(tab, 2, 10)
             if version != current_version():
@@ -168,7 +168,7 @@ def main():
     if len(args) >= 2 and args[0] == "ranges":
         titles = [s["properties"]["title"] for s in content(args[1])]
         have = [tab for tab in TABS if tab in titles]
-        rows = ["%s!A1:J400" % tab for tab in have]
+        rows = ["%s!A1:J%s" % (tab, "" if tab == "Implementation Log" else 400) for tab in have]  # the log grows without a limit
         look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
         print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
         return 0

@@ -15,7 +15,7 @@ Two things, no more:
 1. **The website** (or the Google Maps page, or two sentences about the business), when they did not give it.
 2. **One "yes" to the creation**, because it makes a real Newo account with a phone number and accepts Newo's terms. Everything else goes into the same message as your decisions, not as questions:
 
-> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. I set it up and test it myself; messages go only to your e-mail. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
+> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
 > Buttons: **Yes, create it** · Change something first
 
 Skip the message only when the user has already said "yes" in this chat to exactly this: the new account, the number and the terms. "I approve everything" said about your ideas is not that "yes": the message above was never shown.
@@ -65,6 +65,7 @@ The same sheet from the same template, honest and short. The quickest way is one
 ## Limits, said out loud
 
 - **Never on the business's real line.** A demo has only four checks, no transfers and no approval for real callers. The user wants to forward real calls to it: that is the real path (below).
+- **At an event or a booth the visitors are real people.** Before it, get the user's "yes" to that, put "this is a demo" into the greeting (then the account setup), and say how many free units are left: when they run out, the agent stops answering unless a card is attached.
 - It never promises what it cannot do: no booked appointment, no discount, no availability.
 - Health, legal and money questions: it gives no advice and takes a message.
 - Reports and messages go only to the user (`../nfb-build/references/settings.md`, §6.6), never to the business's public address or phone.
