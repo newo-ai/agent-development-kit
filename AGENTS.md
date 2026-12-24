@@ -61,6 +61,12 @@ agent-development-kit/
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
      - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "How are my agents doing", "weekly numbers", "how many leads this week":
+       [agent-session-audit](skills/agent-session-audit/SKILL.md) (05).
+     - "Why are calls failing", "review this agent":
+       [review-agent](skills/review-agent/SKILL.md) (05).
+     - "Fix this" on a live agent, one problem from its calls:
+       [fix-issue](skills/fix-issue/SKILL.md) (05).
      - "Email the customer", "update the customer":
        [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
      - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
