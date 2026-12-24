@@ -209,7 +209,8 @@ start" when there is no agent and no folder in `work/` yet.
     of what the person said, no report on what you read or checked, no background they did not ask for. The
     lines of rule 13 stay. Put
     long material in a file and link it. Never shorten what the person must approve (rules 1 and 13), a
-    failure, a risk, or an answer they asked to have in detail.
+    failure, a risk, or an answer they asked to have in detail. In a Flight Book project the message
+    rules of `nfb-harness` apply instead.
 
 ## 4. How you reach the platform
 
