@@ -16,8 +16,8 @@ Ask:
 ## 2. What Newo can give
 
 - **Self-service, no documents:** the United States, Canada, the United Kingdom, the Netherlands
-  and Australia. The agent gets its number at creation; later, the person picks one in the Newo
-  portal (**Get a new number**). That **releases the old number immediately**: first read
+  and Australia. The agent gets its number at creation; later, the person can change it in the
+  Newo portal. That **releases the old number immediately**: first read
   [Change an agent's number](../docs/telephony/phone-numbers.md#change-an-agents-number).
 - **Every other country is a request to Newo** (step 3). In some of them Newo has numbers for
   demos and trials; ask Newo support.
@@ -51,7 +51,7 @@ For every country that isn't self-service:
 2. **Do not collect identity or company documents in the chat.** Tell the owner that Newo
    support will send them a secure way to submit documents.
 3. Prepare what the partner sends
-   ([phone-numbers.md, "Non-US numbers"](../docs/telephony/phone-numbers.md#non-us-numbers-what-the-partner-prepares)),
+   ([phone-numbers.md](../docs/telephony/phone-numbers.md#what-the-partner-prepares-for-a-request)),
    then open an operations request
    ([support](../docs/support/README.md#operations-request)) with: account `idn`, country,
    number type, area code, calls/SMS, demo or production. If your assistant is connected to their
