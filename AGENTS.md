@@ -68,6 +68,8 @@ agent-development-kit/
        [github-workflow](skills/github-workflow/SKILL.md) (any).
    - Working with a non-technical owner in a chat: [docs/assistant-guide.md](docs/assistant-guide.md)
      (how to talk to the owner, how to create an agent, rules, how to call the API).
+   - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
+     `nfb-demo`.
    - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
@@ -207,6 +209,11 @@ agent-development-kit/
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
   **(to confirm)**. The named agent is not in the list: never guess another account; follow
   [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
+- **A new agent, or an existing one?** The person asks for a new agent, and an agent of the same business, partner or
+  project is already in reach: ask "Create a new one, or continue with <name>, <phone>?" and change nothing before a
+  clear answer. Not an answer: words about something else ("use the scenario we already have"), or a general approval
+  ("I approve everything, just finish it"). An agent that this session did not create is changed only after the person
+  chose it by name. One sign-in can reach many agents: name the account in every call, never rely on a default.
 - **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
   the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
   a change with an issue (below).

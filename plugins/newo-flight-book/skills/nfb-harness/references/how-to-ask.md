@@ -19,6 +19,8 @@
   oddities you found as information, and ask only where the answer changes where a call goes.
 - **Show plans the way the user thinks.** A routing plan is a short tree: who calls → why → where the call goes (the
   line's name and its test number). No internal codes, groups or field names unless the user uses them.
+- **A general approval covers only what you showed.** "I approve everything" or "do it all yourself" means: go on with the assumptions on your list, without more questions. It never means a new account, another agent than the one the user chose (`which-agent.md`), money, a message to real people, or a deletion.
+- **An answer to another question is not an answer to yours.** You asked "A or B?" and the user speaks about C: take C, and ask "A or B?" once more, with buttons. Still no choice after the second time: take the reading that changes nothing that exists, and say which one you took.
 - **Do not stop between technical steps.** Never end a message with "say 'continue'". Go on by yourself; stop only for
   a business answer you need, the creation "yes" (§6.1), the "yes" for a later change, or a call the user has to make.
 - **Status in five lines at most**: what is done, what is next, what you need from the user (often "nothing").
@@ -48,6 +50,8 @@
 | "Do you remember we are building an outbound agent?" | The kind of agent decides who dials: read the notes again before you ask the user to do something. |
 | "Which department did I get?" after a call in test mode | Say the result of the call first, in the user's words, without being asked. |
 | "Can't we set this up here?" when sent to the portal | Do it yourself. If it fails, say with which error and that you go on without it. |
+| "No, not that agent!" | You wrote to an agent the user did not choose. Read `which-agent.md`, "You notice that you are on the wrong agent". |
+| Twenty questions, when the user wanted to hear something today | Offer the demo at the start: ten minutes, almost no questions (`nfb-demo`). |
 | An old problem in an old message read as today's | When you name a past defect, say in the same sentence that it is fixed, and how it was checked. |
 | An error of yours or of the platform hidden in the middle of a report | Say it first, in one plain line, with what it means for the user. |
 

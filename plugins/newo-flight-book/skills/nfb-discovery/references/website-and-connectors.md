@@ -1,7 +1,7 @@
 # Website, welcome message and connectors
 
 ### 2.1 Start with the website
-First message, right after the user says they want an agent: the question about the website, with buttons and a "no website" choice ("The first question" at the end of this file), and nothing else (no connectors, no plan, no list of steps ahead).
+First message, right after the user says they want an agent: the first question, with buttons ("The first question" at the end of this file: a demo or a real agent, and the website), and nothing else (no connectors, no plan, no list of steps ahead).
 As soon as you have it, start reading it **in the background** and keep talking to the user: in Claude Code, start a subagent with `run_in_background` (the Agent tool) that crawls the site and writes what it found, with the page of each fact, for the list below; in Codex or another client, use its own background task, and where there is none, read between the user's answers. Never make the user wait for the crawl. (If the user already agreed to create the agent, the creator research of §6.1 does the reading.) In the same turn, send the welcome message (below), which ends with the first missing connector.
 
 _Connectors: order._ **Connectors come one at a time, and never in the first message.** Call `whoami` to see whether the Knowledge Studio MCP (`newo-knowledge`) is connected, and check the Google Sheets editor connector (§0.2). If one is missing, the **welcome message** ends with the first one, as its only request: "While I read, please connect X." **The two connectors come before everything else** (materials, questions, details of the plan): the user has the most energy at the start, and nothing can be built or written down without them. Knowledge Studio comes first (the agent can be created only through it, §6.1). Ask for the Google Sheets editor only after the user said Studio is connected and `whoami` answers; never list both in one message.
@@ -44,7 +44,7 @@ Then study the site in depth before you ask anything else: every page that answe
 > 5. Building and testing
 > 6. Going live
 >
-> About 30 to 90 minutes of your time until the first version, in as many sessions as you like (an estimate).
+> About one to two hours of your time until the first tested version, in as many sessions as you like (an estimate).
 >
 > **First, please connect Newo Knowledge Studio:** *(the steps for the user's own client, three or four short lines)*
 
@@ -59,7 +59,20 @@ A connector that is already there is skipped without a word. When both are there
 
 ## The first question (from our runs, not in the source)
 
-Ask it with the multiple-choice tool, in the user's language. Skip it if the user already gave a website, a document or a description.
+Ask with the multiple-choice tool, in the user's language. The tool can show **two questions in one message**: this is the one place where you use that, so that the start costs the user one answer. A client that shows only one question at a time: the demo question first.
+
+**Question A: a demo or a real agent?** Leave it out when the user already said it: "a demo", "something simple", "for tomorrow's event", "quickly" is a demo; a business that wants its calls answered, its systems connected or an older agent replaced is a real agent.
+
+"What do you want to have at the end of today?"
+
+| Button | Description on the button | What you do next |
+|---|---|---|
+| A quick demo, about 10 minutes | I decide everything from your website. It answers questions, takes messages and leads to one link. Not for real customers yet | load `nfb-demo` and leave this stage |
+| A real agent, 1 to 2 hours of joint work | Your scenarios, your systems, tests. It can take real calls | stage 1, as below |
+
+Recommend neither: both are right, for different wishes. A demo can become the real agent later, so nobody chooses wrong; say this when the user hesitates. A user who chose the demo gets **no** interview.
+
+**Question B: the website.** Skip it if the user already gave a website, a document or a description.
 
 **Question:** "What can I study first to learn about your business?" In the question, say that a link can go straight into the free-text field.
 
