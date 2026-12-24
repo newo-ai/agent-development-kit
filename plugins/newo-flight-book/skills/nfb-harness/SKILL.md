@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.11** (23.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.12** (23.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -60,6 +60,7 @@ Say nothing about the preflight when everything is there.
 | 2.1-2.2 | Levels of automation and the three phases | `nfb-plan` |
 | 3.1-3.4 | Knowledge base, test users, mock back end | `nfb-data` |
 | 4.1-4.3 | Interview, requirements, sample dialogs, contract | `nfb-design` |
+| 4.3, and after every change of a dialog or a requirement | From the sample dialogs to the contract: the mental experiment, the layer, the check | `nfb-contract-forge` |
 | 5.1 | Create the agent, settings, contract, checks | `nfb-build` |
 | 5.2-5.3 | Test cases; the text run, the automatic test caller, then the user's own calls | `nfb-test` |
 | 5.4 | Error analysis and fixes | `nfb-debug` |
@@ -90,6 +91,8 @@ Say nothing about the preflight when everything is there.
 - **Create exactly one agent.** Every creation call makes a new real account. If creation seems stuck, poll
   `get_agent_creation` with the same job; never call `create_agent` twice "to be sure" (keep the same `idempotency_key`).
 - **BEFORE ANY CHANGE TO THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** LOOK AT THE WHOLE PICTURE FIRST, THEN AT THE DETAIL. IS IT A REAL DEFECT, OR ONLY AN ERROR OF THE TRANSCRIPT? IS IT WORTH FIXING? **NOT FIXING IS A VALID DECISION.** THEN TRY THE CONTRACT, THEN THE TEMPLATE. WHEN NEITHER CAN DO IT AND THE USER INSISTS, PROPOSE TO GO ON TESTING AND SEE HOW OFTEN IT REPEATS. ONLY IF IT REPEATS OFTEN AND THE USER STILL INSISTS: DETACH FROM REGISTRY UPDATES, CHANGE THE CORE THERE, AND SEND NEWO A TICKET WITH THE SITUATION, THE REASONS WHY THE CONTRACT COULD NOT, AND THE RESULT. Read `../nfb-debug/references/before-a-core-change.md` first.
+- **THE CONTRACT COMES OUT OF THE FORGE.** No layer is written from memory, and no test runs while `tools/contract_forge.py check` is red. A requirement, its dialog, the contract and the test case change together (`nfb-contract-forge`).
+- **THE BEST IS THE ENEMY OF THE GOOD.** Fix what is critical or repeats; a harmless oddity seen once is written down and waits (`../nfb-debug/references/what-went-wrong.md`).
 - **Fix the template, not the account.** If the agent misbehaves because of how the template works, you do not patch
   the account with custom prompts, custom code or one-off settings. You record it as a template defect (§8.5) and send
   it to Newo. Only the business's own data (§6.3–§6.5) is written to the account. The one exception is

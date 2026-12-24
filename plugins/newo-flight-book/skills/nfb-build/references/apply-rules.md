@@ -19,4 +19,4 @@ Where the § references lead (open one only when the step needs it):
 - §5A: `../../nfb-design/SKILL.md`
 - §6: `../SKILL.md`
 - §7: `checks-a-r.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

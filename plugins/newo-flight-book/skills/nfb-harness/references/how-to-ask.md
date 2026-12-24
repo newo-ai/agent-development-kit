@@ -76,4 +76,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.6: `../../nfb-build/references/settings.md`
 - §9: `../../nfb-launch/references/hand-over-and-launch.md`
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AO: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`

@@ -1,0 +1,825 @@
+#!/usr/bin/env python3
+"""From sample dialogs to a contract layer, and back: the mechanical half of the skill nfb-contract-forge.
+
+Input files (each may hold the bare value or a whole API answer):
+  dialogs.json    get_values of the tab Sample Dialogs, range A1:J (the answer as it is)
+  contract.json   project_attributes_private_dynamic_cv2_contract          what is installed now
+  texts.json      project_attributes_private_dynamic_cv2_scenario_texts    what the model reads
+  report.json     project_attributes_private_dynamic_cv2_install_report
+  layer.json      project_attributes_setting_cv2_contract_org_layer        the account's own layer
+
+1. read    every tool call, field, question, gate and scenario of all dialogs, as a draft plan
+     python3 contract_forge.py read dialogs.json --contract contract.json -o plan.json
+2. Think. Replace every <...> in plan.json (the skill says how) and set "decided": true.
+3. layer   the account layer from the plan; it adds to the template and never replaces its steps
+     python3 contract_forge.py layer plan.json --contract contract.json --layer live_layer.json -o layer.json
+4. check   the plan and the dialogs against a contract; after the install, with --texts, --report and --layer
+     python3 contract_forge.py check plan.json --contract contract.json --dialogs dialogs.json ...
+5. walk    one dialog line by line: what the agent remembers after each line, and which gate is closed
+     python3 contract_forge.py walk plan.json --contract contract.json --dialogs dialogs.json --dialog SDU-02
+
+check and walk print RED (must be fixed before a test run) and LOOK (decide, and say why). The exit code is
+0 only without a RED line. The script compares; it does not judge whether a dialog or a rule is good.
+Standard library only. Python 3.8 or newer.
+"""
+import argparse
+import difflib
+import json
+import re
+import sys
+
+SWITCH_S = 3.0  # seconds a scenario change costs, measured 2.5 to 3.8
+STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
+# required: no action without it. asked: asked every time, a refusal is an answer. optional: never holds anything back.
+# template: the field and its place are the template's; nothing is added.
+LEVELS = {"required": "hard", "asked": "soft", "optional": "desired"}
+RECORDER = re.compile(r"^(note_|record_|\[)", re.I)
+LOOKUP = re.compile(r"(check|search|find|lookup|look_up|get_|list_|availab|status|verify)", re.I)
+SMALL_TALK = re.compile(r"(anything else|something else|can i help|is that (right|correct)|did i get that right|does that work)", re.I)
+SILENCE = re.compile(
+    r"(stay|remain|keep|be) (silent|quiet)|say nothing|do not (say anything|respond|reply)|"
+    r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
+SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone": "user_phone",
+           "email": "user_email", "user_email": "user_email", "name": "user_name", "full_name": "user_name",
+           "first_name": "user_name", "last_name": "user_name", "caller_name": "user_name"}
+# What the install reads in the parts of a layer where a wrong key was really lost. A newer template version reports
+# all of them itself (install report, ignored_layer_keys); this list is for the agents that run an older one.
+READ = {
+    "scenario": """applies_when auto_start canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
+        global guards handles_first_request idempotency layout no_finish_step number on_enter_line outcomes phases procedures
+        render requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
+    "phases": "by_fact enabled_when native note ready slot step then tool",
+    "guards": "gate role say when",
+    "top": """fields gates platform_tools tools native_tools scenarios blocks layouts nouns slots tools_when prompt_lean
+        disabled_tools standing_rules standing_rules_lean gates_order""",
+}
+
+
+# ---------------------------------------------------------------- input
+
+def load(path):
+    """The value itself, whether the file holds the value, the attribute or an API answer."""
+    if not path:
+        return None
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    for _ in range(8):
+        if isinstance(data, str):
+            data = json.loads(data) if data.strip()[:1] in ("{", "[") else data
+            if isinstance(data, str):
+                return data
+        elif isinstance(data, dict) and "value" in data and "idn" in data:
+            data = data["value"]
+        elif isinstance(data, dict) and len(data) <= 4 and any(k in data for k in ("data", "result", "body", "response")):
+            data = next(data[k] for k in ("data", "result", "body", "response") if k in data)
+        else:
+            break
+    return data
+
+
+def objects(source, key):
+    value = (source or {}).get(key)
+    return {k: v for k, v in value.items() if isinstance(v, dict) and not k.startswith("_")} if isinstance(value, dict) else {}
+
+
+def listed(value):
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def gate_lines(findings):
+    """The refusals of a walk, one line for each tool and field instead of one for each dialog."""
+    rest = [(level, text) for level, text in findings if level != "GATE"]
+    for (tool, name), rows in grouped(((t, n), row) for level, item in findings if level == "GATE" for t, n, row in [item]):
+        rest.append(("RED", "%s would be refused: %s is missing (%s). Get it in the dialog, or free the gate of it, or say in the plan "
+                            "who gives it (\"given\": {\"%s\": \"...\"})" % (tool, name, rows, name)))
+    return rest
+
+
+def plain(text):
+    return re.sub(r"[^\w]+", " ", re.sub(r"\([^)]*\)", " ", str(text)).lower()).strip()
+
+
+def parse_call(text):
+    """'tool(a='x', b=2); c=true' -> ('tool', {'a': 'x', 'b': '2', 'c': 'true'})"""
+    match = re.match(r"\s*(\[[^\]]+\]|[\w.\-]+)", text)
+    args = {}
+    pattern = r"(\w+)\s*=\s*('(?:[^'\\]|\\.)*'|\"[^\"]*\"|\[[^\]]*\]|[^,);\n]+)"
+    for name, value in re.findall(pattern, text[match.end():] if match else text):
+        args[name] = value.strip().strip("'\"")
+    return (match.group(1) if match else text.strip()[:40]), args
+
+
+def parse_dialogs(data):
+    rows = data.get("values", data) if isinstance(data, dict) else data
+    if isinstance(rows, dict):
+        sys.exit("The dialogs file is not an answer of get_values: no list of rows in it.")
+    dialogs, current = [], None
+    for number, raw in enumerate(rows, 1):
+        row = [str(c) for c in raw] + [""] * (10 - len(raw))
+        title = re.match(r"\s*(SD[UA]?-\d+(?:\(out\))?)\s*·\s*(.+)", row[0])
+        if title:
+            current = {"id": title.group(1), "title": title.group(2).strip(), "reqs": row[9], "rows": []}
+            dialogs.append(current)
+        elif current and re.match(r"\s*SD[UA]?-\d+(?:\(out\))?\.\d+", row[0]):
+            current["rows"].append({"id": row[0].strip(), "row": number, "who": row[3].strip().lower(), "text": row[4], "hidden": row[5],
+                                    "fields": row[6], "gates": row[7], "scenario": row[8].strip()})
+    if not dialogs:
+        sys.exit("No dialog found: a dialog starts with a title row like 'SDU-01 · HAPPY PATH · ...' in column A.")
+    for dialog in dialogs:
+        calls, rows = [], dialog["rows"]
+        for i, row in enumerate(rows):
+            if row["who"] == "tool call":
+                name, args = parse_call(row["text"] or row["hidden"])
+                result = next((r["text"] or r["hidden"] for r in rows[i + 1:i + 4] if r["who"] == "tool result"), "")
+                calls.append({"at": i, "row": row["id"], "tool": name, "args": args, "result": result,
+                              "failed": bool(re.match(r"\s*(fail|error|not |no |reject|unavailable|declin)", result, re.I))})
+        dialog["calls"] = calls
+    return dialogs
+
+
+def tokens(value):
+    """What a person would really say of a value: clock times and words."""
+    found = set(re.findall(r"\d{1,2}:\d\d", value))
+    return {t.lstrip("0") for t in found} or {w.lower() for w in re.findall(r"[^\W\d_]{3,}", value)}
+
+
+def grouped(pairs):
+    """(name, place) pairs -> (name, 'place, place, and N more')"""
+    found = {}
+    for name, place in pairs:
+        if place not in found.setdefault(name, []):
+            found[name].append(place)
+    return [(n, ", ".join(p[:3]) + (", and %d more" % (len(p) - 3) if len(p) > 3 else "")) for n, p in found.items()]
+
+
+def scenario_at(dialog, index):
+    return next((r["scenario"] for r in reversed(dialog["rows"][:index + 1]) if r["scenario"]), "")
+
+
+def said_at(dialog, value, before=None):
+    want = tokens(value)
+    for i, row in enumerate(dialog["rows"][:before]):
+        if row["who"] == "caller" and want and all(t in row["text"].lower() for t in want):
+            return i
+    return None
+
+
+def question_before(dialog, index):
+    for row in reversed(dialog["rows"][:index]):
+        if row["who"] == "agent":
+            asked = re.findall(r"[^.!?]*\?", row["text"])
+            return asked[-1].strip() if asked and not SMALL_TALK.search(asked[-1]) else ""
+    return ""
+
+
+def bad_phones(row):
+    """Phone numbers no caller can have; the agent refuses them. Area code and exchange start with 2 to 9."""
+    text = row["text"] + " " + row["hidden"]
+    out = [m.group(0) for m in re.finditer(r"\+1[\s.\-(]*555[\s.\-)]*01(\d\d|xx)(?!\d)", text, re.I)]
+    for match in re.finditer(r"(?<![\w.:/])(?:\+?1[\s.\-]*)?\(?(\d{3})\)?[\s.\-]*(\d{3})[\s.\-]*(\d{4})(?!\d)", text):
+        if not re.match(r"[2-9]\d\d[2-9]\d{6}$", "".join(match.groups())):
+            out.append(match.group(0).strip())
+    return out
+
+
+def repeats_of(dialog):
+    """An action called more than once in one dialog with other data, both times with success or an answer."""
+    by_tool = {}
+    for call in dialog["calls"]:
+        if not RECORDER.match(call["tool"]) and not LOOKUP.search(call["tool"]):
+            by_tool.setdefault(call["tool"], []).append(call)
+    for tool, calls in by_tool.items():
+        if len(calls) < 2:
+            continue
+        first, second = calls[0], calls[1]
+        names = set(first["args"]) | set(second["args"])
+        differ = sorted(n for n in names if first["args"].get(n) != second["args"].get(n))
+        if not differ or first["failed"]:
+            continue
+        early = [n for n in differ if second["args"].get(n) and (said_at(dialog, second["args"][n], first["at"]) is not None)]
+        yield {"tool": tool, "calls": len(calls), "differ": differ, "same": sorted(names - set(differ)), "early": early,
+               "second_failed": second["failed"], "line": next((r["text"] for r in dialog["rows"][first["at"] + 1:]
+                                                               if r["who"] == "agent"), "")}
+
+
+# ---------------------------------------------------------------- contract
+
+class Contract:
+    def __init__(self, data):
+        self.data = data or {}
+        self.fields, self.gates = objects(data, "fields"), objects(data, "gates")
+        self.platform = objects(data, "platform_tools") or objects(data, "tools")
+        self.native, self.scenarios = objects(data, "native_tools"), objects(data, "scenarios")
+        voice = (data or {}).get("voice_tools") or {}
+        if isinstance(voice, list):  # conditional form: the last entry without conditions is the default
+            voice = next((v.get("value") or {} for v in reversed(voice) if isinstance(v, dict)), {})
+        self.voice = voice
+        self.real = {}  # name in the dialogs -> name in the contract, from the plan
+
+    def action(self, name):
+        """(native tool, platform tool) of an action of a dialog; the names of the dialog may be the platform's or the model's."""
+        name = self.real.get(name, name)
+        native = self.native.get(name)
+        if native is None:
+            name = next((n for n, d in self.native.items() if (d.get("schema") or {}).get("name") == name), name)
+            native = self.native.get(name)
+        if native is None and name in self.platform:
+            name = next((n for n, d in self.native.items() if d.get("target") == name), name)
+            native = self.native.get(name)
+        native = native or {}
+        return native, self.platform.get(native.get("target") or name) or {}
+
+    def closure(self, gate, seen=()):
+        """Names a gate needs, through the gates it is made of; '!' names are left out."""
+        out = []
+        for req in listed((self.gates.get(gate) or {}).get("reqs")):
+            name = str(req)
+            if name.startswith("!"):
+                continue
+            if name in self.gates:
+                out += [] if name in seen else self.closure(name, seen + (gate,))
+            else:
+                out.append(name)
+        return out
+
+    def needs(self, tool):
+        gates = [tool.get("entry_gate")] + [g for g, d in self.gates.items() if tool and any(
+            self.platform.get(t) is tool for t in listed(d.get("cue_tools")))]
+        out = [str(f) for f in listed(tool.get("consumes_required"))]
+        for gate in filter(None, gates):
+            out += self.closure(gate)
+        return list(dict.fromkeys(out))
+
+    def missing(self, gate, known, seen=()):
+        """What keeps a gate closed when only `known` is known. Facts and signals of the platform count as true."""
+        data = self.gates.get(gate) or {}
+        lacks, reqs = [], listed(data.get("reqs"))
+        for req in reqs:
+            name = str(req).lstrip("!")
+            if str(req).startswith("!"):
+                lack = [str(req)] if name in known and known[name] not in ("", "false") else []
+            elif name in self.gates:
+                lack = [] if name in seen else self.missing(name, known, seen + (gate,))
+            elif (self.fields.get(name) or {}).get("kind") == "collected":
+                lack = [] if known.get(name) else [name]
+            else:
+                lack = []
+            lacks.append(lack)
+        if data.get("open_when") == "any":
+            return [] if any(not x for x in lacks) else [n for x in lacks for n in x]
+        return [n for x in lacks for n in x]
+
+    def tools_of(self, scenario):
+        phases = [p.get("native") for p in listed((self.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
+        return listed(self.voice.get("always")) + listed(self.voice.get(scenario)) + [p for p in phases if p]
+
+
+def field_map(plan, contract, tool):
+    """argument of a dialog -> field of the contract"""
+    out = {}
+    native, _ = contract.action(tool)
+    for param, field in objects_or_plain(native.get("fields")).items():
+        out[param] = field
+    if native.get("param") and native.get("field"):
+        out[native["param"]] = native["field"]
+    for field in plan.get("fields", []):
+        for arg in field.get("args", []):
+            out[arg] = field["name"]
+    return out
+
+
+def objects_or_plain(value):
+    return {k: v for k, v in value.items() if isinstance(v, str)} if isinstance(value, dict) else {}
+
+
+# ---------------------------------------------------------------- read
+
+def read(dialogs, contract):
+    plan = {"decided": False, "start": "<the scenario of the first real request, or empty to keep the template's>",
+            "actions": [], "fields": [], "repeats": [], "given": {}, "scenarios": [], "dialogs": [d["id"] for d in dialogs]}
+    notes, actions, fields, placeholders, unknown = [], {}, {}, [], []
+    has = bool(contract.data)
+    for dialog in dialogs:
+        reached = set()
+        for call in dialog["calls"]:
+            tool, kind = call["tool"], "action"
+            if tool.startswith("("):  # "(platform) ...": an event, not a call of the model
+                continue
+            if tool.startswith("["):
+                placeholders.append((tool, call["row"]))
+                kind = "recorder"
+            elif RECORDER.match(tool):
+                kind = "recorder"
+            elif LOOKUP.search(tool):
+                kind = "lookup"
+            if has and not tool.startswith("[") and not contract.action(tool)[0] and not contract.action(tool)[1]:
+                unknown.append((tool, call["row"]))
+            if kind != "recorder":
+                entry = actions.setdefault(tool, {
+                    "tool": tool, "real": tool, "kind": kind, "dialogs": [], "scenario": "<id>", "slot": "<slot or empty>"})
+                if dialog["id"] not in entry["dialogs"]:
+                    entry["dialogs"].append(dialog["id"])
+                reached.add(tool)
+            mapped = field_map({}, contract, tool)
+            for arg, value in call["args"].items():
+                name = mapped.get(arg, SAME_AS.get(arg, arg))
+                if tool.startswith("note_") and arg == "intent":
+                    continue
+                entry = fields.setdefault(name, {"args": set(), "dialogs": set(), "marks": set(), "question": "", "values": []})
+                entry["args"].add(arg)
+                entry["dialogs"].add(dialog["id"])
+                entry["values"].append(value)
+                level = re.search(r"\b(?:%s|%s)\b[^()]*\((required|desired|optional)" % (re.escape(arg), re.escape(name)),
+                                  dialog["rows"][call["at"]]["fields"])
+                if level:
+                    entry["marks"].add(level.group(1))
+                spoken = said_at(dialog, value, call["at"])
+                if not entry["question"] and spoken is not None:
+                    entry["question"] = question_before(dialog, spoken)
+        for repeat in repeats_of(dialog):
+            notes.append("RED  %s: %s runs %d times with other data (%s). One place for each value is not enough: decide "
+                         "\"repeats\" in the plan." % (dialog["id"], repeat["tool"], repeat["calls"], ", ".join(repeat["differ"])))
+            if repeat["early"]:
+                notes.append("RED  %s: the second %s is said before the first %s ran. Ask for it after the first one, or give the "
+                             "waiting value a field of its own." % (dialog["id"], ", ".join(repeat["early"]), repeat["tool"]))
+            entry = next((r for r in plan["repeats"] if r["action"] == repeat["tool"]), None)
+            if entry is None:
+                mapped = field_map({}, contract, repeat["tool"])
+                entry = {"action": repeat["tool"], "seen_in": [], "handling": "<loop, list or message>", "unit": "<person, order, ...>",
+                         "clear": [mapped.get(a, SAME_AS.get(a, a)) for a in repeat["differ"]],
+                         "keep": [mapped.get(a, SAME_AS.get(a, a)) for a in repeat["same"]],
+                         "line": repeat["line"], "pending": "<field: who or what is still to do>"}
+                entry["clear"] = list(dict.fromkeys(entry["clear"]))
+                entry["keep"] = [n for n in dict.fromkeys(entry["keep"]) if n not in entry["clear"]]
+                plan["repeats"].append(entry)
+            entry["seen_in"].append(dialog["id"])
+        names = [r["scenario"] for r in dialog["rows"] if r["scenario"]]
+        names = [n for i, n in enumerate(names) if i == 0 or n != names[i - 1]]
+        plan["scenarios"].append({"dialog": dialog["id"], "path": names, "switches": max(0, len(names) - 1),
+                                  "seconds": round(SWITCH_S * max(0, len(names) - 1), 1)})
+        close = next((i for i, r in enumerate(dialog["rows"]) if re.search(r"clos\w*\s*:?\s*OPEN", r["gates"], re.I)), None)
+        late = [r["id"] for r in dialog["rows"][close + 1:] if r["who"] == "agent" and "?" in r["text"]
+                and not SMALL_TALK.search(r["text"])] if close is not None else []
+        if late:
+            notes.append("RED  %s: the closing gate opens before the questions %s." % (dialog["id"], ", ".join(late)))
+    for name, entry in fields.items():
+        users = [a for a in actions.values() if a["kind"] == "action" and any(
+            x in entry["args"] for d in dialogs for c in d["calls"] if c["tool"] == a["tool"] for x in c["args"])]
+        action = users[0] if users else next((a for a in actions.values() if a["kind"] == "action" and set(a["dialogs"]) & entry["dialogs"]), None)
+        everywhere = bool(action) and set(action["dialogs"]) <= entry["dialogs"]
+        mark = "template" if name in contract.fields else "required" if "required" in entry["marks"] else "asked" if everywhere and entry["question"] else "optional"
+        plan["fields"].append({
+            "name": name, "level": mark, "action": action["tool"] if action else "<tool>", "args": sorted(entry["args"]),
+            "question": entry["question"] or "<the question, word for word, or empty: never asked>",
+            "meaning": "<what the value is, what does not count, what to write for a refusal>",
+            "seen_in": sorted(entry["dialogs"])})
+    plan["actions"] = list(actions.values())
+    for number, rows in grouped((n, r["id"]) for d in dialogs for r in d["rows"] for n in bad_phones(r)):
+        notes.append("RED  %s is not a possible number, the agent will refuse it (%s). Test numbers: +1 650 555 01xx." % (number, rows))
+    for name, rows in grouped(placeholders):
+        notes.append("RED  %s is not a tool (%s). Create the agent first, then write the real names." % (name, rows))
+    for name, rows in grouped(unknown):
+        near = difflib.get_close_matches(name, list(contract.native) + list(contract.platform), 3, 0.45)
+        notes.append("RED  no tool %s in the installed contract (%s). Close names there: %s" % (name, rows, ", ".join(near) or "none"))
+    for name, rows in grouped((r["scenario"], d["id"]) for d in dialogs for r in d["rows"] if r["scenario"]):
+        own = {c["tool"] for d in dialogs for c in d["calls"] if scenario_at(d, c["at"]) == name and not RECORDER.match(c["tool"])}
+        if not own and len([d for d in dialogs if d["calls"]]) > 1:
+            notes.append("LOOK scenario \"%s\" (%s) runs no action of its own: is it a step of another scenario?" % (name, rows))
+    known = {plain(f["question"]) for f in plan["fields"]}
+    open_questions = {}
+    for dialog in dialogs:
+        for row in dialog["rows"]:
+            if row["who"] == "agent":
+                for question in re.findall(r"[^.!?]*\?", re.sub(r"\([^)]*\)", " ", row["text"])):
+                    if not SMALL_TALK.search(question) and plain(question) not in known:
+                        open_questions.setdefault(plain(question), (question.strip(), row["id"]))
+    plan["questions_without_field"] = [{"question": q, "row": r, "decision": "<field, choice, or not a value>"}
+                                       for q, r in open_questions.values()]
+    return plan, list(dict.fromkeys(notes))
+
+
+def worksheet(plan, notes):
+    print("%d dialogs" % len(plan["dialogs"]))
+    for title, key, show in (
+            ("Actions and lookups", "actions", lambda a: "%-28s %-8s in %s" % (a["tool"], a["kind"], ", ".join(a["dialogs"]))),
+            ("Fields", "fields", lambda f: "%-24s %-9s %-24s %s" % (f["name"], f["level"], f["action"], f["question"][:80])),
+            ("Repeated actions", "repeats", lambda r: "%s in %s: clear %s; keep %s" % (
+                r["action"], ", ".join(r["seen_in"]), ", ".join(r["clear"]), ", ".join(r["keep"]))),
+            ("Scenarios", "scenarios", lambda s: "%s: %d switches, about %s s | %s" % (
+                s["dialog"], s["switches"], s["seconds"], " > ".join(s["path"])))):
+        print("\n%s" % title)
+        for item in plan[key]:
+            print("  " + show(item))
+    print("\nQuestions with no field: %d (in the plan file)" % len(plan["questions_without_field"]))
+    print("\nFindings")
+    print("\n".join("  " + n for n in notes) or "  none")
+
+
+# ---------------------------------------------------------------- layer
+
+def undecided(plan):
+    found = []
+
+    def walk(value, path):
+        if isinstance(value, dict):
+            for key, item in value.items():
+                walk(item, path + "." + key)
+        elif isinstance(value, list):
+            for i, item in enumerate(value):
+                walk(item, "%s[%d]" % (path, i))
+        elif isinstance(value, str) and re.match(r"<.*>$", value.strip()):
+            found.append(path.lstrip("."))
+    walk(plan, "")
+    if plan.get("decided") is not True:
+        found.append("decided")
+    return found
+
+
+def ask_text(question):
+    return 'Ask once, word for word: "%s"' % question
+
+
+def build_layer(plan, contract, live):
+    left = undecided(plan)
+    if left:
+        sys.exit("Not decided yet: %s" % ", ".join(left[:20]))
+    layer = json.loads(json.dumps(live or {}))
+    problems = []
+
+    def part(key):
+        return layer.setdefault(key, {})
+
+    if plan.get("start"):
+        if plan["start"] not in contract.scenarios:
+            problems.append("start: no scenario %s in the contract" % plan["start"])
+        layer["initial_scenario"] = plan["start"]
+    for action in plan["actions"]:
+        if action["kind"] != "action":
+            continue
+        name = action["tool"]
+        native, platform = contract.action(name)
+        name = next((n for n, d in contract.native.items() if d is native), name)
+        if not native or not platform:
+            problems.append("%s: no native tool with a target in the contract. A new tool needs its own definition "
+                            "(nfb-contract-forge, references/worksheet.md, step 4)" % name)
+            continue
+        mine = [f for f in plan["fields"] if f["action"] == action["tool"]]
+        new = [f for f in mine if f["name"] not in contract.fields and f["level"] != "template"]
+        for field in new:
+            part("fields")[field["name"]] = {
+                "type": field.get("type", "string"), "trust": "", "scope": "session", "kind": "collected",
+                "requirement": LEVELS[field["level"]], "visible_to_agent": True, "display_max": 200,
+                "description": field["meaning"],
+                **({"ask": [{"text": ask_text(field["question"]), "voice": True}]} if field["question"] else {}),
+                **({"values": field["values"]} if field.get("values") else {})}
+        gate = platform.get("entry_gate")
+        wanted = []
+        for field in [f for f in mine if f["level"] in ("required", "asked")]:
+            only = field.get("only_when")
+            if not only:
+                wanted.append(field["name"])
+                continue
+            if only["signal"] not in contract.fields and only["signal"] not in part("fields"):
+                problems.append("%s: only_when names %s, which is no field or signal of the contract" % (field["name"], only["signal"]))
+            settled = "gate_%s_settled" % field["name"]  # the value is there, or this is not the case that needs it
+            part("gates")[settled] = {"reqs": [field["name"], "!" + only["signal"]], "open_when": "any"}
+            wanted.append(settled)
+        add = [n for n in wanted if n not in contract.needs(platform) + listed((contract.gates.get(gate) or {}).get("reqs"))]
+        if add and gate and (contract.gates.get(gate) or {}).get("open_when") != "any":
+            old = listed((part("gates").get(gate) or {}).get("reqs")) or listed((contract.gates.get(gate) or {}).get("reqs"))
+            layer["gates"][gate] = {"_merge": True, "reqs": list(dict.fromkeys(old + add))}
+        elif add:
+            problems.append("%s: its gate %s cannot take more requirements; add them by hand" % (name, gate))
+        mapped = objects_or_plain(native.get("fields"))
+        extra = [f for f in new if f["name"] not in mapped.values()]
+        if extra:
+            schema = native.get("schema") or {}
+            params = json.loads(json.dumps(schema.get("parameters") or {"type": "object", "properties": {}}))
+            for field in extra:
+                params.setdefault("properties", {})[field["name"]] = {
+                    "type": "string", "description": field["meaning"].rstrip(". ") + "." + (
+                        ' Asked and not answered: "not given".' if field["level"] == "asked" else " Only what the caller said, never a guess."),
+                    **({"enum": field["values"]} if field.get("values") else {})}
+            old = part("native_tools").get(name) or {}
+            layer["native_tools"][name] = {**old, "_merge": True, "fields": {**mapped, **{f["name"]: f["name"] for f in extra}},
+                                           "schema": {**(old.get("schema") or {}), "parameters": params}}
+        asked = [f for f in mine if f["question"] and f["level"] in ("required", "asked")]
+        offered = [f for f in mine if f["question"] and f["level"] == "optional"]
+        if asked or offered:
+            steps = []
+            for says in dict.fromkeys((f.get("only_when") or {}).get("says", "") for f in asked):
+                steps.append({"step": "**CRITICAL STEP** %sBEFORE %s, ask each of these, in this order, ONE question per turn, word for "
+                                      "word. Skip only what the caller has already said. A refusal or \"I don't know\" is an answer: accept "
+                                      "it, never ask it again, go on with the next one.\n%s"
+                                      % ("ONLY WHEN %s: " % says if says else "", name, "\n".join(
+                                          '- "%s"%s' % (f["question"], " (needed: if they hesitate, say in a few words why)" if
+                                                        f["level"] == "required" else "") for f in asked if (f.get("only_when") or {}).get("says", "") == says))})
+            if offered:
+                steps.append({"step": "ONLY WHEN IT FITS what the caller has just said, and never more than once: %s"
+                                      % " ".join('"%s"' % f["question"] for f in offered)})
+            scenario, slot = action["scenario"], action["slot"]
+            phases = [p for p in listed((contract.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
+            template = next((p for p in phases if p.get("slot") == slot), None) if slot else None
+            key = "%s.%s" % (scenario, slot)
+            if template is None and key in objects_lists(layer.get("slots")):
+                template = next((p for p in layer["slots"][key] if p.get("native")), None)
+            if template is None:
+                problems.append("%s: scenario %s has no step with the slot %r. Slots there: %s"
+                                % (name, scenario, slot, ", ".join(str(p["slot"]) for p in phases if p.get("slot")) or "none"))
+            else:
+                keep = {k: v for k, v in template.items() if k not in ("slot", "enabled_when")}
+                part("slots")[key] = steps + [keep]  # the template's own step stays: its tool and commit phrase live there
+    for repeat in plan.get("repeats", []):
+        if repeat["handling"] != "loop":
+            continue
+        native, platform = contract.action(repeat["action"])
+        name = "next_" + re.sub(r"\W+", "_", repeat["unit"].strip().lower())
+        clear = list(dict.fromkeys([str(p) for p in listed(platform.get("produces"))] + repeat["clear"]
+                                   + ([platform["consent_field"]] if platform.get("consent_field") else [])))
+        part("fields")[name] = {
+            "type": "boolean", "trust": "", "scope": "session", "kind": "signal", "requirement": "desired",
+            "description": "True only when the AGENT's own most recent reply, after the %s before was done, goes on to the next %s "
+                           "(for example: \"%s\"). False in every other reply, also while the agent asks for this %s's details."
+                           % (repeat["unit"], repeat["unit"], repeat["line"], repeat["unit"]),
+            "clears": clear}
+        if repeat.get("pending") and repeat["pending"] not in contract.fields:
+            part("fields")[repeat["pending"]] = {
+                "type": "string", "trust": "", "scope": "session", "kind": "collected", "requirement": "desired",
+                "visible_to_agent": True, "display_max": 200,
+                "description": "Which %s is still to be handled in this call and what was said about it (name, wished time); "
+                               "\"none\" when nobody is left" % repeat["unit"]}
+        gone = [k for k in listed(platform.get("key_fields")) if k in clear]
+        if platform.get("idempotency") == "per_key" and not gone:
+            problems.append("%s: its key_fields hold nothing that differs between two %ss" % (repeat["action"], repeat["unit"]))
+        problems.append("BY HAND %s: the result line of the first %s says who is next instead of closing, and the exit gate needs "
+                        "%s = \"none\"" % (repeat["action"], repeat["unit"], repeat.get("pending") or "a field for who is left"))
+    return layer, problems
+
+
+def objects_lists(value):
+    return {k: v for k, v in value.items() if isinstance(v, list)} if isinstance(value, dict) else {}
+
+
+# ---------------------------------------------------------------- walk
+
+def walk(dialog, plan, contract, show=False):
+    """The dialog through the contract: what is remembered after each line. Returns findings."""
+    out, known, done = [], dict.fromkeys(plan.get("given", {}), "given"), {}
+    signals = {n: d for n, d in contract.fields.items() if d.get("clears")}
+    for i, row in enumerate(dialog["rows"]):
+        before = dict(known)
+        note = []
+        call = next((c for c in dialog["calls"] if c["at"] == i), None)
+        if call:
+            mapping = field_map(plan, contract, call["tool"])
+            native, platform = contract.action(call["tool"])
+            facts = [str(p) for p in listed(platform.get("produces"))]
+            values = {}
+            for arg, value in call["args"].items():
+                name = mapping.get(arg, SAME_AS.get(arg, arg))
+                values[name] = (values[name] + " " + value) if name in values and arg.startswith("last") else value
+            again = done.get(call["tool"]) and not LOOKUP.search(call["tool"])
+            if again and any(before.get(n) not in (None, v) for n, v in values.items()):
+                stale = [f for f in facts if known.get(f)]
+                if stale:
+                    out.append(("RED", "%s: %s runs again while %s is still true from the first time: the agent gets the first "
+                                       "result as the answer to the second request" % (call["row"], call["tool"], ", ".join(stale[:1]))))
+                    note.append("STALE RESULT")
+            for name, value in values.items():
+                if before.get(name) and before[name] != value and name in contract.fields and not RECORDER.match(call["tool"]):
+                    note.append("%s: %s -> %s" % (name, before[name], value))
+            known.update(values)
+            if platform and not RECORDER.match(call["tool"]):
+                gate = platform.get("entry_gate")
+                collected = [n for n in listed(platform.get("consumes_required"))
+                             if (contract.fields.get(str(n)) or {}).get("kind") == "collected" and not known.get(str(n))]
+                lack = list(dict.fromkeys(collected + (contract.missing(gate, known) if gate else [])))
+                if lack:
+                    out += [("GATE", (call["tool"], name, call["row"])) for name in lack]
+                    note.append("GATE CLOSED")
+                if facts and not call["failed"]:
+                    known[facts[0]] = "true"
+                done[call["tool"]] = done.get(call["tool"], 0) + 1
+        elif row["who"] == "agent" and any(done.values()):
+            for name, data in signals.items():
+                quoted = re.search(r"\"(.+?)\"", data.get("description", ""))
+                if quoted and plain(quoted.group(1))[:40] == plain(row["text"])[:40]:
+                    for field in data["clears"]:
+                        known.pop(field, None)
+                    note.append("%s clears %s" % (name, ", ".join(data["clears"])))
+        if show:
+            now = ", ".join("%s=%s" % (k, v) for k, v in known.items() if before.get(k) != v)
+            print("%-10s %-11s %-58s %s%s" % (row["id"], row["who"], (row["text"] or row["hidden"])[:58].replace("\n", " "),
+                                              ("+ " + now) if now else "", (" | " + "; ".join(note)) if note else ""))
+    return out
+
+
+# ---------------------------------------------------------------- check
+
+def unread_keys(layer):
+    """Keys of the layer that the install does not read: the account believes in a rule that is not there."""
+    out, top = [], READ["top"].split()
+    for key, value in (layer or {}).items():
+        if key.startswith("_") or key in top or not isinstance(value, (dict, list)) or not value:
+            continue
+        first = value[0] if isinstance(value, list) else value
+        if not (isinstance(first, dict) and isinstance(first.get("enabled_when"), dict)):
+            out.append('%s (an object here is read only as [{"enabled_when": {}, "value": ...}])' % key)
+    for name, scenario in objects(layer, "scenarios").items():
+        out += ["scenarios.%s.%s" % (name, k) for k in scenario if not k.startswith("_") and k not in READ["scenario"].split()]
+        for part in ("phases", "guards"):
+            for i, item in enumerate(listed(scenario.get(part))):
+                if isinstance(item, dict):
+                    out += ["scenarios.%s.%s[%d].%s" % (name, part, i, k) for k in item
+                            if not k.startswith("_") and k not in READ[part].split()]
+    return out
+
+
+def texts_of(texts, scenario):
+    value = (texts or {}).get(scenario)
+    if isinstance(value, dict):
+        return "\n".join(str(v) for v in value.values() if isinstance(v, str))
+    return str(value or "")
+
+
+def check(plan, contract, dialogs, texts, report, layer):
+    out = []
+
+    def red(text):
+        out.append(("RED", text))
+
+    def look(text):
+        out.append(("LOOK", text))
+
+    left = undecided(plan)
+    if left:
+        red("the plan is not decided: %s" % ", ".join(left[:8]))
+    start = plan.get("start", "")
+    if start and not start.startswith("<") and contract.data.get("initial_scenario") != start:
+        red("the agent starts in %s, the plan says %s" % (contract.data.get("initial_scenario"), start))
+    disabled = [str(t) for t in listed(contract.data.get("disabled_tools"))]
+    for action in plan.get("actions", []):
+        native, platform = contract.action(action["tool"])
+        name = next((n for n, d in contract.native.items() if d is native), action["tool"])
+        if not native and not platform:
+            red("%s: in the dialogs, not in the contract" % action["tool"])
+            continue
+        if name in disabled or native.get("target") in disabled:
+            red("%s: disabled in this contract" % name)
+        if action["kind"] != "action":
+            continue
+        scenario = action.get("scenario", "")
+        if not native:
+            red("%s: no native tool, so on a voice line the model cannot call it" % name)
+        elif scenario in contract.scenarios and name not in contract.tools_of(scenario):
+            red("%s: not offered in %s" % (name, scenario))
+        elif scenario and not scenario.startswith("<") and scenario not in contract.scenarios:
+            red("%s: no scenario %s in the contract" % (name, scenario))
+        phrases = ((native.get("commit") or platform.get("commit") or {}).get("phrases")) or {}
+        if native and not phrases:
+            red("%s: no commit phrase" % name)
+        body = texts_of(texts, scenario)
+        if body and phrases and not any(plain(p) and plain(re.sub(r"\{.*?\}", "", p))[:25] in plain(body) for p in phrases.values()):
+            red("%s: its commit phrase is not in the text of %s, so nothing tells the model when to call it" % (name, scenario))
+        needs, gated = contract.needs(platform), set()
+        for gate in contract.gates:
+            gated.update(contract.closure(gate))
+        for field in [f for f in plan.get("fields", []) if f["action"] == action["tool"]]:
+            data = contract.fields.get(field["name"])
+            label = "%s (%s)" % (field["name"], field["level"])
+            if data is None:
+                red("%s: not a field of the contract" % label)
+                continue
+            if field["level"] == "required" and field["name"] not in needs:
+                red("%s: %s can run without it, no gate needs it" % (label, name))
+            if field["level"] == "asked" and field["name"] not in gated:
+                red("%s: in no gate, so nothing reminds the model to ask and it will be skipped" % label)
+            if field["level"] == "asked" and field["name"] in needs and data.get("requirement") not in ("soft",):
+                red("%s: %s waits for it, and a refusal does not open the gate (requirement: %s, needed: soft)"
+                    % (label, name, data.get("requirement")))
+            if field["level"] == "optional" and field["name"] in needs:
+                red("%s: blocks %s" % (label, name))
+            ways = [t for t, d in contract.native.items() if field["name"] in objects_or_plain(d.get("fields")).values()
+                    or d.get("field") == field["name"]]
+            if data.get("kind") != "collected":
+                red("%s: kind is %s; a value the caller says is \"collected\"" % (label, data.get("kind")))
+            elif not ways:
+                red("%s: no tool takes it, so a value said on the phone does not reach the contract" % label)
+            question = plain(field.get("question", ""))
+            if body and question and field["level"] != "template" and question[:60] not in plain(body):
+                red("%s: its question is not in the text of %s" % (label, scenario))
+        wall = [f["name"] for f in plan.get("fields", []) if f["action"] == action["tool"] and f["level"] == "required"]
+        if len(wall) > 4:
+            look("%s: %d required fields (%s). Each one costs callers" % (name, len(wall), ", ".join(wall)))
+    decided = {r["action"]: r for r in plan.get("repeats", [])}
+    for dialog in dialogs or []:
+        for repeat in repeats_of(dialog):
+            if repeat["tool"] not in decided:
+                red("%s: %s runs twice with other data and the plan has no decision for it" % (dialog["id"], repeat["tool"]))
+    for repeat in decided.values():
+        if repeat.get("handling") != "loop":
+            continue
+        native, platform = contract.action(repeat["action"])
+        produces = [str(p) for p in listed(platform.get("produces"))]
+        want = set(produces) | set(repeat["clear"])
+        best = max(((n, set(map(str, d["clears"]))) for n, d in contract.fields.items() if d.get("clears")),
+                   key=lambda x: len(want & x[1]), default=("", set()))
+        lack = sorted(want - best[1])
+        if lack:
+            red("%s for the next %s: nothing forgets %s of the one before (no signal with these in \"clears\")"
+                % (repeat["action"], repeat["unit"], ", ".join(lack)))
+        if best[1] & set(repeat["keep"]):
+            red("%s clears %s, which the next %s shares" % (best[0], ", ".join(sorted(best[1] & set(repeat["keep"]))), repeat["unit"]))
+        by_tool = [t for t, d in contract.native.items() if best[0] and best[0] in json.dumps(
+            [d.get("implies"), d.get("intents"), d.get("fields")])]
+        if by_tool and not lack:
+            red("%s is set by the tool %s: a value written by a tool call clears nothing. Let it be read from the agent's own line"
+                % (best[0], ", ".join(by_tool)))
+        if platform.get("idempotency") == "per_key" and not set(map(str, listed(platform.get("key_fields")))) & set(repeat["clear"]):
+            red("%s: key_fields do not tell one %s from the next, so the second call is dropped as a repeat" % (repeat["action"], repeat["unit"]))
+        for name, scenario in contract.scenarios.items():
+            gate = scenario.get("exit_gate")
+            if gate and produces and produces[0] in contract.closure(gate) and repeat.get("pending") not in contract.closure(gate):
+                look("%s: exit gate %s opens after the first %s; %s must hold it" % (name, gate, repeat["unit"], repeat.get("pending")))
+    out += gate_lines([f for d in dialogs or [] for f in walk(d, plan, contract)])
+    for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
+        red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
+    if report:
+        texts_state = report.get("scenario_texts") or {}
+        if report.get("installed") is not True:
+            red("the install report does not say installed: true")
+        for key, items in (("conflicts", texts_state.get("conflicts")), ("reference_conflicts", report.get("reference_conflicts")),
+                           ("ignored_layer_keys", report.get("ignored_layer_keys"))):
+            for item in listed(items):
+                red("install report, %s: %s" % (key, item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)))
+    for key in unread_keys(layer):
+        red("the layer key %s is not read: its text never reaches the model" % key)
+    for name, scenario in objects(layer, "scenarios").items():
+        if scenario.get("phases") and not name.startswith("_"):
+            look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
+    own = json.dumps(layer, ensure_ascii=False) if layer else ""
+    for match in list(SILENCE.finditer(own))[:5]:
+        red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
+    for name, data in objects(layer, "fields").items():
+        if re.search(r"\d(?:[\s.\-]*\d){5,}", json.dumps([data.get("ask"), data.get("description")])):
+            red("%s: digits of an example in its text; a model reads them out or stores them" % name)
+    used = {a.get("scenario") for a in plan.get("actions", [])}
+    for name in contract.scenarios:
+        body = texts_of(texts, name)
+        if len(body) > SCENARIO_MAX and name in used:
+            look("%s: %d characters; above %d the tail gets lost" % (name, len(body), SCENARIO_MAX))
+        for phase in listed(contract.scenarios[name].get("phases")):
+            step = str(phase.get("step", "")) if isinstance(phase, dict) else ""
+            if len(step) > STEP_MAX:
+                look("%s: a step of %d characters (\"%s...\"); split it" % (name, len(step), step[:40]))
+    return list(dict.fromkeys(out))
+
+
+def finish(findings):
+    for level, text in findings:
+        print("%-4s %s" % (level, text))
+    red = sum(1 for level, _ in findings if level == "RED")
+    print("%d RED, %d LOOK%s" % (red, len(findings) - red, "" if red else ". The dialogs may run."))
+    return 1 if red else 0
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("read", "layer", "check", "walk"))
+    parser.add_argument("file", help="dialogs.json for read, plan.json for the others")
+    for name in ("contract", "dialogs", "texts", "report", "layer", "dialog"):
+        parser.add_argument("--" + name)
+    parser.add_argument("-o", "--out")
+    args = parser.parse_args()
+    contract = Contract(load(args.contract))
+    if args.command == "read":
+        plan, notes = read(parse_dialogs(load(args.file)), contract)
+        worksheet(plan, notes)
+        result, code = plan, 0
+    else:
+        if not args.contract:
+            parser.error("--contract is needed")
+        plan = load(args.file)
+        contract.real = {a["tool"]: a["real"] for a in plan.get("actions", []) if a.get("real")}
+        dialogs = parse_dialogs(load(args.dialogs)) if args.dialogs else None
+        if args.command == "layer":
+            result, problems = build_layer(plan, contract, load(args.layer))
+            print("\n".join(problems) or "Layer built, nothing left by hand.")
+            code = 1 if any(not p.startswith("BY HAND") for p in problems) else 0
+        elif args.command == "walk":
+            found = []
+            for dialog in dialogs or parser.error("--dialogs is needed"):
+                if not args.dialog or dialog["id"] == args.dialog:
+                    found += walk(dialog, plan, contract, show=True)
+            return finish(gate_lines(found))
+        else:
+            return finish(check(plan, contract, dialogs, load(args.texts), load(args.report), load(args.layer)))
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as handle:
+            json.dump(result, handle, ensure_ascii=False, indent=1)
+        print("Written: %s" % args.out)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

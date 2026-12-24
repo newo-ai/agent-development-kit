@@ -13,6 +13,7 @@ This folder holds the process that takes a Newo voice agent from requirements to
 | `nfb-plan` | stage 2: levels and phases |
 | `nfb-data` | stage 3: knowledge base, test users, mock |
 | `nfb-design` | stage 4: requirements, sample dialogs, contract |
+| `nfb-contract-forge` | step 4.3 and after every change of a dialog or requirement: from the sample dialogs to a checked contract |
 | `nfb-build` | step 5.1: create, configure, check |
 | `nfb-test` | steps 5.2-5.3: cases and runs |
 | `nfb-debug` | step 5.4: find the cause and fix |

@@ -73,4 +73,4 @@ Where the § references lead (open one only when the step needs it):
 - §1: `../../nfb-harness/references/agent-anatomy.md`
 - §3.1, §3.2: `../../nfb-plan/references/phases-and-levels.md`
 - §6.1: `../../nfb-build/references/create.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AO: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`

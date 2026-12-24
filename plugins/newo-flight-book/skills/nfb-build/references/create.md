@@ -70,4 +70,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.8: `phone-number.md`
 - §7: `checks-a-r.md`
 - §8.2: `../../nfb-test/references/run.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

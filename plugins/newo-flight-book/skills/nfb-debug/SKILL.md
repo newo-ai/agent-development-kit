@@ -11,15 +11,18 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent does not pick up, does not answer, or everything stopped at once?** That is not yet a defect. First guess: the 50 free units of the account are used up and no card is attached. Check both accounts, the agent and the assessor (`../nfb-test/references/free-units.md`, "Calls stopped"). Only when units and card are fine, go on here.
 
-Read `references/debugging-algorithm.md` in full before the first fix of a session. Then, for each defect:
+Read `references/what-went-wrong.md` and `references/debugging-algorithm.md` in full before the first fix of a session. Then, for each defect:
 
-1. **Dump** the real prompt of that turn. Chat and voice have different prompts.
+0. **Which of three is it?** The contract is wrong; the contract is right and was carried out badly; or nothing went wrong and only the transcript, the test caller or the judge is off. Not every error needs a cure (`references/what-went-wrong.md`).
+
+1. **Dump** the real prompt of that turn. Chat and voice have different prompts. **Then ask it the question:** "Here is your instruction, here is your answer. You should have said X, you said Y. Why? Which words made you do it?" The answer is a quote from the context.
 2. **Walk the chain** and stop at the first broken link:
    - 1: the behaviour is in the sample dialogs (R2)
    - 1a: the dialog produced its fields, tools, gates and scenarios
    - 2: the dialog's lines are in the instruction
    - 3: the instruction was in the model's context at that turn
    - 4: it was there, and the model still deviated: size, contradiction or weak form
+2a. The contract itself is wrong (links 1a and 2): do not patch the sentence. Run the rows of the broken part of `nfb-contract-forge` again.
 3. **Set apart** consequences of another defect, and artifacts of the channel or the test caller.
 4. **Name the layer** with `references/grade-and-fix.md`. Fix only business data and this account's layer. Send core, industry pack and platform defects to Newo with the session ID. Do not work around them; the one exception is the last step of `references/before-a-core-change.md` (the contract cannot do it, the defect repeats often, the user still insists). **BEFORE YOU CALL IT A CORE DEFECT, ANSWER THE FIVE QUESTIONS** of `references/before-a-core-change.md`.
 5. **Write the chain** into the Defects tab before you deploy.
@@ -31,6 +34,7 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 
 ## Stop and think again
 
+- **The best is the enemy of the good.** Fix what is critical and what repeats. A nuisance seen once waits and is counted; tell the user gently why (`references/what-went-wrong.md`, "Is it worth a fix?").
 - Three failed fixes for one case: record it as unresolved with what you tried, tell the user, and go on. The number of the attempt is in the result line.
 - Most cases fail: stop patching. Build the as-is / to-be view (G12 in `references/grade-and-fix.md`).
 - A case that once passed now fails: suspect drift in R1 or R2 first.
@@ -38,7 +42,8 @@ Read `references/debugging-algorithm.md` in full before the first fix of a sessi
 ## Done when
 
 - [ ] No open Fail has a cause in this account.
-- [ ] Every fix has its requirement, dialog line, case and grade.
+- [ ] Every fix has its requirement, dialog line, case and grade, and the quote from the context that caused the defect.
+- [ ] Nuisances seen once stand in the Defects tab with their count, unfixed.
 - [ ] Contract Design shows the last install.
 - [ ] The agent is at 95% Success A + B in a full column (`../nfb-test/references/run.md`, §8.3).
 - [ ] Newo has the list of open core and industry defects, sent with the user's "yes".
