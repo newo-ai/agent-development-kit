@@ -71,7 +71,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] The number of scenarios is written down with the reason for each one after the first.
 - [ ] Every row of `references/pitfalls.md` was answered: no, or fixed.
 - [ ] Requirements, dialogs, contract and test cases say the same (`references/two-sides.md`).
-- [ ] `check` on the installed contract prints 0 RED; each LOOK has a one-line answer in `build-notes.md`.
+- [ ] `check` on the installed contract prints 0 RED (or the exception is in the log: `references/worksheet.md`, "Check and walk"); each LOOK has a one-line answer in `build-notes.md`.
 - [ ] The Contract Design tab was written from the installed contract (`tools/contract_tab.py`).
 
 Next: `nfb-build`, row 11a for a new agent; `nfb-change` for an existing one.

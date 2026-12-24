@@ -1,4 +1,4 @@
-# What went wrong: three answers, and the fourth is "nothing"
+# What went wrong: three answers, and the third is "nothing"
 
 The agent did not say what the sample dialog says. Before you change a word, decide which of these it is. Each one is fixed in another place, and a fix in the wrong place makes the agent worse.
 

@@ -3,6 +3,8 @@
 import copy
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -69,8 +71,8 @@ CONTRACT = {
         "gate_booking_ready": {"reqs": ["user_name", "chosen_slot", "user_phone"]},
         "gate_booking_done": {"reqs": ["fact_booked"]}},
     "platform_tools": {
-        "tool_relay": {"entry_gate": "gate_relay_ready", "produces": ["fact_sent"]},
-        "tool_book": {"entry_gate": "gate_booking_ready", "produces": ["fact_booked"], "idempotency": "per_key",
+        "tool_relay": {"enabled": True, "scope": "global", "entry_gate": "gate_relay_ready", "produces": ["fact_sent"]},
+        "tool_book": {"enabled": True, "scope": ["booking"], "entry_gate": "gate_booking_ready", "produces": ["fact_booked"], "idempotency": "per_key",
                       "key_fields": ["chosen_slot", "user_name"], "consent_field": "agreed"}},
     "native_tools": {
         "relay_message": {"target": "tool_relay", "fields": {"message": "manager_message", "full_name": "user_name"},
@@ -283,6 +285,194 @@ class Layer(unittest.TestCase):
         with self.assertRaises(SystemExit) as stop:
             self.loaded({"idn": "x", "value": "***"})
         self.assertIn("Newo MCP", str(stop.exception))
+
+
+class FalseGreen(unittest.TestCase):
+    """Conditions that must not be reported as fine."""
+
+    def setUp(self):
+        self.dialogs, self.plan, _ = decide(sheet(REQUEST), CONTRACT, relay_message=("care", "details"))
+        next(f for f in self.plan["fields"] if f["name"] == "current_provider").update(level="asked", question="Who services them today?")
+        self.layer, _ = forge.build_layer(self.plan, forge.Contract(CONTRACT), {})
+        self.done = install(CONTRACT, self.layer)
+
+    def found(self, contract=None, dialogs=None, **more):
+        return " | ".join(red(dialogs or self.dialogs, self.plan, contract or self.done, **more))
+
+    def test_a_tool_the_platform_never_starts(self):
+        self.assertEqual(self.found(), "")
+        for change, text in (({"enabled": False}, "not enabled"), ({"scope": ["booking"]}, "its scope")):
+            contract = copy.deepcopy(self.done)
+            contract["platform_tools"]["tool_relay"].update(change)
+            self.assertIn(text, self.found(contract))
+        contract = copy.deepcopy(self.done)
+        del contract["platform_tools"]["tool_relay"]
+        self.assertIn("its target tool_relay is not in the contract", self.found(contract))
+
+    def test_a_plan_older_than_the_dialogs(self):
+        for call, text in (("book(person='Ann Lee')", "book is called in the dialogs"), ("invented(x='1')", "no tool invented"),
+                           ("[contract fields]", "is not a tool"), ("relay_message(message='x', full_name='Ann', budget='low')", "gives budget")):
+            more = dialog("SDU-02", "NEW", ("Caller", "Ann Lee."), ("Tool call", call), ("Tool result", "ok"))
+            self.assertIn(text, self.found(dialogs=forge.parse_dialogs(sheet(REQUEST, more))))
+        self.assertIn("nothing was compared", self.found(dialogs=forge.parse_dialogs(sheet(dialog("SDU-01", "LINES ONLY", ("Agent", "Hello."))))))
+
+    def test_required_means_only_a_value_opens_the_gate(self):
+        contract = copy.deepcopy(self.done)
+        contract["fields"]["company"]["requirement"] = "soft"
+        self.assertIn("a refusal opens the gate", self.found(contract))
+        contract = copy.deepcopy(self.done)
+        contract["gates"]["gate_relay_ready"]["reqs"].remove("company")
+        contract["gates"]["gate_relay_ready"]["reqs"].append("gate_either")
+        contract["gates"]["gate_either"] = {"reqs": ["company", "machines"], "open_when": "any"}
+        self.assertIn("can run without it", self.found(contract))
+
+    def test_asked_does_not_stand_in_consumes_required(self):
+        contract = copy.deepcopy(self.done)
+        contract["platform_tools"]["tool_relay"]["consumes_required"] = ["machines"]
+        self.assertIn("takes no refusal", self.found(contract))
+
+    def test_texts_are_found_by_key_and_missed_when_absent(self):
+        contract = copy.deepcopy(self.done)
+        filed = {"canvas_care": {**texts(contract)["care"], "key": "care"}}
+        run = forge.check(self.plan, forge.Contract(contract), self.dialogs, filed, None, None)
+        self.assertEqual([t for level, t in run if level == "RED"], [])
+        filed["canvas_care"]["body"] = "Something else"
+        run = forge.check(self.plan, forge.Contract(contract), self.dialogs, filed, None, None)
+        self.assertTrue([t for _, t in run if "commit phrase is not in the text" in t])
+        run = forge.check(self.plan, forge.Contract(contract), self.dialogs, {"other": {"body": "x"}}, None, None)
+        self.assertTrue([t for _, t in run if "no text of care" in t])
+
+    def test_a_third_person_after_a_retry_is_a_repeat(self):
+        def repeats(*calls):
+            rows = [row for args, result in calls for row in (("Tool call", "book(person='%s')" % args), ("Tool result", result))]
+            return list(forge.repeats_of(forge.parse_dialogs(sheet(dialog("SDU-01", "BOOK", *rows)))[0]))
+        self.assertEqual(repeats(("Ann", "refused"), ("Ann", "booked")), [])
+        self.assertEqual(repeats(("Ann", "booked"), ("Ann", "booked")), [])
+        self.assertEqual(len(repeats(("Ann", "failed"), ("Ann", "booked"), ("Ben", "booked"))), 1)
+        self.assertEqual(len(repeats(("Ann", "booked"), ("Ann", "booked"), ("Ben", "booked"))), 1)
+
+    def test_an_action_is_not_taken_for_a_lookup(self):
+        for name in ("checkout_order", "waitlist_add", "budget_offer", "update_status"):
+            self.assertFalse(forge.LOOKUP.search(name), name)
+        for name in ("check_availability", "lookup_knowledge", "get_order", "order_status", "checkAvailability"):
+            self.assertTrue(forge.LOOKUP.search(name), name)
+
+    def test_a_tool_that_runs_once_drops_the_second_request(self):
+        contract = copy.deepcopy(self.done)
+        contract["platform_tools"]["tool_relay"].update(idempotency="once", produces=[])
+        two = dialog("SDU-02", "TWO", *[row for name in ("Ann", "Ben") for row in (
+            ("Tool call", "relay_message(message='x', full_name='%s', company='A', machines='1', current_provider='B')" % name), ("Tool result", "ok"))])
+        self.assertIn("the second request is dropped", self.found(contract, forge.parse_dialogs(sheet(two))))
+
+    def test_slips_in_the_plan_are_named(self):
+        self.assertEqual(forge.plan_errors(self.plan), [])
+        for key, change in (("fields", {"level": "Required"}), ("fields", {"action": "relay"}), ("actions", {"kind": "Action"}),
+                            ("actions", {"scenario": ""})):
+            plan = copy.deepcopy(self.plan)
+            plan[key][0].update(change)
+            self.assertTrue(forge.plan_errors(plan), change)
+        plan = copy.deepcopy(self.plan)
+        del plan["fields"][0]["level"]
+        self.assertTrue(forge.plan_errors(plan))
+
+
+class LayerKeeps(unittest.TestCase):
+    """What an earlier layer holds is not lost when it is built again."""
+
+    def setUp(self):
+        self.dialogs, self.plan, _ = decide(sheet(REQUEST), CONTRACT, relay_message=("care", "details"))
+        self.layer, _ = forge.build_layer(self.plan, forge.Contract(CONTRACT), {})
+        self.done = forge.Contract(install(CONTRACT, self.layer))
+
+    def test_a_step_written_by_hand_stays(self):
+        self.layer["slots"]["care.details"].insert(0, {"step": "Written by hand"})
+        again, _ = forge.build_layer(self.plan, self.done, self.layer)
+        self.assertIn({"step": "Written by hand"}, again["slots"]["care.details"])
+        self.assertEqual(again["slots"]["care.details"][-1]["native"], "relay_message")
+
+    def test_a_question_that_would_go_is_named(self):
+        next(f for f in self.plan["fields"] if f["name"] == "machines")["level"] = "template"
+        _, problems = forge.build_layer(self.plan, self.done, self.layer)
+        self.assertTrue([p for p in problems if "How many machines do you have?" in p])
+
+    def test_a_changed_field_follows_the_plan(self):
+        next(f for f in self.plan["fields"] if f["name"] == "company").update(level="asked", question="Which company?")
+        again, _ = forge.build_layer(self.plan, self.done, self.layer)
+        self.assertEqual(again["fields"]["company"]["requirement"], "soft")
+        self.assertIn("Which company?", again["fields"]["company"]["ask"][0]["text"])
+
+    def test_read_knows_the_fields_of_the_account(self):
+        plan, _ = forge.read(self.dialogs, self.done, self.layer)
+        levels = {f["name"]: f["level"] for f in plan["fields"]}
+        self.assertEqual((levels["company"], levels["machines"], levels["user_name"]), ("required", "asked", "template"))
+
+    def test_a_gate_the_account_replaced_stays_replaced(self):
+        live = {"gates": {"gate_relay_ready": {"reqs": ["manager_message"], "note": "own"}}}
+        again, _ = forge.build_layer(self.plan, forge.Contract(install(CONTRACT, live)), live)
+        self.assertEqual(again["gates"]["gate_relay_ready"], {"reqs": ["manager_message", "company", "machines"], "note": "own"})
+
+    def test_two_actions_do_not_share_a_slot_silently(self):
+        contract = copy.deepcopy(CONTRACT)
+        contract["native_tools"]["second"] = {**copy.deepcopy(CONTRACT["native_tools"]["relay_message"]), "target": "tool_second"}
+        contract["platform_tools"]["tool_second"] = {"entry_gate": "gate_relay_ready"}
+        self.plan["actions"].append({**self.plan["actions"][0], "tool": "second"})
+        self.plan["fields"].append({"name": "city", "level": "asked", "action": "second", "question": "Which city?", "meaning": "City"})
+        layer, problems = forge.build_layer(self.plan, forge.Contract(contract), {})
+        self.assertTrue([p for p in problems if "already fills the slot" in p])
+        self.assertIn("What is your company called?", json.dumps(layer["slots"]))
+
+
+class Reading(unittest.TestCase):
+    def test_the_translation_is_not_the_question(self):
+        rows = dialog("SDU-01", "FELIZ", ("Agent", "¿Cómo se llama su empresa? (What is your company called?)"), ("Caller", "Estudio Puerto."),
+                      ("Tool call", "relay_message(company='Estudio Puerto')"))
+        plan, _ = forge.read(forge.parse_dialogs(sheet(rows)), forge.Contract(CONTRACT))
+        self.assertEqual(plan["fields"][0]["question"], "¿Cómo se llama su empresa?")
+
+    def test_a_dialog_without_its_title_is_not_added_to_the_one_before(self):
+        lost = dialog("SDU-02", "LOST", ("Agent", "Hello."))[2:]
+        with self.assertRaises(SystemExit) as stop:
+            forge.parse_dialogs(sheet(REQUEST, lost))
+        self.assertIn("SDU-02", str(stop.exception))
+        out = dialog("SDU-03(out)", "CALL", ("Agent", "Hello."))
+        out[2][0] = "SDU-03.01"
+        self.assertEqual(len(forge.parse_dialogs(sheet(out))[0]["rows"]), 1)
+
+    def test_an_order_number_or_a_foreign_number_is_no_mistake(self):
+        for text in ("My order is 1234567890", "+49 1512345678"):
+            self.assertEqual(forge.bad_phones({"text": text, "hidden": ""}), [], text)
+        self.assertEqual(len(forge.bad_phones({"text": "book(phone='5550100142')", "hidden": ""})), 1)
+
+
+class CommandLine(unittest.TestCase):
+    def run_forge(self, *args, **files):
+        with tempfile.TemporaryDirectory() as folder:
+            paths = {}
+            for name, data in files.items():
+                paths[name] = os.path.join(folder, name + ".json")
+                with open(paths[name], "w", encoding="utf-8") as handle:
+                    handle.write(data if isinstance(data, str) else json.dumps(data))
+            script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "contract_forge.py")
+            done = subprocess.run([sys.executable, script] + [paths.get(a, a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            return done.returncode, (done.stdout + done.stderr).decode("utf-8", "replace")
+
+    def test_a_broken_or_missing_input_is_never_green(self):
+        _, plan, _ = decide(sheet(REQUEST), CONTRACT, relay_message=("care", "details"))
+        layer, _ = forge.build_layer(plan, forge.Contract(CONTRACT), {})
+        done = install(CONTRACT, layer)
+        good = {"plan": plan, "contract": done, "dialogs": sheet(REQUEST), "texts": texts(done), "layer": layer,
+                "report": {"installed": True, "scenario_texts": {"conflicts": []}}}
+        args = ["check", "plan"] + [x for n in ("contract", "dialogs", "texts", "report", "layer") for x in ("--" + n, n)]
+        code, out = self.run_forge(*args, **good)
+        self.assertEqual((code, "The dialogs may run" in out), (0, True), out)
+        for name in ("plan", "contract", "dialogs", "texts", "report"):
+            for bad in ("", "{", "{}", "[]", '{"idn": "x", "value": ""}', '"***"'):
+                code, out = self.run_forge(*args, **{**good, name: bad})
+                self.assertNotEqual(code, 0, (name, bad))
+                self.assertNotIn("Traceback", out, (name, bad))
+        self.assertNotEqual(self.run_forge("check", "plan", "--contract", "contract", **good)[0], 0)
+        self.assertNotIn("may run", self.run_forge(*args[:6], **good)[1])
+        self.assertNotEqual(self.run_forge("walk", *args[1:6], "--dialog", "SDU-99", **good)[0], 0)
 
 
 if __name__ == "__main__":

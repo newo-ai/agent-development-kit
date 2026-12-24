@@ -7,7 +7,7 @@ The layer is one JSON value (`project_attributes_setting_cv2_contract_org_layer`
 | A key replaces the template's. `"_merge": true` keeps the rest, **two levels deep**. Below that, and for every list, you write the whole value | the other conditions of a gate or the other arguments of a tool disappear |
 | Fill a **slot** (`"slots": {"<scenario>.<slot>": [steps]}`). It replaces the template's step, so put that step back as the last one | the template's tool and commit phrase are lost: the agent promises and nothing is sent |
 | Writing `phases` replaces **all** steps of the scenario | the same |
-| Only known keys are read. In a scenario: `phases`, `outcomes`, `guards`, `exit_gate` and others; not "extra_steps" or "notes" | the text installs without an error and never reaches the model. A newer template names such keys in the install report, `ignored_layer_keys`; `check` finds them in any version |
+| Only known keys are read. In a scenario: `phases`, `outcomes`, `guards`, `exit_gate` and others; not "extra_steps" or "notes" | the text installs without an error and never reaches the model. A newer template names such keys in the install report, `ignored_layer_keys` **(to confirm)**; `check` finds them in any version |
 | `voice_tools`, `scenario_layouts` and other objects at the top are written as `[{"enabled_when": {}, "value": {...}}]` | the object is ignored |
 | `"initial_scenario": "<id>"` is plain text at the top | the agent starts with the template's purpose |
 | A value the caller says is `"kind": "collected"`. `fact` is for what the platform knows, `signal` for what it notices | no question, no reminder, the value is never taken |

@@ -5,7 +5,7 @@
 ## 1. Read
 
 1. Save the whole tab: `get_values` on `Sample Dialogs!A1:J` → `dialogs.json`. Save the installed contract, the attribute `project_attributes_private_dynamic_cv2_contract` → `contract.json`. **Read it with the Newo MCP:** Knowledge Studio shows it as `***` (`../../nfb-harness/references/platform-tools.md`, "Reading the installed contract"; there also what to do without that connector). An answer can be saved as it came; the script unwraps it.
-2. `python3 tools/contract_forge.py read dialogs.json --contract contract.json -o plan.json`
+2. `python3 tools/contract_forge.py read dialogs.json --contract contract.json -o plan.json`. The agent already has a layer of its own: add `--layer live_layer.json`, or its fields look like the template's. Check each `kind` (action or lookup): the script guesses it from the name, and only actions are checked against gates.
 3. Settle the findings first. RED ones:
 
 | Finding | What to do |
@@ -15,7 +15,7 @@
 | `the closing gate opens before the questions ...` | The agent would be free to say goodbye before it asked them. Move the gate |
 | `X runs 2 times with other data` | `repeating-actions.md` |
 | `the second time is said before the first ran` | Reorder the dialog, or give the waiting value a field of its own |
-| `not a possible number` | Take a number from the safe range +1 650 555 01xx, in the dialog **and** in Test Users |
+| `not a possible number` | In Test Users take one from the safe range +1 650 555 01xx; in the dialog write whose it is (`phone='caller ID'`), not the number |
 
 ## 2. Fields
 
@@ -28,6 +28,7 @@ One row for each value in `plan.json`, `fields`. The script guesses the level an
 | `asked` | asked every time, and a refusal is an answer | in the action's gate; "not given" opens it too |
 | `optional` | asked only when it fits, or only noted | in no gate, never blocks |
 
+- Where `../../nfb-design/references/contract.md` says "desired", it means `asked` and `optional` together. `asked` waits in the gate only until the question was answered or refused.
 - **Ask of each value: what does the team do with a request that lacks it?** "Still calls back" means `asked` or `optional`. More than three or four required fields lose callers.
 - `question`: word for word as in the dialog. Empty when it is never asked.
 - `meaning`: what the value is, **what does not count**, and how an unclear answer is written down. "I'm a patient, I guess" is not a yes. "I couldn't pay last month" is not a refusal to pay.
@@ -59,7 +60,7 @@ Decide in this order: an existing tool with one more argument (most cases); the 
 
 `python3 tools/contract_forge.py layer plan.json --contract contract.json --layer live_layer.json -o layer.json`
 
-Give `--layer` whenever the agent already has one: the result is the old layer with the changes. Lines `BY HAND` name what only you can write. For each action fill in `scenario` (its ID in the contract) and `slot` (the template's place for the account's text; the script names the slots there are).
+Give `--layer` whenever the agent already has one: the result is the old layer with the changes, your own steps included. A field you took out of the plan stays in the layer until you remove it by hand. Lines `BY HAND` name what only you can write. For each action fill in `scenario` (its ID in the contract) and `slot` (the template's place for the account's text; the script names the slots there are).
 
 ## 6. Check and walk
 
@@ -69,6 +70,10 @@ After the install save the contract again (Newo MCP), the texts (`..._cv2_scenar
 
 - **RED: no test run.** Fix the contract or the dialog, not the plan, unless the plan was wrong.
 - **LOOK:** decide, and write one line why.
+- **The only way past a RED** is proof, not haste:
+  - _A RED line is wrong._ Find the place in the installed contract or its texts that disproves it. Log: `RED set aside: <the line>, <the place that disproves it>`.
+  - _The script cannot run_ (no Python, a crash). Do "The mental experiment" of `../SKILL.md` on the installed contract by hand, for SDU-01 and once for each action. Log: `contract check: by hand, <reason>`.
+  - Then the test run may start. Write the script's fault into `build-notes.md` under "For Newo".
 
 `python3 tools/contract_forge.py walk plan.json --contract contract.json --dialogs dialogs.json --dialog SDU-01` prints the dialog with what the agent remembers after each line. Read it as the platform would: a value that changes from one person to another, `GATE CLOSED`, `STALE RESULT`. Walk SDU-01, each dialog with a repeated action, and one with a refusal.
 

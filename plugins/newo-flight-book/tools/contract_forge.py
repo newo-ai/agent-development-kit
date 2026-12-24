@@ -9,7 +9,7 @@ Input files (each may hold the bare value or a whole API answer):
   layer.json      project_attributes_setting_cv2_contract_org_layer        the account's own layer
 
 1. read    every tool call, field, question, gate and scenario of all dialogs, as a draft plan
-     python3 contract_forge.py read dialogs.json --contract contract.json -o plan.json
+     python3 contract_forge.py read dialogs.json --contract contract.json [--layer live_layer.json] -o plan.json
 2. Think. Replace every <...> in plan.json (the skill says how) and set "decided": true.
 3. layer   the account layer from the plan; it adds to the template and never replaces its steps
      python3 contract_forge.py layer plan.json --contract contract.json --layer live_layer.json -o layer.json
@@ -33,8 +33,13 @@ STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
 # required: no action without it. asked: asked every time, a refusal is an answer. optional: never holds anything back.
 # template: the field and its place are the template's; nothing is added.
 LEVELS = {"required": "hard", "asked": "soft", "optional": "desired"}
+REQUIREMENTS = {v: k for k, v in LEVELS.items()}
 RECORDER = re.compile(r"^(note_|record_|\[)", re.I)
-LOOKUP = re.compile(r"(check|search|find|lookup|look_up|get_|list_|availab|status|verify)", re.I)
+# whole words only: "checkout_order", "waitlist_add" and "update_status" are actions
+LOOKUP = re.compile(r"^(?!update_|set_|change_|cancel_)(.*_)?(check|search|find|lookup|look_up|get|list|status|verify)(_|$)|availab", re.I)
+FAILED = re.compile(r"\s*(fail|error|not |no |reject|refus|unavailable|unsuccess|declin|time[d ]*out)", re.I)
+QUESTION = re.compile(r"[^.!?？؟]*[?？؟]")
+MUST_ASK, OFFER = "**CRITICAL STEP** ", "ONLY WHEN IT FITS what the caller has just said"  # how the steps of this script begin
 SMALL_TALK = re.compile(r"(anything else|something else|can i help|is that (right|correct)|did i get that right|does that work)", re.I)
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing|do not (say anything|respond|reply)|"
@@ -61,8 +66,16 @@ def load(path):
     """The value itself, whether the file holds the value, the attribute or an API answer."""
     if not path:
         return None
-    with open(path, encoding="utf-8") as handle:
-        data = json.load(handle)
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            return unwrap(json.load(handle), path)
+    except OSError as error:
+        sys.exit("%s cannot be read: %s" % (path, error.strerror))
+    except ValueError as error:
+        sys.exit("%s is not complete JSON (%s). Save the answer again as it came." % (path, error))
+
+
+def unwrap(data, path):
     for _ in range(8):
         if isinstance(data, str) and data.strip() == "***":
             sys.exit("%s holds ***: Knowledge Studio hides this value. Read it with the Newo MCP (get_customer_attribute)." % path)
@@ -78,6 +91,14 @@ def load(path):
             data = next(data[k] for k in ("data", "result", "body", "response") if k in data)
         else:
             break
+    return data
+
+
+def load_object(path, what, *keys):
+    """An object with at least one of the keys. Anything else would be compared with nothing and look fine."""
+    data = load(path)
+    if path and not (isinstance(data, dict) and any(k in data for k in keys)):
+        sys.exit("%s does not hold %s (none of: %s). Read the attribute again." % (path, what, ", ".join(keys)))
     return data
 
 
@@ -115,16 +136,19 @@ def parse_call(text):
 
 def parse_dialogs(data):
     rows = data.get("values", data) if isinstance(data, dict) else data
-    if isinstance(rows, dict):
+    if not isinstance(rows, list) or not all(isinstance(raw, list) for raw in rows):
         sys.exit("The dialogs file is not an answer of get_values: no list of rows in it.")
     dialogs, current = [], None
     for number, raw in enumerate(rows, 1):
-        row = [str(c) for c in raw] + [""] * (10 - len(raw))
+        row = ["" if c is None else str(c) for c in raw] + [""] * (10 - len(raw))
         title = re.match(r"\s*(SD[UA]?-\d+(?:\(out\))?)\s*·\s*(.+)", row[0])
         if title:
             current = {"id": title.group(1), "title": title.group(2).strip(), "reqs": row[9], "rows": []}
             dialogs.append(current)
-        elif current and re.match(r"\s*SD[UA]?-\d+(?:\(out\))?\.\d+", row[0]):
+        elif re.match(r"\s*SD[UA]?-\d+(?:\(out\))?\.\d+", row[0]):
+            name = row[0].strip().rsplit(".", 1)[0]
+            if not current or current["id"].replace("(out)", "") != name.replace("(out)", ""):
+                sys.exit("Row %d (%s) has no title row above it. A dialog starts with '%s · <title>' in column A." % (number, row[0].strip(), name))
             current["rows"].append({"id": row[0].strip(), "row": number, "who": row[3].strip().lower(), "text": row[4], "hidden": row[5],
                                     "fields": row[6], "gates": row[7], "scenario": row[8].strip()})
     if not dialogs:
@@ -136,7 +160,7 @@ def parse_dialogs(data):
                 name, args = parse_call(row["text"] or row["hidden"])
                 result = next((r["text"] or r["hidden"] for r in rows[i + 1:i + 4] if r["who"] == "tool result"), "")
                 calls.append({"at": i, "row": row["id"], "tool": name, "args": args, "result": result,
-                              "failed": bool(re.match(r"\s*(fail|error|not |no |reject|unavailable|declin)", result, re.I))})
+                              "failed": bool(FAILED.match(result))})
         dialog["calls"] = calls
     return dialogs
 
@@ -171,7 +195,7 @@ def said_at(dialog, value, before=None):
 def question_before(dialog, index):
     for row in reversed(dialog["rows"][:index]):
         if row["who"] == "agent":
-            asked = re.findall(r"[^.!?]*\?", row["text"])
+            asked = QUESTION.findall(re.sub(r"\([^)]*\)", " ", row["text"]))  # without the translation in brackets
             return asked[-1].strip() if asked and not SMALL_TALK.search(asked[-1]) else ""
     return ""
 
@@ -180,26 +204,36 @@ def bad_phones(row):
     """Phone numbers no caller can have; the agent refuses them. Area code and exchange start with 2 to 9."""
     text = row["text"] + " " + row["hidden"]
     out = [m.group(0) for m in re.finditer(r"\+1[\s.\-(]*555[\s.\-)]*01(\d\d|xx)(?!\d)", text, re.I)]
-    for match in re.finditer(r"(?<![\w.:/])(?:\+?1[\s.\-]*)?\(?(\d{3})\)?[\s.\-]*(\d{3})[\s.\-]*(\d{4})(?!\d)", text):
+    phone = r"(?:\+?1[\s.\-]*)?\(?(\d{3})\)?[\s.\-]*(\d{3})[\s.\-]*(\d{4})(?!\d)"
+    for match in re.finditer(r"(?<![\w.:/])" + phone, text):
+        before = text[:match.start()]
+        if re.search(r"\+(?!1)\d{0,3}[\s.\-]*$", before):
+            continue  # another country's number
+        if re.match(r"\d+$", match.group(0)) and not re.search(r"phone\w*\s*[=:]\s*['\"]?$", before, re.I):
+            continue  # ten digits in a row may be an order number
         if not re.match(r"[2-9]\d\d[2-9]\d{6}$", "".join(match.groups())):
             out.append(match.group(0).strip())
     return out
 
 
-def repeats_of(dialog):
-    """An action called more than once in one dialog with other data, both times with success or an answer."""
+def is_lookup(tool, kinds):
+    """The kind that the plan gives, else a guess from the name."""
+    return kinds[tool] != "action" if tool in (kinds or {}) else bool(LOOKUP.search(tool))
+
+
+def repeats_of(dialog, kinds=None):
+    """An action called again in one dialog with other data after it worked once. A retry with the same data does not count."""
     by_tool = {}
     for call in dialog["calls"]:
-        if not RECORDER.match(call["tool"]) and not LOOKUP.search(call["tool"]):
+        if not RECORDER.match(call["tool"]) and not is_lookup(call["tool"], kinds):
             by_tool.setdefault(call["tool"], []).append(call)
     for tool, calls in by_tool.items():
-        if len(calls) < 2:
+        first = next((c for c in calls if not c["failed"]), None)
+        second = next((c for c in calls if first and c["at"] > first["at"] and c["args"] != first["args"]), None)
+        if not second:
             continue
-        first, second = calls[0], calls[1]
         names = set(first["args"]) | set(second["args"])
         differ = sorted(n for n in names if first["args"].get(n) != second["args"].get(n))
-        if not differ or first["failed"]:
-            continue
         early = [n for n in differ if second["args"].get(n) and (said_at(dialog, second["args"][n], first["at"]) is not None)]
         yield {"tool": tool, "calls": len(calls), "differ": differ, "same": sorted(names - set(differ)), "early": early,
                "second_failed": second["failed"], "line": next((r["text"] for r in dialog["rows"][first["at"] + 1:]
@@ -277,6 +311,13 @@ class Contract:
         phases = [p.get("native") for p in listed((self.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
         return listed(self.voice.get("always")) + listed(self.voice.get(scenario)) + [p for p in phases if p]
 
+    def runs_without(self, tool, name, signal=None):
+        """Can the action run while everything else is known and only this value is missing?"""
+        known = {n: "x" for n, d in self.fields.items() if d.get("kind") == "collected" and n != name}
+        if signal:
+            known[signal] = "true"
+        return name not in map(str, listed(tool.get("consumes_required"))) and name not in self.missing(tool.get("entry_gate"), known)
+
 
 def field_map(plan, contract, tool):
     """argument of a dialog -> field of the contract"""
@@ -298,11 +339,11 @@ def objects_or_plain(value):
 
 # ---------------------------------------------------------------- read
 
-def read(dialogs, contract):
+def read(dialogs, contract, layer=None):
     plan = {"decided": False, "start": "<the scenario of the first real request, or empty to keep the template's>",
             "actions": [], "fields": [], "repeats": [], "given": {}, "scenarios": [], "dialogs": [d["id"] for d in dialogs]}
     notes, actions, fields, placeholders, unknown = [], {}, {}, [], []
-    has = bool(contract.data)
+    has, own = bool(contract.data), objects(layer, "fields")  # own: fields this account added before
     for dialog in dialogs:
         reached = set()
         for call in dialog["calls"]:
@@ -369,9 +410,14 @@ def read(dialogs, contract):
     for name, entry in fields.items():
         users = [a for a in actions.values() if a["kind"] == "action" and any(
             x in entry["args"] for d in dialogs for c in d["calls"] if c["tool"] == a["tool"] for x in c["args"])]
-        action = users[0] if users else next((a for a in actions.values() if a["kind"] == "action" and set(a["dialogs"]) & entry["dialogs"]), None)
+        lookups = [a for a in actions.values() if a["kind"] == "lookup" and any(
+            c["tool"] == a["tool"] and entry["args"] & set(c["args"]) for d in dialogs for c in d["calls"])]
+        action = (users or lookups or [None])[0] or next((a for a in actions.values() if a["kind"] == "action" and set(a["dialogs"]) & entry["dialogs"]), None)
         everywhere = bool(action) and set(action["dialogs"]) <= entry["dialogs"]
-        mark = "template" if name in contract.fields else "required" if "required" in entry["marks"] else "asked" if everywhere and entry["question"] else "optional"
+        for ask in listed(own.get(name, {}).get("ask")):
+            asked = re.match(ask_text("(.+)") + "$", str(ask.get("text", "")) if isinstance(ask, dict) else "")
+            entry["question"] = entry["question"] or (asked.group(1) if asked else "")
+        mark = REQUIREMENTS.get(own[name].get("requirement"), "optional") if name in own else "template" if name in contract.fields else "required" if "required" in entry["marks"] else "asked" if everywhere and entry["question"] else "optional"
         plan["fields"].append({
             "name": name, "level": mark, "action": action["tool"] if action else "<tool>", "args": sorted(entry["args"]),
             "question": entry["question"] or "<the question, word for word, or empty: never asked>",
@@ -394,7 +440,7 @@ def read(dialogs, contract):
     for dialog in dialogs:
         for row in dialog["rows"]:
             if row["who"] == "agent":
-                for question in re.findall(r"[^.!?]*\?", re.sub(r"\([^)]*\)", " ", row["text"])):
+                for question in QUESTION.findall(re.sub(r"\([^)]*\)", " ", row["text"])):
                     if not SMALL_TALK.search(question) and plain(question) not in known:
                         open_questions.setdefault(plain(question), (question.strip(), row["id"]))
     plan["questions_without_field"] = [{"question": q, "row": r, "decision": "<field, choice, or not a value>"}
@@ -439,6 +485,38 @@ def undecided(plan):
     return found
 
 
+def plan_errors(plan):
+    """A slip of the hand in the plan would leave a field or an action out without a word."""
+    out = []
+    for key, needed, choices in (
+            ("actions", ("tool", "kind"), {"kind": ("action", "lookup", "recorder")}),
+            ("fields", ("name", "level", "action"), {"level": (*LEVELS, "template")}),
+            ("repeats", ("action", "handling", "unit", "clear", "keep"), {"handling": ("loop", "list", "message")})):
+        for i, item in enumerate(listed(plan.get(key))):
+            if not isinstance(item, dict):
+                out.append("%s[%d] is not an object" % (key, i))
+                continue
+            out += ["%s[%d] has no \"%s\"" % (key, i, k) for k in needed if k not in item]
+            for k, allowed in choices.items():
+                value = str(item.get(k, allowed[0]))
+                if value not in allowed and not value.startswith("<"):
+                    out.append("%s[%d]: %s is \"%s\", allowed: %s" % (key, i, k, value, ", ".join(allowed)))
+            if key == "fields":
+                item.setdefault("question", "")
+                item.setdefault("meaning", "")
+                only = item.get("only_when")
+                if only and not (isinstance(only, dict) and only.get("signal") and only.get("says")):
+                    out.append("fields[%d]: only_when needs \"signal\" and \"says\"" % i)
+            elif key == "actions" and item.get("kind") == "action" and not item.get("scenario"):
+                out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
+    if not out:
+        tools = {a["tool"] for a in listed(plan.get("actions"))}
+        out += ["field %s: its action %s is not in the plan" % (f["name"], f["action"]) for f in listed(plan.get("fields"))
+                if f["action"] not in tools and not f["action"].startswith("<")]
+        out += ["repeats: the action %s is not in the plan" % r["action"] for r in listed(plan.get("repeats")) if r["action"] not in tools]
+    return out
+
+
 def ask_text(question):
     return 'Ask once, word for word: "%s"' % question
 
@@ -448,7 +526,7 @@ def build_layer(plan, contract, live):
     if left:
         sys.exit("Not decided yet: %s" % ", ".join(left[:20]))
     layer = json.loads(json.dumps(live or {}))
-    problems = []
+    problems, filled = [], set()
 
     def part(key):
         return layer.setdefault(key, {})
@@ -468,10 +546,12 @@ def build_layer(plan, contract, live):
                             "(nfb-contract-forge, references/worksheet.md, step 4)" % name)
             continue
         mine = [f for f in plan["fields"] if f["action"] == action["tool"]]
-        new = [f for f in mine if f["name"] not in contract.fields and f["level"] != "template"]
+        own = objects(layer, "fields")  # fields of an earlier layer follow the plan too
+        new = [f for f in mine if (f["name"] not in contract.fields or f["name"] in own) and f["level"] != "template"]
         for field in new:
             part("fields")[field["name"]] = {
                 "type": field.get("type", "string"), "trust": "", "scope": "session", "kind": "collected",
+                **own.get(field["name"], {}),
                 "requirement": LEVELS[field["level"]], "visible_to_agent": True, "display_max": 200,
                 "description": field["meaning"],
                 **({"ask": [{"text": ask_text(field["question"]), "voice": True}]} if field["question"] else {}),
@@ -490,8 +570,9 @@ def build_layer(plan, contract, live):
             wanted.append(settled)
         add = [n for n in wanted if n not in contract.needs(platform) + listed((contract.gates.get(gate) or {}).get("reqs"))]
         if add and gate and (contract.gates.get(gate) or {}).get("open_when") != "any":
-            old = listed((part("gates").get(gate) or {}).get("reqs")) or listed((contract.gates.get(gate) or {}).get("reqs"))
-            layer["gates"][gate] = {"_merge": True, "reqs": list(dict.fromkeys(old + add))}
+            before = part("gates").get(gate)  # without _merge it replaces the template's on purpose: keep it so
+            old = listed((before or {}).get("reqs")) or listed((contract.gates.get(gate) or {}).get("reqs"))
+            layer["gates"][gate] = {**(before or {"_merge": True}), "reqs": list(dict.fromkeys(old + add))}
         elif add:
             problems.append("%s: its gate %s cannot take more requirements; add them by hand" % (name, gate))
         mapped = objects_or_plain(native.get("fields"))
@@ -504,34 +585,47 @@ def build_layer(plan, contract, live):
                     "type": "string", "description": field["meaning"].rstrip(". ") + "." + (
                         ' Asked and not answered: "not given".' if field["level"] == "asked" else " Only what the caller said, never a guess."),
                     **({"enum": field["values"]} if field.get("values") else {})}
-            old = part("native_tools").get(name) or {}
-            layer["native_tools"][name] = {**old, "_merge": True, "fields": {**mapped, **{f["name"]: f["name"] for f in extra}},
+            old = part("native_tools").get(name) or {"_merge": True}
+            layer["native_tools"][name] = {**old, "fields": {**mapped, **{f["name"]: f["name"] for f in extra}},
                                            "schema": {**(old.get("schema") or {}), "parameters": params}}
         asked = [f for f in mine if f["question"] and f["level"] in ("required", "asked")]
         offered = [f for f in mine if f["question"] and f["level"] == "optional"]
         if asked or offered:
             steps = []
             for says in dict.fromkeys((f.get("only_when") or {}).get("says", "") for f in asked):
-                steps.append({"step": "**CRITICAL STEP** %sBEFORE %s, ask each of these, in this order, ONE question per turn, word for "
+                steps.append({"step": MUST_ASK + "%sBEFORE %s, ask each of these, in this order, ONE question per turn, word for "
                                       "word. Skip only what the caller has already said. A refusal or \"I don't know\" is an answer: accept "
                                       "it, never ask it again, go on with the next one.\n%s"
                                       % ("ONLY WHEN %s: " % says if says else "", name, "\n".join(
                                           '- "%s"%s' % (f["question"], " (needed: if they hesitate, say in a few words why)" if
                                                         f["level"] == "required" else "") for f in asked if (f.get("only_when") or {}).get("says", "") == says))})
             if offered:
-                steps.append({"step": "ONLY WHEN IT FITS what the caller has just said, and never more than once: %s"
+                steps.append({"step": OFFER + ", and never more than once: %s"
                                       % " ".join('"%s"' % f["question"] for f in offered)})
             scenario, slot = action["scenario"], action["slot"]
             phases = [p for p in listed((contract.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
             template = next((p for p in phases if p.get("slot") == slot), None) if slot else None
             key = "%s.%s" % (scenario, slot)
-            if template is None and key in objects_lists(layer.get("slots")):
-                template = next((p for p in layer["slots"][key] if p.get("native")), None)
-            if template is None:
+            before = [p for p in objects_lists(layer.get("slots")).get(key, []) if isinstance(p, dict)]
+            if before:  # filled by an earlier layer: its last step is the template's
+                template = before.pop()
+            if key in filled:
+                problems.append("%s: another action of the plan already fills the slot %s; write its questions by hand" % (name, key))
+            elif len([p for p in phases if slot and p.get("slot") == slot]) > 1:
+                problems.append("%s: the template has several steps in the slot %s; fill it by hand" % (name, key))
+            elif template is None:
                 problems.append("%s: scenario %s has no step with the slot %r. Slots there: %s"
                                 % (name, scenario, slot, ", ".join(str(p["slot"]) for p in phases if p.get("slot")) or "none"))
             else:
                 keep = {k: v for k, v in template.items() if k not in ("slot", "enabled_when")}
+                made = [str(p.get("step", "")) for p in before if str(p.get("step", "")).startswith((MUST_ASK, OFFER))]
+                gone = [q for text in made for q in re.findall(r'"([^"]+)"', text)
+                        if q[-1] in "?？؟" and not any('"%s"' % q in p["step"] for p in steps)]
+                if gone:
+                    problems.append("BY HAND %s: the layer asked %s and the plan no longer does. Take the field out of the gate and the tool "
+                                    "too, or put it back into the plan" % (name, ", ".join('"%s"' % q for q in gone)))
+                filled.add(key)
+                steps += [p for p in before if str(p.get("step", "")) not in made]  # written by hand: stays
                 part("slots")[key] = steps + [keep]  # the template's own step stays: its tool and commit phrase live there
     for repeat in plan.get("repeats", []):
         if repeat["handling"] != "loop":
@@ -566,9 +660,14 @@ def objects_lists(value):
 
 # ---------------------------------------------------------------- walk
 
+def kinds_of(plan):
+    return {a["tool"]: a.get("kind", "action") for a in plan.get("actions", [])}
+
+
 def walk(dialog, plan, contract, show=False):
     """The dialog through the contract: what is remembered after each line. Returns findings."""
     out, known, done = [], dict.fromkeys(plan.get("given", {}), "given"), {}
+    kinds = kinds_of(plan)
     signals = {n: d for n, d in contract.fields.items() if d.get("clears")}
     for i, row in enumerate(dialog["rows"]):
         before = dict(known)
@@ -582,13 +681,17 @@ def walk(dialog, plan, contract, show=False):
             for arg, value in call["args"].items():
                 name = mapping.get(arg, SAME_AS.get(arg, arg))
                 values[name] = (values[name] + " " + value) if name in values and arg.startswith("last") else value
-            again = done.get(call["tool"]) and not LOOKUP.search(call["tool"])
+            again = done.get(call["tool"]) and not is_lookup(call["tool"], kinds)
             if again and any(before.get(n) not in (None, v) for n, v in values.items()):
                 stale = [f for f in facts if known.get(f)]
                 if stale:
                     out.append(("RED", "%s: %s runs again while %s is still true from the first time: the agent gets the first "
                                        "result as the answer to the second request" % (call["row"], call["tool"], ", ".join(stale[:1]))))
                     note.append("STALE RESULT")
+                elif not facts and platform.get("idempotency") == "once":
+                    out.append(("RED", "%s: %s is sent once in a call and gives no result to clear: the second request is dropped"
+                                % (call["row"], call["tool"])))
+                    note.append("DROPPED")
             for name, value in values.items():
                 if before.get(name) and before[name] != value and name in contract.fields and not RECORDER.match(call["tool"]):
                     note.append("%s: %s -> %s" % (name, before[name], value))
@@ -640,7 +743,9 @@ def unread_keys(layer):
 
 
 def texts_of(texts, scenario):
-    value = (texts or {}).get(scenario)
+    """The text of a scenario. The platform files it under its canvas name, with the ID of the contract in "key"."""
+    value = (texts or {}).get(scenario) or next(
+        (v for v in (texts or {}).values() if isinstance(v, dict) and v.get("key") == scenario), None)
     if isinstance(value, dict):
         return "\n".join(str(v) for v in value.values() if isinstance(v, str))
     return str(value or "")
@@ -670,6 +775,10 @@ def check(plan, contract, dialogs, texts, report, layer):
             continue
         if name in disabled or native.get("target") in disabled:
             red("%s: disabled in this contract" % name)
+        elif native.get("target") and not platform:
+            red("%s: its target %s is not in the contract, so nothing runs" % (name, native["target"]))
+        elif platform and platform.get("enabled") is not True:
+            red("%s: not enabled in this contract, the platform never starts it" % name)
         if action["kind"] != "action":
             continue
         scenario = action.get("scenario", "")
@@ -682,8 +791,15 @@ def check(plan, contract, dialogs, texts, report, layer):
         phrases = ((native.get("commit") or platform.get("commit") or {}).get("phrases")) or {}
         if native and not phrases:
             red("%s: no commit phrase" % name)
+        elif platform and platform.get("scope") != "global" and scenario in contract.scenarios and scenario not in listed(platform.get("scope")):
+            red("%s: its scope does not hold %s, so the platform does not start it there" % (name, scenario))
         body = texts_of(texts, scenario)
-        if body and phrases and not any(plain(p) and plain(re.sub(r"\{.*?\}", "", p))[:25] in plain(body) for p in phrases.values()):
+        spoken = re.sub(r"[^\w]+", " ", body.lower())  # with what stands in brackets
+        rendered = (contract.scenarios.get(scenario) or {}).get("render", "contract") in ("contract", "preview")
+        if texts is not None and not body and scenario in contract.scenarios and rendered:
+            red("%s: no text of %s in the texts file" % (name, scenario))
+        parts = [max((plain(part) for part in re.split(r"\{.*?\}", str(p))), key=len) for p in phrases.values()]
+        if body and any(parts) and not any(p and p[:25] in spoken for p in parts):
             red("%s: its commit phrase is not in the text of %s, so nothing tells the model when to call it" % (name, scenario))
         needs, gated = contract.needs(platform), set()
         for gate in contract.gates:
@@ -694,11 +810,16 @@ def check(plan, contract, dialogs, texts, report, layer):
             if data is None:
                 red("%s: not a field of the contract" % label)
                 continue
-            if field["level"] == "required" and field["name"] not in needs:
+            signal = (field.get("only_when") or {}).get("signal")
+            if field["level"] == "required" and contract.runs_without(platform, field["name"], signal):
                 red("%s: %s can run without it, no gate needs it" % (label, name))
+            elif field["level"] == "required" and data.get("requirement") == "soft":
+                red("%s: a refusal opens the gate of %s (requirement: soft, needed: hard)" % (label, name))
             if field["level"] == "asked" and field["name"] not in gated:
                 red("%s: in no gate, so nothing reminds the model to ask and it will be skipped" % label)
-            if field["level"] == "asked" and field["name"] in needs and data.get("requirement") not in ("soft",):
+            if field["level"] == "asked" and field["name"] in map(str, listed(platform.get("consumes_required"))):
+                red("%s: it stands in consumes_required of %s, which takes no refusal; leave it to the gate" % (label, name))
+            elif field["level"] == "asked" and field["name"] in needs and data.get("requirement") not in ("soft",):
                 red("%s: %s waits for it, and a refusal does not open the gate (requirement: %s, needed: soft)"
                     % (label, name, data.get("requirement")))
             if field["level"] == "optional" and field["name"] in needs:
@@ -710,14 +831,36 @@ def check(plan, contract, dialogs, texts, report, layer):
             elif not ways:
                 red("%s: no tool takes it, so a value said on the phone does not reach the contract" % label)
             question = plain(field.get("question", ""))
-            if body and question and field["level"] != "template" and question[:60] not in plain(body):
+            if body and question and field["level"] != "template" and question[:60] not in spoken:
                 red("%s: its question is not in the text of %s" % (label, scenario))
         wall = [f["name"] for f in plan.get("fields", []) if f["action"] == action["tool"] and f["level"] == "required"]
         if len(wall) > 4:
             look("%s: %d required fields (%s). Each one costs callers" % (name, len(wall), ", ".join(wall)))
-    decided = {r["action"]: r for r in plan.get("repeats", [])}
+    decided, kinds = {r["action"]: r for r in plan.get("repeats", [])}, kinds_of(plan)
+    calls = [(d, c) for d in dialogs or [] for c in d["calls"] if not c["tool"].startswith("(")]
+    if dialogs and not calls:
+        red("no dialog has a Tool call row, so nothing was compared")
+    for tool, rows in grouped((c["tool"], c["row"]) for _, c in calls):
+        if tool.startswith("["):
+            red("%s is not a tool (%s): write the real name" % (tool, rows))
+        elif tool in kinds:
+            continue  # looked at above
+        elif not any(contract.action(tool)):
+            red("no tool %s in the contract (%s)" % (tool, rows))
+        elif not RECORDER.match(tool):
+            red("%s is called in the dialogs (%s) and not in the plan: the plan is older than the dialogs" % (tool, rows))
+    names = {f["name"] for f in plan.get("fields", [])} | set(contract.fields)
+    for (tool, name), rows in grouped(((c["tool"], n), c["row"]) for _, c in calls if kinds.get(c["tool"]) == "action"
+                                      for n in (field_map(plan, contract, c["tool"]).get(a, SAME_AS.get(a, a)) for a in c["args"])):
+        if name not in names:
+            red("%s gives %s in the dialogs (%s) and the plan has no such field" % (tool, name, rows))
+    for field in [f for f in plan.get("fields", []) if f.get("only_when") and f["level"] in ("required", "asked")]:
+        without = [(field["name"], c["row"]) for _, c in calls if c["tool"] == field["action"] and field["name"] not in {
+            field_map(plan, contract, c["tool"]).get(a, SAME_AS.get(a, a)) for a in c["args"]}]
+        for name, rows in grouped(without):
+            look("%s is not given in %s: right only if %s is not true there" % (name, rows, field["only_when"]["signal"]))
     for dialog in dialogs or []:
-        for repeat in repeats_of(dialog):
+        for repeat in repeats_of(dialog, kinds):
             if repeat["tool"] not in decided:
                 red("%s: %s runs twice with other data and the plan has no decision for it" % (dialog["id"], repeat["tool"]))
     for repeat in decided.values():
@@ -739,6 +882,8 @@ def check(plan, contract, dialogs, texts, report, layer):
         if by_tool and not lack:
             red("%s is set by the tool %s: a value written by a tool call clears nothing. Let it be read from the agent's own line"
                 % (best[0], ", ".join(by_tool)))
+        if platform.get("idempotency") == "once" and not produces:
+            red("%s runs once in a call and gives no result to clear, so a loop cannot run it again: choose list or message" % repeat["action"])
         if platform.get("idempotency") == "per_key" and not set(map(str, listed(platform.get("key_fields")))) & set(repeat["clear"]):
             red("%s: key_fields do not tell one %s from the next, so the second call is dropped as a repeat" % (repeat["action"], repeat["unit"]))
         for name, scenario in contract.scenarios.items():
@@ -779,11 +924,11 @@ def check(plan, contract, dialogs, texts, report, layer):
     return list(dict.fromkeys(out))
 
 
-def finish(findings):
+def finish(findings, green=""):
     for level, text in findings:
         print("%-4s %s" % (level, text))
     red = sum(1 for level, _ in findings if level == "RED")
-    print("%d RED, %d LOOK%s" % (red, len(findings) - red, "" if red else ". The dialogs may run."))
+    print("%d RED, %d LOOK%s" % (red, len(findings) - red, "" if red else green))
     return 1 if red else 0
 
 
@@ -795,29 +940,49 @@ def main():
         parser.add_argument("--" + name)
     parser.add_argument("-o", "--out")
     args = parser.parse_args()
-    contract = Contract(load(args.contract))
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # a Windows console may not know every letter of a dialog
+    contract = Contract(load_object(args.contract, "a contract", "scenarios", "native_tools", "platform_tools"))
+    live = load(args.layer) or {}
+    if not isinstance(live, dict):
+        sys.exit("%s does not hold a layer" % args.layer)
     if args.command == "read":
-        plan, notes = read(parse_dialogs(load(args.file)), contract)
+        plan, notes = read(parse_dialogs(load(args.file)), contract, live)
         worksheet(plan, notes)
         result, code = plan, 0
     else:
         if not args.contract:
             parser.error("--contract is needed")
-        plan = load(args.file)
+        plan = load_object(args.file, "a plan", "actions")
+        errors = plan_errors(plan)
+        if errors:
+            sys.exit("The plan has mistakes, nothing was done:\n  " + "\n  ".join(errors))
         contract.real = {a["tool"]: a["real"] for a in plan.get("actions", []) if a.get("real")}
         dialogs = parse_dialogs(load(args.dialogs)) if args.dialogs else None
         if args.command == "layer":
-            result, problems = build_layer(plan, contract, load(args.layer))
+            result, problems = build_layer(plan, contract, live)
+            if not args.layer:
+                print("No --layer given: this file holds only the plan. If the agent already has a layer, writing this one deletes the old one.")
             print("\n".join(problems) or "Layer built, nothing left by hand.")
             code = 1 if any(not p.startswith("BY HAND") for p in problems) else 0
         elif args.command == "walk":
             found = []
+            if args.dialog and args.dialog not in [d["id"] for d in dialogs or parser.error("--dialogs is needed")]:
+                sys.exit("No dialog %s. There are: %s" % (args.dialog, ", ".join(d["id"] for d in dialogs)))
             for dialog in dialogs or parser.error("--dialogs is needed"):
                 if not args.dialog or dialog["id"] == args.dialog:
                     found += walk(dialog, plan, contract, show=True)
             return finish(gate_lines(found))
         else:
-            return finish(check(plan, contract, dialogs, load(args.texts), load(args.report), load(args.layer)))
+            if not dialogs:
+                parser.error("--dialogs is needed")
+            found = check(plan, contract, dialogs, load_object(args.texts, "the scenario texts", *contract.scenarios, *(
+                str(s["canvas_idn"]) for s in contract.scenarios.values() if s.get("canvas_idn"))),
+                          load_object(args.report, "an install report", "installed"), live)
+            absent = [n for n in ("texts", "report", "layer") if not getattr(args, n)]
+            if absent:
+                found.append(("LOOK", "not checked, because it was not given: %s. After an install give all three" % ", ".join(absent)))
+            return finish(found, "" if absent else ". The dialogs may run.")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=1)

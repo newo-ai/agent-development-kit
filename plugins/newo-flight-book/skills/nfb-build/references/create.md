@@ -15,7 +15,7 @@ the first setup: everything on the list shown with the creation question ("Right
   `get_agent_creation` until it ends and tell the user what the creator is researching. Take the IDN from the result and write it
   into the notes and the sheet header.
   - _Template check._ Check that the agent was born on the Newo template: `newo_request` GET `/api/v3/designer/customer-links` shows project `naf` with registry `production_mul`.
-  - _Path._ **All setup and checks after creation go through the Knowledge Studio connector; no separate Newo MCP connector is needed**: `newo_request` makes any v1/v3 Newo API request for this organization's own agent (settings, connectors, sessions, logs, project versions; no DELETE; the key stays in Studio), and `reinstall_agent` runs `cv2_install` through the `system`/`system` connector. API reference: https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md (`api-v1.md` when `projects_v2_enabled` is off). Use the Newo MCP only if the user already has it and it sees the agent.
+  - _Path._ **All setup and checks after creation go through the Knowledge Studio connector; the Newo MCP is needed for one thing only, to read the installed contract** (`../../nfb-harness/references/platform-tools.md`): `newo_request` makes any v1/v3 Newo API request for this organization's own agent (settings, connectors, sessions, logs, project versions; no DELETE; the key stays in Studio), and `reinstall_agent` runs `cv2_install` through the `system`/`system` connector. API reference: https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md (`api-v1.md` when `projects_v2_enabled` is off). For anything else use the Newo MCP only if the user already has it and it sees the agent.
   - _Rights._ Without "Full Newo access" the connector reads only a short list of non-secret settings; other reads and every change need it. With "New organization" it is ticked by default at the first sign-in and applies to the organization `create_agent` created, so never ask for a second sign-in. Only if a call returns `forbidden_scope` (the user unticked it), ask the user once to reconnect, choose the organization `create_agent` created (not "New organization": a new connection does not reach the organizations the old one created) and tick "Full Newo access".
   - _No questions about access._ **Access to the new agent is never a question for the user.** Every change needs the user's confirmation. For a new test agent, show the full "Right after creation" list below in the creation question (§6 intro) and get one "yes" for it; after that, ask before each further change. Never print a key or token, write it to a file or log, or show it in the chat. Tell the user one line: "I work on the new agent through Knowledge Studio."
 **The user's first call comes last.** Do not ask the user for a call right after the creation: the agent is not ready, and an early call only confuses. As soon as `get_agent_creation` ends, go on without asking for one:
@@ -24,13 +24,13 @@ the first setup: everything on the list shown with the creation question ("Right
 
 (2) the knowledge into the AKB (§6.5);
 
-(3) the contract layer (`../../nfb-design/references/method-checklist.md`, steps 4 and 5): show what it changes, get the "yes", apply it, check R;
+(3) the contract layer (`../../nfb-design/references/method-checklist.md`, steps 4 and 5): show what it changes, get the "yes", apply it, check R and the contract check (`../SKILL.md`, row 11b);
 
 (4) two or three cases of your own through the sandbox chat connector (§8.2): the greeting, one knowledge question, one step of the main function;
 
 (5) the Test Cases tab filled, one row per sample dialog (step 5.2), and the test run (step 5.3).
 
-_When to ask for the first call._ Only when **both** are true: the contract is set up (check R passed), and the Test Cases tab is filled. The usual moment is 80% Success A + B (§8.3). Then give the phone number (`agent_phone_number` of the `newo_voice` connector) and one case with a link to its row: "Call +1 ..., say «...». The agent should answer «...» and then ..."
+_When to ask for the first call._ Only when **both** are true: the contract is set up (check R and the contract check passed), and the Test Cases tab is filled. The usual moment is 80% Success A + B (§8.3). Then give the phone number (`agent_phone_number` of the `newo_voice` connector) and one case with a link to its row: "Call +1 ..., say «...». The agent should answer «...» and then ..."
 
 **Right after creation, covered by the creation "yes".** A test agent must not keep these creator defaults; each is a check in §7.
 (1) `project_attributes_setting_transfer_call_enabled` = `True` when the plan has transfers (check M). (2) The business's
