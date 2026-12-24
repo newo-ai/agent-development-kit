@@ -1,13 +1,17 @@
 # Run, playbook and the bar
 
-### Before the run: one offer, one answer
-Offer the run in one message: how many cases, text or voice, your estimate of the time, the link to the run column. Ask one more thing in the same buttons, because a run with fixes otherwise stops for a "yes" after every Fail:
-- **"Run, fix and retest by yourself" (recommended on a test agent).** The user's "yes" then covers, until this run ends, every contract fix that brings the agent back to an **agreed** requirement or dialog. Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
-- **"Ask me before each fix."** Collect the fixes that are ready and ask for them in one list, not one by one.
+### Before the run: say it, start it
+**On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. An agent that takes real calls: the live-agent rule (§0.1).
 
-**Count the units before you offer it** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run.
+Then say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the run of the automatic test caller, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
 
-Whatever the user chose, always ask first for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. The first choice is never open for an agent that takes real calls.
+**The creation "yes" covers the fixes of your test runs on this test agent.** The creation message said it ("I run the tests and fix what fails", `../../nfb-build/references/create.md`), so do not ask again at each run. It covers every contract fix that brings the agent back to an **agreed** requirement or dialog, and nothing else (the list below). Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
+- **The user wants to decide each fix:** they can say so at any time. Then collect the fixes that are ready and ask for them in one list, not one by one.
+- **The creation message did not name the fixes** (an agent from an older session or another tool): ask once, with the start message: **"Run, fix and retest by yourself"** (recommended) or **"Ask me before each fix"**. The run goes on meanwhile, only the installs wait.
+
+**Count the units before you start** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs the "yes" for a run that costs money (`ai-assessor.md`, "A run"). You cannot tell how many are left: ask as if it costs money.
+
+Always ask first, whatever the user said before, for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. On an agent that takes real calls every fix needs its own "yes".
 
 **Say how it goes, without being asked.** One line when the run starts, one line at every Fail, and one line about every ten minutes: "9 of 21 done: 7 good, 2 Fail; I am fixing SDU-07; about 25 minutes left." Never more than that in the middle of a run: the details are in the sheet. When you wait for something (an install, a call that does not start), say what and for how long.
 
@@ -20,7 +24,7 @@ Whatever the user chose, always ask first for: a new or changed requirement, a w
 - _Before the first case._ Read `project_attributes_setting_conversation_session_timeout_unfinished_chat` and `project_attributes_setting_conversation_session_timeout_unfinished_voice`. Write both old values into `build-notes.md` and the Implementation Log ("to restore"). Then set both to `60` and read them back. If the log still has an open "to restore" line from an earlier run, the values in that line are the old ones, not the 60 you read now.
 - _After the last case._ Fixes were installed during the run: write the Contract Design tab again, once (`tools/contract_tab.py`). Write the old values back (an empty one stays empty), read them back and close the line in the log. Do it also when the run is stopped or breaks off, at the end of your work day, and always before the hand-over and the launch.
 - _Exceptions._ The call-back dialog, and a dialog with a pause or a lookup longer than 60 s, run last, with the old values.
-- Name it in the run offer in plain words ("for the tests I let the agent close a finished chat after one minute, and put it back afterwards"): the "yes" to the run covers both changes.
+- Name it in the creation message, with the tests, or in the start message, in plain words ("for the tests I let the agent close a finished chat after one minute, and put it back afterwards"): the "yes" to the tests covers both changes. No such "yes" yet: ask with the start message and run with the old values until the answer comes.
 
 **An agent that works by the clock** (day, evening, closed) gets its cases in groups, one group for each time window. You set the window for the test, as a setting of the agent (never by asking the user to edit it), note the old value next to the timeouts ("to restore"), and tell the user which window is on while it is on. When the user wants to try another window by hand, you switch it.
 
@@ -34,7 +38,7 @@ Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller
 1. Get the agent's number: `get_connectors`, connector `newo_voice`, setting `agent_phone_number`; write it into the
    notes and the run header.
 2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester; in an assessor run also its IDN and the line).
-3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the AI assessor (§8.2b) when the user chose it, or the user's own calls (§8.4) and a web call, following column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line.
+3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the automatic test caller, the AI assessor (§8.2b). The user's own calls (§8.4) and a web call replace it only when it cannot run or the user refused it. Follow column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line.
 4. After each call: read it (`list_sessions`, `get_session`, logs), grade it (Success A / Success B / Fail, §5.2)
    against the failure criteria (column D) and the grades of §5.2, write the cell at once (one by one, never batched).
 

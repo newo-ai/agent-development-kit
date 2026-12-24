@@ -1,7 +1,7 @@
 # Scripted voice runs
 
 ### 5A.6 The scripted run
-- Automatic voice runs go through the user's AI assessor (§8.2b) when the user chose it; otherwise run the cases through the sandbox chat and the user's own calls (§8). The notes below are how the assessor and Newo's own scripted callers behave. Newo's tools turn each dialog into a scripted-caller scenario: before each caller line, one `wait_agent_done` per agent line expected (45 s after a lookup, search or knowledge call), then `silence 4`, then `say`; at the end waits and `hangup`. A dialog the platform caller cannot play is `supported: false` (BLOCKED).
+- Automatic voice runs go through the user's AI assessor (§8.2b), in every project; only when it cannot run or the user refused it, run the cases through the sandbox chat and the user's own calls (§8). The notes below are how the assessor and Newo's own scripted callers behave. Newo's tools turn each dialog into a scripted-caller scenario: before each caller line, one `wait_agent_done` per agent line expected (45 s after a lookup, search or knowledge call), then `silence 4`, then `say`; at the end waits and `hangup`. A dialog the platform caller cannot play is `supported: false` (BLOCKED).
 - **Whole seconds only** in `silence` and `timeout`: the platform timer never fires on 1.5, and the caller stays mute.
 - **Pause 4 s** before each caller line: transcript chunks of one agent line arrive up to 4-5 s apart, and a shorter pause makes the caller cut the agent mid-sentence and the script fall out of step.
 - One runner per caller org; the same caller waits 90 s before calling the same agent again, with the target's timeout at 60 s (G9).

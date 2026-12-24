@@ -13,8 +13,9 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 | # | Do | Read first |
 |---|---|---|
-| 1 | Get the explicit creation "yes" (agent, Terms of Service, Privacy Policy). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
+| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, the tests and the fixes of the test runs, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
+| 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. It is a creation of its own, with its own `idempotency_key`, covered by the "yes" of row 1 only when the user chose both; "Only the agent": log `No test caller: <reason>` instead. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
 | 3 | Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
@@ -26,12 +27,12 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 11 | Show what the contract layer changes, get a "yes", and apply it. | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md` |
 | 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
 | 12 | All checks: A to R and AL, S to AK, AM to AO. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
-| 13 | Two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and offer the test run in the same message (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
+| 13 | Two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and **start the text run in the same turn, without asking** (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
 ## Before every write to the agent
 
-- [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
+- [ ] The user said "yes" to this change, or the creation "yes" covers it (the setup list, a fix of a test run).
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
 - [ ] Before a layer change: you read the live layer just now, your change is made on that text (G18), and the old value is in `build-notes.md`, for a roll-back.
@@ -48,6 +49,7 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
 - [ ] The Contract Design tab shows the installed contract, with the self-check answered: `tools/book_check.py` says OK.
-- [ ] The Test Cases tab is filled. The user was not asked for a call before that.
+- [ ] `Assessor status` on the Executive Summary is `ready` or `creating`, or the Implementation Log has the line `No test caller: <reason>`.
+- [ ] The Test Cases tab is filled and the text run has started. The user was not asked for a call.
 
-Next: `nfb-test`, offered in the same message, not on request.
+Next: `nfb-test`, started in the same turn, not on request.

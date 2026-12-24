@@ -24,8 +24,8 @@ Source: [Understand units and usage](https://help.newo.ai/en/articles/15303077-u
 > "We have used about 22 of the 50 free units of this agent, test calls included. When they run out, it stops answering calls and chats until a payment card is attached. To keep working without a break, please add a card and choose at least Pay As You Go. For regular use a monthly plan costs less per unit. Shall I show you where?"
 
 - **Which account:** name it ("your agent", "your test caller"). Both are close: one message for both.
-- **Say it again** at about 40 units, and before a run that needs more units than are left. Such a run does not start before the card is there: offer a shorter one that fits. In between do not repeat it. The user attached a card: write it in `build-notes.md` and stop warning about that account.
-- **Before the first run**, one sentence in the run offer: "The first 50 units are free; this run uses about 12."
+- **Say it again** at about 40 units, and before a run that needs more units than are left. Such a run does not start before the card is there: offer a shorter one that fits. In between do not repeat it. The user attached a card: write it in `build-notes.md` and stop warning about that account. The card is not a "yes" to spend: past the free units each run needs one (`run.md`, "Before the run").
+- **Before the first run**, one sentence in the start message: "The first 50 units are free; this run uses about 12."
 - **Prices** only from https://newo.ai/pricing, read again on that day. On 23.12.2026: Pay As You Go $0 a month and $1.75 a unit after the free ones; AI Receptionist $299 a month with 200 units, then $1.50 a unit; so the monthly plan is cheaper from about 170 units a month ($299 / $1.75). On Pay As You Go the card is charged $1.75 at unit 51, then $87.50 for every 50 units, and the rest at the end of the month (the same article): say it when the user asks what will be charged. The monthly plan also turns on automatic phone calls of the assessor (`ai-assessor.md`, "Two levels").
 
 **Where the user does it**, in the Newo portal (portal.newo.ai), in the account that needs it:
