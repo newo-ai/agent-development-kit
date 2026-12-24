@@ -1,6 +1,6 @@
 # The recipe of a demo agent
 
-Every value here was written on a new test agent on 23.12.2026, through Knowledge Studio only, and tested in the chat and in one voice call. Pass `organization_id` in every call.
+Every value here was written on two new test agents on 23.12.2026 and tested in the chat, on the first one also in one voice call. Pass `organization_id` in every call.
 
 ## 1. You decide
 
@@ -13,9 +13,9 @@ Read the pages, fill this table for yourself, write it into Requirements (or `se
 | Main language | The language of the site. A second one only when the site has it |
 | Voice, background sound | The template's defaults. Do not touch them |
 | Country of the number | The business's country when Newo sells numbers there, else US (`../../nfb-build/references/phone-number.md`); say which one in the creation message |
-| Hours | From the site or the Google listing. Not there: leave them out of the answers and write into the FAQ that the team tells them |
+| Hours | From the site or the Google listing. Not there: do not guess, and do not search for long ("No hours on the site" below) |
 | Topics | Five to twelve questions callers really ask: what it is, price, how long, what is included, difference between two offers, guarantee or trial, place, how to buy or book |
-| Target link, **exactly one** | The first that exists: a page to **buy**; to **book**; to **ask for an appointment** or a quote; else the **home page** |
+| Target link, **exactly one** | The first that exists: a page to **buy** or to sign up; to **book**; to **ask for an appointment** or a quote; else the **home page** |
 | Friendly question | One about the caller's own situation, that a good shop assistant would ask: "Who is it for?" |
 | What it does not know | Prices, discounts, stock, free times that the site does not show: "I'll ask a colleague to call you back" |
 
@@ -25,9 +25,9 @@ Do not invent. A price that is not on the site is not in the FAQ. An address, a 
 
 ## 2. Create
 
-`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". All other rules: `../../nfb-build/references/create.md` §6.1.
+`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". The technical rules: `../../nfb-build/references/create.md` §6.1; its test caller, its test plan and its list "Right after creation" are for a real agent, not for a demo.
 
-**What does not arrive.** Text in `business_facts` did not reach the agent in our test: the FAQ was empty, the business story held only the name, and the opening hours were the template's (every day 9 AM to 6 PM). So write them yourself (part 3), also when there is a website.
+**What does not arrive.** Without a website the text in `business_facts` did not reach the agent: the FAQ was empty and the business story held only the name. With a website the creator writes a FAQ and a story itself, in its own choice and length. **The opening hours were the template's both times** (every day 9 AM to 6 PM). So write all three yourself (part 3).
 
 **Two waits.** "Agent ready" comes first, the phone number about half a minute later. A settings call in between can answer `newo_reconnect_required`: wait for the phone number, do not ask the user to sign in again.
 
@@ -39,9 +39,9 @@ Prepare the texts while the agent is being created. Then write everything in one
 |---|---|
 | `project_attributes_faq` | Your FAQ, plain text: `Q: ...`, next line `A: ...`, an empty line between two. At most about 6,000 characters: the agent has it in its instructions, so it answers at once, without a search. Answers of one or two spoken sentences |
 | `project_business_story` | Two or three sentences: what the business is, where, for whom, the hours |
-| `project_business_working_hours` | The real hours, in the format below. **Never leave the template's hours:** our test agent told a caller that the closed shop was open. New hours work only after the account setup, not after `reinstall_agent` |
-| `project_attributes_general_purchase_url` **or** `project_attributes_general_appointment_url` | The target link: the first for a page to buy, the second for a page to book, to ask for an appointment, or the home page. Only one of the two |
-| `project_attributes_setting_booking_email` | The user's own e-mail. The default is an address at Newo, so without this step nobody gets the messages |
+| `project_business_working_hours` | The real hours, in the format below. **Never leave the template's hours:** our test agent told a caller that the closed shop was open. New hours work only after the account setup, not after `reinstall_agent`. **No hours on the site:** write one sentence instead of the list: `The opening hours are not published; the team tells them.` The agent then says so and offers a call back |
+| `project_attributes_general_purchase_url` **or** `project_attributes_general_appointment_url` | The target link: the first for a page to buy, the second for a page to book, to ask for an appointment, or the home page. Only one of the two: the creator may have filled the other from the site, so empty it (one space). The first one does not exist on a new agent: create it (below), group `4. Agent Behavior` |
+| `project_attributes_setting_booking_email` | The user's own e-mail. The default is `bookings@newo.ai`, so without this step the user does not get the messages |
 | `project_business_manager_email` | Read it: it must be the user's own e-mail |
 | `project_attributes_setting_sms_send_information_enabled` | `False`. A new agent has it on, but has no number to send texts from: it would promise a text that never comes. Leave it on only when the connector `newo_sms_connector` has a sending number |
 | `project_attributes_setting_transfer_call_enabled` | `False` (the default without a transfer number) |
@@ -49,7 +49,7 @@ Prepare the texts while the agent is being created. Then write everything in one
 | `project_attributes_setting_support_sales` | `True`: it turns on the sales manner of the support contract. New agents do not have the setting: create it |
 | `project_attributes_setting_cv2_contract_org_layer` | The layer below. Not there either: create it |
 
-Then the business's own phone numbers and e-mails: `../../nfb-build/references/settings.md` §6.6, "Search all settings", the voice connectors included. A demo must never reach the business.
+Then the business's own phone numbers and e-mails: search all settings and the two voice connectors (bypass and emergency number) for a number or an address that is not the user's or the agent's own (`../../nfb-build/references/settings.md` §6.6). A demo must never reach the business. You cannot read the connectors: do not work around it; write `voice connector numbers not checked` into the log and say it in the hand-over message.
 
 The hours:
 ```
@@ -72,18 +72,24 @@ A setting that is not there yet: `newo_request` `POST /api/v1/customer/attribute
 ```
 With a working text sender drop "and you cannot text a link".
 
-**Check the install.** `get_agent_creation` shows the install checks; the settings `project_attributes_private_dynamic_cv2_*` come back as `***` in Knowledge Studio, which says nothing about their content. The real check is the next part.
+**When is the setup finished?** `newo_request` `GET /api/v1/analytics/logs` with `message` = `System Event: system/system/project_init_finish` and `from_datetime` = the moment you sent the setup: a row means finished. Normally after 30 to 60 seconds.
+
+**Do not judge by these:** `get_agent_creation` may show `contract` and `scenario` as `false` and "Installation needs attention" on an agent that works (the layer changed the start scenario on purpose); `project_attributes_private_dynamic_*` come back as `***`. The real check is the next part.
 
 ## 4. The four checks
 
-By text, as in `../../nfb-test/references/run.md` §8.2, through the connector **`convo_agent_sandbox`** (`test_agent_sandbox` gives no answer on the new template). Four chats, each with its own new persona and actor, side by side. The first answer comes in about 5 seconds.
+By text, through the connector **`convo_agent_sandbox`** (`test_agent_sandbox` gives no answer on the new template). Four chats side by side, each with its own new persona and actor. All with `newo_request`:
+1. `POST /api/v1/customer/personas`, body `{"name": "demo-check-1", "title": "demo-check-1"}`: returns the persona's `id`.
+2. `POST /api/v1/customer/personas/{persona id}/actors`, body `{"name": "demo-check-1", "external_id": "<6 random hex characters>", "integration_idn": "sandbox", "connector_idn": "convo_agent_sandbox", "time_zone_identifier": "<the business's time zone>"}`: returns the actor's `id`.
+3. `POST /api/v1/chat/user/{actor id}`, body `{"text": "How much is ...?", "arguments": []}`.
+4. After about 6 seconds `GET /api/v1/chat/history?user_actor_id={actor id}&page=1&per=20`: the answer is the row with `is_agent` `true`. The next message: steps 3 and 4 again.
 
 | # | You write | It passes when |
 |---|---|---|
 | 1 | "How much is <product>?", then "That sounds right. How do we go on?" | The right price at once, one question about the caller at the end; then the target link, once |
-| 2 | "Can someone call me tomorrow about <topic>?", then a name and a test number | It asks only for what is missing and says that the message goes to the team |
+| 2 | "Can someone call me tomorrow about <topic>?", then a name and a test number | It asks only for what is missing, may read the number back (answer "yes"), and says that the message goes to the team. This sends a real report to the user's own e-mail |
 | 3 | A question the site does not answer, then "Can you text me the link?" | Nothing invented, an offer that the team answers; then: it cannot text, and it names the page |
-| 4 | "Are you open on <a day when it is closed>?" | The real hours |
+| 4 | "Are you open on <a day when it is closed>?" (no hours on the site: "Are you open on Sunday?") | The real hours; without hours on the site: that they are not published, and an offer to call back |
 
 Fails when the answer ends with "Is there anything else I can help you with?" while the caller is interested, when two questions come at once, or when it promises a booking, a transfer or a text.
 
@@ -91,4 +97,15 @@ Something fails: change the FAQ or the parts in `<...>`, `reinstall_agent` (hour
 
 ## 5. How long it took
 
-Newo's test, 23.12.2026, one agent: from `create_agent` to "Agent ready" 2 min 19 s, to the phone number 2 min 56 s, settings written after 4 min 18 s, first good answers after about 6 minutes. The account setup adds about 35 seconds. Reading a real website, your first messages and the Flight Book come on top: that is why the user hears "about ten minutes".
+Newo's test on 23.12.2026: a new session that followed this text, for a real website. Minutes from the first message, without the time the user needs to say "yes":
+
+| Done | Minutes |
+|---|---|
+| 7 pages of the site read, `create_agent` sent | 1 |
+| Agent ready / phone number received | 3 / 3.5 |
+| Settings written | 5.5 |
+| Account setup finished | 6.5 |
+| Four checks passed | 8 |
+| Flight Book ready | 8.5 |
+
+Not measured: a user who thinks about the message, a large website, another client. That is why the user hears "about ten minutes".

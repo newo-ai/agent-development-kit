@@ -15,12 +15,14 @@ Two things, no more:
 1. **The website** (or the Google Maps page, or two sentences about the business), when they did not give it.
 2. **One "yes" to the creation**, because it makes a real Newo account with a phone number and accepts Newo's terms. Everything else goes into the same message as your decisions, not as questions:
 
-> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 calls or so are free. In about ten minutes you can call it. Create it?"
+> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
 > Buttons: **Yes, create it** · Change something first
 
-The user already agreed to all of this in the chat, the account, the number and the terms included: do not ask again. "I approve everything" said about your ideas is not that "yes": the message above was never shown.
+Skip the message only when the user has already said "yes" in this chat to exactly this: the new account, the number and the terms. "I approve everything" said about your ideas is not that "yes": the message above was never shown.
 
 **Before this message** check `../nfb-harness/references/which-agent.md`: a demo for a business that already has an agent is a **new** agent, and the older one is only read.
+
+**The end of each message.** The line with stage and step belongs to the long path. In a demo end with one short line instead: what you do now and about how many minutes are left.
 
 Do not ask about: call reasons, phases, levels, NDA, transcripts, materials, working group, hours, voice, transfers, reports, test cases, the test caller. The user gives something by themselves (a script, a tone, a joke, a list of questions): take it, it wins over your own idea.
 
@@ -31,12 +33,12 @@ Do not ask about: call reasons, phases, levels, NDA, transcripts, materials, wor
 | 1 | Send the first question or start at once with the website. Knowledge Studio must be connected (`../nfb-discovery/references/website-and-connectors.md`). **Google Sheets does not hold up a demo:** without it keep `session-log.md`, and offer the Flight Book after the first call. | 1 min |
 | 2 | Read the website and the Google listing: at most 8 pages (home, services or products, prices, FAQ, contact, booking). Decide everything in the table "You decide" (`references/recipe.md`). | 2 min |
 | 3 | Send the creation message above and get the "yes". | |
-| 4 | `create_agent` with your facts and the greeting. While it works (2 to 4 minutes): write the FAQ and three sample dialogs, and create the Flight Book. | 3 min |
+| 4 | `create_agent` with your facts and the greeting. While it works (2 to 4 minutes): write the FAQ and four sample dialogs, and create the Flight Book. | 3 min |
 | 5 | Write the settings of the recipe in one go, run the account setup, read back. | 2 min |
 | 6 | Test it yourself, by text: the four checks of the recipe. Fix what fails, once. | 2 min |
 | 7 | Give the user the phone number, two things to say, and the link to the Flight Book. | |
 
-The times are estimates from Newo's own test; your client and the website can make it longer. Say "about ten minutes", and tell the user when it takes longer.
+The times come from Newo's own test (recipe, part 5); your client and the website can make it longer. Say "about ten minutes", and tell the user when it takes longer.
 
 ## The hand-over message
 
@@ -48,14 +50,14 @@ Then collect the user's remarks from their call, fix them together, and check th
 
 ## The Flight Book of a demo
 
-The same sheet from the same template (`../nfb-sheet/references/create-and-share.md`), honest and short. Never invent content to fill a tab.
+The same sheet from the same template, honest and short. The quickest way is one copy of the template file with the Drive connector (name and link: `../nfb-sheet/references/create-and-share.md`, its line "The project sheet"); you do not need the other sheet references for a demo. Never invent content to fill a tab.
 
 | Tab | Content |
 |---|---|
 | Executive Summary | `Agent type` starts with the word **Demo** (`Demo receptionist`): `tools/book_check.py` then asks for the demo's tabs only |
-| Implementation Plan | 1.1, 4.2, 5.1 and 5.3 with their real status; every other step `Not needed` |
+| Implementation Plan | 1.1, 4.1, 4.2, 5.1, 5.2 and 5.3 with their real status; every other step `Not needed` |
 | Requirements | your decisions, one row each, Source `my decision, from <page>`, Status `Agreed` only after the user's "yes" to the creation message, else `OPEN` |
-| Sample Dialogs | three dialogs: a price question that ends at the link, a message for the team, a question the agent cannot answer |
+| Sample Dialogs | four dialogs, one for each check: a price question that ends at the link, a message for the team, a question the agent cannot answer, the opening hours. Empty the template's example text, columns I and J included |
 | Test Cases | the four checks, with grade and session ID |
 | Agents, Implementation Log | as always; in the log one line `No test caller: demo` |
 | the rest | stay as in the template |

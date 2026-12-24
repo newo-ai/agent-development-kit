@@ -54,7 +54,7 @@ a template defect. Never create the agent with the Newo MCP `create_customer`: o
 | `project_business_industry` | the industry chosen |
 | `project_attributes_private_dynamic_cv2_install_report` | JSON with `"installed": true` |
 | `project_attributes_setting_cv2_mode` | `on` |
-Knowledge Studio shows the install report as `***` (it is a hidden setting). Then read `get_agent_creation`: its checks say the same (contract, mode, industry, scenario, installed). The Newo MCP, if the user has it, shows the report itself.
+Knowledge Studio shows the install report as `***` (it is a hidden setting). Then read `installed` in the checks of `get_agent_creation`. Its `contract` and `scenario` can be `false` on an agent that works (seen on two agents with an account layer), so prove the scenario by one chat. The Newo MCP, if the user has it, shows the report itself.
 If not: send the global event `cv2_install` to the connector `system` / `system` (`reinstall_agent` of the Knowledge Studio connector, or `send_global_agent_event`; sent through a sandbox connector it does nothing and the log says "Subscriptions not found"), wait a minute, read again; if still wrong, stop and send Newo the IDN and
 the report. Never fix the framework code.
 
