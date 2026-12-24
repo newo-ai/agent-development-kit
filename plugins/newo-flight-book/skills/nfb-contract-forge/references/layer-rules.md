@@ -13,7 +13,7 @@ The layer is one JSON value (`project_attributes_setting_cv2_contract_org_layer`
 | A value the caller says is `"kind": "collected"`. `fact` is for what the platform knows, `signal` for what it notices | no question, no reminder, the value is never taken |
 | `"requirement": "hard"` opens a gate only with a real value; `"soft"` also with a refusal | a refusal closes the way for good |
 | A new value of an action needs three things: the field, the tool's argument and its entry under the tool's `fields` | asked, heard, and missing in the message |
-| `clears` on a signal works when the platform reads the signal in the conversation, not when a tool call sets it | the old values stay (`repeating-actions.md`) |
+| An action done twice in one call: `"repeat_once"` in its scenario (`repeating-actions.md`). `clears` on a signal is no way to start again | the second booking runs on the first one's data |
 
 **Know the template before you add.** The support pack already takes a message with the name, the number and its check, and can note intents, send a link and answer from the knowledge. Most new wishes are one more field on such an action.
 

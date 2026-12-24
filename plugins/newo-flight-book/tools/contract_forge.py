@@ -37,6 +37,7 @@ REQUIREMENTS = {v: k for k, v in LEVELS.items()}
 RECORDER = re.compile(r"^(note_|record_|\[)", re.I)
 # whole words only: "checkout_order", "waitlist_add" and "update_status" are actions
 LOOKUP = re.compile(r"^(?!update_|set_|change_|cancel_)(.*_)?(check|search|find|lookup|look_up|get|list|status|verify)(_|$)|availab", re.I)
+WHEN = re.compile(r"slot|time|start|weekday|(?<!birth_)(?<!birth)da(y|te)$", re.I)  # tells when, not for whom
 FAILED = re.compile(r"\s*(fail|error|not |no |reject|refus|unavailable|unsuccess|declin|time[d ]*out)", re.I)
 QUESTION = re.compile(r"[^.!?？؟]*[?？؟]")
 MUST_ASK, OFFER = "**CRITICAL STEP** ", "ONLY WHEN IT FITS what the caller has just said"  # how the steps of this script begin
@@ -52,7 +53,7 @@ SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone":
 READ = {
     "scenario": """applies_when auto_start canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
         global guards handles_first_request idempotency key_field layout no_finish_step number on_enter_line outcomes phases procedures
-        render requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
+        render repeat_once requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
     "phases": "by_fact enabled_when native note ready slot step then tool",
     "guards": "gate role say scenario when",
     "top": """fields gates platform_tools tools native_tools scenarios blocks layouts nouns slots tools_when prompt_lean
@@ -236,6 +237,7 @@ def repeats_of(dialog, kinds=None):
         differ = sorted(n for n in names if first["args"].get(n) != second["args"].get(n))
         early = [n for n in differ if second["args"].get(n) and (said_at(dialog, second["args"][n], first["at"]) is not None)]
         yield {"tool": tool, "calls": len(calls), "differ": differ, "same": sorted(names - set(differ)), "early": early,
+               "done": len({json.dumps(c["args"], sort_keys=True) for c in calls if not c["failed"]}),
                "second_failed": second["failed"], "line": next((r["text"] for r in dialog["rows"][first["at"] + 1:]
                                                                if r["who"] == "agent"), "")}
 
@@ -266,6 +268,13 @@ class Contract:
             native = self.native.get(name)
         native = native or {}
         return native, self.platform.get(native.get("target") or name) or {}
+
+    def second(self, name):
+        """The second record the install built for an action (`repeat_once`), or {}."""
+        native, platform = self.action(name)
+        tool = native.get("target") or next((n for n, d in self.platform.items() if d is platform), "")
+        return next((r for r in listed(self.data.get("second_records")) if isinstance(r, dict)
+                     and tool in objects_or_plain(r.get("tools"))), {})
 
     def closure(self, gate, seen=()):
         """Names a gate needs, through the gates it is made of; '!' names are left out."""
@@ -387,15 +396,20 @@ def read(dialogs, contract, layer=None):
             if repeat["early"]:
                 notes.append("RED  %s: the second %s is said before the first %s ran. Ask for it after the first one, or give the "
                              "waiting value a field of its own." % (dialog["id"], ", ".join(repeat["early"]), repeat["tool"]))
+            if repeat["done"] > 2:
+                notes.append("RED  %s: %s succeeds %d times. One call takes two: the third request goes to the team as a message."
+                             % (dialog["id"], repeat["tool"], repeat["done"]))
             entry = next((r for r in plan["repeats"] if r["action"] == repeat["tool"]), None)
             if entry is None:
                 mapped = field_map({}, contract, repeat["tool"])
-                entry = {"action": repeat["tool"], "seen_in": [], "handling": "<loop, list or message>", "unit": "<person, order, ...>",
-                         "clear": [mapped.get(a, SAME_AS.get(a, a)) for a in repeat["differ"]],
-                         "keep": [mapped.get(a, SAME_AS.get(a, a)) for a in repeat["same"]],
-                         "line": repeat["line"], "pending": "<field: who or what is still to do>"}
-                entry["clear"] = list(dict.fromkeys(entry["clear"]))
-                entry["keep"] = [n for n in dict.fromkeys(entry["keep"]) if n not in entry["clear"]]
+                differ = list(dict.fromkeys(mapped.get(a, SAME_AS.get(a, a)) for a in repeat["differ"]))
+                same = list(dict.fromkeys(mapped.get(a, SAME_AS.get(a, a)) for a in repeat["same"]))
+                entry = {"action": repeat["tool"], "seen_in": [], "handling": "<second, list or message>", "unit": "<visit, order, ...>",
+                         "differs": differ, "subject": [n for n in differ if not WHEN.search(n)],
+                         "shared": [n for n in same if n not in differ],
+                         "applies_when": "<one is done and the caller wants another one: for whom, in the caller's words>",
+                         "step": "<the first step of the second one: what stays, what is asked anew>",
+                         "third_say": "<what the agent says to a third request; it goes to the team>"}
                 plan["repeats"].append(entry)
             entry["seen_in"].append(dialog["id"])
         names = [r["scenario"] for r in dialog["rows"] if r["scenario"]]
@@ -453,8 +467,8 @@ def worksheet(plan, notes):
     for title, key, show in (
             ("Actions and lookups", "actions", lambda a: "%-28s %-8s in %s" % (a["tool"], a["kind"], ", ".join(a["dialogs"]))),
             ("Fields", "fields", lambda f: "%-24s %-9s %-24s %s" % (f["name"], f["level"], f["action"], f["question"][:80])),
-            ("Repeated actions", "repeats", lambda r: "%s in %s: clear %s; keep %s" % (
-                r["action"], ", ".join(r["seen_in"]), ", ".join(r["clear"]), ", ".join(r["keep"]))),
+            ("Repeated actions", "repeats", lambda r: "%s in %s: differs %s; shared %s" % (
+                r["action"], ", ".join(r["seen_in"]), ", ".join(r["differs"]), ", ".join(r["shared"]))),
             ("Scenarios", "scenarios", lambda s: "%s: %d switches, about %s s | %s" % (
                 s["dialog"], s["switches"], s["seconds"], " > ".join(s["path"])))):
         print("\n%s" % title)
@@ -485,13 +499,20 @@ def undecided(plan):
     return found
 
 
+SECOND_NEEDS = ("subject", "shared", "applies_when", "step", "third_say")
+
+
 def plan_errors(plan):
     """A slip of the hand in the plan would leave a field or an action out without a word."""
     out = []
+    if any(isinstance(r, dict) and r.get("handling") == "loop" for r in listed(plan.get("repeats"))):
+        out.append("repeats: \"loop\" (forget the first values, start again) failed on live calls and is gone. Decide \"second\", \"list\" or "
+                   "\"message\"; run read again for the new form of the entry")
     for key, needed, choices in (
+
             ("actions", ("tool", "kind"), {"kind": ("action", "lookup", "recorder")}),
             ("fields", ("name", "level", "action"), {"level": (*LEVELS, "template")}),
-            ("repeats", ("action", "handling", "unit", "clear", "keep"), {"handling": ("loop", "list", "message")})):
+            ("repeats", ("action", "handling", "unit"), {"handling": ("second", "list", "message")})):
         for i, item in enumerate(listed(plan.get(key))):
             if not isinstance(item, dict):
                 out.append("%s[%d] is not an object" % (key, i))
@@ -507,6 +528,8 @@ def plan_errors(plan):
                 only = item.get("only_when")
                 if only and not (isinstance(only, dict) and only.get("signal") and only.get("says")):
                     out.append("fields[%d]: only_when needs \"signal\" and \"says\"" % i)
+            elif key == "repeats" and item.get("handling") == "second":
+                out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS if not item.get(k)]
             elif key == "actions" and item.get("kind") == "action" and not item.get("scenario"):
                 out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
     if not out:
@@ -628,30 +651,38 @@ def build_layer(plan, contract, live):
                 steps += [p for p in before if str(p.get("step", "")) not in made]  # written by hand: stays
                 part("slots")[key] = steps + [keep]  # the template's own step stays: its tool and commit phrase live there
     for repeat in plan.get("repeats", []):
-        if repeat["handling"] != "loop":
+        if repeat["handling"] != "second":
             continue
         native, platform = contract.action(repeat["action"])
-        name = "next_" + re.sub(r"\W+", "_", repeat["unit"].strip().lower())
-        clear = list(dict.fromkeys([str(p) for p in listed(platform.get("produces"))] + repeat["clear"]
-                                   + ([platform["consent_field"]] if platform.get("consent_field") else [])))
-        part("fields")[name] = {
-            "type": "boolean", "trust": "", "scope": "session", "kind": "signal", "requirement": "desired",
-            "description": "True only when the AGENT's own most recent reply, after the %s before was done, goes on to the next %s "
-                           "(for example: \"%s\"). False in every other reply, also while the agent asks for this %s's details."
-                           % (repeat["unit"], repeat["unit"], repeat["line"], repeat["unit"]),
-            "clears": clear}
-        if repeat.get("pending") and repeat["pending"] not in contract.fields:
-            part("fields")[repeat["pending"]] = {
-                "type": "string", "trust": "", "scope": "session", "kind": "collected", "requirement": "desired",
-                "visible_to_agent": True, "display_max": 200,
-                "description": "Which %s is still to be handled in this call and what was said about it (name, wished time); "
-                               "\"none\" when nobody is left" % repeat["unit"]}
-        gone = [k for k in listed(platform.get("key_fields")) if k in clear]
-        if platform.get("idempotency") == "per_key" and not gone:
-            problems.append("%s: its key_fields hold nothing that differs between two %ss" % (repeat["action"], repeat["unit"]))
-        problems.append("BY HAND %s: the result line of the first %s says who is next instead of closing, and the exit gate needs "
-                        "%s = \"none\"" % (repeat["action"], repeat["unit"], repeat.get("pending") or "a field for who is left"))
+        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
+        after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
+        before = objects(layer, "scenarios").get(scenario) or {}
+        if contract.second(repeat["action"]) and not before.get("repeat_once"):
+            continue  # the template brings it; check compares it with the plan
+        why = second_blocked(contract, scenario, native, platform, after)
+        if why:
+            problems.append("%s cannot run a second time: %s. Choose list or message" % (repeat["action"], why))
+            continue
+        old = before.get("repeat_once") or {}
+        part("scenarios")[scenario] = {**(before or {"_merge": True}), "repeat_once": {
+            **old, "after": after, "shared": repeat["shared"], "subject": repeat["subject"], "applies_when": repeat["applies_when"],
+            "step": repeat["step"], "third": {"role": "relay", **objects_or_plain(old.get("third")), "say": repeat["third_say"]}}}
     return layer, problems
+
+
+def second_blocked(contract, scenario, native, platform, after):
+    """Why the install would leave `repeat_once` out without a word. "" when it builds the second record."""
+    tool = native.get("target") or next((n for n, d in contract.platform.items() if d is platform), "")
+    phases = [p for p in listed((contract.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
+    if scenario not in contract.scenarios:
+        return "the scenario %s is not in the contract" % scenario
+    if not platform or platform.get("enabled") is False:
+        return "the action is off in this agent (requests go to the team instead)"
+    if after not in map(str, listed(platform.get("produces"))):
+        return "the action brings no fact that says it is done"
+    if tool not in [p.get("tool") for p in phases]:
+        return "no step of %s names %s in \"tool\"" % (scenario, tool)
+    return ""
 
 
 def objects_lists(value):
@@ -681,10 +712,21 @@ def walk(dialog, plan, contract, show=False):
             for arg, value in call["args"].items():
                 name = mapping.get(arg, SAME_AS.get(arg, arg))
                 values[name] = (values[name] + " " + value) if name in values and arg.startswith("last") else value
+            record = contract.second(call["tool"])
+            if record and known.get(record.get("after")):  # the first one is closed: the platform files this call under the second
+                if known.get(record.get("after_second")) and any(known.get(record["fields"].get(n, n)) not in (None, v)
+                                                                 for n, v in values.items()):
+                    out.append(("RED", "%s: a third %s. One call takes two; the third request goes to the team" % (call["row"], call["tool"])))
+                    note.append("THIRD REQUEST")
+                    values = {}
+                values = {record["fields"].get(n, n): v for n, v in values.items()}
+                facts = [record["fields"].get(f, f) for f in facts]
+                tool = next((n for n, d in contract.platform.items() if d is platform), "")
+                platform = contract.platform.get(record["tools"].get(tool)) or platform
             again = done.get(call["tool"]) and not is_lookup(call["tool"], kinds)
             if again and any(before.get(n) not in (None, v) for n, v in values.items()):
                 stale = [f for f in facts if known.get(f)]
-                if stale:
+                if stale and not record:
                     out.append(("RED", "%s: %s runs again while %s is still true from the first time: the agent gets the first "
                                        "result as the answer to the second request" % (call["row"], call["tool"], ", ".join(stale[:1]))))
                     note.append("STALE RESULT")
@@ -864,32 +906,34 @@ def check(plan, contract, dialogs, texts, report, layer):
             if repeat["tool"] not in decided:
                 red("%s: %s runs twice with other data and the plan has no decision for it" % (dialog["id"], repeat["tool"]))
     for repeat in decided.values():
-        if repeat.get("handling") != "loop":
+        record = contract.second(repeat["action"])
+        if repeat.get("handling") != "second":
+            if record:
+                look("%s: the contract can already do a second one in the same call; \"%s\" gives the caller less"
+                     % (repeat["action"], repeat.get("handling")))
             continue
         native, platform = contract.action(repeat["action"])
-        produces = [str(p) for p in listed(platform.get("produces"))]
-        want = set(produces) | set(repeat["clear"])
-        best = max(((n, set(map(str, d["clears"]))) for n, d in contract.fields.items() if d.get("clears")),
-                   key=lambda x: len(want & x[1]), default=("", set()))
-        lack = sorted(want - best[1])
+        if not record:
+            scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
+            after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
+            red("%s: the installed contract holds no second %s: %s" % (repeat["action"], repeat["unit"], second_blocked(
+                contract, scenario, native, platform, after) or "repeat_once is not in the layer, or the agent's version is older than it"))
+            continue
+        own = objects_or_plain(record.get("fields"))
+        lack = [n for n in repeat.get("differs") or repeat["subject"] if n in contract.fields and n not in own]
         if lack:
-            red("%s for the next %s: nothing forgets %s of the one before (no signal with these in \"clears\")"
-                % (repeat["action"], repeat["unit"], ", ".join(lack)))
-        if best[1] & set(repeat["keep"]):
-            red("%s clears %s, which the next %s shares" % (best[0], ", ".join(sorted(best[1] & set(repeat["keep"]))), repeat["unit"]))
-        by_tool = [t for t, d in contract.native.items() if best[0] and best[0] in json.dumps(
-            [d.get("implies"), d.get("intents"), d.get("fields")])]
-        if by_tool and not lack:
-            red("%s is set by the tool %s: a value written by a tool call clears nothing. Let it be read from the agent's own line"
-                % (best[0], ", ".join(by_tool)))
-        if platform.get("idempotency") == "once" and not produces:
-            red("%s runs once in a call and gives no result to clear, so a loop cannot run it again: choose list or message" % repeat["action"])
-        if platform.get("idempotency") == "per_key" and not set(map(str, listed(platform.get("key_fields")))) & set(repeat["clear"]):
-            red("%s: key_fields do not tell one %s from the next, so the second call is dropped as a repeat" % (repeat["action"], repeat["unit"]))
-        for name, scenario in contract.scenarios.items():
-            gate = scenario.get("exit_gate")
-            if gate and produces and produces[0] in contract.closure(gate) and repeat.get("pending") not in contract.closure(gate):
-                look("%s: exit gate %s opens after the first %s; %s must hold it" % (name, gate, repeat["unit"], repeat.get("pending")))
+            red("%s: %s of the second %s goes into the first one's place. Take it out of \"shared\", or name it in the \"collects\" "
+                "of the scenario" % (repeat["action"], ", ".join(lack), repeat["unit"]))
+        asked = [n for n in repeat["shared"] if n in own]
+        if asked:
+            look("%s: %s is asked again for the second %s, although the plan shares it" % (repeat["action"], ", ".join(asked), repeat["unit"]))
+        if not set(repeat["subject"]) & set(map(str, listed(record.get("subject")))):
+            red("%s: nothing says whose data it is (\"subject\"), so two %ss at the same time look like one" % (repeat["action"], repeat["unit"]))
+    repeated = {str(f) for r in decided.values() for f in listed(contract.action(r["action"])[1].get("produces"))}
+    for name, data in objects(layer, "fields").items():
+        if repeated & set(map(str, listed(data.get("clears")))):
+            red("the layer's signal %s forgets the result of a finished action. This reset failed on live calls: take it out and use "
+                "\"second\" (repeating-actions.md)" % name)
     out += gate_lines([f for d in dialogs or [] for f in walk(d, plan, contract)])
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
