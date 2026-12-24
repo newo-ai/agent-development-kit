@@ -1,6 +1,6 @@
 {
   "name": "newo-flight-book",
-  "version": "3.15.0",
+  "version": "3.16.0",
   "description": "Newo Flight Book Harness (NFB Harness): the process that takes a Newo voice agent from the business website to go-live, with a Google Sheet Flight Book as the project's state. Thirteen skills, one per stage, one for a quick demo agent and one that builds the contract, loaded one at a time. Works with the newo-knowledge plugin.",
   "author": { "name": "Newo" },
   "homepage": "https://github.com/newo-ai/agent-development-kit/tree/main/plugins/newo-flight-book"

@@ -78,7 +78,12 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      2. **The caller got wrong information that matters for their decision**: a hallucinated fact; "not found" or "not possible" when the data or the knowledge base holds the answer (whether the agent or the search engine missed it); "yes, it exists" when it does not; a wrong price, size, amount, date, deadline or status. Small inaccuracies that do not matter for the decision are not a Fail.
      3. **Private data given out without identification** (authenticated support): account data said before the caller passed verification.
      Everything else is Success A or Success B. Examples (any industry): a listing the caller described exists in the data, but the search did not find it and the agent said there is none - Fail; the agent asked for the caller's name twice but the request reached the team - Success B.
-     Also used, without a grade: `NOT RUN` (why), `BLOCKED` (what blocks it), `RETEST` (the run could not judge it).
+     Also used, without a grade and in no rate (put them into the legend in A3 too):
+     | mark | when | the reason |
+     |---|---|---|
+     | `NOT RUN` | nobody played the case | what is missing. A case in which the caller has to press keys, in an assessor run: always the sentence `The AI assessor cannot press keys on the phone's tone keypad.` A live tester plays it |
+     | `BLOCKED` | it cannot run yet | what blocks it |
+     | `RETEST` | it ran, but the run could not judge it | what went wrong with the caller, the script, the data or the platform |
    - **What the result cell holds**:
      The same layout in every graded cell, for the assessor's calls, your own runs and the calls of people alike, one item per line:
      ```text

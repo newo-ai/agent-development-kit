@@ -42,5 +42,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 - Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
 - What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
+  - _The one exception, in books from before version 3.16:_ a placeholder in a caller's line (`[16 digits, ending in 1234]`, `[name]`) becomes the exact value of the test user that the dialog names. That changes the form, not what was agreed. Write the same value into Sample Dialogs and Test Cases, colour the cells again (`tools/dialog_cells.py fix`), and log the old and the new text.
+  - _Ask first_ when the dialog names no test user, the Test Users tab lacks the value, or the value does not fit the rest of the dialog (the last digits that the agent says, the data of the mock): propose one and wait for the answer. Until then the old version number stays.
 - Grades of earlier runs stay as they are; only the form of the newest run column's cells is brought up to date (`requirements-and-test-cases-tabs.md`, "What the result cell holds").
 - A value you do not know is not invented: it stays open and is named.

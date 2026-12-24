@@ -32,13 +32,13 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and three or four chats can run side by side (three were run so on 23.12.2026). **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
 
-**Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool is `BLOCKED: needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
+**Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool, or a key press on the phone, is `BLOCKED: needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
 
 Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller line, never kill a runner mid-call, probe the test data first); grade them per §5A.7, and a call where the script fell out of step is RETEST, not Fail.
 1. Get the agent's number: `get_connectors`, connector `newo_voice`, setting `agent_phone_number`; write it into the
    notes and the run header.
 2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester; in an assessor run also its IDN and the line).
-3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the automatic test caller, the AI assessor (§8.2b). The user's own calls (§8.4) and a web call replace it only when it cannot run or the user refused it. Follow column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line.
+3. Run the cases in this order. **Run 1 (column F)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the automatic test caller, the AI assessor (§8.2b). The user's own calls (§8.4) and a web call replace it only when it cannot run or the user refused it. Follow column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line. **Cases in which the caller presses keys are not played by the assessor:** write `NOT RUN` with its fixed reason into their cells (`ai-assessor.md`, "The assessor cannot press keys") and put them on the list for a live tester (§8.4).
 4. After each call: read it (`list_sessions`, `get_session`, logs), grade it (Success A / Success B / Fail, §5.2)
    against the failure criteria (column D) and the grades of §5.2, write the cell at once (one by one, never batched).
 
@@ -57,25 +57,26 @@ _The caller_ below is whoever plays the cases: the AI assessor, or you in the sa
 - **Below 15%, and lower than in the column before it (or 0%):** open the next column and run **all** cases again, from the first to the last, on the current build, in the same way (A, then B). It shows whether the fixes broke something else. When its cells come from several versions of the contract (a fix in the middle), say so with the rate.
 - **Below 15%, but not lower than in the column before it:** the fixes broke something, or did not help. Compare text with text and voice with voice; the first voice column has nothing to compare with. Take the cases that were good before and are a Fail now first, and stay in this column until the rate is lower. Only unresolved Fails are left (3 attempts each): stop, tell the user which cases fail and what a caller loses, and let them decide.
 
-Each column should end more reliable than the one before it. Fails come first; a Success B rate above 50% is also a bad sign: generalise the causes of the Success B grades and fix those classes. Step 5.4 is Done at 95% (§8.3).
+Each column should end more reliable than the one before it. Fails come first; a Success B rate above 50% is also a bad sign: generalise the causes of the Success B grades and fix those classes. Step 5.4 is Done at 95%, with the keypad cases played by a live tester (§8.3).
 
 Always: re-read the dialogues of the agent and the automatic caller regularly, and make sure a Fail or a Success B was not caused by a wrong, unnatural or broken caller. Such a case is RETEST (a harness problem), not an agent defect.
 Write every grade into its cell as soon as its call or chat ends, one by one, unless the user asks otherwise; never hold grades for a batch.
 When you tell the user about a part of the sheet or a doc (a tab, a run column, a row, a cell range, a heading), give a link straight to it: `.../edit#gid=<sheetId>&range=G1:G40` for a run column, `&range=A15:D15` for a row, a heading link for a section of a doc. Never name a column or a tab without its link.
 ### 8.3 The bars
-The rate is Success A + Success B in percent of the graded cases, in a column where every case has run, with **no account-specific patches** of the core.
+The rate is Success A + Success B in percent of the graded cases, in a column where every case has run (for the 80% and 15% bars, keypad cases that wait for a live tester are named, not counted), with **no account-specific patches** of the core.
 **Say the rate the same way every time:** "19 of 21 cases graded, 2 not run; 17 of 19 good (12 A, 5 B): 89%, by voice." A text rate and a voice rate are two numbers, never mixed: the bars below count voice. A text rate opens only the voice run. **No AI assessor:** the user's own calls are the voice run, so the text rate opens them: Fail below 15% and 80% Success A + B in text. Tell the user that these are the first voice calls of this agent.
 
 | Rate | What it opens |
 |---|---|
 | **80%** or more | the user's own first calls (§8.4). The automatic runs go on |
 | Fail **below 15%** | the next column, a full regression run (§8.2a) |
-| **95%** or more in a full regression column with no fix installed during it, so that every result is from the same build | step 5.4 is Done |
+| **95%** or more in a full regression column with no fix installed during it, so that every result is from the same build, **and a live tester has played every keypad case on that build, none of them a Fail** (the contract version is in the note of the cell) | step 5.4 is Done |
 ### 8.4 The user's own calls
 **From 80%, offer them yourself, and do not stop the automatic runs for them.** One case per message, with the number, what to say and a link to its row. In this order:
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
 2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write `Success B` for the same call on top in the same cell with the reason "accepted by the user" (`tools/result_cells.py add … --regrade`), and correct the failure criteria (column D) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.
-3. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
+3. **The keypad cases**, which the automatic caller cannot play (`NOT RUN` in their cells): a live tester types the digits that stand in the dialog. Without these calls step 5.4 does not close (§8.3). The new result goes on top in the same cell.
+4. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 
 **Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.
 

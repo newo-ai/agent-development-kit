@@ -30,6 +30,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 4. **Voice run by the automatic test caller (the AI assessor), started by you** when the text run is below 15% Fail. Read `references/ai-assessor.md` first.
    - Inside the free units of both accounts it needs no new "yes": tell the user the number of calls and start. Ask only when the run would cost money, and then name the price.
    - The direction picks the line: an inbound case goes over WebRTC (always pass `transport`: `webrtc`), an SMS or phone-line case by phone (needs a monthly plan), an outbound case is **not available yet**.
+   - **A case in which the caller presses keys is not played by the assessor:** its cell is `NOT RUN`, and below it "The AI assessor cannot press keys on the phone's tone keypad." It counts in no rate, and a live tester plays it. The caller never says that it typed something.
    - A case that cannot run is marked `BLOCKED` with its reason, and the run goes on with the next one. One blocked case never stops the run.
    - It really cannot be created or started: say in one line what stops it, log it under "For Newo" and as `No test caller: <reason>` in the Implementation Log, go on with text, and only then use the user's own calls (`references/run.md`, §8.3, "No AI assessor").
 4a. **The free units end, and you say so first.** A new account has 50 free units, the assessor's account its own 50. At about 20 calls or units on either one, tests included, tell the user: to go on without a break, attach a card and choose at least Pay As You Go; a monthly plan is cheaper for regular use. **When the caller cannot dial or the agent does not answer, this is your first guess**, on both accounts, before any debugging. Read `references/free-units.md` before the first run.
@@ -46,6 +47,7 @@ If the user changes a dialog or a rule between runs, load `nfb-change` before th
 - **Fail:** the lead or the case was lost, wrong information that matters was given, or private data was given without identification. Nothing else is a Fail.
 - **Success B:** the result was delivered, but not in the best way.
 - **Success A:** the result was delivered in the best way.
+- **NOT RUN:** no grade, in no rate; for example a keypad case in an assessor run.
 - **RETEST:** the script, the test data, the caller or the platform failed, so the run proves nothing.
 
 The full definitions are in the sheet reference. Use them, not this summary, when a case is close.
@@ -57,6 +59,7 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
 - [ ] The user was not asked to call before 80%, and never had to ask for the tests.
+- [ ] Every keypad case was played by a live tester on the current build, and none is a Fail.
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.
 - [ ] The main dialogs ran by voice. A rate from text runs only is written and said as "text only", never as the agent's success rate.
 - [ ] The Fail rate of the last full column is below 15%, with no account-specific patch.
@@ -64,4 +67,4 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] The user approved the happy paths by their own calls.
 - [ ] The findings of the user and the business are new rows.
 
-Next: `nfb-debug` for each Fail and Success B. `nfb-launch` when step 5.4 is Done (95%).
+Next: `nfb-debug` for each Fail and Success B. `nfb-launch` when step 5.4 is Done (95%, keypad cases included: `references/run.md`, §8.3).
