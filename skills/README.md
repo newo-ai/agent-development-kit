@@ -28,6 +28,9 @@ go in the partner's own folder, for example `work/<agent-name>/`, never into thi
 | 04-launch | [prepare-go-live](prepare-go-live/SKILL.md) | `go-live-checklist.md`, a launch schedule | UAT passed |
 | Any | [draft-customer-comms](draft-customer-comms/SKILL.md) | An email draft | Any stage, to update the customer |
 | 04-launch | [collect-signoff](collect-signoff/SKILL.md) | `customer-signoff.md` (short form: an email reply), handover | Live in the agreed mode |
+| [05-operate](../delivery/05-operate/README.md) | [agent-session-audit](agent-session-audit/SKILL.md) | The week's numbers for each agent, "Numbers" in `weekly-review.md` | Every week, for live agents |
+| 05-operate | [review-agent](review-agent/SKILL.md) | What went wrong and why, in `weekly-review.md` | One agent's conversations went wrong |
+| 05-operate | [fix-issue](fix-issue/SKILL.md) | One checked change, or a drafted request | The cause of one problem is to be fixed |
 | Any | [export-docx](export-docx/SKILL.md) | A `.docx` copy of a markdown file | The customer needs a Word document |
 | Any | [github-workflow](github-workflow/SKILL.md) | An issue or a pull request in this repository | Reporting a mistake, sharing a learning, a NAF change notice, proposing a change |
 | Any | [get-unstuck](get-unstuck/SKILL.md) | The next step, or a drafted request | The person is stuck |

@@ -77,8 +77,12 @@ live calls ([learning](../learnings/2026-12-04-accent-drifts-on-gemini-live.md))
    ([docs/08, "Change one setting"](08-connector-settings.md#change-one-setting-without-resetting-the-others)).
    Read its allowed values first (docs/08, section 1). The case lowered it from `0.9`. NAF doesn't
    write it back: it stays after a setup.
-4. **Run a full NAF setup, then check the connector's prompt.** Changing the speaking style alone
-   does nothing: only a full NAF setup writes it to `genai_v2v_initial_system_instruction`.
+4. **Native voice tools on: run a full NAF setup, then check the connector's prompt.** With them on
+   ([how to tell](08-connector-settings.md#9-the-prompt-on-the-connector-is-not-proof)), changing the
+   speaking style alone does nothing: a full NAF setup prepares the prompt and writes
+   `genai_v2v_initial_system_instruction`. With them **off**, the new style is used from the next
+   conversation: skip this step and
+   [prove it in the logs](../playbooks/improve-and-fix.md#prove-a-change-is-live).
    - **What starts one:** publishing a `naf` version (this also publishes its pending drafts),
      linking the `naf` project to Newo's registry again, or the `project_publish_finish` event for
      `naf`. Whether a public API or CLI way reruns the setup without an activation is

@@ -24,7 +24,7 @@ The agent does not exist yet for a new project. Collect and prepare the knowledg
 - The user enters API keys in the settings or through the secure channel, never in the chat or the sheet.
 - The mock is a project that gets a request and answers it. Test records in the knowledge base are not a mock.
 - The mock returns its answer with `urgent_message` and `cv2_passthrough="tool_result"`. Without this mark the platform silences the answer, and the agent never says it.
-- Test users are synthetic: reserved fictional phone numbers, no real person. Test cards have mixed digits, like `4321 0123 5670 1234`, never rows of zeros.
+- Test users are synthetic: reserved fictional phone numbers, no real person. Test cards have mixed digits, like `4321 0123 5678 1234`, never rows of zeros.
 - Include a caller who fails authentication and a caller who is not found.
 
 ## Done when

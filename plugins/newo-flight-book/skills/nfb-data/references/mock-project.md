@@ -97,14 +97,14 @@ Write the mock in NSL unless the project already uses Python.
 
 ## Step 5.1: install and connect it
 
-It is on the setup list of the creation "yes". Do it after the install report is good and before the first test call.
-1. Check that this is the project's test agent, and that no session is open.
+For a new agent it is on the setup list of the creation "yes": name it there in plain words ("a test API that answers like your real one"). For an agent that already exists, ask for a "yes" of its own. Do it after the install report is good and before the text run.
+1. Check that this is the project's test agent, never a production account or the business's live agent, and that no session is open.
 2. Create the empty project: `POST /api/v3/designer/projects` with `{"idn": "BackendMock", "title": "BackendMock", "description": "..."}`.
 3. Import the ZIP: `import-url`, upload, `import-url/complete` with `"project_idn": "BackendMock"` and `"publish_after_import": false` (`reference/api.md`). Never import into `naf`. Never print the signed upload address.
-4. Publish the version. For a new project this does **not** activate it. Activate it with `POST /api/v3/designer/customer-links` and `{"project_idn": "BackendMock", "link": {"type": "local", "data": {"project_version_id": "<version id>"}}}`.
+4. Publish the version. For a new project this did **not** activate it (seen on 23.12.2026; for a running project the API reference says that a publish also activates). Activate it with `POST /api/v3/designer/customer-links` and `{"project_idn": "BackendMock", "link": {"type": "local", "data": {"project_version_id": "<version id>"}}}`.
 5. Read `customer-links`: `BackendMock` is linked, and `naf` has the same version as before.
-6. Connect the lookup tool in `project_attributes_settings_platform_tools`: a tool with the key `backend_mock_request` and the action `send_event`. **The tool key is the event name.** Two conditions: all fields are given, and the agent's latest message says that it is checking now. `useConversationHistory` is `true`. Write the value as a JSON **string** (`PUT /api/v1/customer/attributes/{id}`); `update_attribute` refused it as an object. Keep the tools that are already there.
-7. **Prove it before the first call:** in the sandbox chat run found, not found and error. For each, the log must show the request, the right fields and the `urgent_message`, and the agent must say this answer. A right sentence without a request in the log is a Fail.
+6. Connect the lookup tool in `project_attributes_settings_platform_tools`: a tool with the key `backend_mock_request` and the action `send_event`. **The tool key is the event name.** Two conditions: all fields are given, and the agent's latest message says that it is checking now. `useConversationHistory` is `true`. Save the old value in `build-notes.md` first, and keep the tools that are already there. Write the value as one JSON **string**, never as an object: an object is refused (G19 in `../../nfb-build/references/apply-rules.md`). Read it back.
+7. **Prove it before the text run:** in the sandbox chat run found, not found and error. For each, the log must show the request, the right fields and the `urgent_message`, and the agent must say this answer. A right sentence without a request in the log is a Fail.
 
 **The agent does not say the result?** Find the last step that worked, in the log of that conversation:
 
@@ -119,4 +119,4 @@ It is on the setup list of the creation "yes". Do it after the install report is
 ## Later
 
 - A change in the Test Users tab is a change of the mock, the same day: new version, publish, run the three cases again.
-- **Step 6.1:** connect the tool to the real API, run the SDA dialogs again, and check that no tool points to the mock. The mock never answers a real caller.
+- **Step 6.1:** connect the tool to the real API, run the SDA dialogs again, and check that no tool points to the mock. The mock never answers a real caller. Its project stays in the account, linked to no tool: nothing is deleted.

@@ -1,53 +1,59 @@
 ---
 name: nfb-build
-description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AL. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
+description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AQ. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
 ---
 
 # Step 5.1: build the agent
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break. Read `../nfb-harness/references/platform-tools.md` before the first platform call.
 
-**Needs:** the user's "yes" to `build-notes.md`.
+**Needs:** the user's "yes" to `build-notes.md`. **Rows 1 to 3 already run in step 4.2** (row 9 too, when booking is the main target action), between the lines of the dialogs and their tools (`../nfb-design/SKILL.md`); the other rows wait for the finished design.
 
 ## Order
 
 | # | Do | Read first |
 |---|---|---|
-| 1 | Get the explicit creation "yes" (agent, Terms of Service, Privacy Policy). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
+| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, the tests and the fixes of the test runs, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
+| 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. It is a creation of its own, with its own `idempotency_key`, covered by the "yes" of row 1 only when the user chose both; "Only the agent": log `No test caller: <reason>` instead. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
 | 3 | Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
-| 7 | Routing directory now only if routing is the main function of phase 1; otherwise after the first call (row 13). | `references/routing-directory.md` |
+| 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
 | 8a | A reason at level 3: install the mock project, check that its `urgent_message` has `cv2_passthrough="tool_result"`, connect the lookup tool, and prove found, not found and error: in the log **and** in what the agent says. | `../nfb-data/references/mock-project.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
-| 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
-| 11 | Checks A to R, AL, and AM to AO. Fix, then report in five lines. | `references/checks-a-r.md`, `references/checks-from-runs.md` |
-| 12 | Two or three smoke cases in the sandbox chat. Give the user the number and one test case for a first call. | `references/create.md` |
-| 13 | After the user's first call: the routing directory if it is still open, then show what the contract layer changes, get a "yes", and apply it. Run check R, and checks S to AK that you can see in the layer and the live texts. When they pass, offer the test run in the same message (`nfb-test`, step 5.3). | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md`, `references/checks-s-ak.md` |
+| 10 | The account setup (it installs the contract too; `reinstall_agent` alone leaves the old hours and phone greeting), then read every value back. | `../nfb-harness/references/platform-tools.md`, "The account setup"; `references/apply-rules.md` |
+| 11 | **Take the layer that `nfb-contract-forge` made in step 4.3** (no layer yet: its rows 1 to 10 now), never one from memory. Rows 4 to 10 can change the installed contract: save it again and run its row 10 once more. Show what it changes, get a "yes", and apply it. | `../nfb-contract-forge/SKILL.md`, `references/apply-rules.md` |
+| 11b | **Check what is installed, not what you wrote:** `tools/contract_forge.py check` with the contract, texts and report read back after the install through the Newo MCP (Knowledge Studio shows them as `***`). **RED: no test run, not even one chat** (the script is wrong or cannot run: same place, "The only way past a RED"). Then `walk` SDU-01 through the gates. | `../nfb-contract-forge/references/worksheet.md`, "Check and walk" |
+| 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
+| 12 | All checks: A to R and AL, S to AK, AM to AQ. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
+| 13 | Two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and **start the text run in the same turn, without asking** (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
 ## Before every write to the agent
 
-- [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
+- [ ] The user said "yes" to this change, or the creation "yes" covers it (the setup list, a fix of a test run).
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
-- [ ] Before a layer change: the current layer value is in `build-notes.md`, for a roll-back.
+- [ ] Before a layer change: you read the live layer just now, your change is made on that text (G18), and the old value is in `build-notes.md`, for a roll-back.
 - [ ] Before a deploy: a probe event was handled (check Z).
 
 ## After every write
 
-Read the value back. Report the value you read, not the value you meant to write.
+Read the value back. Report the value you read, not the value you meant to write. After an install or a publish read back the whole list of settings this project changed (`references/apply-rules.md`, G17).
 
 ## Done when
 
-- [ ] Both voice connectors show the transcription languages (check AN).
+- [ ] Both voice connectors show the languages (check AN), or the reason stands in `build-notes.md`: Gemini 2.5, Grok, or the known write fault.
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
 - [ ] At level 3: the log shows a request to the mock project and its answer; no test records are in the knowledge base.
-- [ ] The user made a first call.
+- [ ] `tools/contract_forge.py check` on the installed contract prints 0 RED, and SDU-01 was walked; or the Implementation Log says why not, as `../nfb-contract-forge/references/worksheet.md` allows.
+- [ ] The Contract Design tab shows the installed contract, with the self-check answered: `tools/book_check.py` says OK.
+- [ ] `Assessor status` on the Executive Summary is `ready` or `creating`, or the Implementation Log has the line `No test caller: <reason>`.
+- [ ] The Test Cases tab is filled and the text run has started. The user was not asked for a call.
 
-Next: `nfb-test`, offered in the same message, not on request.
+Next: `nfb-test`, started in the same turn, not on request.

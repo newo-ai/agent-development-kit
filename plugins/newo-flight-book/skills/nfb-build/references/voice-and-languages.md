@@ -1,7 +1,5 @@
 # Voice standard, languages and dialects
 
-> **Pack note** (C18): §0.4 says never to send the user to the portal. For the transcription languages there is one exception, in "From our runs" below: without them the agent mishears the caller.
-
 ### 6.7 Voice standard
 The voice standard applies to every new agent, at creation and at every migration, unless the user names an exception and its reason (the Newo voice standard, set through Knowledge Studio):
 - native voice model (Gemini or Grok) with tools enabled, the standard voice (Alnilam / Kore);
@@ -44,13 +42,20 @@ These steps are often missed in a build (the translation switch left off, the cr
 | Speech language code | `genai_v2v_speech_language_code` | one code for the agent's speech, e.g. `en-US`. Empty = the model's default |
 | Transcription custom vocabulary | `genai_v2v_input_transcription_custom_vocabulary` | JSON list, up to 1000 terms: business, product, street and staff names, e.g. `["Northwind", "Dr. Lee"]`. Never words that answer the agent's questions (yes, no, representative): the model may then hear them in unclear sounds |
 
-**When to set them:** at setup, for every agent, English ones too. Take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
+**When to set them:** read both connectors first and write only what is empty or wrong; a newer template fills them at creation. Which model is on the connector (`genai_v2v_model`) decides:
+- `gemini-3.8-live`: set them for every agent, English ones too. With no speech code the voice starts from American English ([Google](https://ai.google.dev/gemini-api/docs/live-guide)), which can give another language an accent.
+- `gemini-live-2.5-…`: leave both empty. This model picks the language itself and takes no code; the agent works without them.
 
-**When the write fails.** `update_connector_settings` answered `newo_exchange_failed` ("Newo did not confirm the requested state") eight times in one run, for one code and for two.
-1. Read the connector: the value may be there in spite of the error.
-2. Try once more with only this one setting.
-3. Still empty: ask the user for one action, before the first call. In the portal: Builder → Integrations → Newo Voice → the connector → Edit Settings → "Voice to Voice: GenAI" → Transcription language codes. Give the exact value to paste, and name both connectors.
-4. Read both connectors again, and write the failure under "For Newo" in `build-notes.md`.
+For the values: take the languages from the interview, not from the country alone. If callers mix languages (for example Spanish and English), list both.
+
+**When the write fails.** `update_connector_settings` failed on every voice connector until 23.12.2026 (17:03 UTC); that is fixed in Knowledge Studio. If your project's log or `build-notes.md` says that the language codes were not written, write them now. A failure today is a new one.
+
+**A phone number of the real business comes first.** When the value that did not write replaces such a number (bypass, emergency, shared numbers; check N), try steps 1 and 2. If the number is still in the connector, stop: no test call, by you, the user or the assessor, until a read-back shows it is gone. Tell the user in one plain line that the test calls wait, and draft the request to Newo support for them to send. Step 4 is for the languages only.
+
+1. Read the connector: the value may be there. Then try once more, with only the settings you change.
+2. Still not there, and the user's session has the Newo MCP connected, with access to this account: write with its `update_connector`. It is made to keep the other settings, but that is proven on a chat connector only **(to confirm on voice)**: save the non-secret settings in `build-notes.md` first, and after the write compare all of them, not only yours. Never ask the user to connect it for this.
+3. **Never** send a list of settings yourself with `newo_request`. A list that is not complete can be accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
+4. Only languages are missing: go on with the build. Write "For Newo: language codes not written" and the tool's exact error in `build-notes.md`, and do not send the user to the portal for it.
 
 ---
 Where the § references lead (open one only when the step needs it):
@@ -58,4 +63,4 @@ Where the § references lead (open one only when the step needs it):
 - §7.1: `checks-s-ak.md`
 - §8: `../../nfb-test/SKILL.md`
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

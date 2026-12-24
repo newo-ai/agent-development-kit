@@ -1,5 +1,7 @@
 # Contract: gates, fields and self-check
 
+These are the rules. The order of work, the mental experiment, the known pitfalls and the script that builds and checks the layer are in the skill `nfb-contract-forge`.
+
 ### 5A.3 Gates, layouts and scenarios
 - A gate is named by what it means (`gate_listing_discussed`, `gate_ready_to_close`), built from facts the platform knows (a tool answered, a field recorded), never from the model's judgement.
 - The reference agent has three layouts with one scenario each: opening and questions about the business; the property or the search; the wrap-up (questionnaire, follow-up, goodbye). A layout says which blocks the model reads (role, speaking style, business brief, standing rules, global rules, scenario text, turn rules, tools).
@@ -13,7 +15,7 @@ Every value the agent asks for in R2 becomes a contract field, and every field t
 - Write each requirement as its goal: what the team does with the value and why ("the team calls back at the caller's hour, so it needs the caller's time zone"), not the situation in which the agent asks. The condition of the question is derived from the goal: here, any agreed call or text follow-up whose zone is not known yet, whatever time the caller gave.
 - Write the dialogs from the goal. For each requirement, list the situations its goal covers and give at least one dialog where the narrow trigger does not hold but the goal does ("right now", "any time", "in the morning"). A dialog that only mirrors your own reading of a requirement cannot catch a wrong reading.
 - Every value asked in a dialog is a field with a level (required or desired, 5A.3b) and a requirement of the gate of the step that asks it, under the same condition as in the dialog. A field without a gate exists only as prose in the step: the scenario text is rendered once at install, and NEXT THING STILL NEEDED in the scenario state names only missing gate requirements, so nothing reminds the model and it skips the question.
-- Reconcile mechanically, not by reading. With a script over the dialogs data and the local render, build one row per question asked in R2 (dialog line, field, condition) against the contract (field, level, gate, the step that asks it, the literal question). A question in R2 without a field and a gate, a field no dialog asks for, or a condition that differs is a finding. A deliberate exception stays only with its reason written in that row.
+- Reconcile mechanically, not by reading. With `tools/contract_forge.py` (`read`, then `check`), build one row per question asked in R2 (dialog line, field, condition) against the contract (field, level, gate, the step that asks it, the literal question). A question in R2 without a field and a gate, a field no dialog asks for, or a condition that differs is a finding. A deliberate exception stays only with its reason written in that row.
 ### 5A.3b Required and desired fields: keep the caller
 The target is the action done and a satisfied caller, not a complete form. A lost lead costs more than an empty field.
 - Required: a field without which the target action cannot be done at all (the team cannot call back without a number). Everything else is desired. Keep the required list short (§4.3 point 3).
@@ -31,4 +33,4 @@ Where the § references lead (open one only when the step needs it):
 - §4.3: `interview.md`
 - §5A.0: `method-checklist.md`
 - §7: `../../nfb-build/references/checks-a-r.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AO: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`

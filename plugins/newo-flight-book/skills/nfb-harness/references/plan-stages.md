@@ -1,17 +1,19 @@
 # The plan: six stages and their steps
 
-**The plan: six stages and their steps.** This is the content of the Implementation Plan tab. In the chat the user sees only the short list of stages; draw this table there only when they ask for it, in their language, and say that the times are estimates.
+**The plan: six stages and their steps.** This is the content of the Implementation Plan tab. In the chat the user sees the six stages in six lines, and at a new stage the steps of that stage; the whole table only when they ask for it, in their language, with the times named as estimates.
 
 _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (level 2 needs 3.1; level 3 needs 3.2 to 3.4 and later 6.1); a step that does not apply stays in the table marked Not needed.
 
 _Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
 
-_Step 5.3._ Step 5.3 needs nothing from the user when the AI auto-tester (the scripted test caller) is available to you; otherwise the user makes the test calls and you grade them.
+_Step 4.2 and the creation._ The agent and the test caller are created inside step 4.2, as soon as the user agreed to the lines of the dialogs, because the dialogs take their tool names from the installed contract. Then 5.1 is In progress while 4.2 and 4.3 go on; it is Done when the contract layer is installed and checked.
+
+_Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created together with the agent, or right after it (§8.2b). 5.2 is Done only when the test cases are written **and** the test caller is `ready`, or the log says `No test caller: <reason>`. In 5.3 you start the text run yourself, then the voice run by the test caller; the user is invited to call from 80% (§8.4), not before.
 
 | Step | Stage / step | Time | What we need from you | What we deliver |
 |---|---|---|---|---|
 | **Stage 1** | **Getting started and your materials** | **20-40 min** | | |
-| 1.1 | Getting acquainted and the website | 3-5 min | your website; connect Knowledge Studio and Google Sheets when I ask | the business card drafted from your website, with the page of each fact |
+| 1.1 | Getting acquainted and the website | 3-5 min | your website; connect Knowledge Studio and Google Sheets; then the materials you have, and your earlier agent if there was one | the business card drafted from your website, with the page of each fact |
 | 1.2 | Your materials | 5-10 min | a link to a shared folder (Google Drive or your data room) with what you already have: your requirements, the instructions of your call center, the routing matrix or charts of your current IVR, other materials for your human operators, a scope-of-work document | a list of what you shared and what each covers, and the questions it leaves open; the folder link kept in the plan |
 | 1.3 | NDA (when you want one) | 1 day | sign the NDA we send through PandaDoc, before you share call data | the signed NDA linked in the plan |
 | 1.4 | Anonymized call transcripts (strongly recommended) | 5 min | a link to anonymized transcripts or recordings of your operators' calls | the call reasons with their real shares, and sample dialogs and tests close to your real calls: the fastest path to success |
@@ -30,9 +32,9 @@ _Step 5.3._ Step 5.3 needs nothing from the user when the AI auto-tester (the sc
 | 4.2 | Sample dialogs | 10-20 min | agree the two or three main conversations one at a time in the chat, then read the rest and correct them | the Sample dialogs tab: how the agent should talk, case by case, built from your transcripts where you shared them |
 | 4.3 | Designing the agent's logic | 10-30 min, my work | nothing | the fields, tools, gates and scenarios designed from the sample dialogs |
 | **Stage 5** | **Building and testing** | **a few hours to a few days** | | |
-| 5.1 | Creating and setting up the agent | 5-10 min | say "yes" to the creation; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
+| 5.1 | Creating and setting up the agent and its automatic test caller | 5-10 min | say "yes" to the creation of both; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
 | 5.2 | Test cases | 5-10 min | look through them | the Test cases tab: one row per sample dialog, SDU (no identification) and SDA (an identified caller, built on the test users), the whole dialog in one cell |
-| 5.3 | Test runs | 30-90 min | nothing with the AI auto-tester; without it, a few test calls from you | every test case run and graded in the sheet |
+| 5.3 | Test runs | 30-90 min | nothing at first: we test by text, then the automatic test caller calls the agent; from 80%, a few calls from you, the main conversations first | every test case run and graded in the sheet |
 | 5.4 | Error analysis and fixes | 1-3 hours, repeated | a business answer when a fix needs one | the agent at 95% reliability or higher |
 | **Stage 6** | **Going live** | **a few days** | | |
 | 6.1 | Your real systems (level 3) | depends on the system | access to your real back end; API keys only through a secure channel (below), never in the chat or the sheet | the mock replaced by your system, and the SDA dialogs run again on it |

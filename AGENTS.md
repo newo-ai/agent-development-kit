@@ -24,7 +24,7 @@ agent-development-kit/
 
 ## 2. Find your path
 
-### A new agent: offer the Flight Book first
+### A new agent: a real agent or a quick demo
 
 **When:** the person wants a new agent, in any words and with any amount of detail: "I want to create an
 agent", "build an agent for my customer", a full list of requirements in the first message, or "where do I
@@ -34,25 +34,28 @@ start" when there is no agent and no folder in `work/` yet.
    start-of-session checks of section 4. A look at the folder names in `work/` is enough.
 2. **Offer it in your first reply,** in the person's language, with the multiple-choice tool if you have one,
    otherwise as a numbered list. If they gave requirements, show in one line that you understood them.
-   Then one sentence: "I suggest the Flight Book: I lead you step by step to go-live, and the plan, the
-   dialogs and the tests are in one Google Sheet." Then the choices:
-   - **Flight Book, step by step (recommended):** a production agent; about 30 to 90 minutes of their time
-     before the tests (an estimate).
-   - **A quick agent without the Flight Book:** created from the website or a short description, and
-     adjusted later. Go to [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
+   Then the choices, with no recommendation between the first two:
+   - **A real agent, step by step:** with the Flight Book, one Google Sheet with the plan, the dialogs and the
+     tests. It can take real calls. One to two hours of joint work until the first tested version (an estimate).
+   - **A quick demo, about 10 minutes:** you decide everything from the website. Not for real callers yet; it can
+     become the real agent later.
    - **I already have an agent** (only when they asked where to start): use the list below.
-3. **On "yes":** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow it. Open it
-   as a file when it is not in your list of skills; the other `nfb-*` skills are in the folders next to it.
+3. **On one of the first two:** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow
+   it; for the demo it goes on with `nfb-demo`. This is the harness's own question "a demo or a real agent?": it is
+   answered now, never ask it again. Open the
+   skill as a file when it is not in your list; the other `nfb-*` skills are in the folders next to it.
    What the person already told you counts as answered: do not ask for it again. From here the harness
    decides what to read, which tools to load and when; it replaces the start-of-session checks of
    section 4 and the **Next:** options of rule 13. The safety rules of section 3 still apply.
 
 **Do not offer it** when:
 - you have no folder on the person's own computer (a chat, a browser or cloud session): the Flight Book does not run
-  there. Use the quick way, and say in one line that the Flight Book needs a desktop coding assistant;
+  there. Use the quick way ([docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent)),
+  and say in one line that the Flight Book needs a desktop coding assistant;
 - the project already has a Flight Book or `work/<business name>/session-log.md`: go straight to `nfb-harness`;
-- the person named another way (a delivery skill, an SOW, "just create it quickly") or already chose one: go
-  that way. After a "no", do not come back to it.
+- the person already said "a demo" or "something simple for an event": go straight to `nfb-harness`, then `nfb-demo`;
+- the person named another way (an agent without the Flight Book, a delivery skill, an SOW) or already chose one:
+  go that way. After a "no", do not come back to it.
 
 ### Everything else
 
@@ -68,9 +71,12 @@ start" when there is no agent and no folder in `work/` yet.
      [docs/integrations/vendors/](docs/integrations/vendors/README.md).
    - Deliver an agent for a customer without the Flight Book (they declined it, or already have delivery
      files): [delivery/](delivery/README.md), the stages from requirements to production.
-   - A new agent: the offer above. "Create the Flight Book", a project that already has one: straight to
-     [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md). It leads for a whole new agent; the
-     delivery skills below lead for one task on an existing agent.
+   - A new agent: the offer above. "Build a new agent end to end", "create the Flight Book", a project that already
+     has one: straight to the NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill
+     `nfb-harness`). It leads for a whole new agent; the delivery skills below lead for one task on an existing
+     agent. The safety rules of this file apply in both.
+   - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
+     [nfb-demo](plugins/newo-flight-book/skills/nfb-demo/SKILL.md) (its rules are in `nfb-harness`, loaded first).
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
      - "Here are my call notes", "start discovery":
@@ -93,6 +99,12 @@ start" when there is no agent and no folder in `work/` yet.
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
      - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "How are my agents doing", "weekly numbers", "how many leads this week":
+       [agent-session-audit](skills/agent-session-audit/SKILL.md) (05).
+     - "Why are calls failing", "review this agent":
+       [review-agent](skills/review-agent/SKILL.md) (05).
+     - "Fix this" on a live agent, one problem from its calls:
+       [fix-issue](skills/fix-issue/SKILL.md) (05).
      - "Email the customer", "update the customer":
        [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
      - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
@@ -118,6 +130,9 @@ start" when there is no agent and no folder in `work/` yet.
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
      [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md).
+   - "Change the agent's number": [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md#change-an-agents-number).
+     The portal releases the old number at once.
+   - "The text didn't arrive", "can it text in the US": [docs/telephony/us-texting.md](docs/telephony/us-texting.md).
    - "Connect my CRM / booking system / patient management system": [playbooks/connect-external-systems.md](playbooks/connect-external-systems.md),
      [docs/integrations](docs/integrations/README.md).
    - "How did the calls go?": [playbooks/review-conversations.md](playbooks/review-conversations.md).
@@ -207,15 +222,15 @@ start" when there is no agent and no folder in `work/` yet.
       [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
 14. **Be short.** Up to five lines by default: the result, one question or next step. No praise, no retelling
     of what the person said, no report on what you read or checked, no background they did not ask for. The
-    lines of rule 13 stay. Put
-    long material in a file and link it. Never shorten what the person must approve (rules 1 and 13), a
+    lines of rule 13 stay. Put long material in a file and link it. Never shorten what the person must approve (rules 1 and 13), a
     failure, a risk, or an answer they asked to have in detail. In a Flight Book project the message
     rules of `nfb-harness` apply instead.
 
 ## 4. How you reach the platform
 
-- **A new agent or a Flight Book project:** skip the two start-of-session checks below; section 2 and
-  `nfb-harness` say what to check and when.
+- **Before the offer of section 2 is answered, and in a Flight Book project or a demo:** skip the two
+  start-of-session checks below; section 2 and `nfb-harness` say what to check and when. The person chose
+  another way: run them then.
 - **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
   name ends in `get_customers`). Not here: guide the person to connect it
   ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't
@@ -247,6 +262,12 @@ start" when there is no agent and no folder in `work/` yet.
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
   **(to confirm)**. The named agent is not in the list: never guess another account; follow
   [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
+- **A new agent, or an existing one?** The person asks for a new agent, and an agent of the same business, partner or
+  project is already in reach: ask "Create a new one, or continue with <name>, <phone>?" and change nothing before a
+  clear answer. Not an answer: words about something else ("use the scenario we already have"), or a general approval
+  ("I approve everything, just finish it"). An agent that this session did not create is changed only after the person
+  named it, or it passed the account check above. One sign-in can reach many agents: name the account
+  in every call, never rely on a default.
 - **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
   the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
   a change with an issue (below).

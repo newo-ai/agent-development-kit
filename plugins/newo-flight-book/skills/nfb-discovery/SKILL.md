@@ -13,11 +13,11 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 | Step | Do | Read first |
 |---|---|---|
-| 1.1 | Ask the first question with buttons, "no website" included, and nothing else. Skip it if the user already gave a website, a document or a description. | `references/first-question.md` |
-| 1.1 | When you have the website or another source: start the crawl in the background and send the short welcome message in the same turn. | `../nfb-harness/references/how-to-ask.md`, `references/website-and-connectors.md` |
-| 1.1 | Only if a connector is missing: ask for it, one per message, Knowledge Studio, then Google Sheets. | `references/connectors.md` |
-| 1.1 | Create the Flight Book as soon as Google Sheets works. | skill `nfb-sheet` |
-| 1.2 | Ask for existing materials as a folder link. | `references/materials-and-secrets.md` |
+| 1.1 | Ask the first question with buttons: a demo or a real agent, and the website, "no website" included; nothing else. Leave out what the user already answered. **A demo: leave this skill and load `nfb-demo`.** | `references/first-question.md` |
+| 1.1 | When you have the website or another source: start the crawl in a background subagent and, in the same turn, send the short welcome message: **the six stages in six lines, no steps and no table**. It ends with one request: connect the first missing connector. | `../nfb-harness/references/how-to-ask.md`, `references/website-and-connectors.md` |
+| 1.1 | Get both connectors before anything else, one per message: Knowledge Studio, then Google Sheets. Both are there: skip this row. | `references/connectors.md`; in Antigravity `references/connect-antigravity.md` |
+| 1.1 | Create the Flight Book as soon as Google Sheets works. In the same message ask for the materials, and for the instructions of and access to an earlier agent, if there was one. | skill `nfb-sheet` |
+| 1.2 | Take the materials, as a folder link. Read the earlier agent, if there was one: ideas, not a contract to copy. | `references/materials-and-secrets.md` |
 | 1.3 | Offer the NDA before any call data is shared. | `references/materials-and-secrets.md` |
 | 1.4 | Recommend anonymized transcripts, in a message of its own. | `references/materials-and-secrets.md` |
 | 1.5 | Ask how calls are handled today and the monthly volume. Propose the call reasons. Let the user choose the stage. Name the functions. Set the AI position. | `references/calls-and-scope.md` |
@@ -29,7 +29,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 - No website is a normal start, not a problem. Never ask for the website a second time.
 - Do not make the user wait for the crawl.
-- Do not name connectors in the message that asks for the website, or two connectors in one message. If the user opens with the website, your first message is the welcome message, and it ends with the first missing connector.
+- Do not name connectors in the message that asks for the website, or two connectors in one message. If the user opens with the website, your first message is the welcome message.
+- Do not load the user with details at the start: six stages, one connector, nothing more.
 - A new connector works only in a new session. Save the state first (`nfb-harness`, "Every turn"), then ask the user to start a new session in this folder.
 - Do not read transcripts before the NDA is signed or declined, or when they are not anonymized.
 - The user often gives details of later stages at once (an API, a transfer number, the data to collect). Write them in the session log and go on with step 1.1. Do not open the files of stages 2 to 5 for them.

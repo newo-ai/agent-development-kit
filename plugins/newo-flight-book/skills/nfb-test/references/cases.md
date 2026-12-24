@@ -16,7 +16,8 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - an urgent case;
 - silence: the caller says nothing for a while;
 - the caller interrupts; the caller speaks again after the goodbye;
-- one call on the phone and one on the web for the same case.
+- one call on the phone and one on the web for the same case;
+- for each function where the agent calls out (a reminder, a callback, a collection call): the customer agrees, the customer refuses, a wrong person answers, voicemail. These cases have `(out)` in their ID (§5.2). The voicemail text is approved by the user word for word and never says why you call when that is private (a debt, a medical result): somebody else may listen.
 
 ### 5A.5 Test cases tab (from the dialogs)
 - **A test case is a sample dialog** (§5.2, since 20.12.2026): one row per dialog of R2, the same ID, the whole dialog in column B, graded as a whole. Two groups: `SDU-NN` (no identification) and `SDA-NN` (an identified caller).

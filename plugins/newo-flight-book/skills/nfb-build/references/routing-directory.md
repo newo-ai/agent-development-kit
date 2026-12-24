@@ -58,6 +58,10 @@ Apply it, only when no call is in progress (§0.1):
 3. `reinstall_agent`, then read back the install report (`project_attributes_private_dynamic_cv2_install_report`, 5A.0 step 5): `installed` is true and no warning names the directory (`routing_without_platform_transfer` among them).
 4. Test every destination at least once (§8.1). To change the matrix later, edit the JSON and repeat steps 1-4.
 
+**What a check by calculation proves.** Comparing the rules with the client's table finds a wrong line in the rules. It does not show what the agent asks, hears and chooses. In a real project about 1,000 comparisons had no difference, and the first calls still went wrong: a bare department name was sent to the general line, and an unclear doctor's name was guessed. Say "checked by calculation, not yet by a call", and play these by voice for every time window: only the department; only a person's name; a name that two people share; "I don't know".
+
+**No question twice.** Each clarifying question is asked once. After "I don't know", or an answer that does not help, the call goes to the default line for that time. Two people with the same name: ask which one, never choose. Check it after every change of the rules: a fix that adds a question can make a loop.
+
 ---
 Where the § references lead (open one only when the step needs it):
 - §0.1: `../../nfb-harness/SKILL.md`
@@ -65,4 +69,4 @@ Where the § references lead (open one only when the step needs it):
 - §4.4: `../../nfb-design/references/interview.md`
 - §5A.0: `../../nfb-design/references/method-checklist.md`
 - §8.1: `../../nfb-test/references/cases.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

@@ -2,16 +2,18 @@
 
 This folder holds the process that takes a Newo voice agent from requirements to go-live. It is split into skills, one for each stage, so that you read only what the current step needs.
 
-**To build a new Newo agent end to end, or to continue a project that has a Flight Book, load the skill `nfb-harness` first.** For one task on an existing agent without a Flight Book, the ADK delivery skills lead. `nfb-harness` holds the rules that always apply and the preflight of every session, finds the current stage and names the next skill. Do not start from a stage skill or from memory. In the harness, the platform is reached only through the Knowledge Studio connector, never through repositories, scripts or keys.
+**To build a new Newo agent end to end, or to continue a project that has a Flight Book, load the skill `nfb-harness` first.** For one task on an existing agent without a Flight Book, the ADK delivery skills lead. `nfb-harness` holds the rules that always apply and the preflight of every session, finds the current stage and names the next skill. Do not start from a stage skill or from memory. In the harness, the platform is reached through the Knowledge Studio connector (the Newo MCP only to read the installed contract), never through repositories, scripts or keys.
 
 | Skill | Use |
 |---|---|
 | `nfb-harness` | always first: rules, stage finder, message format |
 | `nfb-sheet` | the Flight Book (Google Sheet) |
+| `nfb-demo` | the short path: a demo agent in about ten minutes, instead of stages 1 to 5 |
 | `nfb-discovery` | stage 1: website, materials, call reasons |
 | `nfb-plan` | stage 2: levels and phases |
 | `nfb-data` | stage 3: knowledge base, test users, mock |
 | `nfb-design` | stage 4: requirements, sample dialogs, contract |
+| `nfb-contract-forge` | step 4.3 and after every change of a dialog or requirement: from the sample dialogs to a checked contract |
 | `nfb-build` | step 5.1: create, configure, check |
 | `nfb-test` | steps 5.2-5.3: cases and runs |
 | `nfb-debug` | step 5.4: find the cause and fix |

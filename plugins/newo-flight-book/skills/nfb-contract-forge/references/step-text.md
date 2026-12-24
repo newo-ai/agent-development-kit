@@ -1,0 +1,43 @@
+# Step texts the model really follows
+
+A must-ask item belongs in a gate first. The text helps the model do it well; it does not replace the gate.
+
+## One step, one thing
+
+- A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away: in one project a step of 6,056 characters held eight topics, and the last ones were lost.
+- At most about 1,200 characters in a step, four to six steps in a scenario.
+- A step that asks a question says what happens for each answer: yes, no, "I don't know", a correction, another topic.
+- A read-back ends the turn with its question. Nothing is said after it.
+- Questions stand word for word, in the order they are asked. "Ask when they want to move" is skipped; `ask "When would you like to move in?"` is asked.
+- Say what to do, not what to avoid. A ready sentence beats a prohibition.
+
+## Make it stand out
+
+From weak to strong. Use the weakest one that works:
+
+1. A step of its own.
+2. A list instead of a sentence.
+3. **Bold** on the two or three words that matter.
+4. CAPITALS for the condition: `ONLY AFTER THE CALLER SAID YES`, `BEFORE relay_message`.
+5. `**CRITICAL STEP**` at the start of the step.
+6. The commit phrase: the exact words that go together with the call. The platform adds this block itself for a step with a tool.
+
+**When everything is critical, nothing is.** One or two such steps in a scenario. If you need a fourth, the scenario does too much.
+
+Before and after:
+
+> Collect the details of the request, for example the company and the number of machines, and also find out who services them now if this fits, then pass it on.
+
+> **CRITICAL STEP** BEFORE relay_message, ask each of these, in this order, ONE question per turn, word for word. Skip only what the caller has already said. A refusal or "I don't know" is an answer: accept it, never ask it again, go on with the next one.
+> - "What is your company called?"
+> - "How many machines do you have?"
+> - "Who services them today?"
+
+The second one is what `contract_forge.py layer` writes. On a live test agent (23.12.2026, one chat) all three were asked in this order, the third was refused, and the request went out with the first two.
+
+## One rule, one place
+
+- Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule held only when all places said the same.
+- Do not repeat a rule of the template. Do not write a line for one case where every case reads it: it will be said in the others.
+- A new sentence needs a place in the text the model reads. After the install, find it in the scenario texts. Not there: it was written under a key or a block that is not shown.
+- Phone numbers, amounts and dates are written the way they are spoken. "800.00" was heard as eight hundred thousand.

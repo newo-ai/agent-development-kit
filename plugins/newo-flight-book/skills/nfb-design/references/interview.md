@@ -1,7 +1,5 @@
 # The phase interview
 
-> **Pack note** (C5): `TA` and `TU` for test cases are old names. Use `SDA-` and `SDU-`. `TU-xx` now means only a test user.
-
 ## 4. The phase-1 interview
 Ask only what phase 1 needs. Every question below changes one setting (§6). Skip what the website already answered:
 show it as a hypothesis instead.
@@ -66,4 +64,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4, §6.6: `../../nfb-build/references/settings.md`
 - §6.7: `../../nfb-build/references/voice-and-languages.md`
 - §6.8: `../../nfb-build/references/phone-number.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AO: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`

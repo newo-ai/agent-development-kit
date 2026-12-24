@@ -1,15 +1,12 @@
 # Requirements tab (R1) and Sample Dialogs tab (R2)
 
-> **Pack note** (C5): the call-back dialog has no `SD-xx` ID of its own: give it the next `SDU-` or `SDA-` number.
-
 ### 5A.1 Requirements tab (R1)
 One row per requirement: `ID | Requirement | Phase | Area (card / persona / reason / booking / knowledge / hand-over / never) | Source (document, call, person, date) | Legacy test plan IDs | Owner | Status (Agreed / OPEN) | Notes`. The newest source wins. A conflict between sources stays OPEN until the user decides it; never model an OPEN requirement in a dialog (say so in the dialogs tab's last row).
 ### 5A.2 Sample dialogs tab (R2)
 **The most important tab of the Flight Book.** The agent's contract is derived from these dialogs and the test cases copy them, so a wrong or missing dialog becomes a wrong agent. Each dialog stands for a class of conversations with the same structure of behaviour, not for one call: the happy path, a caller who changes the request, a caller who cannot give a value, one who hangs up halfway, one who is unhappy or asks for a person, a mistake by the caller. Cover the classes that phase 1 meets, the defective ones included. How many: one to three for a simple agent (one call reason, no identification); ten to fifteen or more for a typical industry agent. Before writing them all, the two or three main dialogs are agreed with the user in the chat, one at a time, as plain conversations (step 4.2).
 
 Annotated sample dialogs, the first one the happy path. Columns: `Line ID | Start, s | End, s | Speaker | Line / what the model sees | Platform only (not seen by the model) | Tools, fields (required / optional) | Gates | Scenario injected / scenario change | Requirements (R1)`.
-- Each dialog: a title row (`SDU-01 · HAPPY PATH · <what happens>`, or `SDA-01 · …` for a dialog with an identified caller), a source row (`Inspired by transcript <file, call> · frequency: <share of calls>` or `Synthetic - covers R-xx`), then one row per line or event, `SDU-01.01`, `SDU-01.02`, …
-- **English in brackets (column E)**: when the dialog is not in English, every caller and agent line is followed by its English translation in brackets, in the same cell: `¿Me da la fecha del cargo? (Can you give me the date of the charge?)`. The same holds when you show or quote a line in the chat. Write the translation together with the line, not in a later pass. It is only for the reader: never copy it into a greeting, a contract text or any other agent setting.
+- Each dialog: a title row (`SDU-01 · HAPPY PATH · <what happens>`, or `SDA-01 · …` for a dialog with an identified caller; `(out)` right after the number, `SDU-21(out) · …`, when the agent places the call), a source row (`Inspired by transcript <file, call> · frequency: <share of calls>` or `Synthetic - covers R-xx`), then one row per line or event, `SDU-01.01`, `SDU-01.02`, …
 - **Every event on its own row**: a caller line, an agent line, a tool call, a tool result, a platform event, a scenario change. A tool result the model reads goes in E; a result the model does not read (a silent answer, a route, a write) goes in F.
   - _Scenario change._ A scenario change row (orange) carries only the scenario's name and its layout; the scenario's text is in R3.
 - **Colours** (conditional formatting on A4:J, by column D, so a new row is coloured by itself): `Caller` - D and E in bold blue text (`#0000FF`); `Tool call` and `Tool result` - the whole row, A to J, grey text `#999999` on light grey `#EFEFEF` (not the darker `#CCCCCC`), so the tools recede and the spoken lines stand out; the dialog title row bold on `#FFF1CC`; the source row grey italic; a scenario change row (Platform, column I filled) orange `#FBE4CD`.
@@ -25,6 +22,20 @@ Annotated sample dialogs, the first one the happy path. Columns: `Line ID | Star
   4. **Test it with two calls** from the same caller number, the second placed within the window; grade the second call's opening line and the questions it did not ask again.
 - **Every person named in a dialog is a test user** (since 20.12.2026): the caller, a friend or relative the caller mentions, a name read back. This holds in SDU dialogs too, where nobody is identified: the person is still taken from the Test Users tab (§5A.2a), with that user's name, and never invented (`Alex Tester`, `Jordan Sample`). The test cases copy the dialogs, so they carry the same names, the name fields in the notes included (`lastName='Carter'`). Spelling words (`s as in Sam`) and a deliberate mishearing by the agent are not people. The Test Users tab lists, for each user, the dialogs it appears in (SDU and SDA IDs).
 - A later fix to the contract is reflected **in the same cells** of R2 (update those cells), never in a new copy of the tab.
+
+- **The lines are in the agent's language, the English translation follows in brackets in the same cell** (column E): `¿Me lo repite? (Can you repeat it?)`. Write both at once, for the caller and for the agent, also when you show a dialog in the chat. The translation is for the reader of the sheet: never copy it into the contract, a greeting or a setting.
+- **Prices, addresses and stock in a dialog are examples.** When they come from live data, say so in the source row (`live data, example values`): the case is graded on the value the source gave in that call.
+- **After an emergency hand-off the caller may stay on the line.** When a dialog sends the caller to an emergency or crisis number, write the next lines too: what the agent says when the caller goes on talking, what it must not do (go back to selling or to the form), and how the call ends. The user approves these lines.
+- **When the client's requirement and this harness differ.** Put it to the user in one message, do not decide it silently:
+  | About | Who decides |
+  |---|---|
+  | what the agent says, asks and offers; the tone; the fields | the client |
+  | the law and the business's own duties (a recording notice, a disclaimer) | the client; you say what the platform already says, so that the caller does not hear it twice |
+  | IDs, tabs, grades and the layout of the Flight Book | the harness |
+  | the model, the voice line, the platform settings | the harness; the user may choose another value after you named the known effect |
+  | safety, secrets, personal data, production accounts | the harness; no exception |
+
+  An exception to the harness is a row in R1, with who agreed to it in Notes, so that nobody "repairs" it later.
 
 ---
 Where the § references lead (open one only when the step needs it):

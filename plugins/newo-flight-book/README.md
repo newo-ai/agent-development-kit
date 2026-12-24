@@ -1,8 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
-The process for building a Newo voice agent, from the business website to go-live, split into eleven
+The process for building a Newo voice agent, from the business website to go-live (and a short path
+for a demo agent in about ten minutes), split into thirteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.3 (23.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.13 (24.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -29,15 +30,22 @@ here, as a pull request.
   /plugin install newo-flight-book@newo
   ```
 
+  Turn on updates, once: `/plugin`, Marketplaces, `newo`, enable auto-update. It is **off** by default for
+  this kind of marketplace, and without it you keep the version of the day you installed. To update by hand:
+  `claude plugin marketplace update newo`, `claude plugin update newo-flight-book@newo`, then `/reload-plugins`.
+
   Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
   link. `nfb-harness` starts first and loads one stage skill at a time.
 - **The ADK folder itself:** open a clone or a ZIP of this repository as the project folder. No plugin
-  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) offers the Flight Book when a
-  person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
+  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
+  quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** copy the eleven `skills/nfb-*` folders to the project's
-  `.agents/skills/` and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
-  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all eleven side by side: they link to each other.
+- **Codex and other clients:** copy the thirteen `skills/nfb-*` folders to the project's
+  `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all thirteen side by side: they link to each other.
+- **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
+  the steps, with what is on the screen, are in
+  [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
 
 Remove an old personal skill that reads the whole Google Doc (for example
 `~/.claude/skills/newo-flight-book`): it reacts to the same words.
@@ -46,7 +54,7 @@ Remove an old personal skill that reads the whole Google Doc (for example
 
 The whole harness is about 180 KB (roughly 45,000 tokens, an estimate at 4 characters a token). Read as
 one document, it stays in the context and is sent to the model on every turn, and the rules of the
-current step compete with the rules of every other stage. Here only `nfb-harness` (about 17 KB) and
+current step compete with the rules of every other stage. Here only `nfb-harness` (about 28 KB) and
 the one-line descriptions of the other skills are always loaded; a stage skill (about 3 KB) loads when
 its stage starts, and a reference file (1 to 13 KB) when its step starts.
 
@@ -55,13 +63,19 @@ its stage starts, and a reference file (1 to 13 KB) when its step starts.
 | Part | Purpose |
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
+| `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
+| `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; the known pitfalls of real projects |
 | `skills/nfb-change` | carries one change through all places that depend on it |
 | `nfb-harness/references/run-lessons.md` | feedback from runs, its cause, and the file that now holds the rule |
 | `nfb-harness/references/section-map.md` | which file holds each § |
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
+| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue and checks them (and the English translation) |
+| `tools/book_check.py` | checks the form, the look and the content of all twelve tabs of a Flight Book; the version number is written only when it finds nothing |
+| `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
+| `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 
 ## Change the harness
