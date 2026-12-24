@@ -48,7 +48,11 @@ UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read b
 
 
 def content(path):
-    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    return content_of(json.loads(pathlib.Path(path).read_text(encoding="utf-8")))
+
+
+def content_of(data):
+    """The sheets of a get_spreadsheet answer, in every form a client saves it."""
     while isinstance(data, (str, list)) or (isinstance(data, dict) and "sheets" not in data):
         if isinstance(data, str):
             data = json.loads(data)
@@ -172,11 +176,14 @@ def check(sheets, report):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
     args = sys.argv[1:]
     if len(args) >= 2 and args[0] == "ranges":
         titles = [s["properties"]["title"] for s in content(args[1])]
         have = [tab for tab in TABS if tab in titles]
         rows = ["%s!A1:J%s" % (tab, "" if tab == "Implementation Log" else 400) for tab in have]  # the log grows without a limit
+        rows = [r.replace("Test Cases!A1:J", "Test Cases!A1:Z") for r in rows]  # one column for each run: more than five
         look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
         print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
         return 0
