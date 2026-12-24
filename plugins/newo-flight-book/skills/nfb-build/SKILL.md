@@ -13,7 +13,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 | # | Do | Read first |
 |---|---|---|
-| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
+| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, the tests and the fixes of the test runs, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
 | 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. It is a creation of its own, with its own `idempotency_key`, covered by the "yes" of row 1 only when the user chose both; "Only the agent": log `No test caller: <reason>` instead. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
 | 3 | Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
@@ -32,7 +32,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Before every write to the agent
 
-- [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
+- [ ] The user said "yes" to this change, or the creation "yes" covers it (the setup list, a fix of a test run).
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
 - [ ] Before a layer change: you read the live layer just now, your change is made on that text (G18), and the old value is in `build-notes.md`, for a roll-back.

@@ -5,13 +5,13 @@
 
 Then say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the run of the automatic test caller, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
 
-**The fixes need one "yes", once.** The creation "yes" gave it when it named the tests ("I run the tests and fix what fails", `../../nfb-build/references/create.md`). It did not: ask with the start message, and do not wait for the answer: the run goes on, only the installs wait.
-- **"Run, fix and retest by yourself" (recommended on a test agent).** The user's "yes" then covers, until this run ends, every contract fix that brings the agent back to an **agreed** requirement or dialog. Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
-- **"Ask me before each fix."** Collect the fixes that are ready and ask for them in one list, not one by one.
+**The creation "yes" covers the fixes of your test runs on this test agent.** The creation message said it ("I run the tests and fix what fails", `../../nfb-build/references/create.md`), so do not ask again at each run. It covers every contract fix that brings the agent back to an **agreed** requirement or dialog, and nothing else (the list below). Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
+- **The user wants to decide each fix:** they can say so at any time. Then collect the fixes that are ready and ask for them in one list, not one by one.
+- **The creation message did not name the fixes** (an agent from an older session or another tool): ask once, with the start message: **"Run, fix and retest by yourself"** (recommended) or **"Ask me before each fix"**. The run goes on meanwhile, only the installs wait.
 
 **Count the units before you start** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs the "yes" for a run that costs money (`ai-assessor.md`, "A run"). You cannot tell how many are left: ask as if it costs money.
 
-Whatever the user chose, always ask first for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. The first choice is never open for an agent that takes real calls.
+Always ask first, whatever the user said before, for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. On an agent that takes real calls every fix needs its own "yes".
 
 **Say how it goes, without being asked.** One line when the run starts, one line at every Fail, and one line about every ten minutes: "9 of 21 done: 7 good, 2 Fail; I am fixing SDU-07; about 25 minutes left." Never more than that in the middle of a run: the details are in the sheet. When you wait for something (an install, a call that does not start), say what and for how long.
 
