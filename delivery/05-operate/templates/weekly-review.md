@@ -12,6 +12,30 @@ fine.
 - Transfers to a person:
 - Bookings or other actions completed:
 
+## Numbers
+
+From [agent-session-audit](../../../skills/agent-session-audit/SKILL.md). A missed step is not a failed
+conversation: the platform's verdict is "Auto assessment" on the Conversations page of the portal.
+
+| Conversations (phone / website call / chat / text) | Caller said nothing | Leads | Missed step | No result | Units used |
+|---|---|---|---|---|---|
+| | | | | | |
+
+## Missed steps by reason
+
+From [review-agent](../../../skills/review-agent/SKILL.md). One group per conversation; tags can overlap.
+Verdicts read: <number> of <number>.
+
+| Group or tag | Conversations | Pattern | Session ids |
+|---|---|---|---|
+| Goal not reached | | | |
+| Caller declined or ended | | | |
+| Handled another way | | | |
+| Spam or sales call | | | |
+| No verdict | | | |
+| Tag: Technical problem | | | |
+| Tag: Agent mistake | | | |
+
 ## What went well
 
 -

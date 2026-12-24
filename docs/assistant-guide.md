@@ -368,6 +368,11 @@ The full list of requests, with examples and known limits, is in [API reference]
   [05](05-scenarios.md#edit-a-scenario-through-the-cli)), rebuilds what the agent runs on its own
   and needs no publish: wait about a minute, then test in a new conversation.
   Publishing restarts the agent's initialization; wait 2 to 5 minutes before testing.
+- The **voice** speaking style and the additional global instruction are read at the start of a
+  conversation too, but with native voice tools on they need a full setup
+  ([docs/08, section 9](08-connector-settings.md#9-the-prompt-on-the-connector-is-not-proof)).
+- **Reading a setting back shows that it was saved, not that the agent uses it.** For a voice agent,
+  [prove it in the logs](../playbooks/improve-and-fix.md#prove-a-change-is-live).
 - **Flow Designer V2** (accounts move to it from 9 November 2026; check with
   [Which designer](../reference/api.md#which-designer)): only a whole project version is published, and
   publishing activates it and replaces the `naf` project's own attributes with the values stored

@@ -1,0 +1,44 @@
+---
+name: nfb-discovery
+description: Stage 1 of the NFB Harness (steps 1.1-1.6). Study the business website, welcome the user, connect Knowledge Studio and Google Sheets one at a time, collect materials, NDA and anonymized transcripts, and agree how calls are handled today, why people call, the first stage and where the AI stands. Use when a new Newo agent project starts or its stage 1 is not finished.
+---
+
+# Stage 1: discovery
+
+If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
+
+**Result:** a business card drafted from the site, ranked call reasons with shares, the functions and the starting one, the AI position and the primary scenario, all confirmed by the user.
+
+## Steps
+
+| Step | Do | Read first |
+|---|---|---|
+| 1.1 | Ask the first question with buttons, "no website" included, and nothing else. When you have the website or another source, start the crawl in a background subagent and, in the same turn, send the short welcome message: **the six stages in six lines, no steps and no table**. It ends with one request: connect the first missing connector. | `references/website-and-connectors.md` |
+| 1.1 | Get both connectors before anything else, one per message: Knowledge Studio, then Google Sheets. | `references/website-and-connectors.md`; in Antigravity `references/connect-antigravity.md` |
+| 1.1 | Create the Flight Book as soon as Google Sheets works. In the same message ask for the materials, and for the instructions of and access to an earlier agent, if there was one. | skill `nfb-sheet` |
+| 1.2 | Take the materials, as a folder link. Read the earlier agent, if there was one: ideas, not a contract to copy. | `references/materials-and-secrets.md` |
+| 1.3 | Offer the NDA before any call data is shared. | `references/materials-and-secrets.md` |
+| 1.4 | Recommend anonymized transcripts, in a message of its own. | `references/materials-and-secrets.md` |
+| 1.5 | Ask how calls are handled today and the monthly volume. Propose the call reasons. Let the user choose the stage. Name the functions. Set the AI position. | `references/calls-and-scope.md` |
+| 1.6 | Add people to the Working Group as topics come up. Never ask for the full list. | `../nfb-sheet/references/project-tabs.md` |
+
+`references/example-opening.md` shows the tone of a first dialog.
+
+## Easy to get wrong
+
+- No website is a normal start, not a problem. Never ask for the website a second time.
+- Do not make the user wait for the crawl.
+- Do not name connectors in the message that asks for the website, or two connectors in one message. If the user opens with the website, your first message is the welcome message.
+- Do not load the user with details at the start: six stages, one connector, nothing more.
+- A new connector works only in a new session. Save the state first (`nfb-harness`, "Every turn"), then ask the user to start a new session in this folder.
+- Do not read transcripts before the NDA is signed or declined, or when they are not anonymized.
+- Do not plan the integration now. Record only system names and whether they have an API.
+- Call the callers what the industry calls them (patients, guests, customers).
+
+## Done when
+
+- [ ] The user confirmed the call reasons, their order, the stage and the AI position.
+- [ ] The functions and their order are in `build-notes.md`.
+- [ ] Steps 1.1-1.5 are Done or Not needed in the plan. Step 1.6 stays open during the project.
+
+Next: `nfb-plan`.

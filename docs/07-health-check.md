@@ -56,7 +56,7 @@ section, and the model weighs it wrongly. Example: products inside the speaking 
 | `project_attributes_faq` | conversational Q&A, `1. Question?` / `> Answer` | strict rules (→ terms) |
 | `project_attributes_terms_and_conditions` | short rules: cancellation, late arrival, accessibility | Q&A, marketing; the literal value `null` |
 | `project_attributes_current_specials` | dated promotions | permanent prices |
-| `project_representative_agent_voice_speaking_style` / `…_chat_speaking_style` | pace, tone, manner only | business facts, products, languages, rules |
+| `project_representative_agent_voice_speaking_style` / `…_chat_speaking_style` | pace, tone, manner only; voice: accent first, under ~700 characters ([accent](03-configure-and-customize.md#accent-and-voice)) | business facts, products, languages, rules |
 | `project_representative_agent_chat_formatting_style` | short do/don't rules about lists, markdown, emojis | tone or persona text |
 | `…_voice_greeting_phrase` / `…_chat_greeting_phrase` | one sentence: business name, agent name, a question | intros, disclaimers (own field) |
 | `…_providing_prices_explicit_constraint` | short pricing disclaimers | the prices themselves |

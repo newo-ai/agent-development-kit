@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "newo-knowledge": {
+      "type": "http",
+      "url": "https://app.knowledge.newo.ai/mcp"
+    }
+  }
+}

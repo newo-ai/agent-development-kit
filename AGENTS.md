@@ -35,6 +35,10 @@ agent-development-kit/
      [docs/integrations/vendors/](docs/integrations/vendors/README.md).
    - "Deliver an agent for my customer", "what do we do first":
      [delivery/](delivery/README.md), the stages from requirements to production.
+   - "Build a new agent end to end", "create the Flight Book", a project that already has a Flight Book: the
+     NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill `nfb-harness`). It leads for
+     a whole new agent; the delivery skills below lead for one task on an existing agent. The safety rules of this
+     file apply in both.
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
      - "Here are my call notes", "start a new agent", "start discovery":
@@ -57,6 +61,12 @@ agent-development-kit/
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
      - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "How are my agents doing", "weekly numbers", "how many leads this week":
+       [agent-session-audit](skills/agent-session-audit/SKILL.md) (05).
+     - "Why are calls failing", "review this agent":
+       [review-agent](skills/review-agent/SKILL.md) (05).
+     - "Fix this" on a live agent, one problem from its calls:
+       [fix-issue](skills/fix-issue/SKILL.md) (05).
      - "Email the customer", "update the customer":
        [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
      - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
@@ -67,6 +77,8 @@ agent-development-kit/
    - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
+   - "Book tables", "take orders for a restaurant":
+     [industries/restaurant.md](industries/restaurant.md).
    - What a setting means, its format, examples: [reference/attributes/index.md](reference/attributes/index.md).
    - The exact API request: [reference/api.md](reference/api.md) (Flow Designer V2) or
      [reference/api-v1.md](reference/api-v1.md) (old designer).
@@ -170,13 +182,20 @@ agent-development-kit/
 
 ## 4. How you reach the platform
 
+- **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
+  name ends in `get_customers`). Not here: guide the person to connect it
+  ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't
+  (their organization blocks it, or a work ChatGPT account): use the CLI
+  ([docs/02](docs/02-access-and-tools.md#which-path), rule 11). A task that docs/02 sends to the
+  CLI, or a step that stalls on the MCP, goes to the CLI as usual; run setup checks 1-3 before it.
+  A read-only question never waits: say what is missing and what it limits.
 - **Setup:** follow [README.md, "Set up"](README.md#set-up) and the
   [setup check](docs/setup-check.md). The Newo Customer MCP by default, the CLI only for what the
   MCP can't do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)). For the CLI, the
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
-- **Once per session,** at the start and never in the middle of a change, check for updates.
+- **Then, once per session,** at the start and never in the middle of a change, check for updates.
   The CLI, only when it is in use: `newo --version` against `npm view newo version`.
   The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
   local `VERSION` file with

@@ -1,0 +1,46 @@
+# Bring a Flight Book up to date: look AND content
+
+A new harness version changes what a Flight Book must show. An update is finished when **every one of the twelve tabs** has the current form, the current look **and real, current content**. A tab with only a title and a header row is not up to date. A new version number on an old book is worse than an old number: nobody looks again.
+
+## When
+
+- **Once in every session** that opens a Flight Book, whatever number its `Harness version` cell shows: the number may have been written too early.
+- After every install of the contract, for the Contract Design tab.
+- Before the hand-over and the launch.
+
+It writes only to the Flight Book, never to the agent, so it needs no "yes". Tell the user in one line that you are doing it. If the user waits for something urgent, do that first and the update in the same session.
+
+## Steps
+
+1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
+2. **Form and look.** Add missing tabs, columns and rows from the template, in the standard order; give a tab its current name; repair the title, header row, fonts and colours (`look.md`).
+3. **Content.** Fill every tab that the project has reached from the source in the table. Example rows and `<...>` texts are replaced or removed.
+4. **Check again** until nothing is left to FIX.
+5. **Then, and only then, write the `Harness version`.** The tool names the version row until you do. Run it a last time.
+6. **Log it:** from which version to which, which tabs were filled, from what source. Tell the user in one or two lines, with links to the tabs that changed.
+
+**Something cannot be filled now** (no access to the agent, an answer only the user has): fill the rest, leave the old version number, and name the open tab, the reason and what you need in the Implementation Log and in the plan row of its step. Try again in the next session. Never write "updated to version X" for a book with an open tab.
+
+## Where the content comes from
+
+| Tab | Must show | Source |
+|---|---|---|
+| Executive Summary | every row a value or `N/A`, the current step and rates, the five assessor rows | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
+| Implementation Plan | every step with its true status, percent and date, in the current list of steps | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
+| Working Group | the people of this project | the log, the user; `project-tabs.md` |
+| Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
+| Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates | the agreed dialogs and the changes since |
+| Test Cases | one row per dialog, the user lines bold blue, every run in its column | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
+| Agents | every agent and the assessor, with IDN, phone, version | the platform |
+| Defects | every defect found, with its chain, cause and layer | the runs and the log |
+| **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
+| Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |
+| Implementation Log | the user's messages and your answers up to now, looking like body text | the chat; `project-tabs.md` |
+
+## What never happens in an update
+
+- Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
+- What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
+- Grades of earlier runs stay as they are.
+- A value you do not know is not invented: it stays open and is named.
