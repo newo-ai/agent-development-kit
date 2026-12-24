@@ -39,7 +39,7 @@ The contract layer of the agent in one tab, read from the contract installed on 
 _When it is filled._ Right after the first install of step 5.1, also when only the template's contract is installed, and again after **every** later install (`reinstall_agent`, a publish, a change of the layer); in a test run with several installs once, at its end. Before the agent exists the tab stays as in the template. A project with an agent and an empty Contract Design is a defect of the Flight Book.
 
 _How: `tools/contract_tab.py`, never by hand._
-1. Read three attributes of the agent with `newo_request` GET, each into its own file: `project_attributes_private_dynamic_cv2_contract`, `project_attributes_private_dynamic_cv2_scenario_texts`, `project_attributes_private_dynamic_cv2_install_report`.
+1. Read three attributes of the agent with `get_customer_attribute` of the Newo MCP, each into its own file (Knowledge Studio shows them as `***`: `../../nfb-harness/references/platform-tools.md`, "Reading the installed contract"): `project_attributes_private_dynamic_cv2_contract`, `project_attributes_private_dynamic_cv2_scenario_texts`, `project_attributes_private_dynamic_cv2_install_report`.
 2. Run the tool; its first lines show the call. It writes sections 0 to 7 with the full scenario texts, and the install time in line 2. It copies names of settings, never their values.
 3. Clear A3:H of the tab, then write its `parts` one by one with `update_values`, unchanged, and send its `requests` with `update_spreadsheet`. Keep what a person wrote in a Notes column: put it back into the row of the same item.
 4. Section 8 is your own work: answer the three angles from the contract you just read (§5A.3c) and replace the `<...>` texts.

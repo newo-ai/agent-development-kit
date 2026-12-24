@@ -63,4 +63,4 @@ Where the § references lead (open one only when the step needs it):
 - §7.1: `checks-s-ak.md`
 - §8: `../../nfb-test/SKILL.md`
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

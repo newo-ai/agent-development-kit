@@ -6,6 +6,9 @@ Take every row that fits the change. "Dialogs" = Sample Dialogs tab (R2), "Cases
 |---|---|
 | **First words of the agent, or what it asks first** | all greeting places (below); first step of the first scenario in the Layer; dialogs, first lines; the call-back dialog; Cases |
 | **Order or grouping of questions** | greeting; step texts; fields and gates (a gate must not wait for a value that is now asked later); commit phrases and read-backs; every dialog with these questions; Cases |
+| **A requirement added or changed** | the dialogs that show it (a line or a service row); the contract through `nfb-contract-forge`; Cases; Contract Design after the install |
+| **A dialog added, removed or its steps moved** | Requirements; the fields, gates, tools and number of scenarios through `nfb-contract-forge`, over **all** dialogs; Cases |
+| **A report or webhook added or its payload changed** | a service row in the dialog; the field of each value; the report's conditions; a technical case |
 | **A field added, removed, or required / desired** | Requirements; `build-notes.md` field table; field, level and gate; tool arguments; report fields; test users and the mock; dialogs; Cases |
 | **Wording of one line** | that step; the greeting if it says the same thing; other scenarios with the same line; dialogs; Cases |
 | **When to transfer or end** | gates and routes; transfer settings; routing directory; the "never" list; dialogs; Cases |

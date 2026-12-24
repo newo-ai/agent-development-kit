@@ -69,4 +69,4 @@ Where the § references lead (open one only when the step needs it):
 - §4.4: `../../nfb-design/references/interview.md`
 - §5A.0: `../../nfb-design/references/method-checklist.md`
 - §8.1: `../../nfb-test/references/cases.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AO: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`

@@ -8,7 +8,7 @@ The authenticated tests (SDA dialogs, §5.2) are sample dialogs built on the tes
 
 ### 5A.2a Test Users tab (authenticated support)
 Mandatory as soon as there is one SDA dialog (an identified caller), for level 3 (§3.3, §3.5), and whenever a sample dialog names a person (§5A.2): every person named in the dialogs and test cases is a test user. One row per synthetic test user, about 10 rows: `User ID (TU-xx) | Name | Gender | Age | Phone (fake) | E-mail (fake) | Identifiers the agent asks for (date of birth, member, account or student number, ...) | Situation (the industry's fields: application and transcripts submitted, grades, degree; conditions, maternity, insurance; balances, overdue, card blocked) | Data the mock returns | Used in (SDA IDs)`.
-- Synthetic only: never a real customer, patient or guest, never a real phone number or address. Phone numbers come from a reserved fictional range (in North America +1 555 01xx) and are written with a leading apostrophe; this tab is the one place in the sheet where such fake numbers appear.
+- Synthetic only: never a real customer, patient or guest, never a real phone number or address. Phone numbers come from a reserved fictional range that the platform also accepts (in North America **+1 650 555 0100 to 0199**; "+1 555 01xx" is not a possible number: the agent refuses it and asks again and again) and are written with a leading apostrophe; this tab is the one place in the sheet where such fake numbers appear.
 - The tab is the source of the mock back end's records (§3.5): a change here is a change of the mock, made the same day.
 - Sample dialogs at level 3 name their test user in the source row (`Test user TU-03`), and the caller's lines use that user's identifiers.
 

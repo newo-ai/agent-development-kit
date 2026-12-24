@@ -6,6 +6,8 @@ _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (lev
 
 _Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
 
+_Step 4.2 and the creation._ The agent and the test caller are created inside step 4.2, as soon as the user agreed to the lines of the dialogs, because the dialogs take their tool names from the installed contract. Then 5.1 is In progress while 4.2 and 4.3 go on; it is Done when the contract layer is installed and checked.
+
 _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created together with the agent, or right after it (§8.2b). 5.2 is Done only when the test cases are written **and** the test caller is `ready`, or the log says `No test caller: <reason>`. In 5.3 you start the text run yourself, then the voice run by the test caller; the user is invited to call from 80% (§8.4), not before.
 
 | Step | Stage / step | Time | What we need from you | What we deliver |
