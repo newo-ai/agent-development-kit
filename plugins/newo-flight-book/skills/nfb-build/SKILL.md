@@ -13,9 +13,9 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 | # | Do | Read first |
 |---|---|---|
-| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
+| 1 | Get the explicit creation "yes" (the agent **and the automatic test caller**, Terms of Service, Privacy Policy, the tests). Show the full setup list ("Right after creation" and the knowledge) in plain words and say that this "yes" covers it, the tests and the fixes of the test runs, and nothing later. If the country is outside the five with numbers, say so before creation. | `references/create.md`, `references/phone-number.md` |
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
-| 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
+| 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. It is a creation of its own, with its own `idempotency_key`, covered by the "yes" of row 1 only when the user chose both; "Only the agent": log `No test caller: <reason>` instead. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
 | 3 | Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
@@ -23,7 +23,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
-| 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
+| 10 | The account setup (it installs the contract too; `reinstall_agent` alone leaves the old hours and phone greeting), then read every value back. | `../nfb-harness/references/platform-tools.md`, "The account setup"; `references/apply-rules.md` |
 | 11 | **Take the layer that `nfb-contract-forge` made in step 4.3** (no layer yet: its rows 1 to 10 now), never one from memory. Rows 4 to 10 can change the installed contract: save it again and run its row 10 once more. Show what it changes, get a "yes", and apply it. | `../nfb-contract-forge/SKILL.md`, `references/apply-rules.md` |
 | 11b | **Check what is installed, not what you wrote:** `tools/contract_forge.py check` with the contract, texts and report read back after the install through the Newo MCP (Knowledge Studio shows them as `***`). **RED: no test run, not even one chat** (the script is wrong or cannot run: same place, "The only way past a RED"). Then `walk` SDU-01 through the gates. | `../nfb-contract-forge/references/worksheet.md`, "Check and walk" |
 | 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
@@ -33,7 +33,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Before every write to the agent
 
-- [ ] The user said "yes" to this change, or it is on the setup list of the creation "yes".
+- [ ] The user said "yes" to this change, or the creation "yes" covers it (the setup list, a fix of a test run).
 - [ ] No voice or web session is open.
 - [ ] This is the agent of this project, not a production account.
 - [ ] Before a layer change: you read the live layer just now, your change is made on that text (G18), and the old value is in `build-notes.md`, for a roll-back.

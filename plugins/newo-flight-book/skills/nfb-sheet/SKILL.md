@@ -52,7 +52,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
 - [ ] The last Implementation Log row is not older than the user's last message.
 - [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
-- [ ] The assessor fields on the Executive Summary match its row on the Agents tab. Status `none` once the agent exists: set the test caller up now, or the log has `No test caller: <reason>`.
+- [ ] The assessor fields on the Executive Summary match its row on the Agents tab. Status `none` once the agent exists: ask for the "yes" and set the test caller up now, or the log has `No test caller: <reason>`.
 - [ ] **Contract Design shows the contract that is installed now:** the install time in its line 2 is the `ran` time of the last install report.
 - [ ] No tab whose step is done is empty or still has template text (`<...>`).
 - [ ] The Executive Summary formulas show values, not errors.

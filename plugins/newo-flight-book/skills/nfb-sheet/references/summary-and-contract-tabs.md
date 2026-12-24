@@ -10,7 +10,7 @@ _Layout._ A1 `Executive Summary · <Business name>`. A2 one grey line: "Read thi
 
 | Section | Items |
 |---|---|
-| Project | Client (the business). Vendor (who builds the agent: Newo or a partner). Agent type, in 3-4 words (`Primary IVR`, `Sales support`, `Medical booking`, `Outbound collection`). Industry. Channels (phone, web chat, SMS). Languages. Phase 1 scope (the call reasons phase 1 covers, one line). |
+| Project | Client (the business). Vendor (who builds the agent: Newo or a partner). Agent type, in 3-4 words (`Primary IVR`, `Sales support`, `Medical booking`, `Outbound collection`; the first word `Demo` only for an agent of `nfb-demo`, because `tools/book_check.py` then skips tabs). Industry. Channels (phone, web chat, SMS). Languages. Phase 1 scope (the call reasons phase 1 covers, one line). |
 | Dates | Project start. Requirements agreed. First test run. Planned go-live. Actual go-live. |
 | Status | Current stage and step (formula from the Implementation Plan's current step). Overall progress (formula from the plan's overall percent). Next milestone and its date. Open decisions (formula: the count of OPEN requirements). Biggest risk, one line. |
 | Reliability | Last test run: Success rate (A+B) and Fail rate, the run's date and a link to its column in Test Cases. Production: Success rate (A+B) over the last 7 days, or N/A before go-live. Live calls in the last 24 hours and in the last 7 days (the production agent's sessions on the platform, with the time you counted them). |

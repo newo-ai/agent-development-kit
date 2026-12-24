@@ -39,7 +39,7 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 >
 > **Assistant:** Great, give me two minutes with your site. *(reads it, decides everything; if Knowledge Studio is missing, it asks for that connector first)*
 >
-> **Assistant:** I will create your demo agent **Mia** for your hearing-aid shop, with a US phone number. It answers questions about hearing tests, hearing aids and repairs, takes messages, and leads callers to your page for a free hearing test. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it? *(buttons: Yes, create it · Change something first)*
+> **Assistant:** I will create your demo agent **Mia** for your hearing-aid shop, with a US phone number. It answers questions about hearing tests, hearing aids and repairs, takes messages, and leads callers to your page for a free hearing test. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it? *(buttons: Yes, create it · Change something first)*
 >
 > **User:** Yes.
 >

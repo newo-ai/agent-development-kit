@@ -61,7 +61,7 @@ A connector that is already there is skipped without a word. When both are there
 
 Ask with the multiple-choice tool, in the user's language. The tool can show **two questions in one message**: this is the one place where you use that, so that the start costs the user one answer. A client that shows only one question at a time: the demo question first.
 
-**Question A: a demo or a real agent?** Leave it out when the user already said it: "a demo", "something simple", "for tomorrow's event", "quickly" is a demo; a business that wants its calls answered, its systems connected or an older agent replaced is a real agent.
+**Question A: a demo or a real agent?** Leave it out when the user already said it: "a demo", "something simple", "for tomorrow's event" is a demo; a business that wants its calls answered, its systems connected or an older agent replaced is a real agent. "Quickly" alone, or signs of both: ask.
 
 "What do you want to have at the end of today?"
 

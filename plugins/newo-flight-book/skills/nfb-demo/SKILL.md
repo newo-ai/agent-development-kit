@@ -15,12 +15,12 @@ Two things, no more:
 1. **The website** (or the Google Maps page, or two sentences about the business), when they did not give it.
 2. **One "yes" to the creation**, because it makes a real Newo account with a phone number and accepts Newo's terms. Everything else goes into the same message as your decisions, not as questions:
 
-> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
+> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
 > Buttons: **Yes, create it** · Change something first
 
 Skip the message only when the user has already said "yes" in this chat to exactly this: the new account, the number and the terms. "I approve everything" said about your ideas is not that "yes": the message above was never shown.
 
-**Before this message** check `../nfb-harness/references/which-agent.md`: a demo for a business that already has an agent is a **new** agent, and the older one is only read.
+**Before this message** check `../nfb-harness/references/which-agent.md`. The business already has an agent and the user has not said "new": that question comes first, on its own, with the new agent recommended. The older one is only read. The user chooses the older one: that is a change of an existing agent, not a demo; leave this skill and go on with "Find the current stage" in `nfb-harness`.
 
 **The end of each message.** The line with stage and step belongs to the long path. In a demo end with one short line instead: what you do now and about how many minutes are left.
 
@@ -64,7 +64,8 @@ The same sheet from the same template, honest and short. The quickest way is one
 
 ## Limits, said out loud
 
-- **Never on the business's real line.** A demo has no tests, no transfers and no approval for real callers. The user wants to forward real calls to it: that is the real path (below).
+- **Never on the business's real line.** A demo has only four checks, no transfers and no approval for real callers. The user wants to forward real calls to it: that is the real path (below).
+- **At an event or a booth the visitors are real people.** Before it, get the user's "yes" to that, put "this is a demo" into the greeting (then the account setup), and say how many free units are left: when they run out, the agent stops answering unless a card is attached.
 - It never promises what it cannot do: no booked appointment, no discount, no availability.
 - Health, legal and money questions: it gives no advice and takes a message.
 - Reports and messages go only to the user (`../nfb-build/references/settings.md`, §6.6), never to the business's public address or phone.
@@ -72,10 +73,10 @@ The same sheet from the same template, honest and short. The quickest way is one
 
 ## From the demo to the real agent
 
-When the user likes it, offer it once: "Shall we make it a real one? That takes one to two hours of your time: your scenarios, your systems, tests." On a "yes" load `nfb-discovery` and go on with the **same** agent and the same Flight Book: the steps marked `Not needed` become `Not started`, `Agent type` loses the word Demo, your decisions in Requirements become questions to confirm, and the automatic test caller is created (`../nfb-test/references/ai-assessor.md`).
+When the user likes it, offer it once: "Shall we make it a real one? That takes one to two hours of your time: your scenarios, your systems, tests." On a "yes" load `nfb-discovery` and go on with the **same** agent and the same Flight Book: the steps marked `Not needed` become `Not started`; 4.1 to 5.3 go back to `In progress`, because the demo's short version does not finish them; test mode goes on again (`../nfb-build/references/settings.md`, §6.6) before you add booking, transfers or texts; `Agent type` loses the word Demo, your decisions in Requirements become questions to confirm, and the automatic test caller is created (`../nfb-test/references/ai-assessor.md`).
 
 ## Done when
 
 - [ ] The user has the number and the four checks passed, or you said which one did not.
-- [ ] No setting holds the business's own phone number or e-mail as a target.
+- [ ] No setting or voice connector holds the business's own phone number or e-mail as a target, read after the account setup; or you told the user that you could not check the connectors.
 - [ ] The Flight Book (or `session-log.md`) shows what you decided and what the agent cannot do.
