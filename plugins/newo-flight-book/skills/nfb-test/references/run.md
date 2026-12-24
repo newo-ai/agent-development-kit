@@ -1,7 +1,7 @@
 # Run, playbook and the bar
 
 ### Before the run: say it, start it
-**On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. An agent that takes real calls: the live-agent rule (§0.1).
+**On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. A demo agent has its own four checks and runs without test mode (`nfb-demo`). An agent that takes real calls: the live-agent rule (§0.1).
 
 Then say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the run of the automatic test caller, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
 
@@ -30,7 +30,7 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its grade and session ID in the tab. In a real project the user found one row there, the template's example, after a day of calls.
 
-**Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and two or three chats can run side by side **(to confirm: try it with two first)**. While one session closes, write the grade of the last one.
+**Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and three or four chats can run side by side (three were run so on 23.12.2026). **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
 
 **Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool is `BLOCKED (t): needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
 

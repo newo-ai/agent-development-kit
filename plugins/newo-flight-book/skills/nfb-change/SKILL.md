@@ -26,7 +26,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 ## Easy to get wrong
 
 - The greeting and the first step of the scenario are one conversation. If the greeting asks for something, the first step takes the answer; it does not ask again.
-- `reinstall_agent` installs the contract. It does not rebuild the phone copy of the greeting.
+- `reinstall_agent` installs the contract. It does not rebuild the phone copy of the greeting or the opening hours: the account setup does (`../nfb-harness/references/platform-tools.md`, "The account setup").
 - A rule that forbids the new behaviour can stay in the persona, the speaking style or another scenario. Search for it too.
 
 ## Done when

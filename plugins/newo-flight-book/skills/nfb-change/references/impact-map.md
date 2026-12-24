@@ -28,9 +28,8 @@ Checked on a live agent on 22.12.2026.
 | `project_attributes_private_dynamic_voice_greeting_phrase` | **the text the phone really says** |
 
 - Empty returning greetings are not silent: the platform builds a default from an English text. Fill them in the agent's language.
-- **The phone copy.** The last setting is a ready text: disclaimer + space + voice greeting, with the phonetic business name if there is one. The platform builds it at account setup (project import or publish). A changed greeting and `reinstall_agent` do **not** rebuild it.
+- **The phone copy.** The last setting is a ready text: disclaimer + space + voice greeting, with the phonetic business name if there is one. The platform builds it at the account setup. A changed greeting and `reinstall_agent` do **not** rebuild it. The opening hours have such a copy too.
 - **What to do with it:**
-  1. **Temporary workaround, only with the user's "yes"**, until Newo names a supported way to rebuild it: after any change of the greeting, the disclaimer or the business name, ask the user, then write the composed text into it with `update_attribute`.
+  1. After any change of the greeting, the disclaimer, the business name or the hours, run the account setup (`../../nfb-harness/references/platform-tools.md`, "The account setup"), under the same "yes" as the change. Never write the ready text by hand: the platform overwrites it.
   2. The value reads back as `***`. Confirm it with a new phone call.
-  3. Add one line under "For Newo" in `build-notes.md`. The ADK says not to edit this setting by hand, and the platform can overwrite it, so check it again after each publish or template update.
-  4. Do not publish the project only to rebuild it: a publish can replace other settings.
+  3. Do not publish the project only to rebuild it: a publish can replace other settings.

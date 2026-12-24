@@ -24,7 +24,7 @@ Do the same after a base is emptied (then `available: false` is right), and afte
 
 _Check._ Check one knowledge question in the sandbox chat.
 
-**Two different publications; never mix them.** (a) Publishing a search index in Knowledge Studio: only on the Knowledge Studio path below. (b) The agent itself has no publish step: an attribute takes effect when it is written, the contract after `reinstall_agent`. With the AKB there is nothing to publish: never ask the user to publish anything, never send them to a Knowledge Studio page for it.
+**Two different publications; never mix them.** (a) Publishing a search index in Knowledge Studio: only on the Knowledge Studio path below. (b) The agent itself has no publish step: an attribute takes effect when it is written, except the hours, the greeting and the names (`../../nfb-harness/references/platform-tools.md`, "The account setup"); the contract after `reinstall_agent`. With the AKB there is nothing to publish: never ask the user to publish anything, never send them to a Knowledge Studio page for it.
 31 pages or more, and only then: Knowledge Studio (sources, build, the top questions as tests, connection to the agent
 ).
 

@@ -23,7 +23,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
-| 10 | `reinstall_agent`, then read every value back. | `references/apply-rules.md` |
+| 10 | The account setup (it installs the contract too; `reinstall_agent` alone leaves the old hours and phone greeting), then read every value back. | `../nfb-harness/references/platform-tools.md`, "The account setup"; `references/apply-rules.md` |
 | 11 | Show what the contract layer changes, get a "yes", and apply it. | `../nfb-design/references/method-checklist.md`, `references/apply-rules.md` |
 | 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
 | 12 | All checks: A to R and AL, S to AK, AM to AO. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |

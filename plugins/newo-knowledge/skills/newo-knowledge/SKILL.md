@@ -19,6 +19,10 @@ a connected Newo agent are shown greyed; they can be used for knowledge work onl
 2. One connection can work in several organizations: the one chosen at sign-in and every organization it created.
    `whoami` lists them in `organizations`. The newest one the connection created is the default; pass
    `organization_id` to work in another. There is no need to reconnect after creating an organization.
+   **Before the first write, be sure which agent it is.** The list holds agents of other sessions and other
+   businesses, and the default changes with every new agent. The person asks for a new agent: create it, never
+   rewrite one that is already there. Change an agent that this session did not create only after the person named
+   it or said "yes" to its name; a general "I approve everything" is not that choice. Pass `organization_id` in every call.
 3. `create_agent` creates a real Newo account with a phone number. By default it also creates a new Studio
    organization for that business, so do not ask the person which organization to use; supply `business_name` or
    `website`. Pass `organization` only to target an existing organization that has no agent yet. At most 10
@@ -40,4 +44,5 @@ a connected Newo agent are shown greyed; they can be used for knowledge work onl
 created. If a call returns `forbidden_scope` (the person unticked a right, or chose an existing organization), say
 which right is missing; only then ask the person to reconnect once and choose that organization.
 7. After changing template-level settings that the agent reads at install time, call `reinstall_agent` once
-   and report the returned event id.
+   and report the returned event id. It does not refresh the opening hours or the phone greeting: those need the NAF
+   account setup (in the plugin `newo-flight-book`: `nfb-harness/references/platform-tools.md`, "The account setup").

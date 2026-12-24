@@ -8,6 +8,8 @@
 4. python3 book_check.py check text.json look.json [--report report.json]
    report.json: the agent's attribute project_attributes_private_dynamic_cv2_install_report. With it the
    check also finds a Contract Design that is older than the installed contract.
+A demo agent (Executive Summary, "Agent type" starts with "Demo") needs only the demo's tabs
+(skill nfb-demo) and no automatic test caller.
 
 It prints one line for each tab (OK, NOT YET, or FIX with every reason) and ends with exit code 0 only
 when nothing is left to fix. Only then does the sheet get the current Harness version.
@@ -91,6 +93,11 @@ def check(sheets, report):
     due = {"Executive Summary": True, "Implementation Plan": True, "Implementation Log": True, "Working Group": True,
            "Requirements": done("4.1"), "Sample Dialogs": done("4.2"), "Test Cases": done("5.2") or bool(grades), "Test Users": done("3.3"),
            "Agents": agent, "Contract Design": agent, "Scenario Blocks": bool(grades), "Defects": any("Fail" in g for g in grades)}
+    kind = next((text("Executive Summary", r, 2) for (r, c), v in grids.get("Executive Summary", {}).items() if c == 1 and v[0] == "Agent type"), "")
+    demo = re.match(r"demo\b", kind, re.I) is not None
+    unused = ("Working Group", "Test Users", "Contract Design", "Scenario Blocks", "Defects") if demo else ()
+    if demo:
+        due.update({tab: False for tab in unused}, **{tab: agent for tab in ("Requirements", "Sample Dialogs", "Test Cases")})
     failed, order = 0, []
     for tab, (first, columns, old) in TABS.items():
         cells, wrong = grids.get(tab), []
@@ -130,7 +137,7 @@ def check(sheets, report):
                 wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
             if UNFILLED.search(head) or "<" in head:
                 wrong.append("line 2 says it is not filled")
-        if tab == "Contract Design" and agent and header:
+        if tab == "Contract Design" and agent and header and not demo:
             ids = [t for (r, c), t in body.items() if c == 1]
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
             if empty:
@@ -138,7 +145,7 @@ def check(sheets, report):
             ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
             if ran and not all(part in head for part in ran):
                 wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
-        if tab == "Executive Summary" and agent:
+        if tab == "Executive Summary" and agent and not demo:
             status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v.lower() == "assessor status"), "")
             refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
             if status not in ("ready", "creating") and not refused:
@@ -148,7 +155,7 @@ def check(sheets, report):
             if version != current_version():
                 wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))
         failed += bool(wrong)
-        print("%-8s %s%s" % ("FIX" if wrong else "OK" if due[tab] else "NOT YET", tab, ": " + "; ".join(wrong) if wrong else "" if due[tab] else ": its step is not reached"))
+        print("%-8s %s%s" % ("FIX" if wrong else "OK" if due[tab] else "NOT YET", tab, ": " + "; ".join(wrong) if wrong else "" if due[tab] else ": not needed for a demo" if tab in unused else ": its step is not reached"))
     if order != sorted(order):
         print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
         failed += 1
