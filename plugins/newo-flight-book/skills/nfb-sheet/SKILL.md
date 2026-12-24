@@ -67,7 +67,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 
 Fix what differs in the same turn and log the fix.
 
-`Current step` is a formula: the last step that is In progress, leaving out the stage rows and step 1.6 (the Working Group stays open for the whole project). An older sheet whose header still takes the first In progress step shows 1.6 for the whole project: replace that formula from the template.
+`Current step` is a formula: the last step that is In progress, leaving out the stage rows and step 1.6 (the Working Group stays open for the whole project). Between two steps it shows "Next: ...", and at the end "All steps are done". A book whose header says "Not started yet" after the work began has the older formula: replace it from the template, and the status of the row "Stage 2" too when it is typed text. An older sheet whose header still takes the first In progress step shows 1.6 for the whole project: replace that formula from the template.
 
 ## Check after you create or repair a sheet
 
