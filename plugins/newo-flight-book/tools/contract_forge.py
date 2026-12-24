@@ -46,10 +46,10 @@ SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone":
 # all of them itself (install report, ignored_layer_keys); this list is for the agents that run an older one.
 READ = {
     "scenario": """applies_when auto_start canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
-        global guards handles_first_request idempotency layout no_finish_step number on_enter_line outcomes phases procedures
+        global guards handles_first_request idempotency key_field layout no_finish_step number on_enter_line outcomes phases procedures
         render requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
     "phases": "by_fact enabled_when native note ready slot step then tool",
-    "guards": "gate role say when",
+    "guards": "gate role say scenario when",
     "top": """fields gates platform_tools tools native_tools scenarios blocks layouts nouns slots tools_when prompt_lean
         disabled_tools standing_rules standing_rules_lean gates_order""",
 }
