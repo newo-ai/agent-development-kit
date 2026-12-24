@@ -192,6 +192,10 @@ tell the owner that the Newo plugin is not available to them yet and that Newo s
 
 ## Create the agent
 
+In a coding assistant with a project folder, first make the Flight Book offer
+([AGENTS.md, section 2](../AGENTS.md#2-find-your-path)). Use this section when the owner chose the quick
+way, or when you work in a chat, where the Flight Book does not run.
+
 When the owner wants a new agent - also when they created one before, in this chat, in an
 earlier chat or another way: an earlier agent never blocks a new one. What can block it is the
 agent quota Newo can set on the owner's account: when the quota is reached, creating another

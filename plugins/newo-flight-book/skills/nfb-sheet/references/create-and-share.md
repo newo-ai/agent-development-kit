@@ -27,6 +27,6 @@ _Language._ Labels stay in English. The content of **every** tab (plan, defects,
 
 ---
 Where the § references lead (open one only when the step needs it):
-- §2.1: `../../nfb-discovery/references/website-and-connectors.md`
+- §2.1 (connectors): `../../nfb-discovery/references/connectors.md`
 - §5.2: `requirements-and-test-cases-tabs.md`
 - §5A: `../../nfb-design/SKILL.md`

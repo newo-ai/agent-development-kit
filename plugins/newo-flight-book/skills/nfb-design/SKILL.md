@@ -26,7 +26,7 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 2. **Walk the user through the main dialogs in the chat first.** Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
 3. Write the dialogs in four passes: (a) lines and times, (b) tools, results and fields, (c) gates, (d) scenarios. **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent and the test caller (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
 3a. What no caller hears (a report, a webhook, the first message of an outbound call) goes in as a service row: `../nfb-contract-forge/references/two-sides.md`.
-4. The user reviews after (b) and after (d). You check (a) and (c).
+4. The user reviews after (b) and after (d). Link straight to the Sample Dialogs tab, and to the title row when you name one dialog. You check (a) and (c).
 5. Ask for data in parts: read `references/collecting-data.md` before you write a greeting or a question.
 6. Include the mandatory call-back dialog. Ask the business owner its question first.
 7. An SDA dialog (an identified caller) needs the Test Users tab: fill it before the dialog (`../nfb-data/references/test-users-and-mock.md`).
@@ -53,6 +53,7 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 ## Done when
 
 - [ ] The user said "yes" to `build-notes.md` and the requirements.
+- [ ] Every line that is not in English has its English translation in brackets.
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] The self-check has no open finding, and `nfb-contract-forge` is done up to row 10: the plan is decided, the layer is built.
 

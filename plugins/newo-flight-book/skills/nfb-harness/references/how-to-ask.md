@@ -30,7 +30,7 @@
 - **The goal of the build is an agent that is ready to be tested.** First the settings, the knowledge, the routing and the contract, then the Test Cases tab, then your own test run. Do not ask the user for a call before the automatic runs are at 80%: an early call to an unfinished agent confuses people (§6.1, "When to ask for the first call").
 - **Choices are clickable wherever buttons are possible** (the multiple-choice question tool in Claude Code), the first question of the project included; only a client without buttons gets a numbered list.
 - Long answers can be dictated (voice input, a voice memo pasted as text). Say so before the role-play.
-- After each part, say back in three to five lines what you understood and correct it before moving on.
+- After a part with several answers, say back in one to three lines what you understood. After a single answer, do not.
 - Documents (call flows, routing tables, scripts, FAQs, help-center links) can be pasted or attached at any time. Read
   them; never ask the user to retype what a document already says.
 

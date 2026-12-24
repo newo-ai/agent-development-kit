@@ -61,6 +61,32 @@ conversation.
   - `send_urgent_message` — say it now;
   - `set_persona_attribute`.
 
+**`send_event`: how the answer comes back.** The tool key is the event name (connector `system`). The
+event carries the conversation text in `memory`, not separate fields: the skill that receives it takes
+the fields out itself. When the skill has the result, it returns it to the agent with the system event
+`urgent_message`; the agent does not listen to an event name of your own:
+
+```jinja
+{{SendSystemEvent(
+    eventIdn="urgent_message",
+    connectorIdn="system",
+    cv2_passthrough="tool_result",
+    baseInstruction="Lookup response received. Use this response as the only source of truth. Do not invent missing values. If it is an error, apologize briefly and offer staff help. Response: " ~ json.dumps(response_payload, ensure_ascii=False, indent=2),
+    uninterruptible="True"
+)}}
+```
+
+In Python: `newo.events.send_system(event_idn="urgent_message", connector_idn="system",
+uninterruptible=True, cv2_passthrough="tool_result", baseInstruction=...)`.
+
+Keep `cv2_passthrough="tool_result"`. When `project_attributes_setting_cv2_tools_owner` is `contract`,
+an `urgent_message` without it is silenced: it goes to the log as `legacy_notice` and is never said. In
+the platform code we read, the `send_urgent_message` after-action of `send_webhook` does not pass this
+mark, so on such an agent its answer is probably silenced too (to confirm): test it before you rely on it.
+
+The skill lives in a separate project, not inside NAF.
+An example: [the mock integration](../../plugins/newo-flight-book/skills/nfb-data/references/mock-project.md).
+
 Optional: `conflictPolicy.tag`. When several tools with the same tag fire, only one runs.
 
 Built-in tools (availability check, booking, cancellation and others) use the same structure.

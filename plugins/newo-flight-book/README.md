@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into thirteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.12 (23.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.13 (24.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -36,6 +36,10 @@ here, as a pull request.
 
   Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
   link. `nfb-harness` starts first and loads one stage skill at a time.
+- **The ADK folder itself:** open a clone or a ZIP of this repository as the project folder. No plugin
+  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
+  quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
+  `newo-knowledge` is still needed to create the agent.
 - **Codex and other clients:** copy the thirteen `skills/nfb-*` folders to the project's
   `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
   continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all thirteen side by side: they link to each other.
@@ -50,7 +54,7 @@ Remove an old personal skill that reads the whole Google Doc (for example
 
 The whole harness is about 180 KB (roughly 45,000 tokens, an estimate at 4 characters a token). Read as
 one document, it stays in the context and is sent to the model on every turn, and the rules of the
-current step compete with the rules of every other stage. Here only `nfb-harness` (about 12 KB) and
+current step compete with the rules of every other stage. Here only `nfb-harness` (about 28 KB) and
 the one-line descriptions of the other skills are always loaded; a stage skill (about 3 KB) loads when
 its stage starts, and a reference file (1 to 13 KB) when its step starts.
 

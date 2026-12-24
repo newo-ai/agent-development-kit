@@ -22,13 +22,14 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
 | 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. | `../nfb-data/references/knowledge.md` |
+| 8a | A reason at level 3: install the mock project, check that its `urgent_message` has `cv2_passthrough="tool_result"`, and connect the lookup tool. **No chat yet:** you prove it in row 13. | `../nfb-data/references/mock-project.md` |
 | 9 | Booking is the main target action: switch to the appointment pack before you write any layer. It is **not yet tested on a Studio-created agent**: check the install report, and go back to the support pack if it fails. | `../nfb-harness/references/agent-anatomy.md` (last table) |
 | 10 | The account setup (it installs the contract too; `reinstall_agent` alone leaves the old hours and phone greeting), then read every value back. | `../nfb-harness/references/platform-tools.md`, "The account setup"; `references/apply-rules.md` |
 | 11 | **Take the layer that `nfb-contract-forge` made in step 4.3** (no layer yet: its rows 1 to 10 now), never one from memory. Rows 4 to 10 can change the installed contract: save it again and run its row 10 once more. Show what it changes, get a "yes", and apply it. | `../nfb-contract-forge/SKILL.md`, `references/apply-rules.md` |
 | 11b | **Check what is installed, not what you wrote:** `tools/contract_forge.py check` with the contract, texts and report read back after the install through the Newo MCP (Knowledge Studio shows them as `***`). **RED: no test run, not even one chat** (the script is wrong or cannot run: same place, "The only way past a RED"). Then `walk` SDU-01 through the gates. | `../nfb-contract-forge/references/worksheet.md`, "Check and walk" |
 | 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
 | 12 | All checks: A to R and AL, S to AK, AM to AQ. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
-| 13 | Two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and **start the text run in the same turn, without asking** (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
+| 13 | Only when row 11b lets you chat. At level 3 first prove the mock: found, not found and error, in the log **and** in what the agent says (`../nfb-data/references/mock-project.md`, step 7). Then two or three cases of your own in the sandbox chat. **Do not ask the user for a call yet.** Fill the Test Cases tab (step 5.2) and **start the text run in the same turn, without asking** (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 
 ## Before every write to the agent
@@ -49,6 +50,7 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
+- [ ] At level 3: found, not found and error are proven: the log shows each request to the mock project and its answer, and the agent said it; no test records are in the knowledge base.
 - [ ] `tools/contract_forge.py check` on the installed contract prints 0 RED, and SDU-01 was walked; or the Implementation Log says why not, as `../nfb-contract-forge/references/worksheet.md` allows.
 - [ ] The Contract Design tab shows the installed contract, with the self-check answered: `tools/book_check.py` says OK.
 - [ ] `Assessor status` on the Executive Summary is `ready` or `creating`, or the Implementation Log has the line `No test caller: <reason>`.

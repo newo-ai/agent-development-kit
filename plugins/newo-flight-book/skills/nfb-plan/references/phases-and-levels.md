@@ -20,7 +20,10 @@ If a call reason needs the business's data (free slots, an order's status, a cus
 - **Booking**: phase 1 uses `request` mode (the agent checks opening hours, takes the request, the team confirms) or a
   mock calendar. The conversation flow is what phase 1 proves.
 - **Account data**: phase 1 either hands these calls to the team (message or transfer) or answers from a **mock**
-  with fictional records, so the flow (identify → look up → answer) can be tested.
+  with fictional records, so the flow (identify → look up → answer) can be tested. Recommend the mock: a separate Newo
+  project that imitates the API (`../../nfb-data/references/mock-project.md`, opened in step 3.4, not now). Say it in the
+  phase plan in plain words: "I will prepare a test API in your Newo account. It answers like your real one: found, not
+  found, error. We connect the real one after the tests."
 - **Exception: a read-only knowledge or search API the business already has** (named in the requirements or a cut-over plan) is wired in phase 1, not mocked: `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves; never in the chat. Mock only writes and account data. (An agent whose search API was pushed to phase 2 answered from a few hand-made topics, and its lookups stalled.)
 - Real APIs, authentication and writing into the real CRM come in phase 2, after the flow works.
 ### 3.3 Levels of automation

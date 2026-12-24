@@ -30,7 +30,7 @@ Do not ask about: call reasons, phases, levels, NDA, transcripts, materials, wor
 
 | # | Do | Time |
 |---|---|---|
-| 1 | Send the first question or start at once with the website. Knowledge Studio must be connected (`../nfb-discovery/references/website-and-connectors.md`). **Google Sheets does not hold up a demo:** without it keep `session-log.md`, and offer the Flight Book after the first call. | 1 min |
+| 1 | Send the first question or start at once with the website. Knowledge Studio must be connected (`../nfb-discovery/references/connectors.md`). **Google Sheets does not hold up a demo:** without it keep `session-log.md`, and offer the Flight Book after the first call. | 1 min |
 | 2 | Read the website and the Google listing: at most 8 pages (home, services or products, prices, FAQ, contact, booking). Decide everything in the table "You decide" (`references/recipe.md`). | 2 min |
 | 3 | Send the creation message above and get the "yes". | |
 | 4 | `create_agent` with your facts and the greeting. While it works (2 to 4 minutes): write the FAQ and four sample dialogs, and create the Flight Book. | 3 min |

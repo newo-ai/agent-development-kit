@@ -31,6 +31,13 @@ Rules for each case: `references/create-and-share.md`.
 | Scenario blocks (R3) | `../nfb-design/references/scenario-blocks.md` |
 | Test Users | `../nfb-data/references/test-users-and-mock.md` |
 
+## Tools for the sheet
+
+- **Create:** copy the template file with the Drive connector (`copy_file`, the new name, the user's own Drive). One call brings all tabs with their look. Copy tab by tab only when Drive is not there.
+- **Read:** only the range you need (`get_values`). Never the whole spreadsheet, and grid data only when you check a format. The one larger read is the check of each session: only the ranges and fields that `tools/book_check.py ranges` prints, saved to a file.
+- **Write values:** `update_values`, `append_values`. Their definitions are small.
+- **Format or change structure:** `update_spreadsheet`. Its definition is very large: load it only when you are about to do such a change. After a write to column B of Test Cases that is always the case: the colour is a second step (`tools/dialog_cells.py`).
+
 ## Always
 
 - One Flight Book per agent. Use the Google Sheets connector; never upload an xlsx or csv.

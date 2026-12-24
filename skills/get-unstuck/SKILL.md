@@ -29,6 +29,10 @@ Read what is there. Ask only what you cannot read.
 - **The connection:** can you reach the account? On the MCP path, list the customers
   (`get_customers`). On the CLI path, run the [setup check](../../docs/setup-check.md).
 
+- **Nothing has started:** no agent and no folder in `work/`, and the person asks where to start. This is a
+  new agent, not a blocked one: make the offer in [AGENTS.md, section 2](../../AGENTS.md#2-find-your-path)
+  and stop here.
+
 ## 2. Pick the one next step
 
 Go down the table and take the first line that fits. The rows are in order, most specific

@@ -9,6 +9,7 @@
 # First add a .gitignore in work/ with .env, .env.* and .newo/, and keep that repository
 # private. A synced folder (iCloud, Dropbox, OneDrive) also syncs the keys.
 work/
+/projects/
 exports/
 newo_customers/
 .newo/

@@ -77,4 +77,4 @@ Only after `whoami` answered, in its own message. Google Sheets is a plugin of t
 *(To confirm on a real project: the sign-in screens, and that the plugin can do everything the Flight Book needs, coloured text and conditional formats included.)* Check with a small write and a format in the new Flight Book before you rely on it.
 
 ---
-Where this file is used: `website-and-connectors.md` (d), the order of the connectors and the rules for the consent screen; `../../nfb-harness/SKILL.md`, preflight steps 1 and 3.
+Where this file is used: `connectors.md` (d), the order of the connectors and the rules for the consent screen; `../../nfb-harness/SKILL.md`, preflight steps 1 and 3.
