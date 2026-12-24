@@ -45,7 +45,7 @@ Read `references/what-went-wrong.md` and `references/debugging-algorithm.md` in 
 - [ ] Every fix has its requirement, dialog line, case and grade, and the quote from the context that caused the defect.
 - [ ] Nuisances seen once stand in the Defects tab with their count, unfixed.
 - [ ] Contract Design shows the last install.
-- [ ] The agent is at 95% Success A + B in a full column (`../nfb-test/references/run.md`, §8.3).
+- [ ] The agent is at 95% Success A + B in a full column, and a live tester has played the keypad cases (`../nfb-test/references/run.md`, §8.3).
 - [ ] Newo has the list of open core and industry defects, sent with the user's "yes".
 
 Next: back to `nfb-test` for the run, or `nfb-launch`.

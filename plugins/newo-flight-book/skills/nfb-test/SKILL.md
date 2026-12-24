@@ -59,6 +59,7 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
 - [ ] The user was not asked to call before 80%, and never had to ask for the tests.
+- [ ] Every keypad case was played by a live tester on the current build, and none is a Fail.
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.
 - [ ] The main dialogs ran by voice. A rate from text runs only is written and said as "text only", never as the agent's success rate.
 - [ ] The Fail rate of the last full column is below 15%, with no account-specific patch.
@@ -66,4 +67,4 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] The user approved the happy paths by their own calls.
 - [ ] The findings of the user and the business are new rows.
 
-Next: `nfb-debug` for each Fail and Success B. `nfb-launch` when step 5.4 is Done (95%).
+Next: `nfb-debug` for each Fail and Success B. `nfb-launch` when step 5.4 is Done (95%, keypad cases included: `references/run.md`, §8.3).
