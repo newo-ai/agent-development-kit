@@ -15,7 +15,7 @@
 | `the closing gate opens before the questions ...` | The agent would be free to say goodbye before it asked them. Move the gate |
 | `X runs 2 times with other data` | `repeating-actions.md` |
 | `the second time is said before the first ran` | Reorder the dialog, or give the waiting value a field of its own |
-| `not a possible number` | In Test Users take one from the safe range +1 650 555 01xx; in the dialog write whose it is (`phone='caller ID'`), not the number |
+| `not a possible number` | In Test Users take one from the safe range +1 650 555 0100 to 0199. The caller dictates it: write its digits in the dialog. It comes from caller ID and nobody says it: write `phone='caller ID'` |
 
 ## 2. Fields
 
@@ -32,7 +32,7 @@ One row for each value in `plan.json`, `fields`. The script guesses the level an
 - **Ask of each value: what does the team do with a request that lacks it?** "Still calls back" means `asked` or `optional`. More than three or four required fields lose callers.
 - `question`: word for word as in the dialog. Empty when it is never asked.
 - `meaning`: what the value is, **what does not count**, and how an unclear answer is written down. "I'm a patient, I guess" is not a yes. "I couldn't pay last month" is not a refusal to pay.
-- No example digits, names or addresses in `question` or `meaning`: the model reads them out or stores them. Describe the form in words.
+- No example digits, names or addresses in `question` or `meaning`: the model reads them out or stores them. Describe the form in words. The dialogs hold the test users' real-looking values: none of them goes into the contract.
 - One field holds one wish. "Call me and send an e-mail" needs two fields, or the second overwrites the first.
 - **`only_when`** for a field that only one purpose needs, when the action serves several: `"only_when": {"signal": "<a signal of the contract>", "says": "the caller asks for a quote"}`.
 - `questions_without_field`: each one becomes a field, a choice that changes the path, or "not a value". A question that nothing records will be skipped or asked twice.

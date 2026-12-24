@@ -20,7 +20,7 @@ Read this before you apply 5A to a new agent. Gaps first (the method as written 
 
 - G2. Order with §6. Deploying needs an IDN, so for a new agent the order is: §6.1 create (Support) → §6.2-6.9 settings → 5A steps 2-4 (R1, R2, layer) → the account layer written into the agent through Knowledge Studio (5A step 5).
 
-- G8. Regulated businesses (banks, medical). Every name, account number, amount and date in R2, the test cases and the mock backend is synthetic; no real customer record enters the sheet, a prompt or a test call.
+- G8. Regulated businesses (banks, medical). Every name, account number, amount and date in R2, the test cases and the mock backend is synthetic; no real customer record enters the sheet, a prompt or a test call. The synthetic values are written in full, never masked (5A.2, "What the caller says stands there literally").
 
 - C2. R2 review rounds. The user reviews twice, after (b) tools and fields and after (d) scenarios; (a) and (c) are checked by you, (c) follows mechanically from (b).
 

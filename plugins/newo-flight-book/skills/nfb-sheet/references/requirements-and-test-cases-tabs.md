@@ -78,7 +78,12 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      2. **The caller got wrong information that matters for their decision**: a hallucinated fact; "not found" or "not possible" when the data or the knowledge base holds the answer (whether the agent or the search engine missed it); "yes, it exists" when it does not; a wrong price, size, amount, date, deadline or status. Small inaccuracies that do not matter for the decision are not a Fail.
      3. **Private data given out without identification** (authenticated support): account data said before the caller passed verification.
      Everything else is Success A or Success B. Examples (any industry): a listing the caller described exists in the data, but the search did not find it and the agent said there is none - Fail; the agent asked for the caller's name twice but the request reached the team - Success B.
-     Also used, without a grade: `NOT RUN` (why), `BLOCKED` (what blocks it), `RETEST` (the run could not judge it).
+     Also used, without a grade and in no rate (put them into the legend in A3 too):
+     | mark | when | the reason |
+     |---|---|---|
+     | `NOT RUN` | nobody played the case | what is missing. A case in which the caller has to press keys, in an assessor run: always the sentence `The AI assessor cannot press keys on the phone's tone keypad.` A live tester plays it |
+     | `BLOCKED` | it cannot run yet | what blocks it |
+     | `RETEST` | it ran, but the run could not judge it | what went wrong with the caller, the script, the data or the platform |
    - **What the result cell holds**:
      The same layout in every graded cell, for the assessor's calls, your own runs and the calls of people alike, one item per line:
      ```text
@@ -94,7 +99,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      - **Line 3, only for Success B and Fail: why it got this grade.** Short, clear, formal and useful for the fix: what the agent did, what it should have done, the defect ID. One to three sentences, no empty line inside. **Success A has nothing after the link.**
      - **Several calls in one cell: the newest on top**, then **one empty line**, then the call before it in the same layout, and so on for any number of calls. The cell colour and rows 5–7 follow the first words, so a new result never goes below an old one: the cell would stay red although the case now passes. The number of attempts is the number of results in the cell. A new column is only for a full regression run (§8.2a).
      - **The session ID goes into the note of the cell** (Insert → Note), one line per result, the newest on top: `Fail · session <full session ID>`. You and Newo need it for the logs, and the recording does not lead back to it. For an assessor's call it is the tested agent's session; the assessor's own session ID goes into the Implementation Log.
-     - The line of a run (`WebRTC`, `phone`, `chat`) stands in its Tester row, the version of the contract in the Implementation Log. `NOT RUN`, `BLOCKED` and `RETEST` stand first in the cell too, followed by the reason.
+     - The line of a run (`WebRTC`, `phone`, `chat`) stands in its Tester row, the version of the contract in the Implementation Log. `NOT RUN`, `BLOCKED` and `RETEST` stand first in the cell too, followed by the reason; `NOT RUN` stands alone on line 1, its reason on line 2.
      - **How to write it:** a plain value write leaves the address as dead text. `python3 <plugin folder>/tools/result_cells.py add <file> F12 --grade … --session … --recording … --comment …` prints one request for `update_spreadsheet` with the text, the link and the note, and keeps the earlier results below; `result_cells.py check <file>` finds every cell with another form. The first lines of the tool show the read it needs. No Python: write text, `textFormatRuns` with `link.uri` on the address, and `note` in one `updateCells` request.
      - **Older books** (before version 3.15): bring the cells of the newest run column into this form: the grade and the comment stay as they are, the recording is found through the session ID in the cell. Earlier columns stay.
 3. **Defects** (always created, all twelve columns): `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).

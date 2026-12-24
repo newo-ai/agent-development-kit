@@ -14,6 +14,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - for an IVR: every destination of the routing directory at least once (each department and each reason), one real
   transfer that rings a tester's phone (§6.6) and the same with nobody answering. Write these without being asked;
 - an urgent case;
+- the caller types on the phone's keypad, when the agent accepts it (a menu, an extension, a card number). Such a case stands in a row of its own, with the key presses in the dialog: `U: (types 4321 0123 5678 1234 on the keypad)`. Only a live tester can play it, so never build a key press into a case that tests something else;
 - silence: the caller says nothing for a while;
 - the caller interrupts; the caller speaks again after the goodbye;
 - one call on the phone and one on the web for the same case;
@@ -23,7 +24,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - **A test case is a sample dialog** (§5.2, since 20.12.2026): one row per dialog of R2, the same ID, the whole dialog in column B, graded as a whole. Two groups: `SDU-NN` (no identification) and `SDA-NN` (an identified caller).
 - A2 names the two groups and the column layout, A3 the grades legend with the Fail definition (§5.2).
 - The rest of the layout is §5.2: header rows 1-8, phone with a leading apostrophe, Success A / Success B / Fail, the link to the recording in every graded cell, results written while the run goes.
-- **SDA dialogs (authenticated)**: at level 3, every authenticated dialog names its test user (5A.2a): the identifiers the caller gives, the data the agent must say from the mock, and what must not be said before authentication. Add at least one failed authentication dialog (wrong identifier) and one caller not found. The scripted caller gets the test user's identity in its brief.
+- **SDA dialogs (authenticated)**: at level 3, every authenticated dialog names its test user (5A.2a): the identifiers the caller gives, written out literally (5A.2, "What the caller says stands there literally"), the data the agent must say from the mock, and what must not be said before authentication. Add at least one failed authentication dialog (wrong identifier, with the exact wrong digits) and one caller not found. The scripted caller gets the test user's identity in its brief.
 
 ---
 Where the § references lead (open one only when the step needs it):

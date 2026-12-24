@@ -8,7 +8,7 @@ The mock is a small project of its own, installed in the agent's account next to
 
 Write to the project folder, in `mock/`:
 1. **The contract**, in `mock/contract.md`: request fields, answer fields, result codes. Copy the names from the real API's description when there is one, so that step 6.1 changes only the address and the keys. No description yet: propose the fields and mark them "to match with the real API".
-2. **The records**, only from the Test Users tab. Card numbers: the last 4 digits only, and the mock compares only these.
+2. **The records**, only from the Test Users tab. Every value is exactly the one in the tab, which the dialogs and the test cases say too. The mock compares what the real API will get: for a card that is usually the last 4 digits of the test user's number, so its record holds these. The API identifies by the full number: the record holds the full made-up number.
 3. **The answers.** At least one record or trigger for each:
 
 | Case | The mock returns |
