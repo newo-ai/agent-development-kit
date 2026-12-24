@@ -803,6 +803,11 @@ def texts_of(texts, scenario):
     return str(value or "")
 
 
+def first_sentence(field):
+    """What a refusal says of a missing field without "ask" and "reason": the platform keeps no more of its description."""
+    return str(field.get("description") or "").split(". ")[0][:140]
+
+
 def check(plan, contract, dialogs, texts, report, layer):
     out = []
 
@@ -979,6 +984,14 @@ def check(plan, contract, dialogs, texts, report, layer):
     for name, data in objects(layer, "fields").items():
         if re.search(r"\d(?:[\s.\-]*\d){5,}", json.dumps([data.get("ask"), data.get("description")])):
             red("%s: digits of an example in its text; a model reads them out or stores them" % name)
+    called = {n.get("target") for n in contract.native.values()}
+    for tool, data in ((t, d) for t, d in contract.platform.items() if t in called):
+        reasons = objects_or_plain((contract.gates.get(data.get("entry_gate")) or {}).get("reason"))
+        for need in contract.closure(data.get("entry_gate")) if data.get("enabled") is True else []:
+            field = contract.fields.get(need) or {}
+            if field.get("kind") == "fact" and field.get("visible_to_agent") is False and not field.get("ask") and not reasons.get(need):
+                look("%s waits for %s, which another tool gives. When it is missing, the model is told to ask the person for \"%s\". Write in "
+                     "the gate %s, \"reason\", what to say and which tool to call" % (tool, need, first_sentence(field), data["entry_gate"]))
     used = {a.get("scenario") for a in plan.get("actions", [])}
     for name in contract.scenarios:
         body = texts_of(texts, name)

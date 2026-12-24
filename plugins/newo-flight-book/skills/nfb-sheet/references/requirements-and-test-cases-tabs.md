@@ -65,7 +65,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | `SDA-12(w)` | the web-call variant |
      | `SDA-12(t)` | the text-chat variant |
      | `SDU-21(out)` | outbound: the agent places the call (a reminder, a callback). No `(out)`: inbound, the caller calls the agent |
-     `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides the line of an assessor run (§8.2b): an inbound case goes over WebRTC, or by phone when it checks an SMS, the caller ID or the number itself; an outbound one goes over the ordinary phone (not available yet). There is no Direction column.
+     `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides the line of an assessor run (§8.2b): an inbound case goes over WebRTC, or by phone when it checks an SMS or the phone line itself; an outbound one goes over the ordinary phone (not available yet). There is no Direction column.
      Without a channel in brackets the case is channel-free. The channel of a run stands in its Tester row, never in the result cell.
    - **Grades** (the result cell starts with one of them):
      | grade | definition |

@@ -31,6 +31,7 @@ Collected from the error logs of about a dozen real agents (reception, support, 
 | G6 | Can a caller who declines, says goodbye or changes the topic still get out? | A search was refused twelve times in one call | An exit for each of them |
 | G7 | Is something allowed once, and is it closed afterwards? | A second identity attempt was accepted after a failed one | A closed state |
 | G8 | Does the second search count as the same one? | Another time of day, same day: nothing was searched | All values that change the answer are in the key |
+| G9 | What does the model hear when a gate waits for something another tool gives? | The refusal said "an opaque key"; the agent went on asking other questions for 50 s and announced a search three times | The gate's `reason` for that item: what to say, and which tool to call (`check` reports a missing one) |
 
 ## Tools
 
