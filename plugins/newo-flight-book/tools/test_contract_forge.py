@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Tests of contract_forge.py on invented dialogs and a small invented contract. Run: python3 test_contract_forge.py"""
 import copy
+import json
+import os
+import tempfile
 import unittest
 
 import contract_forge as forge
@@ -263,6 +266,23 @@ class Layer(unittest.TestCase):
 
     def test_attribute_answer_is_unwrapped(self):
         self.assertEqual(forge.parse_call("book(person='A B', n=2); ok=true"), ("book", {"person": "A B", "n": "2", "ok": "true"}))
+
+    def loaded(self, data):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "contract.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(data, handle)
+            return forge.load(path)
+
+    def test_a_connector_answer_is_read_as_the_app_saved_it(self):
+        attribute = {"idn": "x", "value": json.dumps({"fields": {}})}
+        self.assertEqual(self.loaded(attribute), {"fields": {}})
+        self.assertEqual(self.loaded([{"type": "text", "text": json.dumps(attribute)}]), {"fields": {}})
+
+    def test_a_hidden_value_is_named(self):
+        with self.assertRaises(SystemExit) as stop:
+            self.loaded({"idn": "x", "value": "***"})
+        self.assertIn("Newo MCP", str(stop.exception))
 
 
 if __name__ == "__main__":

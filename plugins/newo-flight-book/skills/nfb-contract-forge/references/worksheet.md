@@ -4,7 +4,7 @@
 
 ## 1. Read
 
-1. Save the whole tab: `get_values` on `Sample Dialogs!A1:J` → `dialogs.json`. Save the installed contract, the attribute `project_attributes_private_dynamic_cv2_contract` → `contract.json`. An answer can be saved as it came; the script unwraps it.
+1. Save the whole tab: `get_values` on `Sample Dialogs!A1:J` → `dialogs.json`. Save the installed contract, the attribute `project_attributes_private_dynamic_cv2_contract` → `contract.json`. **Read it with the Newo MCP:** Knowledge Studio shows it as `***` (`../../nfb-harness/references/platform-tools.md`, "Reading the installed contract"; there also what to do without that connector). An answer can be saved as it came; the script unwraps it.
 2. `python3 tools/contract_forge.py read dialogs.json --contract contract.json -o plan.json`
 3. Settle the findings first. RED ones:
 
@@ -63,7 +63,7 @@ Give `--layer` whenever the agent already has one: the result is the old layer w
 
 ## 6. Check and walk
 
-After the install save the contract again, the texts (`..._cv2_scenario_texts`) and the report (`..._cv2_install_report`; compare its `ran` time, an install takes some seconds):
+After the install save the contract again (Newo MCP), the texts (`..._cv2_scenario_texts`) and the report (`..._cv2_install_report`; compare its `ran` time, an install takes some seconds):
 
 `python3 tools/contract_forge.py check plan.json --contract contract.json --dialogs dialogs.json --texts texts.json --report report.json --layer layer.json`
 

@@ -64,10 +64,14 @@ def load(path):
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
     for _ in range(8):
+        if isinstance(data, str) and data.strip() == "***":
+            sys.exit("%s holds ***: Knowledge Studio hides this value. Read it with the Newo MCP (get_customer_attribute)." % path)
         if isinstance(data, str):
             data = json.loads(data) if data.strip()[:1] in ("{", "[") else data
             if isinstance(data, str):
                 return data
+        elif isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict) and data[0].get("type") == "text":
+            data = data[0].get("text", "")  # an answer of a connector, as the app saves it
         elif isinstance(data, dict) and "value" in data and "idn" in data:
             data = data["value"]
         elif isinstance(data, dict) and len(data) <= 4 and any(k in data for k in ("data", "result", "body", "response")):
