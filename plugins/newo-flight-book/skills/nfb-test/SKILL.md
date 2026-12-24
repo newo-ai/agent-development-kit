@@ -19,18 +19,18 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Step 5.3: runs
 
-**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.**
+**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.** A user who asks to call earlier may. "Without a question" holds only for a **test agent** and inside the free units: check both first (`references/run.md`, "Before the run").
 
 0. **Start the text run yourself, without a question**, as soon as the contract layer is applied, check R passed and the Test Cases tab is filled. Say it in one line: "I am testing the agent now: 12 conversations by text, about 40 minutes, about 6 of the 50 free units. You do not have to do anything." Never ask "shall I run the tests?" or "shall I run the remaining ones?", and never send the user to call instead.
 0a. **The automatic test caller is part of every project.** Read `Assessor status` on the Executive Summary **now**, before the text run. `none`: look for the one the user already has; none found and no line `No test caller:` in the log: ask for the "yes" in this same message and create it while the text run goes on (`references/ai-assessor.md`). The voice run then starts without a pause.
 1. Read `references/run.md`. Write the run header when the run starts.
-2. Before the run: check that the test data still answers, that a probe event is handled, and which tools the chat has. **Save the two unfinished-session timeouts, set them to 60 s, and restore them when the run ends** (`references/run.md`, §8.2). Without this every case waits up to ten minutes.
+2. Before the run: check that the test data still answers, that a probe event is handled, and which tools the chat has. **Save the two unfinished-session timeouts, set them to 60 s, and restore them when the run ends** (`references/run.md`, §8.2; the "yes" to the tests must have named it). Without this every case waits up to ten minutes.
 3. **Text run first**, by you, in the sandbox chat. Go to voice when its Fail rate is below 15%.
 4. **Voice run by the automatic test caller (the AI assessor), started by you** when the text run is below 15% Fail. Read `references/ai-assessor.md` first.
    - Inside the free units of both accounts it needs no new "yes": tell the user the number of calls and start. Ask only when the run would cost money, and then name the price.
    - The direction picks the line: an inbound case goes over WebRTC (always pass `transport`: `webrtc`), an SMS or phone-line case by phone (needs a monthly plan), an outbound case is **not available yet**.
    - A case that cannot run is marked `BLOCKED` with its reason, and the run goes on with the next one. One blocked case never stops the run.
-   - It really cannot be created or started: say in one line what stops it, log it under "For Newo", go on with text, and only then use the user's own calls (`references/run.md`, §8.3, "No AI assessor").
+   - It really cannot be created or started: say in one line what stops it, log it under "For Newo" and as `No test caller: <reason>` in the Implementation Log, go on with text, and only then use the user's own calls (`references/run.md`, §8.3, "No AI assessor").
 4a. **The free units end, and you say so first.** A new account has 50 free units, the assessor's account its own 50. At about 20 calls or units on either one, tests included, tell the user: to go on without a break, attach a card and choose at least Pay As You Go; a monthly plan is cheaper for regular use. **When the caller cannot dial or the agent does not answer, this is your first guess**, on both accounts, before any debugging. Read `references/free-units.md` before the first run.
 5. **A Fail: load `nfb-debug` and work on its fix at once, while the caller goes on with the cases below.** Fix ready: let the current call end, stop the caller, apply the fix, retest in the **same cell**, go on. At the end: Fail 15% or more, stay in this column and fix the Fails one by one; below 15%, open the next column for a full regression run. The full order: `references/run.md`, §8.2a.
 5a. **At 80% Success A + B, invite the user to call**, happy paths first, then the Fails, while the automatic runs go on (`references/run.md`, §8.4).

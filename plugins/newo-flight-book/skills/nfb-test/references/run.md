@@ -1,13 +1,15 @@
 # Run, playbook and the bar
 
 ### Before the run: say it, start it
-**On a test agent the run needs no permission.** Say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the automatic test caller inside the free units, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
+**On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. An agent that takes real calls: the live-agent rule (§0.1).
+
+Then say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the run of the automatic test caller, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
 
 **The fixes need one "yes", once.** The creation "yes" gave it when it named the tests ("I run the tests and fix what fails", `../../nfb-build/references/create.md`). It did not: ask with the start message, and do not wait for the answer: the run goes on, only the installs wait.
 - **"Run, fix and retest by yourself" (recommended on a test agent).** The user's "yes" then covers, until this run ends, every contract fix that brings the agent back to an **agreed** requirement or dialog. Save the old layer before each fix, write each fix into the Defects tab, and list them all in the report at the end.
 - **"Ask me before each fix."** Collect the fixes that are ready and ask for them in one list, not one by one.
 
-**Count the units before you start** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run.
+**Count the units before you start** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs the "yes" for a run that costs money (`ai-assessor.md`, "A run"). You cannot tell how many are left: ask as if it costs money.
 
 Whatever the user chose, always ask first for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. The first choice is never open for an agent that takes real calls.
 
