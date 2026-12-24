@@ -266,6 +266,68 @@ class Repeats(unittest.TestCase):
         layer, _ = self.layer()
         self.assertTrue([t for t in red(self.dialogs, self.plan, install(CONTRACT, layer), layer) if "the first one's place" in t])
 
+    def several(self, *calls_of_dialogs):
+        """Each dialog: the two sets of arguments of its two bookings."""
+        rows = [dialog("SDU-%02d" % i, "TWO VISITS", *(row for args in calls for row in (
+            ("Agent", "Whose visit is it, and when?"), ("Tool call", "book(%s)" % args), ("Tool result", "booked"))))
+            for i, calls in enumerate(calls_of_dialogs, 1)]
+        self.dialogs, self.plan, self.notes = decide(sheet(*rows), CONTRACT, book=("booking", ""))
+        return self.plan["repeats"][0]
+
+    TWO_DAYS = ("person='Olivia Reed', slot='2027-01-07 09:00', phone='caller'", "person='Olivia Reed', slot='2027-01-08 11:00', phone='caller'")
+    TWO_PEOPLE = ("person='Olivia Reed', slot='2027-01-07 09:00', phone='caller'", "person='Noah Reed', slot='2027-01-07 11:00', phone='caller'")
+    NO_PHONE = ("person='Olivia Reed', slot='2027-01-07 09:00', phone='caller'", "person='Noah Reed', slot='2027-01-07 11:00'")
+
+    def test_every_dialog_counts_for_the_plan_in_any_order(self):
+        for order in ((self.TWO_DAYS, self.TWO_PEOPLE), (self.TWO_PEOPLE, self.TWO_DAYS)):
+            repeat = self.several(*order)
+            self.assertEqual((repeat["differs"], repeat["subject"], repeat["shared"], repeat["seen_in"]),
+                             (["user_name", "chosen_slot"], ["user_name"], ["user_phone"], ["SDU-01", "SDU-02"]))
+
+    def test_a_value_left_out_once_stays_shared(self):
+        for order in ((self.TWO_PEOPLE, self.NO_PHONE), (self.NO_PHONE, self.TWO_PEOPLE)):
+            repeat = self.several(*order)
+            self.assertEqual((repeat["subject"], repeat["shared"]), (["user_name"], ["user_phone"]))
+
+    def test_an_old_plan_that_shares_the_name_of_two_people_is_red(self):
+        self.several(self.TWO_DAYS, self.TWO_PEOPLE)
+        self.second().update(differs=["chosen_slot"], subject=["user_name"], shared=["user_name", "user_phone"])  # read by 3.14.0
+        layer, _ = self.layer()
+        found = red(self.dialogs, self.plan, install(CONTRACT, layer), layer)
+        self.assertTrue([t for t in found if "user_name of the second visit goes into the first one's place" in t], found)
+
+    def test_one_person_on_two_days_may_share_the_name(self):
+        self.several(self.TWO_DAYS)
+        self.second()["subject"] = ["user_name"]  # the platform tells the two apart by the time
+        self.assertEqual(self.plan["repeats"][0]["shared"], ["user_name", "user_phone"])
+        layer, _ = self.layer()
+        self.assertEqual(red(self.dialogs, self.plan, install(CONTRACT, layer), layer), [])
+
+    def test_nothing_in_common_is_a_valid_answer(self):
+        self.second()["shared"] = []
+        self.assertEqual(forge.plan_errors(self.plan), [])
+        del self.plan["repeats"][0]["shared"]
+        self.assertTrue([e for e in forge.plan_errors(self.plan) if "has no \"shared\"" in e])
+
+    def test_a_value_of_the_call_that_is_not_shared_is_shown(self):
+        self.second()["shared"] = []
+        layer, _ = self.layer()
+        found = forge.check(self.plan, forge.Contract(install(CONTRACT, layer)), self.dialogs, None, None, layer)
+        self.assertTrue([text for level, text in found if level == "LOOK" and "takes user_phone anew" in text])
+
+    def test_a_plan_that_changes_to_message_takes_the_marker_out(self):
+        self.second()
+        first, _ = self.layer()
+        done = install(CONTRACT, first)
+        self.plan["repeats"][0]["handling"] = "message"
+        self.assertTrue([t for t in red(self.dialogs, self.plan, done, first) if "still marks booking" in t])
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertNotIn("scenarios", layer)
+        self.assertIn("repeat_once", first["scenarios"]["booking"])  # the live layer itself is not touched
+        first["scenarios"]["booking"]["title"] = "Visits"  # written by hand: stays
+        layer, _ = forge.build_layer(self.plan, forge.Contract(done), first)
+        self.assertEqual(layer["scenarios"]["booking"], {"_merge": True, "title": "Visits"})
+
     def test_an_agent_that_only_takes_requests_cannot_do_it_twice(self):
         self.second()
         contract = copy.deepcopy(CONTRACT)

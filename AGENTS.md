@@ -42,7 +42,8 @@ start" when there is no agent and no folder in `work/` yet.
    - **I already have an agent** (only when they asked where to start): use the list below.
 3. **On one of the first two:** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow
    it; for the demo it goes on with `nfb-demo`. This is the harness's own question "a demo or a real agent?": it is
-   answered now, never ask it again. Open the
+   answered now, never ask it again. It does not answer "a new one, or continue with <name>?" (section 4): when an
+   agent of the same business, partner or project is in reach, that question comes next, before any write. Open the
    skill as a file when it is not in your list; the other `nfb-*` skills are in the folders next to it.
    What the person already told you counts as answered: do not ask for it again. From here the harness
    decides what to read, which tools to load and when; it replaces the start-of-session checks of

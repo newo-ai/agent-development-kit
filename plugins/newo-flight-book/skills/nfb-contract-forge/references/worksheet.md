@@ -15,7 +15,7 @@
 | `the closing gate opens before the questions ...` | The agent would be free to say goodbye before it asked them. Move the gate |
 | `X runs 2 times with other data` | `repeating-actions.md` |
 | `the second time is said before the first ran` | Reorder the dialog, or give the waiting value a field of its own |
-| `not a possible number` | In Test Users take one from the safe range +1 650 555 0100 to 0199. The caller dictates it: write its digits in the dialog. It comes from caller ID and nobody says it: write `phone='caller ID'` |
+| `not a possible number` | In Test Users take one from the safe range +1 650 555 0100 to 0199. The caller dictates it: write its digits in the dialog. A member or account number, not a phone: write it in groups of four (`1042 2033 81`), in Test Users too. A phone number that is wrong on purpose: another number of the safe range, or one with digits missing (`650 555 01`). It comes from caller ID and nobody says it: write `phone='caller ID'` |
 
 ## 2. Fields
 

@@ -43,8 +43,8 @@ You mark the scenario of the action with `repeat_once`. At the install the platf
 
 | In the plan | Meaning |
 |---|---|
-| `subject` | whose data it is: name, child's name, birth date. It tells two bookings at the same time apart. The script proposes the values that differ; you decide |
-| `shared` | what belongs to the call, not to one record: phone, e-mail, location. The first one's value counts for both |
+| `subject` | whose data it is: name, child's name, birth date. It tells two bookings at the same time apart. The script proposes the values that differ in at least one dialog; you decide |
+| `shared` | what belongs to the call, not to one record: phone, e-mail, location. The first one's value counts for both, so a value that differs in even one dialog does not belong here. **Every other value the action takes is asked anew**, also one that no tool call in your dialogs shows (a confirmed phone number): `check` lists them. Nothing in common: `[]` |
 | `applies_when` | how a second request is recognised |
 | `step` | the first step of the second one: what stays, what is asked anew |
 | `third_say` | what the agent says to a third request, which goes to the team |

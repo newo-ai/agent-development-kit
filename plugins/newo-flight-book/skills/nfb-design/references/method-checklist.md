@@ -12,7 +12,7 @@ Do this after the notes are agreed (§5) and before you change the agent's contr
 7. Test cases tab (5A.5): one row per sample dialog, IDs SDU-NN / SDA-NN, the whole dialog in column B.
 8. Probe the test data (every address or listing ID in the dialogs answers) and run the scripted calls (5A.6), writing every grade as soon as its call ends (§5.2): the grade, the link to the recording and the reason in each graded cell, RETEST when the script, the test data or the platform failed, never a guess.
 9. For every Fail or B, read the model's context at that moment (5A.7), name the layer (core / industry / account), fix an account defect as a class in the layer and apply it again when quiet (step 5), send a core or industry defect to Newo with the session ID (§8.5), update R2/R3 in the same cells, and retest the case in the same cell. The next run column opens only for a full regression run (§8.2a).
-10. The bars (§8.3): 80% Success A + B opens the user's own calls, 95% closes step 5.4; every dialog run at least once. Send Newo the list of open core and industry defects.
+10. The bars (§8.3): 80% Success A + B opens the user's own calls, 95% and the keypad cases played by a live tester close step 5.4; every dialog run at least once. Send Newo the list of open core and industry defects.
 
 Read this before you apply 5A to a new agent. Gaps first (the method as written would fail or mislead), then shortcuts (what to do faster without losing evidence).
 

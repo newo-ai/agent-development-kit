@@ -45,15 +45,24 @@ LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
                 ("textFormat.fontFamily", "textFormat.fontSize", "textFormat.bold", "backgroundColorStyle")]
 EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
 # In a caller's line: something that stands for a value. The caller has to say the value itself.
-MASK = re.compile(r"\[[^\[\]\n]+\]|<[^<>\n]{2,}>|[*•]{3,}|(?<![A-Za-z])[xX]{3,}(?![A-Za-z])")
+MASK = re.compile(r"\[[^\[\]\n]+\]|<[^<>\n]{2,}>|\{[^{}\n]+\}|[*•]{3,}|#{3,}|_{3,}|(?<![A-Za-z])[xX]{3,}(?![A-Za-z])"
+                  r"|(?<=\d{3}[ .-])[xX]{2}(?![A-Za-z])|(?<![A-Za-z])[xX]{2}(?=[ .-]\d{3})")
 # Not a value, but what the caller does, or the line between two calls. Another language: the translation behind it says so.
 STAGE = re.compile(r"\[\s*(silen|paus|says nothing|no answer|nois|background|interrupt|hangs? up|stays|waits?|press|types?|spells?|speaks|calls? |in )", re.I)
+# A remark, in either bracket, that names a value and does not say it: (gives the card number), [spells the last name].
+HIDES = re.compile(r"(?:[\[(]\s*(?:gives|says|types|enters|dictates|spells|speaks|reads|repeats)|\[\s*(?:calls out|in))\b(?!\s+(?:no|nothing|not)\b)"
+                   r"[^\[\]()\n]*\b(?:number|digits|name|date|birth|address|e-?mail|code|ssn|card)\b[^\[\]()\n]*[\])]", re.I)
+COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.I)  # digits that are not the value
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
 def content(path):
-    data = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+    return content_of(json.loads(pathlib.Path(path).read_text(encoding="utf-8")))
+
+
+def content_of(data):
+    """The sheets of a get_spreadsheet answer, in every form a client saves it."""
     while isinstance(data, (str, list)) or (isinstance(data, dict) and "sheets" not in data):
         if isinstance(data, str):
             data = json.loads(data)
@@ -80,6 +89,14 @@ def dark(fmt):
     return rgb is not None and bool(fmt) and rgb.get("red", 0) < 0.5 and rgb.get("green", 0) < 0.3 and rgb.get("blue", 0) < 0.3
 
 
+def hides(remark):
+    """True when the remark names a value, and neither digits nor anything behind a colon say which one."""
+    if not HIDES.fullmatch(remark):
+        return False
+    behind = remark.partition(":")[2].strip(" ])")
+    return not re.search(r"\d", COUNT.sub("", remark)) and (not behind or bool(HIDES.fullmatch("(says %s)" % behind)))
+
+
 def masked(tab, body, text):
     """Cells where a caller's line has a placeholder instead of the test user's value: ['E12 ([name])', ...]"""
     found = []
@@ -92,6 +109,7 @@ def masked(tab, body, text):
             continue
         hits = [m.group(0) for line in said for m in MASK.finditer(line)
                 if not STAGE.match(m.group(0)) and not STAGE.match(re.sub(r"^\s*\(", "", line[m.end():]))]
+        hits += [m.group(0) for line in said for m in HIDES.finditer(line) if hides(m.group(0))]
         if hits:
             found.append("%s%d (%s)" % (chr(64 + c), r, hits[0][:40]))
     return found
@@ -163,7 +181,7 @@ def check(sheets, report):
                 wrong.append("line 2 says it is not filled")
             hidden = masked(tab, body, text)
             if hidden:
-                wrong.append("a placeholder in the caller's words, write the test user's exact value: %s%s" % (", ".join(hidden[:4]), " and %d more" % (len(hidden) - 4) if len(hidden) > 4 else ""))
+                wrong.append("a placeholder in the caller's words, write the test user's exact value (a remark stands in round brackets): %s%s" % (", ".join(hidden[:4]), " and %d more" % (len(hidden) - 4) if len(hidden) > 4 else ""))
         if tab == "Test Cases":
             ran = [c for (r, c), t in body.items() if r > 8 and c > 5 and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
@@ -197,11 +215,13 @@ def check(sheets, report):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
     args = sys.argv[1:]
     if len(args) >= 2 and args[0] == "ranges":
         titles = [s["properties"]["title"] for s in content(args[1])]
         have = [tab for tab in TABS if tab in titles]
-        rows = ["%s!A1:J%s" % (tab, "" if tab in ("Implementation Log", "Sample Dialogs") else 400) for tab in have]  # these two grow without a limit
+        rows = ["%s!A1:%s%s" % (tab, "Z" if tab == "Test Cases" else "J", "" if tab in ("Implementation Log", "Sample Dialogs") else 400) for tab in have]  # a column for each run; the log and the dialogs grow without a limit
         look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
         print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
         return 0
