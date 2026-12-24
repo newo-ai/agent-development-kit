@@ -20,6 +20,8 @@ import pathlib
 import re
 import sys
 
+from result_cells import problems
+
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
 TABS = {
     "Executive Summary": ("Item", ["Item", "Value", "Source, as of"], []),
@@ -137,6 +139,12 @@ def check(sheets, report):
                 wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
             if UNFILLED.search(head) or "<" in head:
                 wrong.append("line 2 says it is not filled")
+        if tab == "Test Cases":
+            ran = [c for (r, c), t in body.items() if r > 8 and c > 5 and re.match(r"Fail|Success", t)]
+            bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
+            bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
+            if bad:
+                wrong.append("result cells without the standard form: %s%s; tools/result_cells.py" % (", ".join(bad[:4]), " and %d more" % (len(bad) - 4) if len(bad) > 4 else ""))
         if tab == "Contract Design" and agent and header and not demo:
             ids = [t for (r, c), t in body.items() if c == 1]
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
