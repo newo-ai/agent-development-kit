@@ -236,7 +236,8 @@ def repeats_of(dialog, kinds=None):
         names = set(first["args"]) | set(second["args"])
         differ = sorted(n for n in names if first["args"].get(n) != second["args"].get(n))
         early = [n for n in differ if second["args"].get(n) and (said_at(dialog, second["args"][n], first["at"]) is not None)]
-        yield {"tool": tool, "calls": len(calls), "differ": differ, "same": sorted(names - set(differ)), "early": early,
+        clash = [n for n in differ if first["args"].get(n) and second["args"].get(n)]  # two values, not one value and a gap
+        yield {"tool": tool, "calls": len(calls), "differ": differ, "clash": clash, "same": sorted(names - set(differ)), "early": early,
                "done": len({json.dumps(c["args"], sort_keys=True) for c in calls if not c["failed"]}),
                "second_failed": second["failed"], "line": next((r["text"] for r in dialog["rows"][first["at"] + 1:]
                                                                if r["who"] == "agent"), "")}
@@ -351,7 +352,7 @@ def objects_or_plain(value):
 def read(dialogs, contract, layer=None):
     plan = {"decided": False, "start": "<the scenario of the first real request, or empty to keep the template's>",
             "actions": [], "fields": [], "repeats": [], "given": {}, "scenarios": [], "dialogs": [d["id"] for d in dialogs]}
-    notes, actions, fields, placeholders, unknown = [], {}, {}, [], []
+    notes, actions, fields, placeholders, unknown, repeats = [], {}, {}, [], [], {}
     has, own = bool(contract.data), objects(layer, "fields")  # own: fields this account added before
     for dialog in dialogs:
         reached = set()
@@ -397,21 +398,13 @@ def read(dialogs, contract, layer=None):
                 notes.append("RED  %s: the second %s is said before the first %s ran. Ask for it after the first one, or give the "
                              "waiting value a field of its own." % (dialog["id"], ", ".join(repeat["early"]), repeat["tool"]))
             if repeat["done"] > 2:
-                notes.append("RED  %s: %s succeeds %d times. One call takes two: the third request goes to the team as a message."
+                notes.append("RED  %s: %s succeeds %d times. A second record takes two in one call. More: one action with "
+                             "a list, or the rest goes to the team as a message."
                              % (dialog["id"], repeat["tool"], repeat["done"]))
-            entry = next((r for r in plan["repeats"] if r["action"] == repeat["tool"]), None)
-            if entry is None:
-                mapped = field_map({}, contract, repeat["tool"])
-                differ = list(dict.fromkeys(mapped.get(a, SAME_AS.get(a, a)) for a in repeat["differ"]))
-                same = list(dict.fromkeys(mapped.get(a, SAME_AS.get(a, a)) for a in repeat["same"]))
-                entry = {"action": repeat["tool"], "seen_in": [], "handling": "<second, list or message>", "unit": "<visit, order, ...>",
-                         "differs": differ, "subject": [n for n in differ if not WHEN.search(n)],
-                         "shared": [n for n in same if n not in differ],
-                         "applies_when": "<one is done and the caller wants another one: for whom, in the caller's words>",
-                         "step": "<the first step of the second one: what stays, what is asked anew>",
-                         "third_say": "<what the agent says to a third request; it goes to the team>"}
-                plan["repeats"].append(entry)
-            entry["seen_in"].append(dialog["id"])
+            seen = repeats.setdefault(repeat["tool"], {"dialogs": [], "clash": set(), "differ": set(), "same": set()})
+            seen["dialogs"].append(dialog["id"])
+            for key in ("clash", "differ", "same"):
+                seen[key] |= set(repeat[key])
         names = [r["scenario"] for r in dialog["rows"] if r["scenario"]]
         names = [n for i, n in enumerate(names) if i == 0 or n != names[i - 1]]
         plan["scenarios"].append({"dialog": dialog["id"], "path": names, "switches": max(0, len(names) - 1),
@@ -421,6 +414,18 @@ def read(dialogs, contract, layer=None):
                 and not SMALL_TALK.search(r["text"])] if close is not None else []
         if late:
             notes.append("RED  %s: the closing gate opens before the questions %s." % (dialog["id"], ", ".join(late)))
+    for tool, seen in repeats.items():  # all dialogs together: two people in one of them are enough
+        mapped = field_map({}, contract, tool)
+        clash, differ, same = (list(dict.fromkeys(mapped.get(a, SAME_AS.get(a, a)) for a in sorted(seen[key])))
+                               for key in ("clash", "differ", "same"))
+        shared = [n for n in same if n not in clash]
+        differ = [n for n in differ if n not in shared]
+        plan["repeats"].append({
+            "action": tool, "seen_in": seen["dialogs"], "handling": "<second, list or message>", "unit": "<visit, order, ...>",
+            "differs": differ, "subject": [n for n in differ if not WHEN.search(n)], "shared": shared,
+            "applies_when": "<one is done and the caller wants another one: for whom, in the caller's words>",
+            "step": "<the first step of the second one: what stays, what is asked anew>",
+            "third_say": "<what the agent says to a third request; it goes to the team>"})
     for name, entry in fields.items():
         users = [a for a in actions.values() if a["kind"] == "action" and any(
             x in entry["args"] for d in dialogs for c in d["calls"] if c["tool"] == a["tool"] for x in c["args"])]
@@ -509,7 +514,6 @@ def plan_errors(plan):
         out.append("repeats: \"loop\" (forget the first values, start again) failed on live calls and is gone. Decide \"second\", \"list\" or "
                    "\"message\"; run read again for the new form of the entry")
     for key, needed, choices in (
-
             ("actions", ("tool", "kind"), {"kind": ("action", "lookup", "recorder")}),
             ("fields", ("name", "level", "action"), {"level": (*LEVELS, "template")}),
             ("repeats", ("action", "handling", "unit"), {"handling": ("second", "list", "message")})):
@@ -529,7 +533,8 @@ def plan_errors(plan):
                 if only and not (isinstance(only, dict) and only.get("signal") and only.get("says")):
                     out.append("fields[%d]: only_when needs \"signal\" and \"says\"" % i)
             elif key == "repeats" and item.get("handling") == "second":
-                out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS if not item.get(k)]
+                out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS
+                        if not item.get(k) and not (k == "shared" and item.get(k) == [])]  # nothing in common is an answer too
             elif key == "actions" and item.get("kind") == "action" and not item.get("scenario"):
                 out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
     if not out:
@@ -651,10 +656,15 @@ def build_layer(plan, contract, live):
                 steps += [p for p in before if str(p.get("step", "")) not in made]  # written by hand: stays
                 part("slots")[key] = steps + [keep]  # the template's own step stays: its tool and commit phrase live there
     for repeat in plan.get("repeats", []):
+        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         if repeat["handling"] != "second":
+            marked = objects(layer, "scenarios").get(scenario) or {}
+            if marked.pop("repeat_once", None) and not set(marked) - {"_merge"}:
+                del layer["scenarios"][scenario]  # an earlier plan said "second": nothing else of it is left
+            if not layer.get("scenarios", True):
+                del layer["scenarios"]
             continue
         native, platform = contract.action(repeat["action"])
-        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
         before = objects(layer, "scenarios").get(scenario) or {}
         if contract.second(repeat["action"]) and not before.get("repeat_once"):
@@ -901,32 +911,45 @@ def check(plan, contract, dialogs, texts, report, layer):
             field_map(plan, contract, c["tool"]).get(a, SAME_AS.get(a, a)) for a in c["args"]}]
         for name, rows in grouped(without):
             look("%s is not given in %s: right only if %s is not true there" % (name, rows, field["only_when"]["signal"]))
+    clashes = {}  # action -> the fields that get two values in some dialog, whatever the plan says
     for dialog in dialogs or []:
         for repeat in repeats_of(dialog, kinds):
+            mapped = field_map(plan, contract, repeat["tool"])
+            clashes.setdefault(repeat["tool"], []).extend(mapped.get(a, SAME_AS.get(a, a)) for a in repeat["clash"])
             if repeat["tool"] not in decided:
                 red("%s: %s runs twice with other data and the plan has no decision for it" % (dialog["id"], repeat["tool"]))
     for repeat in decided.values():
         record = contract.second(repeat["action"])
+        scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
         if repeat.get("handling") != "second":
-            if record:
+            if (objects(layer, "scenarios").get(scenario) or {}).get("repeat_once"):
+                red("%s: the plan says \"%s\" and the layer still marks %s with repeat_once, so the agent does it twice. Build the layer "
+                    "again" % (repeat["action"], repeat.get("handling"), scenario))
+            elif record:
                 look("%s: the contract can already do a second one in the same call; \"%s\" gives the caller less"
                      % (repeat["action"], repeat.get("handling")))
             continue
         native, platform = contract.action(repeat["action"])
         if not record:
-            scenario = next((a.get("scenario") for a in plan.get("actions", []) if a["tool"] == repeat["action"]), "")
             after = repeat.get("after") or next((str(f) for f in listed(platform.get("produces"))), "")
             red("%s: the installed contract holds no second %s: %s" % (repeat["action"], repeat["unit"], second_blocked(
                 contract, scenario, native, platform, after) or "repeat_once is not in the layer, or the agent's version is older than it"))
             continue
         own = objects_or_plain(record.get("fields"))
-        lack = [n for n in repeat.get("differs") or repeat["subject"] if n in contract.fields and n not in own]
+        differs = list(dict.fromkeys([*(repeat.get("differs") or repeat["subject"]), *clashes.get(repeat["action"], [])]))
+        lack = [n for n in differs if n in contract.fields and n not in own]
         if lack:
             red("%s: %s of the second %s goes into the first one's place. Take it out of \"shared\", or name it in the \"collects\" "
                 "of the scenario" % (repeat["action"], ", ".join(lack), repeat["unit"]))
         asked = [n for n in repeat["shared"] if n in own]
         if asked:
             look("%s: %s is asked again for the second %s, although the plan shares it" % (repeat["action"], ", ".join(asked), repeat["unit"]))
+        anew = [n for n in own if n not in {*asked, *differs, *repeat["subject"], str(platform.get("consent_field"))}
+                and (contract.fields.get(n) or {}).get("kind", "collected") == "collected"
+                and not (contract.fields.get(n) or {}).get("compute") and not WHEN.search(n)]
+        if anew:
+            look("%s: the second %s takes %s anew. What belongs to the call (a confirmed phone number, the location) goes into \"shared\", "
+                 "or the caller is asked twice" % (repeat["action"], repeat["unit"], ", ".join(anew)))
         if not set(repeat["subject"]) & set(map(str, listed(record.get("subject")))):
             red("%s: nothing says whose data it is (\"subject\"), so two %ss at the same time look like one" % (repeat["action"], repeat["unit"]))
     repeated = {str(f) for r in decided.values() for f in listed(contract.action(r["action"])[1].get("produces"))}

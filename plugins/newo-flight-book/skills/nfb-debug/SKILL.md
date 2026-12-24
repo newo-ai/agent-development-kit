@@ -35,7 +35,7 @@ Read `references/what-went-wrong.md` and `references/debugging-algorithm.md` in 
 ## Stop and think again
 
 - **The best is the enemy of the good.** Fix what is critical and what repeats. A nuisance seen once waits and is counted; tell the user gently why (`references/what-went-wrong.md`, "Is it worth a fix?").
-- Three failed fixes for one case: record it as unresolved with what you tried, tell the user, and go on. The number of the attempt is in the result line.
+- Three failed fixes for one case: record it as unresolved with what you tried, tell the user, and go on. The graded calls in the result cell are the attempts: count them before each new fix.
 - Most cases fail: stop patching. Build the as-is / to-be view (G12 in `references/grade-and-fix.md`).
 - A case that once passed now fails: suspect drift in R1 or R2 first.
 

@@ -80,10 +80,8 @@ def wrong_lines(text, runs):
 
 def dialog_cells(answer):
     """(sheet title, sheet id, row, column, text, runs), row and column from 0."""
-    answer = answer.get("content", answer) if isinstance(answer, dict) else answer
-    if isinstance(answer, str):
-        answer = json.loads(answer)
-    for sheet in answer["sheets"]:
+    from book_check import content_of  # not at the top: book_check may use this file too
+    for sheet in content_of(answer):
         props = sheet.get("properties", {})
         for block in sheet.get("data", []):
             for r, row in enumerate(block.get("rowData", []), block.get("startRow", 0)):
@@ -105,6 +103,8 @@ def name(row, column):
 
 
 def main(args):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
     flags = {a for a in args if a.startswith("--")}
     args = [a for a in args if not a.startswith("--")]
     if len(args) != 2 or args[0] not in ("fix", "check") or flags - {"--translated"}:
