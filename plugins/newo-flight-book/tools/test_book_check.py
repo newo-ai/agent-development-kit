@@ -41,9 +41,14 @@ class Placeholders(unittest.TestCase):
 
     def test_values_remarks_and_the_agents_lines_pass(self):
         for said in ("It is 4321 0123 5678 1234.", "¿Me lo repite? (Can you repeat it?)", "(says nothing for 8 seconds)", "[silence, 8 s]",
-                     "[presses 1]", "dana.reed@example.com, 917-24-6083, +1 650 555 0142"):
+                     "[presses 1]", "[marca en el teclado: 4321 0123 #] ([types on the keypad: 4321 0123 #])", "dana.reed@example.com, 917-24-6083, +1 650 555 0142"):
             found = findings(said, "A: Your name, [name]?\nU: " + said)
             self.assertNotIn("placeholder", found["Sample Dialogs"] + found["Test Cases"], said)
+
+    def test_the_line_between_two_calls_passes(self):
+        two = "U: Goodbye.\n[call 1 drops; call 2 starts about 15 seconds later from the same number, +1 650 555 0102]\nA: Hello.\nU: "
+        self.assertNotIn("placeholder", findings("Hello", two + "It is me again.")["Test Cases"])
+        self.assertIn("([name])", findings("Hello", two + "I am [name].")["Test Cases"])
 
     def test_a_tab_whose_step_is_not_reached_is_not_checked(self):
         self.assertNotIn("placeholder", " ".join(findings("[name]", "U: [name]", "Not started").values()))

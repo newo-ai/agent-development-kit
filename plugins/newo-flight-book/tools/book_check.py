@@ -46,8 +46,8 @@ LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
 EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
 # In a caller's line: something that stands for a value. The caller has to say the value itself.
 MASK = re.compile(r"\[[^\[\]\n]+\]|<[^<>\n]{2,}>|[*•]{3,}|(?<![A-Za-z])[xX]{3,}(?![A-Za-z])")
-# Not a value, but what the caller does.
-STAGE = re.compile(r"\[\s*(silen|paus|says nothing|no answer|nois|background|interrupt|hangs? up|stays|waits?|press|types?|spells?|speaks|in )", re.I)
+# Not a value, but what the caller does, or the line between two calls. Another language: the translation behind it says so.
+STAGE = re.compile(r"\[\s*(silen|paus|says nothing|no answer|nois|background|interrupt|hangs? up|stays|waits?|press|types?|spells?|speaks|calls? |in )", re.I)
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
@@ -90,7 +90,8 @@ def masked(tab, body, text):
             said = [line for _, line, user in lines_of(cell) if user]
         else:
             continue
-        hits = [m.group(0) for line in said for m in MASK.finditer(line) if not STAGE.match(m.group(0))]
+        hits = [m.group(0) for line in said for m in MASK.finditer(line)
+                if not STAGE.match(m.group(0)) and not STAGE.match(re.sub(r"^\s*\(", "", line[m.end():]))]
         if hits:
             found.append("%s%d (%s)" % (chr(64 + c), r, hits[0][:40]))
     return found

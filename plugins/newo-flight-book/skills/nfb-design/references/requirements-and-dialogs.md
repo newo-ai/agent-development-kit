@@ -26,7 +26,7 @@ Annotated sample dialogs, the first one the happy path. Columns: `Line ID | Star
   - _Incomplete and wrong dictation too:_ write exactly which digits are said. `4321 0123 5678` (12 of 16), `4321 0123 5687 1234` (two digits swapped), and then the right number. Say in column F what is wrong with it.
   - _A number from caller ID_ is not said by the caller: `phone='caller ID'` in the tool's row, no digits. A number that the caller dictates is written in digits.
   - _The agent's side does not change:_ it never says a full card number, account number or SSN aloud. Its line has the last digits that it really says, and the tool's row the value that the tool really gets.
-  - _A remark about what the caller does_ is not a value: `(says nothing for 8 seconds)`, `(types 1 on the keypad)`, in round brackets.
+  - _A remark about what the caller does_ is not a value: `(says nothing for 8 seconds)`, `(types 1 on the keypad)`, in round brackets. A `…` inside a dictated number is a pause; column F of the dialog and Expected behaviour of the case say how long. Between two calls of one dialog stands a line of its own in square brackets, which nobody speaks: `[call 1 drops; call 2 starts about 15 seconds later from the same number, +1 650 555 0102]`.
   - _The contract gets none of these values_ (`../../nfb-contract-forge/references/worksheet.md`, "Fields"). `tools/book_check.py` finds a placeholder in a caller's line.
 - A later fix to the contract is reflected **in the same cells** of R2 (update those cells), never in a new copy of the tab.
 
