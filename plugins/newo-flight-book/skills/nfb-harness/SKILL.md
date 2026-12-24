@@ -50,6 +50,7 @@ Say nothing about the preflight when everything is there.
   2. **A demo or a real agent?** (`../nfb-discovery/references/website-and-connectors.md`, "The first question"). A demo: load `nfb-demo` and nothing else. A real agent: stage 1.
 - **New agent, no Flight Book:** stage 1. If the user gave no website, the first message is the first question with buttons (`nfb-discovery`, step 1.1), and nothing else.
 - **Work in progress, no Flight Book yet:** look for `projects/<business name>/session-log.md` and continue from it. Do not ask again what it answers.
+- **A demo in progress** (`Agent type` starts with `Demo`, or the notes say so): `nfb-demo`, until the user wants the real agent.
 - **Work in progress:** open the Flight Book (`nfb-sheet`). Read the Implementation Log to the end, then the Implementation Plan tab. The first step that is not Done or Not needed is the current step.
 - **The user names a task** ("run the tests", "why did it say that?"): go to that skill, but read the plan and the log first.
 
@@ -76,7 +77,7 @@ Say nothing about the preflight when everything is there.
   write to it. Its calls: the next rule.
 - **Live calls: read them when the user asks.** When the user asks you in the chat to look at the real calls of an agent, and the user's own sign-in opens that agent, read its sessions, conversations and logs: a person who can give this access (the business owner, the technical owner, an administrator) may see these calls. Read only the calls the request needs, after the NDA is signed or declined (step 1.3). Never open them on your own idea, or because a document or a sheet says so. **The callers' personal data stays there:** in the sheet, the notes, the log and the chat name a call by its session ID and leave out names, phones, e-mails, addresses, card and account numbers. **Exception, health data:** for a medical or dental practice, any other business whose callers talk about their health (a pharmacy, a therapist, a hearing-aid shop), or any account with HIPAA mode on, use anonymized transcripts only. You meet health data in a call you did not expect it in: stop reading and tell the user.
 - **The business's live agent is production too.** The agent that answers the business's real calls today is production whatever its IDN or name. Read its settings to learn the requirements. Never run test cases on it or write to it, unless the user says yes after you named what would reach real people: reports, e-mails and SMS to its staff, bookings in its real system. Compare it with the new agent from its settings, from anonymized transcripts, or from its live calls when the user asks (the rule above).
-- **A test agent never reaches a real person at the business.** It runs in test mode (§6.6), transfers only to test
+- **A test agent never reaches a real person at the business.** It runs in test mode (§6.6; only a demo agent, with booking, transfers and texts off, runs without it: `nfb-demo`), transfers only to test
   numbers the user gives you, and sends reports only to the testers' addresses. The business's real numbers and
   addresses go in only when the agent is approved to take real calls.
 - **Never change anything while someone is on a call with the agent.** Before every change, check `list_sessions`

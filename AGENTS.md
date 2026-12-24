@@ -39,6 +39,8 @@ agent-development-kit/
      NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill `nfb-harness`). It leads for
      a whole new agent; the delivery skills below lead for one task on an existing agent. The safety rules of this
      file apply in both.
+   - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
+     [nfb-demo](plugins/newo-flight-book/skills/nfb-demo/SKILL.md) (its rules are in `nfb-harness`, loaded first).
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
      - "Here are my call notes", "start a new agent", "start discovery":
@@ -68,8 +70,6 @@ agent-development-kit/
        [github-workflow](skills/github-workflow/SKILL.md) (any).
    - Working with a non-technical owner in a chat: [docs/assistant-guide.md](docs/assistant-guide.md)
      (how to talk to the owner, how to create an agent, rules, how to call the API).
-   - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
-     `nfb-demo`.
    - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
@@ -213,7 +213,8 @@ agent-development-kit/
   project is already in reach: ask "Create a new one, or continue with <name>, <phone>?" and change nothing before a
   clear answer. Not an answer: words about something else ("use the scenario we already have"), or a general approval
   ("I approve everything, just finish it"). An agent that this session did not create is changed only after the person
-  chose it by name. One sign-in can reach many agents: name the account in every call, never rely on a default.
+  named it, or it passed the account check above. One sign-in can reach many agents: name the account
+  in every call, never rely on a default.
 - **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
   the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
   a change with an issue (below).

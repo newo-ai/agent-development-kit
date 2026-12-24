@@ -6,7 +6,7 @@
 Write from the notes (§4.1, §4.2), all in one go (§0.2, "Write settings in one go"): business name, time zone, working hours, agent
 name, primary language, greeting, speaking style, voice (Alnilam / Kore), and the country code of the business's
 phone. The greeting never carries a recording notice ("this call may be recorded"): the platform says it before the
-greeting, so the caller would hear it twice; remove it if the creator's greeting has one. For a rare language or a dialect, write the greeting, the disclaimer and the speaking style by §6.10. Then run the **account setup** (`../../nfb-harness/references/platform-tools.md`, "The account setup"): without it the agent goes on
+greeting, so the caller would hear it twice; remove it if the creator's greeting has one. For a rare language or a dialect, write the greeting, the disclaimer and the speaking style by §6.10. Then, after the last write of step 5.1, run the **account setup** once (`../../nfb-harness/references/platform-tools.md`, "The account setup"): without it the agent goes on
 with the old hours and the old phone greeting. It installs the contract too. Check the report.
 **One fact, many settings**: the business name, the agent's name, the hours and the country each appear in several
 settings (greetings, schedule texts, the routing directory, the phone region). When you set one, set or check all of
