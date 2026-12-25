@@ -47,8 +47,9 @@ EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real te
 # In a caller's line: something that stands for a value. The caller has to say the value itself.
 MASK = re.compile(r"\[[^\[\]\n]+\]|<[^<>\n]{2,}>|\{[^{}\n]+\}|[*•]{3,}|#{3,}|_{3,}|(?<![A-Za-z])[xX]{3,}(?![A-Za-z])"
                   r"|(?<=\d{3}[ .-])[xX]{2}(?![A-Za-z])|(?<![A-Za-z])[xX]{2}(?=[ .-]\d{3})")
-# Not a value, but what the caller does, or the line between two calls. Another language: the translation behind it says so.
-STAGE = re.compile(r"\[\s*(silen|paus|says nothing|no answer|nois|background|interrupt|hangs? up|stays|waits?|press|types?|spells?|speaks|calls? |in )", re.I)
+# Not a value, but what the caller does, or the line between two calls (nfb-sheet/references/caller-lines.md). Another language: the translation behind it says so.
+STAGE = re.compile(r"\[\s*(silen|paus|says (?:nothing|goodbye|no\b)|no answer|nois|background|interrupt|hangs? up|(?:is|stays?|keeps?|remains?)\b|waits?|stops?\b|press|types?|spells?|speaks|calls? |in "
+                   r"|does(?: not|n't)\b|while\b|each\b|after\b|(?:laughs?|coughs?|sneezes|sighs|cries|shouts|whispers|mumbles|talks|starts|begins|breathes)\b|\d+(?:[.,]\d+)? ?s(?:ec\w*)?\b)", re.I)
 # A remark, in either bracket, that names a value and does not say it: (gives the card number), [spells the last name].
 HIDES = re.compile(r"(?:[\[(]\s*(?:gives|says|types|enters|dictates|spells|speaks|reads|repeats)|\[\s*(?:calls out|in))\b(?!\s+(?:no|nothing|not)\b)"
                    r"[^\[\]()\n]*\b(?:number|digits|name|date|birth|address|e-?mail|code|ssn|card)\b[^\[\]()\n]*[\])]", re.I)
@@ -56,6 +57,10 @@ COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
+BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A: the template shows it for a step that is not needed
+PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
+BY_DIGIT = re.compile(r"\d\s*(?:…|\.\.\.)(?=.*\w)|(?:…|\.\.\.)\s*\d")  # "5412… 8891"
+LENGTH = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
@@ -117,6 +122,64 @@ def masked(tab, body, text):
     return found
 
 
+def unplayable(tab, body, text):
+    """What a tester could only guess, as [(cell, what), ...]. Older cases may have it: they are not rewritten."""
+    found = []
+    if tab == "Test Cases":
+        cells = [("B%d" % r, t.split("\n")) for (r, c), t in sorted(body.items()) if c == 2 and r > 8]
+    else:
+        cells = [("E%d" % r, [("A: " if re.match("agent", text(tab, r, 4), re.I) else "U: ") + t]) for (r, c), t in sorted(body.items())
+                 if c == 5 and re.match(r"(agent|caller|user|customer)\b", text(tab, r, 4), re.I)]
+    for cell, lines in cells:
+        greeting, between = None, False
+        for line in lines:
+            line = line.strip()
+            if re.search(r"\[[^\[\]]*\bS[A-Z]{1,2}-\d+", line):
+                found.append((cell, "refers to another case: write its lines out"))
+            if line.startswith("["):
+                between = True
+            elif line.startswith("A:"):
+                if greeting is None:
+                    greeting = line
+                elif line == greeting and not between:
+                    found.append((cell, "the agent greets again: is it a second call, and how long after the first?"))
+                between = False
+                if re.search(r"(?:…|\.\.\.)$", line):
+                    found.append((cell, "an agent line ends with a bare '…'"))
+            elif line.startswith("U:"):
+                between = False
+                spoken = re.sub(r"\[[^\[\]]*\]|\([^()]*\)", "", line)
+                # one "…" between words is a hesitation; a dictation has a digit next to it, or three and more of them
+                if (BY_DIGIT.search(spoken) or len(PAUSE.findall(spoken)) >= 3) and not LENGTH.search(line):
+                    found.append((cell, "a pause without its length"))
+    return found
+
+
+def unlisted(users, cases):
+    """Cases whose caller says a number (12 digits or more) of a test user whose row does not name the case."""
+    owner, listed = {}, {}
+    for (r, c), t in users.items():
+        listed.setdefault(r, {})[c] = t
+    for r, row in listed.items():
+        for c in (7, 9):  # Identifiers, Data
+            for number in re.findall(r"\d(?:[ -]?\d){11,18}(?!\d)", row.get(c, "")):
+                owner.setdefault(re.sub(r"\D", "", number), set()).add(r)
+    found = []
+    for (r, c), t in sorted(cases.items()):
+        name = NUMBERED["Test Cases"].match(cases.get((r, 1), ""))
+        if c != 2 or not name:
+            continue
+        said = {re.sub(r"\D", "", n) for _, line, user in lines_of(t) if user for n in re.findall(r"\d(?:[ -]?\d){11,18}(?!\d)", line)}
+        for number in sorted(said):
+            rows = owner.get(number, set())
+            if len(rows) == 1:  # a number of two users belongs to neither for certain
+                row = listed[next(iter(rows))]
+                used = row.get(10, "")
+                if name.group(1) not in used and not re.search(r"\ball\b|\d\s*(?:to|-|–|\.\.+|…)\s*(?:S[A-Z]+-)?\d", used, re.I):
+                    found.append("%s (%s)" % (row.get(1, ""), name.group(1)))
+    return sorted(set(found))
+
+
 def numbered(tab, cells, header):
     """The IDs of the dialogs or cases in column A, without the '(out)': ['SDU-01', ...]"""
     hits = (NUMBERED[tab].match(t) for (r, c), (t, _) in sorted(cells.items()) if c == 1 and r > header)
@@ -148,7 +211,7 @@ def check(sheets, report):
     unused = ("Working Group", "Test Users", "Contract Design", "Scenario Blocks", "Defects") if demo else ()
     if demo:
         due.update({tab: False for tab in unused}, **{tab: agent for tab in ("Requirements", "Sample Dialogs", "Test Cases")})
-    failed, order = 0, []
+    failed, order, looks = 0, [], []
     for tab, (first, columns, old) in TABS.items():
         cells, wrong = grids.get(tab), []
         if cells is None:
@@ -189,7 +252,18 @@ def check(sheets, report):
                 wrong.append("line 2 says it is not filled")
             hidden = masked(tab, body, text)
             if hidden:
-                wrong.append("a placeholder in the caller's words, write the test user's exact value (a remark stands in round brackets): %s%s" % (", ".join(hidden[:4]), " and %d more" % (len(hidden) - 4) if len(hidden) > 4 else ""))
+                wrong.append("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): %s%s" % (", ".join(hidden[:4]), " and %d more" % (len(hidden) - 4) if len(hidden) > 4 else ""))
+        broken = ["%s%d" % (chr(64 + c), r) for (r, c), (t, f) in sorted(cells.items()) if c <= 26 and BROKEN.match(t)]
+        if broken:
+            wrong.append("a formula error, often a value that starts with + or =: write it with an apostrophe before it: %s" % ", ".join(broken[:8]))
+        if tab in NUMBERED and due[tab]:
+            look = ["%s (%s)" % found for found in unplayable(tab, body, text)]
+            if look:
+                looks.append("%s: %s%s" % (tab, "; ".join(look[:8]), "; and %d more" % (len(look) - 8) if len(look) > 8 else ""))
+        if tab == "Test Users" and due[tab]:
+            missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8})
+            if missing:
+                looks.append("Test Users: 'Used in' does not name a case that says this user's number: %s" % ", ".join(missing[:8]))
         if tab == "Test Cases":
             ran = [c for (r, c), t in body.items() if r > 8 and c > 5 and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
@@ -223,6 +297,10 @@ def check(sheets, report):
                 wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))
         failed += bool(wrong)
         print("%-8s %s%s" % ("FIX" if wrong else "OK" if due[tab] else "NOT YET", tab, ": " + "; ".join(wrong) if wrong else "" if due[tab] else ": not needed for a demo" if tab in unused else ": its step is not reached"))
+    for look in looks:
+        print("LOOK     " + look)
+    if looks:
+        print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sheet/references/caller-lines.md).")
     if order != sorted(order):
         print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
         failed += 1

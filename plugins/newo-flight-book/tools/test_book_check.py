@@ -1,10 +1,14 @@
 """python3 -m unittest test_book_check   (in the folder tools)"""
 import contextlib
 import io
+import pathlib
+import re
 import unittest
 
 import book_check
 import contract_forge as forge
+
+TOOLS = pathlib.Path(__file__).resolve().parent
 
 
 def sheet(title, rows):
@@ -22,19 +26,23 @@ def book(line, cell, step="Done"):
     return [sheet("Sample Dialogs", dialogs), sheet("Test Cases", cases), sheet("Implementation Plan", plan)]
 
 
-def findings(*args):
+def everything(*args):
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         book_check.check(book(*args), None)
-    return {tab: next(line for line in out.getvalue().split("\n") if line[9:].startswith(tab)) for tab in ("Sample Dialogs", "Test Cases")}
+    return out.getvalue()
+
+
+def findings(*args):
+    return {tab: next(line for line in everything(*args).split("\n") if line[9:].startswith(tab)) for tab in ("Sample Dialogs", "Test Cases")}
 
 
 class Placeholders(unittest.TestCase):
     def test_a_placeholder_in_the_callers_words_is_found(self):
         for said in ("It is [16 digits, ending in 1234].", "My name is [name].", "It is **** 1234.", "It is <card number>.", "xxx-xx-6083"):
             found = findings(said, "A: Your name, [name]?\nU: " + said)
-            self.assertIn("a placeholder in the caller's words, write the test user's exact value (a remark stands in round brackets): E4 (", found["Sample Dialogs"], said)
-            self.assertIn("a placeholder in the caller's words, write the test user's exact value (a remark stands in round brackets): B9 (", found["Test Cases"], said)
+            self.assertIn("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): E4 (", found["Sample Dialogs"], said)
+            self.assertIn("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): B9 (", found["Test Cases"], said)
 
     def test_a_second_line_of_the_caller_counts_too(self):
         self.assertIn("B9 ([date of birth])", findings("Hello", "U: Dana Reed,\nborn [date of birth]\nA: Thank you.")["Test Cases"])
@@ -61,8 +69,35 @@ class Placeholders(unittest.TestCase):
             found = findings(said, "A: Your name, [name]?\nU: " + said)
             self.assertNotIn("placeholder", found["Sample Dialogs"] + found["Test Cases"], said)
 
-    def test_a_remark_in_square_brackets_is_told_the_right_form(self):
-        self.assertIn("a remark stands in round brackets", findings("[laughs]", "U: Hello")["Sample Dialogs"])
+    def test_the_directions_of_caller_lines_pass(self):
+        said = re.findall(r"`U: ([^`]+)`", (TOOLS.parent / "skills/nfb-sheet/references/caller-lines.md").read_text(encoding="utf-8"))
+        self.assertGreaterEqual(len(said), 12)
+        for line in said + ["[laughs]", "[stays silent for 5 s]"]:
+            out = everything(line, "A: Your name, [name]?\nU: " + line)
+            self.assertNotIn("placeholder", out, line)
+            self.assertNotIn("LOOK", out, line)
+
+    def test_a_direction_that_names_a_value_is_found(self):
+        for line in ("[types the card number]", "[16 digits]", "<second number of TU-05>", "It is [the last name], [4 s pause] yes."):
+            self.assertIn("a placeholder in the caller's words", findings(line, "U: " + line)["Test Cases"], line)
+
+    def test_what_a_tester_could_only_guess_is_a_look_and_not_a_fix(self):
+        for cell, what in (("A: Hi.\nU: 5412… 7534", "B9 (a pause without its length)"),
+                           ("A: Hi.\nU: four… one… two… three", "B9 (a pause without its length)"),
+                           ("A: Hi.\nU: Bye.\nA: Hi.\nU: Me again.", "B9 (the agent greets again"),
+                           ("[Starts like SDU-01: greeting]\nU: Hello", "B9 (refers to another case"),
+                           ("A: Thank you for calling…\nU: Hello", "B9 (an agent line ends with a bare")):
+            out = everything("Hello", cell)
+            self.assertIn(what, out)
+            self.assertEqual(out.count("LOOK     "), 1, out)
+            self.assertNotIn("placeholder", out)
+        self.assertIn("E4 (a pause without its length)", everything("5412… 7534", "U: Hello"))
+
+    def test_what_can_be_played_is_no_look(self):
+        for cell in ("A: Hi.\nU: Bye.\n[call 1 ends; call 2 starts 60 s later from the same number]\nA: Hi.\nU: Me again.",
+                     "A: Hi.\nU: Hold on…", "A: Hi. (rest as above)\nU: 5… 4… 1 [each … is 1.5 s]", "A: Hi.\nU: Sí. (Yes... of course.)",
+                     "A: Hi.\nU: I want to go back to school... actually I'm driving."):
+            self.assertNotIn("LOOK", everything("Hello", cell), cell)
 
     def test_the_line_between_two_calls_passes(self):
         two = "U: Goodbye.\n[call 1 drops; call 2 starts about 15 seconds later from the same number, +1 650 555 0102]\nA: Hello.\nU: "

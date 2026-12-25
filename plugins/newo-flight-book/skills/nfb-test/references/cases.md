@@ -14,9 +14,9 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - for an IVR: every destination of the routing directory at least once (each department and each reason), one real
   transfer that rings a tester's phone (§6.6) and the same with nobody answering. Write these without being asked;
 - an urgent case;
-- the caller types on the phone's keypad, when the agent accepts it (a menu, an extension, a card number). Such a case stands in a row of its own, with the key presses in the dialog: `U: (types 4321 0123 5678 1234 on the keypad)`. Only a live tester can play it, so never build a key press into a case that tests something else;
-- silence: the caller says nothing for a while;
-- the caller interrupts; the caller speaks again after the goodbye;
+- the caller types on the phone's keypad, when the agent accepts it (a menu, an extension, a card number). Such a case stands in a row of its own, with the key presses in the dialog: `U: [types 4321 0123 5678 1234 on the keypad]`. Only a live tester can play it, so never build a key press into a case that tests something else;
+- silence: the caller says nothing for a while (`U: [says nothing for 20 s]`);
+- the caller interrupts; the caller speaks again after the goodbye (how such lines are written: `../../nfb-sheet/references/caller-lines.md`);
 - one call on the phone and one on the web for the same case;
 - for each function where the agent calls out (a reminder, a callback, a collection call): the customer agrees, the customer refuses, a wrong person answers, voicemail. These cases have `(out)` in their ID (§5.2). The voicemail text is approved by the user word for word and never says why you call when that is private (a debt, a medical result): somebody else may listen.
 
