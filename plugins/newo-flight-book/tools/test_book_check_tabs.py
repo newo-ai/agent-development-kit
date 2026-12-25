@@ -66,6 +66,31 @@ class Book:
         return code, {tab: next((l for l in lines if l[9:].split(":")[0] == tab), "") for tab in book_check.TABS}, out.getvalue()
 
 
+class Values(unittest.TestCase):
+    def test_a_formula_error_is_found_and_the_na_of_the_plan_is_not(self):
+        book = Book()
+        book.tabs["Implementation Plan"][9, 6] = "#N/A"
+        self.assertEqual(book.check()[0], 0)
+        book.tabs["Test Users"][6, 5] = "#ERROR!"
+        code, lines, _ = book.check()
+        self.assertEqual(code, 1)
+        self.assertIn("a formula error", lines["Test Users"])
+        self.assertIn("E6", lines["Test Users"])
+
+    def test_a_case_that_the_test_user_does_not_list_is_a_look(self):
+        book = Book()
+        book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
+        book.tabs["Test Cases"][10, 2] = "A: Your card?\nU: 4321 0123 5678 1234."
+        code, _, out = book.check()
+        self.assertEqual(code, 0)
+        self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
+        for used in ("SDA-02, SDA-23", "SDA-01 to SDA-23", "all"):
+            book.tabs["Test Users"][6, 10] = used
+            self.assertNotIn("LOOK", book.check()[2], used)
+        book.tabs["Test Users"].update({(6, 10): "SDA-23", (7, 1): "TU-13", (7, 9): "4321012356781234", (7, 10): "SDA-02"})
+        self.assertNotIn("LOOK", book.check()[2])  # the same number stands at two users
+
+
 class Tabs(unittest.TestCase):
     def setUp(self):
         self.book = Book()

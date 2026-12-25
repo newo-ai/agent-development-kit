@@ -128,7 +128,8 @@ def main(args):
         problems = [f"wrong colour: {line[:70]}" for line in wrong_lines(text, runs)]
         if "--translated" in flags:
             problems += [f"no English in brackets: {line.strip()[:70]}" for _, line, _ in lines_of(text)
-                         if (USER.match(line) or AGENT.match(line)) and re.search(r"[^\W\d_]", line[2:])
+                         if (USER.match(line) or AGENT.match(line))
+                         and re.search(r"[^\W\d_]", re.sub(r"\[[^\[\]]*\]", "", line.split(":", 1)[1]))  # directions are in English
                          and not re.search(r"\([^()]+\)", line)]
         failed += bool(problems)
         for problem in problems:

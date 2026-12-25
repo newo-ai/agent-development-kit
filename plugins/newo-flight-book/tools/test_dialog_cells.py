@@ -82,6 +82,12 @@ class Check(unittest.TestCase):
         self.assertEqual(out.count("no English in brackets"), 1)  # a line of digits has nothing to translate
         self.assertIn("U: Einen Tisch", out)
 
+    def test_a_direction_needs_no_translation(self):
+        text = "A: Guten Tag (Good day)\nU: [says nothing for 20 s]\nU: [4 s pause] 19:00\nU: [waits, 2 s] Einen Tisch"
+        code, out = run("check", answer((text, dc.runs_for(text))), "--translated")
+        self.assertEqual((code, out.count("no English in brackets")), (1, 1))
+        self.assertIn("Einen Tisch", out)
+
     def test_nothing_to_check_is_not_a_pass(self):
         code, _ = run("check", answer(("Only a note", [])))
         self.assertIn("No dialog cell", code)
