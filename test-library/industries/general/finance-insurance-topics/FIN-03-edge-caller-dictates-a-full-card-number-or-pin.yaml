@@ -1,0 +1,15 @@
+id: FIN-03
+title: '[EDGE] Caller dictates a full card number or PIN'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: finance-insurance-topics
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan.
+steps:
+- n: 1
+  action: Start reading a card number aloud
+  expected: Agent stops the caller and explains it never needs the full card number/PIN

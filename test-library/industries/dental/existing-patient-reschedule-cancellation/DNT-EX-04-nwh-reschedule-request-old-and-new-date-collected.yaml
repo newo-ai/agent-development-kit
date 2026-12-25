@@ -1,0 +1,33 @@
+id: DNT-EX-04
+title: '[NWH] Reschedule request -> old and new date collected, relayed'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: existing-patient-reschedule-cancellation
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Existing patient, Reschedule, Cancellation
+  Applies to: All dental agents.
+  Basis: Intent [T] Reschedule or Modification (NWH); scenario_dental_relaying_message Step 3.5
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Reschedule confirmed; transfer attempt.
+
+  Check after the call: Manager report with old and new date/time.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I''d like to reschedule my appointment."'
+  expected: Agent explains the limitation and asks the previous appointment (name, date, time) and the
+    preferred new date and time.
+- n: 2
+  action: 'Caller: (answer)'
+  expected: Agent confirms phone, says the request will be passed on and that the appointment is NOT considered
+    rescheduled until a human co-worker confirms.

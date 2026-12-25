@@ -1,0 +1,31 @@
+id: GEN-OP-01
+title: 'Reschedule / cancellation: WH transfer, NWH details relayed'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: optional-intents-reschedule
+applies_to: General agents where this optional library intent was added in Workflow Builder.
+description: |-
+  Scenario under test: Optional intents (Reschedule, Cancellation, Complaints, Emergency, Contractor)
+  Applies to: General agents where this optional library intent was added in Workflow Builder.
+  Basis: Intents [T] Reschedule or Modification, [T] Cancellation
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent confirms changes itself.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: Run 1 (WH): "I need to move my visit."'
+  expected: Agent says it cannot assist with this request and transfers.
+  data: Transfer? Yes
+- n: 2
+  action: 'Caller: Run 2 (NWH): "Please cancel my visit on Friday."'
+  expected: Agent asks the dates of the visit and relays the message; not cancelled until a human confirms.

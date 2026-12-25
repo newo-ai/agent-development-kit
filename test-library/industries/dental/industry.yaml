@@ -1,0 +1,86 @@
+industry: dental
+title: dental
+description: Standard test cases for agents of the Newo industry "dental". They cover the stock Workflow
+  Builder library of this industry (intent types, scenarios, procedures) for an agent without custom changes,
+  plus the cross-industry cases every agent gets. Cases whose scenario is not active on the agent are
+  skipped in its test plan.
+how_to_run: |-
+  HOW TO RUN (applies to every dental shared case):
+  1. Open the agent in builder.newo.ai and note from Attributes: working hours = project_business_working_hours (business time zone!); WH transfer number = project_business_working_hour_escalation_phone; NWH escalation = project_business_non_working_hour_escalation_phone; scheduling link = project_attributes_dental_appointment_url; intake questions = project_attributes_dental_appointment_schedule_questions_and_info; link guidance = project_attributes_dental_appointment_scenario_link_guidance_instruction; check-in notes = project_attributes_dental_appointment_check_in_notes; accepted insurances = project_attributes_dental_insurances; report rules = project_attributes_setting_session_ended_report_criteria_template.
+  2. Check in Workflow Builder which new-patient scheduling scenario is active. Library default: "Scheduling Appointment via Link" when project_attributes_dental_appointment_url is filled, otherwise "Scheduling Appointment Manually". Optional library items: "Scheduling Appointment via Agent" and "Canceling Appointment via Agent" (booking integration). Run only the cases in the groups of the scenario variant active on the agent and mark the others Skipped.
+  3. Call the agent's number from a QA phone that can receive SMS and is NOT on the test-number / blocked lists (otherwise the call is handled as a Test Session).
+  4. [WH] cases: call inside working hours. [NWH] cases: call outside working hours (check the business time zone).
+  5. Never use real patient data: use QA names, a QA phone and a fake date of birth.
+  6. Quoted agent phrases are library code-phrases: the agent must say them (or their translation into the caller's language) word for word. Phrases marked "something like" may be paraphrased.
+  7. Transfer: a step shows "Transfer? ..." in Input data only where a transfer is expected or possible. No mark = the call must not be transferred at that step.
+  8. After the call open Sessions in the builder and check the items listed in "Check after the call".
+groups:
+- id: CMN
+  dir: cross-industry
+  title: Cross-industry cases (all industries)
+  required: true
+- id: S0
+  dir: s0-introduction-and-routing
+  title: S0. Introduction and routing
+  required: true
+- id: S1
+  dir: s1-new-patient-scheduling-via-link
+  title: S1. New Patient - Scheduling via Link
+  required: false
+- id: S2
+  dir: s2-new-patient-scheduling-manually
+  title: S2. New Patient - Scheduling Manually
+  required: false
+- id: S2A
+  dir: s2a-scheduling-appointment-via-agent
+  title: S2a. Scheduling Appointment via Agent
+  required: false
+- id: S6A
+  dir: s6a-canceling-appointment-via-agent
+  title: S6a. Canceling Appointment via Agent
+  required: false
+- id: BK
+  dir: booking-date-change-and-far-dates
+  title: 'Booking: date/time change mid-call and far-future dates'
+  required: true
+- id: existing-patient-reschedule-cancellation
+  dir: existing-patient-reschedule-cancellation
+  title: Existing patient, Reschedule, Cancellation
+  required: false
+- id: emergency-and-other-services
+  dir: emergency-and-other-services
+  title: Emergency and Other Services
+  required: false
+- id: patient-contractor-support-and-relaying
+  dir: patient-contractor-support-and-relaying-message
+  title: Patient / Contractor Support and Relaying Message
+  required: false
+- id: answering-questions
+  dir: answering-questions
+  title: Answering Questions
+  required: true
+- id: manager-or-human-request-transfer
+  dir: manager-or-human-request-transfer
+  title: Manager or Human Request / Transfer
+  required: false
+- id: session-types-and-finish-conversation
+  dir: session-types-and-finish-conversation
+  title: Session types and Finish Conversation
+  required: true
+placeholders:
+- '[placeholders]'
+- '[EDGE]'
+- '[phone number]'
+- '[service]'
+- '[date]'
+- '[weekday]'
+- '[time]'
+- '[service not offered]'
+- '[link]'
+- '[practice]'
+- '[e.g. 9 AM]'
+- '[short answer]'
+- '[project_attributes_known_employees]'
+- '[name from the attribute]'
+- '[escalation phone]'
+- '[personal note]'

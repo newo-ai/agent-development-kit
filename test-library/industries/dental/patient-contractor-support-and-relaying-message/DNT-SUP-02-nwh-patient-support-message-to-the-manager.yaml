@@ -1,0 +1,32 @@
+id: DNT-SUP-02
+title: '[NWH] Patient support -> message to the manager'
+labels:
+- base
+- smoke
+- hours-non-working
+- action-real
+priority: high
+severity: normal
+group: patient-contractor-support-and-relaying
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Patient / Contractor Support and Relaying Message
+  Applies to: All dental agents.
+  Basis: Intent [T] Patient Support (NWH); scenario_dental_relaying_message Steps 3.1-3.6
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; no message.
+
+  Check after the call: Manager report with message, full name, phone.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I''m running 15 minutes late for my appointment tomorrow."'
+  expected: Agent says that since it is outside working hours it can relay a message; asks what to convey.
+- n: 2
+  action: 'Caller: (message)'
+  expected: Agent collects first + last name and phone, says the manager will get back as soon as possible,
+    then Finish Conversation.

@@ -1,0 +1,10 @@
+id: BK
+title: 'Booking: date/time change mid-call and far-future dates'
+required: true
+description: |-
+  Mandatory dental cases: the caller changes the appointment
+  day/time inside the same conversation while the agent is already checking or booking, and the caller asks
+  for a date 90+ days from today. Both run for every dental agent; the expected text names what each
+  scheduling variant must do.
+applies_to: Every dental agent that books or takes appointment requests (Scheduling Appointment via Agent,
+  Scheduling Appointment Manually, Scheduling via Link).

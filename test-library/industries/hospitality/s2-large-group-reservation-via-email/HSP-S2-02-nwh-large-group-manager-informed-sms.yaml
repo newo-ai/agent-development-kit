@@ -1,0 +1,28 @@
+id: HSP-S2-02
+title: '[NWH] Large group: manager informed + SMS'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: S2
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: S2. Large Group Reservation via Email
+  Applies to: All hospitality agents.
+  Basis: scenario_hospitality_large_group_reservation Step 2.7 (closed)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt.
+
+  Check after the call: SMS + manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Rooms for a wedding party of [LARGE_MIN + 10] people."'
+  expected: Same collection; info passed to the manager + SMS with details; no transfer.

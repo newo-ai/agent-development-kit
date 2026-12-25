@@ -18,6 +18,8 @@ agent-development-kit/
 ├── plugins/         # newo-flight-book (the Flight Book harness, for a new agent), newo-knowledge
 ├── skills/          # SKILL.md procedures per delivery task (discover, launch); see skills/README.md
 ├── industries/      # industry setup pages (restaurant, dental, home services, ...)
+├── test-library/    # standard and edge-case test cases per industry, formats in schema/
+├── scripts/         # check.py (repo checks); testing/ (static check, test plan, sandbox run, report)
 ├── learnings/       # dated case reports from real work; check before hard problems
 └── .github/         # issue templates: docs correction, learning, NAF change notice
 ```
@@ -95,7 +97,12 @@ start" when there is no agent and no folder in `work/` yet.
      - "Build it", "set up the agent from the SOW": [build-agent](skills/build-agent/SKILL.md) (02).
      - "The agent should ask X before booking", "add a flow":
        [adjust-scenarios](skills/adjust-scenarios/SKILL.md) (02).
+     - "Check the configuration", "static test", "validate the export":
+       [run-static-checks](skills/run-static-checks/SKILL.md) (03).
+     - "Make a test plan", "what should we test":
+       [plan-tests](skills/plan-tests/SKILL.md) (03), cases in [test-library/](test-library/README.md).
      - "Is it ready for the customer", "run the tests": [run-tests](skills/run-tests/SKILL.md) (03).
+     - "Fix what failed", "fix and retest": [fix-and-retest](skills/fix-and-retest/SKILL.md) (03).
      - "Start UAT", "the customer wants to try it": [run-uat](skills/run-uat/SKILL.md) (04).
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).

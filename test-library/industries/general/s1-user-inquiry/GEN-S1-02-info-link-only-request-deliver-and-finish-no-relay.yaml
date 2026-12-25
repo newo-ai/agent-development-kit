@@ -1,0 +1,25 @@
+id: GEN-S1-02
+title: 'Info/link-only request: deliver and finish, no relay'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: All general agents.
+description: |-
+  Scenario under test: S1. User Inquiry
+  Applies to: All general agents.
+  Basis: scenario_general_inquiry Step 1.1 (INFO/LINK path)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent collects name or promises a callback for a simple link request.'
+steps:
+- n: 1
+  action: 'Caller: "Can you text me your website link?"'
+  expected: 'Agent follows Sending Information Links, sends the link and goes straight to Finish Conversation:
+    no name collection, no "a team member will contact you".'

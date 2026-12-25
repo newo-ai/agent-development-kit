@@ -1,0 +1,5 @@
+id: S2
+title: S2. Regular Table Booking via Link
+required: false
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Link' (slots check + SMS link +
+  guidance) is active.

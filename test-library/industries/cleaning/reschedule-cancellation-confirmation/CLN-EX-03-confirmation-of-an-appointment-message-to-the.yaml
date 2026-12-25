@@ -1,0 +1,28 @@
+id: CLN-EX-03
+title: Confirmation of an appointment -> message to the manager
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: reschedule-cancellation-confirmation
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Reschedule, Cancellation, Confirmation
+  Applies to: All cleaning agents.
+  Basis: Intent [T] Confirmation of Appointment
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent confirms the appointment itself / invents details.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "Can you confirm my cleaning is on Friday?"'
+  expected: 'Agent: something like "As an AI assistant I''m not able to see all the appointments. I''ll
+    relay your message to a team member who can help." and relays.'

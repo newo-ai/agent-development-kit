@@ -1,0 +1,30 @@
+id: RST-S10-02
+title: '[NWH] Food order while closed: link + opening time'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: S10
+applies_to: All restaurant agents. Intent [L] Food order active.
+description: |-
+  Scenario under test: S10. Food Order via Link
+  Applies to: All restaurant agents. Intent [L] Food order active.
+  Basis: Library Scenario 10, Step 10.2 (currently_open=false)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Wrong or missing opening time; promises immediate delivery.
+
+  Check after the call: SMS with the order link.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "Can I order delivery?"'
+  expected: Phone confirmation, then "Give me a moment, I will send you a text message with a link to
+    place your order. Please note, we are currently closed and will open at [opening time]. We will process
+    your order as soon as we open." with the correct opening time.

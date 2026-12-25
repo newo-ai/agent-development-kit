@@ -1,0 +1,32 @@
+id: RST-S0-01
+title: '[WH] Greeting and open question when the caller gives no reason'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S0
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 0 'Introduction', Step 0.1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent stays silent, hangs up, starts a booking or asks for contact details before the reason is known.
+
+  Check after the call: Session log: no booking / availability action was triggered.
+steps:
+- n: 1
+  action: 'Caller: (Call the agent and stay silent after the greeting)'
+  expected: 'Agent greets with the configured persona and business name and asks something like: "Would
+    you like to book a table, or is there anything else I can assist you with?"'
+- n: 2
+  action: 'Caller: "Hi, yes, I have a question."'
+  expected: Agent invites the question; does not start a booking and does not ask for name/phone yet.

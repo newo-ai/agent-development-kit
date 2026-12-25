@@ -19,3 +19,7 @@ newo_customers/
 .DS_Store
 .idea/
 .vscode/
+
+# Python caches
+__pycache__/
+*.pyc

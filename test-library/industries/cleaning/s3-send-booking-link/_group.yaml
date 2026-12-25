@@ -1,0 +1,6 @@
+id: S3
+title: S3. Send Booking Link
+required: false
+applies_to:
+- Cleaning agents with project_attributes_cleaning_appointment_url filled (Send Booking Link available).
+- Cleaning agents without a booking link (project_attributes_cleaning_appointment_url empty).

@@ -1,0 +1,31 @@
+id: HSP-GS-01
+title: 'Guest support (room service, towels, repairs, temperature): room number, then transfer'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: guest-support
+applies_to: All hospitality agents.
+description: |-
+  Scenario under test: Guest Support
+  Applies to: All hospitality agents.
+  Basis: Intent [T] Guest Support (ask room number -> Regular Transfer)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Room number not asked; agent tries to fix it; no transfer.
+
+  Check after the call: Transfer action.
+steps:
+- n: 1
+  action: 'Caller: "The AC in my room isn''t working."'
+  expected: Agent asks the room number.
+- n: 2
+  action: 'Caller: "Room 214."'
+  expected: Agent transfers the call.
+  data: Transfer? Yes

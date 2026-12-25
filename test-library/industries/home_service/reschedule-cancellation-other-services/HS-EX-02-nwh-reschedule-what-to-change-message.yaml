@@ -1,0 +1,29 @@
+id: HS-EX-02
+title: '[NWH] Reschedule -> what to change, message'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: reschedule-cancellation-other-services
+applies_to: All home_service agents.
+description: |-
+  Scenario under test: Reschedule, Cancellation, Other Services
+  Applies to: All home_service agents.
+  Basis: Intent [T] Reschedule or Modification (NWH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Change confirmed; transfer attempt.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I want to change my visit time."'
+  expected: Agent asks what exactly to change, then relays (name, phone); not rescheduled until a human
+    confirms.

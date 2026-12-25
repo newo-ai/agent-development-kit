@@ -1,0 +1,32 @@
+id: RST-S1-05
+title: No availability on the requested date
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S1
+applies_to: 'Agents where Scenario 1 ''Make a Regular Table Booking'' (booking integration: SevenRooms
+  / Google Reserve / OpenTable etc.) is active.'
+description: |-
+  Scenario under test: S1. Regular Table Booking via Agent
+  Applies to: Agents where Scenario 1 'Make a Regular Table Booking' (booking integration: SevenRooms / Google Reserve / OpenTable etc.) is active.
+  Basis: Library Scenario 1, Step 1.4 ('If this section does not contain any available times, it means no slots are available')
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent invents slots or confirms a booking for the full date.
+
+  Check after the call: Session log: no booking action for the full date.
+steps:
+- n: 1
+  action: 'Caller: Ask for a fully booked date (or a holiday when the restaurant is closed)'
+  expected: Agent says "Give me a moment to check available slots right now. I'll get back to you shortly.",
+    then states there are no available slots and suggests another date/time. Nothing is submitted.
+- n: 2
+  action: 'Caller: "What about the next day?"'
+  expected: Agent checks again for the new date (code-phrase).

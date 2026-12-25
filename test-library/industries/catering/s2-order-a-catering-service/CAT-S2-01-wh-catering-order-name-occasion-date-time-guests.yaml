@@ -1,0 +1,60 @@
+id: CAT-S2-01
+title: '[WH] Catering order: name, occasion, date/time, guests and minimum, address, ZIP, service area,
+  hand-off'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S2
+applies_to: All catering agents.
+description: |-
+  Scenario under test: S2. Order a Catering Service
+  Applies to: All catering agents.
+  Basis: Intent [L] Catering Order; scenario_catering_order_default Steps 2.1-2.10; procedures Name, Date/Time (catering), Physical Address, ZIP
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's working hours (business time zone), escalation phones and industry attributes; check which library scenarios are active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: Note MIN_DAYS = project_attributes_catering_order_minimum_days_in_advance, DEPOSIT = project_attributes_catering_deposit, COVERED = project_attributes_catering_deposit_covered_number_of_people, PER_PERSON = project_attributes_catering_bill_per_person_exceeding_deposit, background check = project_attributes_setting_products_and_services_background_check_location_enabled.
+postconditions: |-
+  FAIL if: Order confirmed as final; minimum/extra-guest price not stated; address or ZIP skipped; service area ignored.
+
+  Check after the call: Manager report with name, occasion, date/time, guests, address, ZIP.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to order catering for my company party."'
+  expected: 'Agent expresses excitement and asks the name: "May I have your name, please?" (or reconfirms
+    a known one).'
+- n: 2
+  action: 'Caller: "Anna."'
+  expected: Agent clarifies the occasion (already known here - corporate party - so it may skip) and asks
+    the event date and time.
+- n: 3
+  action: 'Caller: "[a date at least MIN_DAYS ahead] at 6 pm."'
+  expected: 'Agent reconfirms: "So it''s on [weekday] [date] at 6 PM?"'
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: Agent asks the anticipated number of guests.
+- n: 5
+  action: 'Caller: "[more than COVERED guests]."'
+  expected: 'Agent: "our event minimum is [DEPOSIT] dollars, that covers up to [COVERED] people. Any additional
+    guests will have an additional cost of [PER_PERSON] dollars per person" and asks if it works.'
+- n: 6
+  action: 'Caller: "OK."'
+  expected: Agent asks the event address (Gathering Physical Address).
+- n: 7
+  action: 'Caller: (give a QA address)'
+  expected: Agent asks/confirms the ZIP code ("I'll use [ZIP] as your ZIP code" if known).
+- n: 8
+  action: 'Caller: (give ZIP)'
+  expected: 'Service area: if the background check is OFF - "We serve [service coverage]. I have noted
+    your location so that our managers can double-check if we serve your area..."; if ON - "Give me a
+    moment to double-check if we serve your area. I''ll get back to you shortly."'
+- n: 9
+  action: 'Caller: (wait, area served)'
+  expected: Agent thanks warmly, says the order and event details go to the manager and a team member
+    will reach out to finalize the menu; asks if there are questions; Finish Conversation.

@@ -1,0 +1,7 @@
+id: manager-or-human-request-transfer
+title: Manager or Human Request / Transfer
+required: false
+applies_to:
+- All home_service agents.
+- All home_service agents. project_attributes_known_employees filled.
+- All home_service agents. Web chat enabled.

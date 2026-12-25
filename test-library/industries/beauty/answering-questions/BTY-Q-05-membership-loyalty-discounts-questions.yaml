@@ -1,0 +1,27 @@
+id: BTY-Q-05
+title: Membership / loyalty / discounts questions
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All beauty agents.
+  Basis: Intent General Information Request (membership or loyalty programs); Answering Questions (discounts / referral -> at the office)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented programs or discounts.'
+steps:
+- n: 1
+  action: 'Caller: "Do you have a membership or loyalty program?"'
+  expected: Agent answers from the knowledge base; if not described - says it does not have this information.
+- n: 2
+  action: 'Caller: "Any discounts?"'
+  expected: Agent says this information can be obtained at the office (or names current promotions if
+    they are in the knowledge base).

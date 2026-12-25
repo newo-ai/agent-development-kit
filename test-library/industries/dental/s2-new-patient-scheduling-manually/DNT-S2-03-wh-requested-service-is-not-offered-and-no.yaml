@@ -1,0 +1,36 @@
+id: DNT-S2-03
+title: '[WH] Requested service is not offered and no alternative fits -> offer to connect the manager'
+labels:
+- base
+- regression
+- hours-working
+- action-real
+priority: medium
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: Procedure Asking About the Services; scenario_dental_schedule_appointment_manually Step 2.2 Case2 (currently_open = true)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent pretends the service is offered; schedules it; no manager offer.'
+steps:
+- n: 1
+  action: 'Caller: "New patient - I need dental implants." (pick a service NOT listed in Products and
+    Services)'
+  expected: 'Agent: "We regret to inform you that [service] isn''t available with us..." and offers 1-2
+    closest services.'
+- n: 2
+  action: 'Caller: "No, I only need implants."'
+  expected: Agent apologises and suggests connecting to the manager; says that if the manager does not
+    answer, the information will be passed on; asks if the caller wants to be connected now.
+- n: 3
+  action: 'Caller: "Yes, connect me."'
+  expected: Transfer to the WH escalation number.
+  data: Transfer? Yes
