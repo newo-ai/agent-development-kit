@@ -83,6 +83,7 @@ class Placeholders(unittest.TestCase):
 
     def test_what_a_tester_could_only_guess_is_a_look_and_not_a_fix(self):
         for cell, what in (("A: Hi.\nU: 5412… 7534", "B9 (a pause without its length)"),
+                           ("A: Hi.\nU: four… one… two… three", "B9 (a pause without its length)"),
                            ("A: Hi.\nU: Bye.\nA: Hi.\nU: Me again.", "B9 (the agent greets again"),
                            ("[Starts like SDU-01: greeting]\nU: Hello", "B9 (refers to another case"),
                            ("A: Thank you for calling…\nU: Hello", "B9 (an agent line ends with a bare")):
@@ -94,7 +95,8 @@ class Placeholders(unittest.TestCase):
 
     def test_what_can_be_played_is_no_look(self):
         for cell in ("A: Hi.\nU: Bye.\n[call 1 ends; call 2 starts 60 s later from the same number]\nA: Hi.\nU: Me again.",
-                     "A: Hi.\nU: Hold on…", "A: Hi. (rest as above)\nU: 5… 4… 1 [each … is 1.5 s]", "A: Hi.\nU: Sí. (Yes... of course.)"):
+                     "A: Hi.\nU: Hold on…", "A: Hi. (rest as above)\nU: 5… 4… 1 [each … is 1.5 s]", "A: Hi.\nU: Sí. (Yes... of course.)",
+                     "A: Hi.\nU: I want to go back to school... actually I'm driving."):
             self.assertNotIn("LOOK", everything("Hello", cell), cell)
 
     def test_the_line_between_two_calls_passes(self):

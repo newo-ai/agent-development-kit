@@ -25,7 +25,7 @@ The same lines stand in Sample Dialogs, column E. Write them there first: the ca
 
 **Five rules**
 
-1. **A pause has a length**, in seconds. A `…` between two parts of a line without a length is a question to you, not a test.
+1. **A pause has a length**, in seconds. A `…` between the digits of a dictation without a length is a question to you, not a test. A single `…` between words is an ordinary hesitation and needs none.
 2. **A direction holds the value itself:** `[types 5412 7534 8891 0014 on the keypad]`, never `[types the card number]`, `[name]`, `[16 digits]` or `<second number of TU-05>`.
 3. **A direction starts with what the caller does or with the time:** says nothing, waits, stops, interrupts, does not answer, while the agent …, types, coughs, `4 s pause`. The check reads the first word; anything else in square brackets counts as a value that somebody forgot to write.
 4. **All lines are written out.** Never `[Starts like SDU-01]`: the reader has only this cell.

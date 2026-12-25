@@ -59,6 +59,7 @@ IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
 BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A: the template shows it for a step that is not needed
 PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
+BY_DIGIT = re.compile(r"\d\s*(?:…|\.\.\.)(?=.*\w)|(?:…|\.\.\.)\s*\d")  # "5412… 8891"
 LENGTH = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
@@ -147,7 +148,9 @@ def unplayable(tab, body, text):
                     found.append((cell, "an agent line ends with a bare '…'"))
             elif line.startswith("U:"):
                 between = False
-                if PAUSE.search(re.sub(r"\[[^\[\]]*\]|\([^()]*\)", "", line)) and not LENGTH.search(line):
+                spoken = re.sub(r"\[[^\[\]]*\]|\([^()]*\)", "", line)
+                # one "…" between words is a hesitation; a dictation has a digit next to it, or three and more of them
+                if (BY_DIGIT.search(spoken) or len(PAUSE.findall(spoken)) >= 3) and not LENGTH.search(line):
                     found.append((cell, "a pause without its length"))
     return found
 
