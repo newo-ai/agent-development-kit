@@ -13,10 +13,10 @@ def sheet(title, rows):
 
 
 def book(line, cell, step="Done"):
-    dialogs = [["Sample Dialogs · Example"], [""], ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"],
+    dialogs = [["Sample Dialogs (0) · Example"], [""], ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"],
                ["SDA-01.01", "0", "2", "Caller", line], ["SDA-01.02", "2", "4", "Agent", "Thank you, [name]."],
                ["SDA-01.03", "4", "4", "Tool call", "", "", "[contract fields]"]]
-    cases = [["Test Cases · Example"]] + [[""]] * 6 + [["ID", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"],
+    cases = [["Test Cases (1) · Example"]] + [[""]] * 6 + [["ID", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"],
                                                       ["SDA-01", cell, "x", "x", "R-01"]]
     plan = [["Implementation Plan · Example"], [""], ["Step", "Name", "Status"], ["4.2", "Dialogs", step], ["5.2", "Cases", step]]
     return [sheet("Sample Dialogs", dialogs), sheet("Test Cases", cases), sheet("Implementation Plan", plan)]

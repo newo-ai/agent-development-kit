@@ -26,6 +26,8 @@ class Book:
             for c, column in enumerate(columns, 1):
                 self.tabs[tab][4, c] = column
                 self.tabs[tab][5, c] = "x"
+        self.tabs["Sample Dialogs"].update({(1, 1): "Sample Dialogs (2) · Olive Bistro", (5, 1): "SDU-01 · HAPPY PATH · books a table", (6, 1): "SDU-01.01",
+                                            (7, 1): "SDA-02(out) · REMINDER · confirms the table"})
         self.look = {(tab, 1, 1): TITLE for tab in self.tabs}
         self.look.update({(tab, 4, 1): DARK for tab in self.tabs})
         self.look.update({(tab, 5, 1): PLAIN for tab in self.tabs})
@@ -38,6 +40,7 @@ class Book:
         for c, column in enumerate(book_check.TABS["Test Cases"][1], 1):  # its header stands in row 8
             del cases[4, c], cases[5, c]
             cases.update({(8, c): column, (9, c): "x"})
+        cases.update({(1, 1): "Test Cases (3) · Olive Bistro", (9, 1): "SDU-01", (10, 1): "SDA-02 (out)", (11, 1): "SDU-03"})  # SDU-03: a short question
         cases.update({(2, 6): IDN, (9, 6): "Success A\n" + TAPE})
         self.look["Test Cases", 8, 1] = DARK
         contract = self.tabs["Contract Design"]
@@ -99,6 +102,22 @@ class Tabs(unittest.TestCase):
         for cell, value, reason in (((1, 1), "", "no title in A1"), ((4, 1), "User", "no header row"), ((4, 5), "Mobile", "missing or moved: Phone")):
             with self.subTest(reason=reason), mock.patch.dict(tab, {cell: value}):
                 self.assertFix("Test Users", reason)
+
+    def test_the_number_of_dialogs_and_cases_in_the_title(self):
+        for tab, title, reason in (("Sample Dialogs", "Sample Dialogs · Olive Bistro", "number of dialogs, now 2"),
+                                   ("Test Cases", "Test Cases (2) · Olive Bistro", "number of cases, now 3"),
+                                   ("Test Cases", "Test Cases · Olive Bistro (3)", "number of cases, now 3")):
+            with self.subTest(title=title), mock.patch.dict(self.book.tabs[tab], {(1, 1): title}):
+                self.assertFix(tab, reason)
+
+    def test_every_dialog_has_a_case_but_not_every_case_a_dialog(self):
+        cases = self.book.tabs["Test Cases"]
+        del cases[10, 1]
+        cases[1, 1] = "Test Cases (2) · Olive Bistro"
+        self.assertFix("Test Cases", "sample dialogs without a test case: SDA-02")
+        cases.update({(9, 6): "", (2, 6): ""})
+        self.book.tabs["Implementation Plan"][9, 3] = "In progress"
+        self.assertPasses()
 
     def test_the_look(self):
         other = {"textFormat": {"fontFamily": "Arial"}}

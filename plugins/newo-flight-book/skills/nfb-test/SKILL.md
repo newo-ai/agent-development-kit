@@ -12,7 +12,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 ## Step 5.2: cases
 
 1. Read `references/cases.md` and `../nfb-sheet/references/requirements-and-test-cases-tabs.md`.
-2. One row per sample dialog, same ID, the whole dialog in one cell. **User lines bold blue, English in brackets when the agent speaks another language**: colour and check the column with `tools/dialog_cells.py` before you go on. Make the failure criteria concrete.
+2. One row per sample dialog, same ID, the whole dialog in one cell; short knowledge questions may be added without a dialog. **User lines bold blue, English in brackets when the agent speaks another language**: colour and check the column with `tools/dialog_cells.py` before you go on. Make the failure criteria concrete.
 2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts column C with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
 3. Compare with the list of typical cases. Every requirement has a case.
 4. Set the direction: a case where the agent places the call has `(out)` in its ID, on the Sample Dialogs tab too. All others are inbound.
