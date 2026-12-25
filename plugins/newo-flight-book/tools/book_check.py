@@ -54,6 +54,8 @@ HIDES = re.compile(r"(?:[\[(]\s*(?:gives|says|types|enters|dictates|spells|speak
                    r"[^\[\]()\n]*\b(?:number|digits|name|date|birth|address|e-?mail|code|ssn|card)\b[^\[\]()\n]*[\])]", re.I)
 COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.I)  # digits that are not the value
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
+# What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
+NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
@@ -113,6 +115,12 @@ def masked(tab, body, text):
         if hits:
             found.append("%s%d (%s)" % (chr(64 + c), r, hits[0][:40]))
     return found
+
+
+def numbered(tab, cells, header):
+    """The IDs of the dialogs or cases in column A, without the '(out)': ['SDU-01', ...]"""
+    hits = (NUMBERED[tab].match(t) for (r, c), (t, _) in sorted(cells.items()) if c == 1 and r > header)
+    return [m.group(1) for m in hits if m]
 
 
 def current_version():
@@ -188,6 +196,14 @@ def check(sheets, report):
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
             if bad:
                 wrong.append("result cells without the standard form: %s%s; tools/result_cells.py" % (", ".join(bad[:4]), " and %d more" % (len(bad) - 4) if len(bad) > 4 else ""))
+        if tab in NUMBERED and title and header:
+            ids = numbered(tab, cells, header)
+            if "(%d)" % len(ids) not in title.partition("·")[0]:
+                wrong.append("A1 does not show the number of %s, now %d: '%s (%d) · <Business name>', with the formula of the template" % ("dialogs" if tab == "Sample Dialogs" else "cases", len(ids), tab, len(ids)))
+            if tab == "Test Cases" and due[tab]:  # the other way round is allowed: a short question needs no dialog
+                lost = [i for i in numbered("Sample Dialogs", grids.get("Sample Dialogs", {}), 3) if i not in ids]
+                if lost:
+                    wrong.append("sample dialogs without a test case: %s%s" % (", ".join(lost[:8]), " and %d more" % (len(lost) - 8) if len(lost) > 8 else ""))
         if tab == "Contract Design" and agent and header and not demo:
             ids = [t for (r, c), t in body.items() if c == 1]
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]

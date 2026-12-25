@@ -2,7 +2,7 @@
 
 **The look (one standard for every tab of every Flight Book, since 20.12.2026; the template above is the reference).** Font Manrope on every tab (the newo.ai site font; it is a Google Font, so every viewer sees it).
 
-_Text and titles._ Text 9 pt everywhere, column headers included. A1 of every tab holds the tab's title (`<Tab> · <Business name>`), 20 pt bold, no wrap. One intermediate size only, 12 pt: section rows (the six stage rows of the plan, Customer side / Newo side, the title of each sample dialog) and the overall percent.
+_Text and titles._ Text 9 pt everywhere, column headers included. A1 of every tab holds the tab's title (`<Tab> · <Business name>`; Sample Dialogs and Test Cases also show their number, `Test Cases (25) · <Business name>`: `requirements-and-test-cases-tabs.md`, "The number in the title"), 20 pt bold, no wrap. One intermediate size only, 12 pt: section rows (the six stage rows of the plan, Customer side / Newo side, the title of each sample dialog) and the overall percent.
 
 _Rows and colours._ Column header rows: fill #54181C (oxblood), bold text #FFF8F3, thin top and bottom border #DEC8AC, 30 px high. Only the header row looks like this: a body row with an oxblood fill took it from the header when it was inserted, and is repaired as `project-tabs.md` says ("Adding a row"). Section rows: fill #F4E9DD, bold 12 pt, text #1C0809; the six stage rows of the plan all have the same height (64 px). Body text #1C0809, labels #645554 bold, notes #796B6A; the plan and the working group sit on #FFF8F3.
 
