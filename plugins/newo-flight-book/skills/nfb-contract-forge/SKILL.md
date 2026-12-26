@@ -59,6 +59,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 - **Copying the Gates column.** Gates drawn in a dialog are often too early or invented. Derive each one from "what must be true before this action".
 - **One shared action, several purposes.** A field that a quote needs must not block a complaint sent with the same tool: use `only_when`.
+- **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`../nfb-debug/references/mine-or-the-template.md`).
 - **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.
 - **A fix made of more text.** What holds: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom help with counting, completeness, number formats and scenario changes.

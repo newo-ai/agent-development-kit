@@ -31,6 +31,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | G6 | Can a caller who declines, says goodbye or changes the topic still get out? | The same request is refused again and again | An exit for each of them |
 | G7 | Is something allowed once, and is it closed afterwards? | A further identity attempt is still accepted | A closed state |
 | G8 | Does the second search count as the same one? | Another time of day, same day: no new search | All values that change the answer are in the key |
+| G9 | Can a yes to a phone number count before the agent has said the number? | The number is recorded and counted as confirmed in one turn; a misheard digit stays | The template's check: the last four digits of the caller ID, or a new number read back in full; only the answer after it counts |
 
 ## Tools
 
@@ -45,6 +46,8 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T7 | Does the dialog promise what no tool can do? | "I'll check your order" | Take it out of the dialog, or build it |
 | T8 | Is something noted in the closing turn? | The agent says goodbye twice | Nothing to record in the last turn |
 | T9 | Does one tool serve several purposes with one phrase? | A complaint gets the phrase of an order | A phrase that fits all, or one for each purpose |
+| T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md`, answer b |
+| T11 | Can one line of the agent start two sends? | A tool of its own sends the link, the ordinary text tool starts on the agent's phrase, and the caller gets two texts | One way to send for each purpose; the other one is off (`disabled_tools` in the layer) |
 
 ## Scenarios and silences
 
