@@ -12,7 +12,8 @@ A demo agent (Executive Summary, "Agent type" starts with "Demo") needs only the
 (skill nfb-demo) and no automatic test caller.
 
 It prints one line for each tab (OK, NOT YET, or FIX with every reason) and ends with exit code 0 only
-when nothing is left to fix. Only then does the sheet get the current Harness version.
+when nothing is left to fix. Only then does the sheet get the current Harness version. A LOOK line does not count.
+Use the printed "fields" as they are: without the formulas in the text read, every formula looks typed over.
 Standard library only. Python 3.8 or newer.
 """
 import json
@@ -21,7 +22,7 @@ import re
 import sys
 
 from dialog_cells import lines_of
-from result_cells import problems
+from result_cells import problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
 TABS = {
@@ -40,7 +41,7 @@ TABS = {
 }
 SECTIONS = {"1 · Scenarios": "SC-", "2 · Tools": "TL-", "3 · Fields": "FD-", "4 · Gates": "GT-", "5 · Attributes": "AT-", "8 · Self-check": "CK-"}
 PLACE = ["sheets.properties.title", "sheets.data.startRow", "sheets.data.startColumn"]
-TEXT = PLACE + ["sheets.data.rowData.values.formattedValue"]
+TEXT = PLACE + ["sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue.formulaValue"]
 LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
                 ("textFormat.fontFamily", "textFormat.fontSize", "textFormat.bold", "backgroundColorStyle")]
 EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
@@ -61,6 +62,11 @@ BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A:
 PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
 BY_DIGIT = re.compile(r"\d\s*(?:…|\.\.\.)(?=.*\w)|(?:…|\.\.\.)\s*\d")  # "5412… 8891"
 LENGTH = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
+# The labels whose neighbour on the right is a formula in the template. The stage rows of the plan have one in Status and Progress.
+FORMULAS = {"Implementation Plan": ("Overall progress", "Current step"),
+            "Executive Summary": ("Current stage and step", "Overall progress", "Open decisions (OPEN requirements)", "Harness version")}
+NEEDS = (("4.2", "4.1"), ("4.3", "4.2"), ("5.2", "4.2"), ("5.3", "5.1"), ("5.3", "5.2"), ("5.4", "5.3"), ("6.3", "6.2"), ("6.4", "6.2"), ("6.5", "6.2"))
+READ_BACK = re.compile(r"Read back on \d{4}-\d\d-\d\d from the contract installed on the agent")  # contract_tab.py writes it
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
@@ -186,6 +192,58 @@ def numbered(tab, cells, header):
     return [m.group(1) for m in hits if m]
 
 
+def formula_cells(sheets):
+    """{(tab, row, column)} of every cell that holds a formula."""
+    found = set()
+    for sheet in sheets:
+        for block in sheet.get("data") or []:
+            for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1):
+                for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1):
+                    if ((value or {}).get("userEnteredValue") or {}).get("formulaValue"):
+                        found.add((sheet["properties"]["title"], r, c))
+    return found
+
+
+def typed_over(tab, cells, header, formulas):
+    """Cells that hold a formula in the template and a typed value here: ['C27', 'D27', ...]"""
+    must = [(r, c + 1) for (r, c), (t, _) in cells.items() if t in FORMULAS[tab] and (c == 1 or r < header)]
+    if tab == "Implementation Plan":
+        must += [(r, c) for (r, first), (t, _) in cells.items() if first == 1 and t.startswith("Stage ") for c in (3, 4)]
+    return ["%s%d" % (chr(64 + c), r) for r, c in sorted(must) if (tab, r, c) not in formulas]
+
+
+def last_grades(cells):
+    """{case ID: its latest grade, 'Fail', 'Success A', ...; None when it has results without a grade; '' when nobody ran it}"""
+    found = {}
+    for (r, c), (t, _) in sorted(cells.items()):
+        name = NUMBERED["Test Cases"].match(t) if c == 1 and r > 8 else None
+        if name:
+            runs = [cells[r, run][0] for run in range(max(at[1] for at in cells), 5, -1) if cells.get((r, run), ("",))[0]]
+            # the newest run column first, in a cell the newest result first; RETEST and NOT RUN are no grades
+            graded = (re.match(r"Fail|Success(?: [AB])?", one[0].strip()) for run in runs for one in results(run))
+            found[name.group(1)] = next((g.group(0) for g in graded if g), None if runs else "")
+    return found
+
+
+def contradictions(steps, agent, last):
+    """What the plan says against itself or against the other tabs. A step that is missing or Not needed is no contradiction."""
+    waits = lambda step: steps.get(step, "").lower() == "not started"
+    found = ["%s is Done while %s is Not started" % (step, before) for step, before in NEEDS if steps.get(step) == "Done" and waits(before)]
+    if agent and waits("5.1"):
+        found.append("the agent exists (its IDN is in row 2) while 5.1 is Not started")
+    never = [case for case, grade in last.items() if grade == ""]
+    if steps.get("5.3") == "Done" and never:
+        found.append("5.3 is Done while nobody ran %s" % some(never))
+    fails, graded = [case for case, grade in last.items() if grade == "Fail"], [grade for grade in last.values() if grade]
+    if steps.get("5.4") == "Done" and len(fails) * 20 > len(graded):  # 5.4 is Done at 95%
+        found.append("5.4 is Done while the last grade is Fail in %d of %d cases (%s), more than 5%%" % (len(fails), len(graded), some(fails)))
+    return found
+
+
+def some(items):
+    return ", ".join(items[:8]) + (" and %d more" % (len(items) - 8) if len(items) > 8 else "")
+
+
 def current_version():
     text = (pathlib.Path(__file__).resolve().parent.parent / "skills/nfb-harness/SKILL.md").read_text(encoding="utf-8")
     return re.search(r"Newo Flight Book Harness \*\*([\d.]+)\*\*", text).group(1)
@@ -195,7 +253,7 @@ def check(sheets, report):
     grids = {}
     for sheet in sheets:
         grid(sheet, grids.setdefault(sheet["properties"]["title"], {}))
-    titles = list(grids)
+    titles, formulas = list(grids), formula_cells(sheets)
     text = lambda tab, r, c: grids.get(tab, {}).get((r, c), ("", {}))[0]
     plan = grids.get("Implementation Plan", {})
     steps = {t[0]: text("Implementation Plan", r, 3) for (r, c), t in plan.items() if c == 1 and re.match(r"\d\.\d$", t[0])}
@@ -203,6 +261,7 @@ def check(sheets, report):
     done = lambda step: steps.get(step) == "Done"
     agent = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
     grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c > 5 and re.match(r"(Fail|Success)", t[0])]
+    last = last_grades(grids.get("Test Cases", {}))
     due = {"Executive Summary": True, "Implementation Plan": True, "Implementation Log": True, "Working Group": True,
            "Requirements": done("4.1"), "Sample Dialogs": done("4.2"), "Test Cases": done("5.2") or bool(grades), "Test Users": done("3.3"),
            "Agents": agent, "Contract Design": agent, "Scenario Blocks": bool(grades), "Defects": any("Fail" in g for g in grades)}
@@ -278,13 +337,20 @@ def check(sheets, report):
                 lost = [i for i in numbered("Sample Dialogs", grids.get("Sample Dialogs", {}), 3) if i not in ids]
                 if lost:
                     wrong.append("sample dialogs without a test case: %s%s" % (", ".join(lost[:8]), " and %d more" % (len(lost) - 8) if len(lost) > 8 else ""))
+        if tab in FORMULAS:
+            typed = typed_over(tab, cells, header, formulas)
+            if typed:
+                wrong.append("a value typed over a formula: %s; copy the formula from the same cell of the template%s" % (
+                    some(typed), "" if formulas else " (no formula in the whole book: was it read with the fields that 'ranges' prints?)"))
         if tab == "Contract Design" and agent and header and not demo:
             ids = [t for (r, c), t in body.items() if c == 1]
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
             if empty:
                 wrong.append("sections without a row: " + ", ".join(empty))
             ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
-            if ran and not all(part in head for part in ran):
+            if not READ_BACK.match(text(tab, 2, 1)):
+                wrong.append("not read from the installed contract (line 2 does not say 'Read back on <date> from the contract installed on the agent'): write the tab with tools/contract_tab.py")
+            elif ran and not all(part in head for part in ran):
                 wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
         if tab == "Executive Summary" and agent and not demo:
             status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v.lower() == "assessor status"), "")
@@ -292,6 +358,9 @@ def check(sheets, report):
             if status not in ("ready", "creating") and not refused:
                 wrong.append("no automatic test caller (Assessor status is '%s'): take the one the user has, or ask for the 'yes' and create it, or log 'No test caller: <reason>'" % (status or "empty"))
         if tab == "Implementation Plan":
+            against = contradictions(steps, agent, last)
+            if against:
+                wrong.append("the plan contradicts itself: %s; set the true status" % ", ".join(against))
             version = text(tab, 2, 10)
             if version != current_version():
                 wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))
@@ -301,6 +370,9 @@ def check(sheets, report):
         print("LOOK     " + look)
     if looks:
         print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sheet/references/caller-lines.md).")
+    fails = [case for case, grade in last.items() if grade == "Fail"]
+    if fails:
+        print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": do not invite the user to call yet"))
     if order != sorted(order):
         print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
         failed += 1

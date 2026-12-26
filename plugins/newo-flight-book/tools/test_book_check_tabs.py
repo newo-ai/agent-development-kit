@@ -35,7 +35,11 @@ class Book:
         plan.update({(2, 7): "Agent: " + IDN, (2, 10): book_check.current_version()})
         for r, step in enumerate(("3.3", "4.1", "4.2", "5.2"), 6):
             plan.update({(r, 1): step, (r, 3): "Done"})
-        self.tabs["Executive Summary"].update({(6, 1): "Assessor status", (6, 2): "ready"})
+        plan.update({(3, 1): "Overall progress", (3, 2): "60%", (3, 6): "Current step", (3, 7): "5.3  Test runs", (12, 1): "Stage 5", (12, 3): "In progress", (12, 4): "40%"})
+        self.tabs["Executive Summary"].update({(6, 1): "Assessor status", (6, 2): "ready", (9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
+                                               (11, 1): "Open decisions (OPEN requirements)", (11, 2): "0", (12, 1): "Harness version", (12, 2): book_check.current_version()})
+        self.formulas = {("Implementation Plan", 3, 2), ("Implementation Plan", 3, 7), ("Implementation Plan", 12, 3), ("Implementation Plan", 12, 4)}
+        self.formulas |= {("Executive Summary", r, 2) for r in range(9, 13)}
         cases = self.tabs["Test Cases"]
         for c, column in enumerate(book_check.TABS["Test Cases"][1], 1):  # its header stands in row 8
             del cases[4, c], cases[5, c]
@@ -51,7 +55,8 @@ class Book:
     def sheets(self):
         out = []
         for tab, cells in self.tabs.items():
-            block = [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"formattedValue": t}]}]} for (r, c), t in cells.items()]
+            typed = lambda r, c, t: {"formulaValue": "=A1"} if (tab, r, c) in self.formulas else {"stringValue": t}
+            block = [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"formattedValue": t, "userEnteredValue": typed(r, c, t)}]}]} for (r, c), t in cells.items()]
             block += [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"effectiveFormat": f}]}]}
                       for (name, r, c), f in self.look.items() if name == tab]
             out.append({"properties": {"title": tab}, "data": block})
@@ -169,6 +174,30 @@ class Tabs(unittest.TestCase):
         del self.book.tabs["Contract Design"][9, 1]
         self.assertFix("Contract Design", "sections without a row: 4 · Gates")
 
+    def test_a_contract_tab_that_was_not_read_from_the_agent(self):
+        for line in ("Derived from the sample dialogs, the read-back is still to come", "Read back from the contract installed on the agent"):
+            self.book.tabs["Contract Design"][2, 1] = line
+            self.assertFix("Contract Design", "not read from the installed contract", {"ran": "2026-12-23T10:15:42Z"})
+            self.assertNotIn("older than", self.book.check({"ran": "2026-12-23T10:15:42Z"})[2])
+        self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"  # no agent yet: nothing to read back
+        self.assertPasses()
+
+    def test_a_value_typed_over_a_formula(self):
+        for tab, cell, name in (("Implementation Plan", (12, 3), "C12"), ("Implementation Plan", (3, 2), "B3"), ("Implementation Plan", (3, 7), "G3"),
+                                ("Executive Summary", (9, 2), "B9"), ("Executive Summary", (12, 2), "B12")):
+            with self.subTest(cell=name), mock.patch.object(self.book, "formulas", self.book.formulas - {(tab, *cell)}):
+                self.assertFix(tab, "a value typed over a formula: %s; copy the formula from the same cell of the template" % name)
+                self.assertNotIn("no formula in the whole book", self.book.check()[2])
+        self.book.formulas = {f for f in self.book.formulas if f[0] == "Executive Summary"}
+        self.assertFix("Implementation Plan", "a value typed over a formula: B3, G3, C12, D12;")
+        self.book.formulas = set()
+        self.assertIn("no formula in the whole book", self.book.check()[1]["Executive Summary"])
+
+    def test_a_missing_label_needs_no_formula(self):
+        self.book.tabs["Executive Summary"][11, 1] = "Decisions"
+        self.book.formulas -= {("Executive Summary", 11, 2)}
+        self.assertPasses()
+
     def test_the_test_caller(self):
         self.book.tabs["Executive Summary"][6, 2] = "missing"
         self.assertFix("Executive Summary", "no automatic test caller")
@@ -188,6 +217,62 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
         self.book.tabs["Test Cases"][9, 6] = "Fail\n%s\nNo greeting" % TAPE
         self.assertFix("Defects", "EMPTY")
+
+    def test_a_step_that_is_done_before_the_step_it_needs(self):
+        plan = self.book.tabs["Implementation Plan"]
+        plan[7, 3] = "Not started"
+        code, lines, _ = self.book.check()
+        self.assertEqual(code, 1)
+        self.assertIn("the plan contradicts itself: 4.2 is Done while 4.1 is Not started; set the true status", lines["Implementation Plan"])
+        for status in ("Not needed", "In progress"):
+            plan[7, 3] = status
+            self.assertPasses()
+        plan.update({(13, 1): "6.2", (13, 3): "Not started", (14, 1): "6.4", (14, 3): "In progress"})
+        self.assertPasses()
+        plan[14, 3] = "Done"
+        self.assertFix("Implementation Plan", "6.4 is Done while 6.2 is Not started")
+
+    def test_an_agent_that_exists_before_its_step(self):
+        self.book.tabs["Implementation Plan"].update({(13, 1): "5.1", (13, 3): "Not started"})
+        self.assertFix("Implementation Plan", "the agent exists (its IDN is in row 2) while 5.1 is Not started")
+        self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"
+        self.assertPasses()
+
+    def test_the_test_runs_are_done_only_when_every_case_ran(self):
+        self.book.tabs["Implementation Plan"].update({(13, 1): "5.3", (13, 3): "Done"})
+        self.assertFix("Implementation Plan", "5.3 is Done while nobody ran SDA-02, SDU-03")
+        self.book.tabs["Test Cases"].update({(10, 6): "NOT RUN\nThe AI assessor cannot press keys on the phone's tone keypad.", (11, 6): "Success A\n" + TAPE})
+        self.assertPasses()
+
+    def grades(self, *cells):
+        """One case with its results for each argument: {column: text}"""
+        cases = self.book.tabs["Test Cases"]
+        cases[1, 1] = "Test Cases (%d) · Olive Bistro" % len(cells)
+        for r, runs in enumerate(cells, 9):
+            cases.update({(r, 1): {9: "SDU-01", 10: "SDA-02 (out)"}.get(r, "SDU-%02d" % (r - 8)), (2, 6): IDN, (2, 7): IDN})
+            for c in (6, 7):
+                cases[r, c] = "%s\n%s\nwhy" % (runs[c], TAPE) if c in runs else ""
+
+    def test_the_analysis_is_done_only_at_95_percent(self):
+        self.book.tabs["Implementation Plan"].update({(13, 1): "5.4", (13, 3): "Done"})
+        self.grades(*[{6: "Fail"}] + [{6: "Success B"}] * 18)
+        self.assertFix("Implementation Plan", "5.4 is Done while the last grade is Fail in 1 of 19 cases (SDU-01), more than 5%")
+        self.grades(*[{6: "Fail"}] + [{6: "Success B"}] * 19)
+        self.assertPasses()
+        self.assertIn("the last grade is Fail in SDU-01\n", self.book.check()[2])
+
+    def test_an_open_fail_is_a_look(self):
+        said = "LOOK     Test Cases: the last grade is Fail in %s: do not invite the user to call yet"
+        self.assertNotIn("the last grade is Fail", self.book.check()[2])
+        self.grades({6: "Success B", 7: "Fail"}, {6: "Fail"}, {6: "Fail", 7: "Success B"})  # a later run wins; without one the older grade stands
+        self.assertPasses()
+        self.assertIn(said % "SDU-01, SDA-02", self.book.check()[2])
+        self.assertNotIn("LOOK does not count", self.book.check()[2])  # that note is about the lines of the callers
+        fail, good = "Fail\n%s\nwhy" % TAPE, "Success B\n%s\nwhy" % TAPE
+        cases = self.book.tabs["Test Cases"]
+        cases.update({(9, 7): "RETEST: the caller spoke over the agent\n\n" + fail, (10, 7): good + "\n\n" + fail})
+        self.assertPasses()
+        self.assertIn(said % "SDU-01", self.book.check()[2])
 
     def test_a_demo_needs_only_its_own_tabs(self):
         self.book.tabs["Executive Summary"].update({(7, 1): "Agent type", (7, 2): "Demo agent", (6, 2): ""})
