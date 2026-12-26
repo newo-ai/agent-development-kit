@@ -2,7 +2,7 @@
 
 You do all of this yourself with the tools of the Knowledge Studio connector; the user only answers questions in the chat. Open this file when files must be uploaded, or when the base has 31 pages or more.
 
-**What still needs the person** (say it when it comes up, not before): the sign-in and the consent, once; the permission to publish, which ends after 30 days (`grant_expired`: sign in to the connector again and allow it); a card or a top-up; connecting Newo again when it was disconnected; an agent switched off from a base that is already in Production (part 3, point 5); recordings or transcripts of calls, which go in only on the Studio page, where consent and anonymisation run.
+**What still needs the person** (say it when it comes up, not before): the sign-in and the consent, once; the permission to publish, which ends after 30 days (`grant_expired`: sign in to the connector again and allow it); a card or a top-up; connecting Newo again when it was disconnected; sometimes, an agent that lost its connection to a published base (part 3, point 5); recordings or transcripts of calls, which go in only on the Studio page, where consent and anonymisation run.
 
 ## 1. Bring the sources in
 
@@ -51,7 +51,7 @@ One run builds, tests and publishes.
 5. **Did it publish?** Read `get_publish_status`; a finished job alone is no proof.
    - The first publication creates Production, prepares Staging and connects the agent.
    - Production was there before: the new version is only in Staging. Show the result of its test next to the one in Production, then `promote_to_production`: the first call returns a summary and a code valid for 10 minutes, and the second one, after a yes, sends the code. When Staging scored lower, do not force it: say which questions got worse.
-   - Production is there, but the agent does not use it (`project_attributes_setting_knowledge_source` is not `akb_studio`): the tools cannot connect it again yet (`publish_version` sends you to Autopublish, and Autopublish stops at Staging). Ask the user for one click on **Publish** on the Studio page, and say why. This is the only case in which you send them there to publish.
+   - Production is there, but the agent does not use it (`project_attributes_setting_knowledge_source` is not `akb_studio`): call `publish_version` and do the next step that its answer names. Almost always it is one more call of yours. When it says that the owner must act in **Connections** on the Studio page (a lost key, or a Production that was not published for this agent), ask the user for exactly that and say why. This is the only case in which you send them there.
    - The job ended `awaiting_approval`: nothing is published. `get_publish_status` lists the request; after a yes, `publish_version` with its id as `confirmation_code`.
 
 _Studio refuses because the base is small._ Studio counts for itself: one for a website page, one for a Word, Markdown or text file, however long, and the pages for a PDF, but only one until it has read that PDF. So a big PDF is "small" right after the upload. You counted 31 or more and it counted fewer: pass `use_search_index: true` to `start_autopublish`, and note both counts in `build-notes.md`. Never use it to build a search for a small base.
@@ -64,7 +64,7 @@ _A build without publishing_ (only to look at the articles): `estimate_build`, a
 
 Published does not mean that the agent uses it. The contract offers the search tool only when there was something to search at the moment it was installed. An agent created with an empty base does not have it yet.
 1. Only after part 3 (after `method: "akb"` skip it): `get_publish_status`, field `agent`. `studio_search_connected` is `true`; otherwise do what `next_action` says.
-2. `reinstall_agent` once, and only when no call or chat is open: an install in the middle of a conversation mixes old and new settings. Then `knowledge_search` in the install report (§6.5, "After the articles are in").
+2. Always, also when the publication says that the search is on (a contract installed with an empty base can stay without it): `reinstall_agent` once, and only when no call or chat is open: an install in the middle of a conversation mixes old and new settings. Then `knowledge_search` in the install report (§6.5, "After the articles are in").
 3. Ask one question whose answer stands only in the new sources, in a **new** sandbox chat: one that began before the install does not get the search. No answer from the base: write nothing in this chat for 11 minutes (it closes about 10 minutes after the last message; do other work meanwhile), then open another new chat and ask again. Still none: "For Newo" in `build-notes.md`, and no invitation to call.
 4. The same question by voice is the first case of the voice run. The chat does not prove the phone.
 
