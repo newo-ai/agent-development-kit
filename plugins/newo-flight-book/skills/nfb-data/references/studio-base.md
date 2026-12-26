@@ -34,7 +34,8 @@ This is for documents that are too long to write as topics by hand (§6.5 has th
 2. Show the summary in plain words and ask. It replaces the topics that Studio published before; the topics you wrote by hand stay, so do not keep the same facts in both places.
 3. After a clear yes, the same call with the same arguments plus `confirmation_code`. Never send the code without a yes to this very summary.
 4. `workspace_busy`: a file is still being read. Repeat the same call with the same `idempotency_key` after the time it names.
-5. `state` is `completed`: go to part 4.
+5. `state` is `completed`: go to part 4, point 2.
+6. Studio refuses because it counted more than 30 pages (it knows the pages of a PDF only after reading it): go to part 3.
 
 Studio puts the text in as it stands, cut into pieces of up to 8,000 characters. It adds no questions the way callers ask them. For the top questions write topics by hand.
 
@@ -42,15 +43,17 @@ Studio puts the text in as it stands, cut into pieces of up to 8,000 characters.
 
 One run builds, tests and publishes.
 1. **The questions.** `import_test_cases`: at least 10 of the top questions, each with `question`, `expected_answer` and `key_facts` (1 to 3 short texts that the answer must contain). Take the answers from the sources, not from what the agent says. The first set you import is the official one.
-2. **The price.** `estimate_autopublish` with `version` (the open version) and `publish: "production"`. `billing_estimate.total_micros` is the price in millionths of a dollar (4,400,000 is $4.40); `tokens_high` is a reserve, not a price. `indexing_unknown: true` means that the building of new articles is not in the price yet: say so. The estimate is valid for 30 minutes.
-3. **One message, one yes**, for the money and for the publication: "Reading and building 180 pages costs about $4.40. I test it on 12 questions and publish it to your agent. Shall I start?" No price in dollars in the answer: say so and give the tokens; never invent one.
-4. `start_autopublish` with the `estimate_id` and an `idempotency_key`. Then `get_autopublish` from time to time, and other work meanwhile. While it runs, other changes in Studio return `autopublish_running`.
+2. **The price.** `estimate_autopublish` with `version: "new_copy"`, `source: "open"` and `publish: "production"`. `billing_estimate.total_micros` is the price in millionths of a dollar (4,400,000 is $4.40); `tokens_high` is a reserve, not a price. The estimate is valid for 30 minutes.
+   - **Read `warnings` every time.** A file that Studio has not read yet counts as about two articles, however long it is, so the price comes out far too low. Only a warning says it ("… not been read yet … the cost can be higher than shown"); no other field does.
+   - `indexing_unknown: true`: Studio has no forecast of the new articles, or no price for them. Say that this part is not in the price.
+3. **One message, one yes**, for the money and for the publication: "Building the search costs about $4.40. I test it on 12 questions and publish it to your agent. Shall I start?" With unread files, never promise the sum: "Studio shows $0.30 now, but it has not read your 180-page file yet, so the real price will be higher; how much, it cannot say. Shall I start?" No price in dollars in the answer: say so and give the tokens; never invent one.
+4. `start_autopublish` with the `estimate_id` and an `idempotency_key`; leave out the arguments of the estimate (repeated ones must be the same). It reads the uploaded files itself: no `start_rebuild` before it. Then `get_autopublish` from time to time, and other work meanwhile. While it runs, other changes in Studio return `autopublish_running`.
 5. **Did it publish?** Read `get_publish_status`; a finished job alone is no proof.
    - The first publication creates Production, prepares Staging and connects the agent.
    - Production was there before: the new version is only in Staging. Show the result of its test next to the one in Production, then `promote_to_production`: the first call returns a summary and a code valid for 10 minutes, and the second one, after a yes, sends the code. When Staging scored lower, do not force it: say which questions got worse.
    - The job ended `awaiting_approval`: nothing is published. `get_publish_status` lists the request; after a yes, `publish_version` with its id as `confirmation_code`.
 
-_Studio refuses because the base is small._ Studio counts for itself: one for a website page, the pages for a PDF, and only one for a Word, Markdown or text file, however long. You counted 31 or more and it counted fewer: pass `use_search_index: true` to `start_autopublish`, and note both counts in `build-notes.md`. Never use it to build a search for a small base.
+_Studio refuses because the base is small._ Studio counts for itself: one for a website page, one for a Word, Markdown or text file, however long, and the pages for a PDF, but only one until it has read that PDF. So a big PDF is "small" right after the upload. You counted 31 or more and it counted fewer: pass `use_search_index: true` to `start_autopublish`, and note both counts in `build-notes.md`. Never use it to build a search for a small base.
 
 _It went wrong after publishing._ `rollback`, in the same two steps, brings the previous Production back.
 
@@ -59,9 +62,9 @@ _A build without publishing_ (only to look at the articles): `estimate_build`, a
 ## 4. Before anyone calls: does the agent search?
 
 Published does not mean that the agent uses it. The contract offers the search tool only when there was something to search at the moment it was installed. An agent created with an empty base does not have it yet.
-1. After part 3: `get_publish_status`, field `agent`. `studio_search_connected` is `true`; otherwise do what `next_action` says.
-2. No call or chat is open: `reinstall_agent`, then `knowledge_search` in the install report (§6.5, "After the articles are in").
-3. Ask one question in the sandbox chat whose answer stands only in the new sources. No answer from the base: end this chat, wait a minute, open a new one and ask again. Still none: "For Newo" in `build-notes.md`, and no invitation to call.
+1. Only after part 3 (after `method: "akb"` skip it): `get_publish_status`, field `agent`. `studio_search_connected` is `true`; otherwise do what `next_action` says.
+2. `reinstall_agent` once, and only when no call or chat is open: an install in the middle of a conversation mixes old and new settings. Then `knowledge_search` in the install report (§6.5, "After the articles are in").
+3. Ask one question whose answer stands only in the new sources, in a **new** sandbox chat: one that began before the install does not get the search. No answer from the base: write nothing in this chat for 11 minutes (it closes about 10 minutes after the last message; do other work meanwhile), then open another new chat and ask again. Still none: "For Newo" in `build-notes.md`, and no invitation to call.
 4. The same question by voice is the first case of the voice run. The chat does not prove the phone.
 
-(The way without the Studio page ran from upload to Production once, on 26.12.2026, with answers checked in the chat only: treat the voice part as **to confirm**.)
+(What was seen working, 25-26.12.2026: one file uploaded and built with a separate `start_rebuild`; the next day the same base through `estimate_autopublish` and `start_autopublish` to Production, with 10 questions and `use_search_index: true`; one `reinstall_agent` on an agent with an empty base, after which the first new chat found the answer. **To confirm:** Autopublish straight after the upload, with files not read yet; a large base; the search by voice.)
