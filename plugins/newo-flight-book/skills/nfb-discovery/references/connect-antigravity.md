@@ -40,7 +40,7 @@ Send it in the user's language, as it is: one action per line, with what they wi
 > 5. At the top right, switch from **Marketplace** to **Installed**.
 > 6. Scroll down to **MCP Servers**. You will see **newo-knowledge** with a red dot and a red line "Error: … Unauthorized". This is fine: it only means that you have not signed in yet.
 > 7. Click **Authenticate** next to it. Your browser opens.
-> 8. Sign in with Google. On the next page keep **New organization**, leave the ticks as they are and press **Allow**.
+> 8. Sign in with Google. On the next page keep **All my organizations, including future ones**, leave the ticks as they are and press **Allow**.
 > 9. The browser shows a code. **Copy it**, go back to Antigravity, paste it into **Enter authorization code** and click **Submit**.
 >
 > When the red line is gone, write "done" here.

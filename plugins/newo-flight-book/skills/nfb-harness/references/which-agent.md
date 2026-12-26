@@ -1,6 +1,6 @@
 # Which agent? A new one, or one that is already there
 
-**Nothing is written to an existing agent before the user has chosen exactly that agent.** One sign-in to Knowledge Studio reaches every agent it created, also those of other sessions, and the default organization is simply the newest one. That an agent is in reach, has the same business name or is the default says nothing about what the user wants now.
+**Nothing is written to an existing agent before the user has chosen exactly that agent.** One sign-in to Knowledge Studio reaches every agent of the user, also those of other sessions and those that take real calls. That an agent is in reach or has the same business name says nothing about what the user wants now.
 
 You ask "create a new one, or reuse that one?", and the user answers with a sentence about the scenario ("use the sales scenario that we already have") and "I approve everything, just finish it". Neither is a choice of the agent: ask again, with buttons.
 
@@ -27,7 +27,8 @@ The user already said it in plain words ("a brand new one, do not touch the othe
 - **No answer, or two readings:** ask once more, with the buttons, and not a third time. Still no choice, or the user is away: take the reading that changes nothing that exists, a new agent. A new account needs its own "yes" (`../../nfb-build/references/create.md`), so without it prepare the texts, write nothing on the platform, and say what you wait for.
 
 ## Before the first write of the session
-1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: without it the call goes to the newest organization, which may be the user's test caller or another agent.
+1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: Studio does not choose for you, and a wrong ID means the user's test caller or another agent.
+   **Every confirmation names the organization and its customer IDN**, for example: "I will change the greeting of Mia (<organization>, C_NE_…). OK?"
 2. Write the choice into `build-notes.md` (or `session-log.md`): `Target agent: <name>, <IDN>, created in this session | chosen by the user: "<their words>"`.
 3. An existing agent: tell the user in one line which agent you are about to change, keep the old values, and check that it does not take real calls (`../SKILL.md`, "The business's live agent is production too").
 
