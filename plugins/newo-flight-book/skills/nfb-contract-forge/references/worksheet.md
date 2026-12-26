@@ -49,6 +49,7 @@ For each action answer in the plan or in `build-notes.md`:
 3. **After it:** one line for each result: done, refused, nothing found, too slow, partly done. A result with no line is a silence or an invention.
 4. **Twice by mistake:** the same request again must not run twice; a request with other data must run.
 5. **The exits:** the caller declines, says goodbye, or wants something else. Each closing gate must open for them too.
+6. **How long it may take:** a tool that stays open while the caller dictates (a card, an account or another long number) gets `"timeout_s": 60` in its entry under `platform_tools`. A caller who looks for the card or starts again needs more than 30 seconds, and after the limit the agent says that it could not check, although nothing is broken. Other tools keep the template's value. The price: if such a tool really hangs, the caller hears it after 60 seconds. This is for new agents; do not change a running agent for it.
 
 **Too strict or too weak?** Say the shortest natural path aloud. Every "I still need ..." that the action works without is too strict. Then drop each required value in turn: if the action still runs, it is too weak.
 

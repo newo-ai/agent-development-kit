@@ -24,6 +24,8 @@ Then study the site in depth before you ask anything else: every page that answe
 
 _Six lines, no table._ Do not show the steps of a stage (1.1, 1.2, …), their times, what is needed and what is delivered: a table of thirty rows at the start costs the user the energy you need for the connectors. The steps are in the Implementation Plan tab. If the user asks how a stage works, tell them about that stage only. This message has no memo at its end: the list already says where we are.
 
+_Two tips, one line each_, right before the request for the connector: the model and the permission mode for the user's own client (`../../nfb-harness/references/your-client.md`). Leave a tip out when the client already runs that way. In Antigravity, where the connector steps are long, send them in the message after `whoami` answered.
+
 _Then, one message each:_
 1. Knowledge Studio answers `whoami`: ask for the Google Sheets editor.
 2. Google Sheets works: create the Flight Book, send its link in one line, and in the same message ask for the materials: "Now please send me the materials you have about this agent. **If you have built it before, on Newo or on another platform, send me its instructions and give me access to it**, so that I can see what ideas you had then. Please no passwords or keys in this chat. Call recordings and confidential documents can wait: we offer you an NDA first." How to take them: `materials-and-secrets.md`.

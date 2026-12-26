@@ -22,6 +22,8 @@ hypothesis:
 Let the user reorder, add and remove. For the extended track also ask the rough share of each reason. Write the agreed
 list down as **call reasons** with their rank.
 #### 2.3.1 Choose the stage (a clickable selector)
+**First the four diagrams, then the choice**, in the same message: AS-IS, TO-BE 1, TO-BE 2, TO-BE 3, one under the other, each with the share of inquiries that the AI resolves and with examples of this business (`../../nfb-plan/references/terms-and-diagrams.md`, section 2; it holds the terms too).
+
 Right after the call reasons are agreed, offer the scope as cumulative stages in one clickable choice: each stage
 includes the ones before it. Mark the first one **(Recommended)**. Next to each stage show the rough share of calls it
 covers, summed from the shares in §2.3 and marked as an estimate, for example "stage 2: about 40% of calls handled
@@ -29,17 +31,17 @@ without a person (estimate)". The user may pick a later stage at once ("stages 1
 If the business routes calls to several departments, lines or locations (an IVR or a switchboard today):
 | Stage | Scope |
 |---|---|
-| 1 **(Recommended)** | IVR: find out why the person calls and transfer them to the right line |
-| 2 | 1 + support without identification: answers from the knowledge base (hours, locations, prices, insurance, how to become a customer) |
-| 3 | 2 + sales: booking appointments or orders for new customers |
-| 4 | 3 + support with identification: existing customers' own bookings, orders, accounts, results |
+| 1 **(Recommended)** | TO-BE 1, AI IVR: find out why the person calls and transfer them to the right line |
+| 2 | TO-BE 2: 1 + general inquiries, answered from the knowledge base (hours, locations, prices, insurance, how to become a customer) |
+| 3 | the first part of TO-BE 3: 2 + bookings or orders for new customers (nobody has to be identified) |
+| 4 | TO-BE 3: 3 + the caller-specific inquiries of existing customers: their bookings, orders, accounts, results |
 | 5 | Your own choice |
-If the business has one line and nothing to route, there is no IVR stage:
+If the business has one line and nothing to route, there is no IVR stage (the four diagrams stay; say that TO-BE 1 is not needed here):
 | Stage | Scope |
 |---|---|
-| 1 **(Recommended)** | consultation from the knowledge base: support and pre-sale questions without identification |
-| 2 | 1 + booking appointments or sales to new customers |
-| 3 | 2 + support with identification |
+| 1 **(Recommended)** | TO-BE 2: general inquiries from the knowledge base, support and pre-sale questions |
+| 2 | the first part of TO-BE 3: 1 + bookings or sales for new customers (nobody has to be identified) |
+| 3 | TO-BE 3: 2 + the caller-specific inquiries of existing customers |
 | 4 | Your own choice |
 **Name the callers as the industry does** in every option and every question: patients for medical and dental
 practices, guests for hotels and restaurants, otherwise customers, clients or the usual word for them in this industry
@@ -50,7 +52,7 @@ shares shown and the stages left for later into the notes.
 **Name every function first, and the starting one.** From the site, the requirements and the call reasons, decide which of the four functions of §1 the agent has: IVR, support without verification, support with verification (the caller's own records), sales. Signs of sales: prospective or new customers (students, patients, guests) with no record yet, enrollment, admission, consultation, "next steps", a lead to capture. When sales is present, it is a candidate for the starting function (lead first, then answers): ask the user which function the call starts with. Write the functions and their order into the notes; each one becomes a scenario or a tool of the contract after creation (§6.1), and check R verifies it.
 1. **Within the stage chosen in §2.3.1, which reasons should the AI employee handle itself, which should it pass to a person, and which should it
    not touch at all?** Go through the list.
-2. **Where does the AI stand in the call flow?** (clickable)
+2. **Where does the AI stand in the call flow?** (clickable). Show the three small diagrams with the question: `../../nfb-plan/references/terms-and-diagrams.md`, section 3.
    - **AI first**: the AI answers every call, solves what it can, transfers or passes on the rest.
    - **AI second (overflow / after hours)**: people answer first; calls go to the AI when nobody picks up, when the
      queue is full, or outside working hours.

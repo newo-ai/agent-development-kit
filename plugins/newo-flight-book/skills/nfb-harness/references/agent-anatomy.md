@@ -5,9 +5,9 @@ Explain this to the user only as far as they need it. Internally, every agent is
 **1. Functions.** One primary, any number of secondary:
 | Function | What the agent does |
 |---|---|
-| **IVR** (AI routing) | finds out why the caller calls, asks only what decides the destination, transfers (or tells after-hours callers when to call back) |
-| **Support, knowledge-based** (unauthenticated) | answers from information that is the same for every caller: prices, hours, services, policies, how-to |
-| **Support, account-specific** (authenticated) | identifies the caller, then answers or acts on their own data: their appointment, order, repair, balance |
+| **AI IVR** (routing) | finds out why the caller calls, asks only what decides the destination, transfers (or tells after-hours callers when to call back) |
+| **Support, general inquiries** | answers from information that is the same for every caller: prices, hours, services, policies, how-to |
+| **Support, caller-specific inquiries** | identifies the caller, then answers or acts on their own data: their appointment, order, repair, balance |
 | **Sales** | pre-sale consultation, lead capture and qualification, then the **target action** for a hot lead (a booking, a meeting, a link, a transfer) |
 **2. Capabilities** the functions use:
 | Capability | Modes | Status |

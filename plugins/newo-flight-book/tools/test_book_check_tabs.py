@@ -262,7 +262,7 @@ class Tabs(unittest.TestCase):
         self.assertIn("the last grade is Fail in SDU-01\n", self.book.check()[2])
 
     def test_an_open_fail_is_a_look(self):
-        said = "LOOK     Test Cases: the last grade is Fail in %s: do not invite the user to call yet"
+        said = "LOOK     Test Cases: the last grade is Fail in %s: below 80%% do not ask the user to test by phone yet"
         self.assertNotIn("the last grade is Fail", self.book.check()[2])
         self.grades({6: "Success B", 7: "Fail"}, {6: "Fail"}, {6: "Fail", 7: "Success B"})  # a later run wins; without one the older grade stands
         self.assertPasses()

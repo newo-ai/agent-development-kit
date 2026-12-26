@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into thirteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.19.1 (26.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.20.0 (26.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -52,11 +52,11 @@ Remove an old personal skill that reads the whole Google Doc (for example
 
 ## Why skills and not one document
 
-The whole harness is about 180 KB (roughly 45,000 tokens, an estimate at 4 characters a token). Read as
+The whole harness is about 530 KB (roughly 130,000 tokens, an estimate at 4 characters a token). Read as
 one document, it stays in the context and is sent to the model on every turn, and the rules of the
-current step compete with the rules of every other stage. Here only `nfb-harness` (about 28 KB) and
+current step compete with the rules of every other stage. Here only `nfb-harness` (about 29 KB) and
 the one-line descriptions of the other skills are always loaded; a stage skill (about 3 KB) loads when
-its stage starts, and a reference file (1 to 13 KB) when its step starts.
+its stage starts, and a reference file (1 to 20 KB) when its step starts.
 
 ## What is inside
 
@@ -73,6 +73,7 @@ its stage starts, and a reference file (1 to 13 KB) when its step starts.
 | `nfb-harness/references/section-map.md` | which file holds each § |
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
+| `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and TO-BE 1 to 3, and where the AI stands; tests in `tools/test_call_diagrams.py` |
 | `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue and checks them (and the English translation) |
 | `tools/result_cells.py` | writes a result into the Test Cases tab (grade, clickable link to the recording, reason, session ID in the note), checks the form of the cells and makes dead links clickable |
 | `tools/book_check.py` | checks the form, the look and the content of all twelve tabs of a Flight Book; the version number is written only when it finds nothing; tests in `tools/test_book_check.py` and `tools/test_book_check_tabs.py` |

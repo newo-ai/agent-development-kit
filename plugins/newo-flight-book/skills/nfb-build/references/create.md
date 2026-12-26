@@ -18,7 +18,9 @@ the first setup: everything on the list shown with the creation question ("Right
   - _Path._ **All setup and checks after creation go through the Knowledge Studio connector; the Newo MCP is needed for one thing only, to read the installed contract** (`../../nfb-harness/references/platform-tools.md`): `newo_request` makes any v1/v3 Newo API request for this organization's own agent (settings, connectors, sessions, logs, project versions; no DELETE; the key stays in Studio), and `reinstall_agent` runs `cv2_install` through the `system`/`system` connector. API reference: https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md (`api-v1.md` when `projects_v2_enabled` is off). For anything else use the Newo MCP only if the user already has it and it sees the agent.
   - _Rights._ Without "Full Newo access" the connector reads only a short list of non-secret settings; other reads and every change need it. With "New organization" it is ticked by default at the first sign-in and applies to the organization `create_agent` created, so never ask for a second sign-in. Only if a call returns `forbidden_scope` (the user unticked it), ask the user once to reconnect, choose the organization `create_agent` created (not "New organization": a new connection does not reach the organizations the old one created) and tick "Full Newo access".
   - _No questions about access._ **Access to the new agent is never a question for the user.** Every change needs the user's confirmation. For a new test agent, show the full "Right after creation" list below in the creation question (§6 intro) and get one "yes" for it; after that, ask before each further change, except the fixes of your test runs. Never print a key or token, write it to a file or log, or show it in the chat. Tell the user one line: "I work on the new agent through Knowledge Studio."
-**The user's first call comes last.** Do not ask the user for a call right after the creation: the agent is not ready, and an early call only confuses. As soon as `get_agent_creation` ends, go on without asking for one:
+**Name and number at once.** As soon as `get_agent_creation` ends, tell the user the agent's name, its ID and its phone number in one message, without being asked: "Your agent is here: Mia, C_NE_…, +1 …. It does not know your business yet. I am teaching it now and will tell you when it is worth a call."
+
+**The user's test calls come last.** Do not ask for a call right after the creation: the agent is not ready, and an early call only confuses. Go on without asking for one:
 
 (1) the settings of "Right after creation" below, the routing directory included when the agent routes calls;
 
@@ -28,9 +30,11 @@ the first setup: everything on the list shown with the creation question ("Right
 
 (4) two or three cases of your own through the sandbox chat connector (§8.2): the greeting, one knowledge question, one step of the main function;
 
+(4a) the first listen, offered once when its conditions are met (`../../nfb-test/references/run.md`, §8.4a), while you go on;
+
 (5) the Test Cases tab filled, one row per sample dialog (step 5.2), and the test run (step 5.3).
 
-_When to ask for the first call._ When the automatic runs are at 80% Success A + B (§8.3), never before the contract is set up (check R and the contract check passed) and the Test Cases tab is filled. Then give the phone number (`agent_phone_number` of the `newo_voice` connector) and one case with a link to its row: "Call +1 ..., say «...». The agent should answer «...» and then ..."
+_When to ask for the first test call._ When the automatic runs are at 80% Success A + B (§8.3), never before the contract is set up (check R and the contract check passed) and the Test Cases tab is filled. Then give the phone number (`agent_phone_number` of the `newo_voice` connector) and one case with a link to its row: "Call +1 ..., say «...». The agent should answer «...» and then ..."
 
 **Right after creation, covered by the creation "yes".** A test agent must not keep these creator defaults; each is a check in §7.
 (1) `project_attributes_setting_transfer_call_enabled` = `True` when the plan has transfers (check M). (2) The business's

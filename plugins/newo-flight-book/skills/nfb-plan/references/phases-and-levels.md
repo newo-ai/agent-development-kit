@@ -27,13 +27,13 @@ If a call reason needs the business's data (free slots, an order's status, a cus
 - **Exception: a read-only knowledge or search API the business already has** (named in the requirements or a cut-over plan) is wired in phase 1, not mocked: `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves; never in the chat. Mock only writes and account data. (Without it the agent of phase 1 can answer only from hand-made topics.)
 - Real APIs, authentication and writing into the real CRM come in phase 2, after the flow works.
 ### 3.3 Levels of automation
-Explain to the user that the agent's behaviour grows in levels, and place each call reason on one, as an experienced product manager and architect would:
+Explain to the user that the agent's behaviour grows in levels, and place each call reason on one, as an experienced product manager and architect would. The levels are the TO-BE pictures the user has seen at the choice of the stage (`terms-and-diagrams.md`; not seen yet: show them now):
 | Level | What the agent does | What it needs |
 |---|---|---|
-| **1. AI IVR (intelligent virtual agent)** | finds out why the caller calls and transfers to the right department or line, without trying to resolve the request | the departments and their numbers, the routing rules (the IVR routing matrix of §2.1a when there is one) |
-| **2. Unauthenticated support** | resolves part of the calls itself from general knowledge: prices, policies, how-to, troubleshooting, opening hours | a knowledge base (§3.4) |
-| **3. Authenticated support** | identifies the caller and answers from the caller's own data: balances, bookings, documents, the status of an application or an order | access to the systems that hold that data (§3.5), a mock first |
-Each level includes the one below: what the agent cannot resolve, it routes. Phase 1 (§3.1) usually takes the most frequent reasons at level 1 or 2; a reason at level 3 can still be in phase 1, on the mock back end. Show the user the reasons with their levels as a short table and get a "yes". Record the levels in `build-notes.md` and in the Requirements tab.
+| **1. AI IVR** (TO-BE 1) | finds out why the caller calls and transfers to the right department or line, without trying to resolve the request | the departments and their numbers, the routing rules (the IVR routing matrix of §2.1a when there is one) |
+| **2. General inquiries** (TO-BE 2) | resolves the inquiries whose answer is the same for every caller: prices, policies, how-to, troubleshooting, opening hours | a knowledge base (§3.4) |
+| **3. Caller-specific inquiries** (TO-BE 3) | opens or writes the caller's own data: a booking, balances, documents, the status of an application or an order | access to the systems that hold that data (§3.5), a mock first. **Only taking a new booking or a request:** no identification, no test users and no mock; request mode is enough (§3.2) |
+Each level includes the one below: what the agent cannot resolve, it routes. Phase 1 (§3.1) usually takes the most frequent reasons at level 1 or 2; a reason at level 3 can still be in phase 1, on the mock back end. Show the user the reasons with their levels as a short table and get a "yes". In this table use the terms of `terms-and-diagrams.md` and no others. Record the levels in `build-notes.md` and in the Requirements tab.
 
 ---
 Where the § references lead (open one only when the step needs it):

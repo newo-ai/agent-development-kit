@@ -21,6 +21,7 @@ The agent does not exist yet for a new project. Collect and prepare the knowledg
 ## Easy to get wrong
 
 - Up to 30 pages: always the AKB. Do not build a Studio search for it. You upload and publish yourself, after a yes in the chat; never send the user to a Studio page for it.
+- 31 pages or more: a small base of the 30 most important pages first, the large one in the background (`references/studio-base.md`, part 0).
 - The whole document goes in, not your digest of it.
 - The user enters API keys in the settings or through the secure channel, never in the chat or the sheet.
 - The mock is a project that gets a request and answers it. Test records in the knowledge base are not a mock.

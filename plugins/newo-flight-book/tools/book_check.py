@@ -372,7 +372,7 @@ def check(sheets, report):
         print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sheet/references/caller-lines.md).")
     fails = [case for case, grade in last.items() if grade == "Fail"]
     if fails:
-        print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": do not invite the user to call yet"))
+        print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": below 80% do not ask the user to test by phone yet; from 80% on, name these cases before the user calls"))
     if order != sorted(order):
         print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
         failed += 1

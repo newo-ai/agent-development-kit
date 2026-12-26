@@ -64,8 +64,8 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      in brackets only when the same case is deliberately split by channel.
      | ID | meaning |
      |---|---|
-     | `SDA-12` | Sample dialog, authenticated (account-specific inquiry): the caller must be identified first |
-     | `SDU-20` | Sample dialog, unauthenticated (knowledge-based inquiry): no identification needed |
+     | `SDA-12` | Sample dialog, authenticated: the caller must be identified first |
+     | `SDU-20` | Sample dialog, unauthenticated: no identification needed (a general inquiry, or a new booking) |
      | `SDA-12(p)` | the phone variant of dialog SDA-12 |
      | `SDA-12(w)` | the web-call variant |
      | `SDA-12(t)` | the text-chat variant |

@@ -19,7 +19,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Step 5.3: runs
 
-**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.** A user who asks to call earlier may. "Without a question" holds only for a **test agent** and inside the free units: check both first (`references/run.md`, "Before the run").
+**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.** A user who asks to call earlier may, and you may offer the first listen once (`references/run.md`, §8.4a). "Without a question" holds only for a **test agent** and inside the free units: check both first (`references/run.md`, "Before the run").
 
 00. **No run while the contract check is red.** `tools/contract_forge.py check` on the installed contract prints 0 RED (`../nfb-contract-forge/references/worksheet.md`, "Check and walk"). The contract cannot be read (no Newo MCP), or the script is wrong or cannot run (same place): the log says so, and the text run is the first check. A run against a contract that cannot do the dialog costs units and proves only that.
 0. **Start the text run yourself, without a question**, as soon as the contract layer is applied, check R and the contract check passed and the Test Cases tab is filled. Say it in one line: "I am testing the agent now: 12 conversations by text, about 40 minutes, about 6 of the 50 free units. You do not have to do anything." Never ask "shall I run the tests?" or "shall I run the remaining ones?", and never send the user to call instead.
@@ -58,7 +58,7 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 - [ ] Test Cases column B: `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column B").
 - [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
-- [ ] The user was not asked to call before 80%, and never had to ask for the tests.
+- [ ] The user was not asked to test by phone before 80% (the first listen is not a test), and never had to ask for the tests.
 - [ ] Every keypad case was played by a live tester on the current build, and none is a Fail.
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.
 - [ ] The main dialogs ran by voice. A rate from text runs only is written and said as "text only", never as the agent's success rate.

@@ -78,9 +78,21 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 3. **The keypad cases**, which the automatic caller cannot play (`NOT RUN` in their cells): a live tester types the digits that stand in the dialog. Without these calls step 5.4 does not close (§8.3). The new result goes on top in the same cell.
 4. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 
+### 8.4a The first listen: one short call before the tests
+People want to hear their agent, and hearing it early keeps them with the project. So offer it **once**, when all of this is true:
+- the contract check has no RED and the contract layer is installed;
+- the knowledge is in, the small base is enough (`../../nfb-data/references/studio-base.md`, part 0), and a new sandbox chat answered from it;
+- your own two or three chats were good, and none of them left an open Fail;
+- the agent is in test mode, and no change is being installed.
+
+> "Want to hear Mia? Put on your customer's hat for two minutes: call +1 … and ask about your prices, or when you are open. It cannot book yet, and it is not a test: I test everything myself and call you when it is ready."
+
+Two questions that you have just tried yourself, never the main function, never a list. Do not wait for the call and do not ask again. Change nothing while the user is on the line. Afterwards say the result first, write the remarks down as findings, and fix them with the others: no new call after each remark. This call has no row and no grade, and it opens nothing: the user's **test** calls still wait for 80% (§8.3). A condition is missing: no offer.
+
+### 8.4b For every call of the user
 **Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.
 
-**No invitation to call** while the same case fails in the chat, or before the conversation logic is installed.
+**No invitation to a test call** while the same case fails in the chat, or before the conversation logic is installed. From 80% on, name the cases that still fail before the user dials, and start with those that work.
 
 **Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Add the three rules once: wait about two minutes between two calls; if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done". You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
 

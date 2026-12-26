@@ -20,7 +20,7 @@ _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created toget
 | 1.5 | How calls are handled today | 5-10 min | confirm the business card and the reasons people call | the call reasons with their shares, and the agent's functions |
 | 1.6 | Working group and contacts | gathered over the project | the people on your side and their contacts, as each topic comes up | the Working Group tab, both sides |
 | **Stage 2** | **The plan** | **5-10 min** | | |
-| 2.1 | Levels of automation | 3-5 min | choose the level for each call reason | each reason on its level: 1 AI IVR (find out why the caller calls and transfer to the right department), 2 unauthenticated support (answers from the knowledge base), 3 authenticated support (answers from the caller's own data) |
+| 2.1 | Levels of automation | 3-5 min | choose the level for each call reason | each reason on its level: 1 AI IVR (finds out why the caller calls and transfers to the right department), 2 general inquiries (the AI resolves them from the knowledge base), 3 caller-specific inquiries (the AI resolves them with the caller's own data) |
 | 2.2 | The plan in phases | 3-5 min | choose what phase 1 covers | a three-phase plan and the target actions of phase 1 |
 | **Stage 3** | **Knowledge and customer data** (only for the levels chosen) | **15-40 min** | | |
 | 3.1 | The knowledge base (level 2) | 5-10 min | whether your knowledge base has an API; if yes, access to it; if not, a link to your articles, documents and the website pages to read | your knowledge base connected, or one built for you: Newo Knowledge Studio (31 pages or more; semantic search over up to tens of thousands of articles), or an Active Knowledge Base (AKB) for up to 30 pages |

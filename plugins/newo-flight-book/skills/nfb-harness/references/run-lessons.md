@@ -9,6 +9,10 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | How much one question may ask | `nfb-design/references/collecting-data.md`; check AO |
 | The first question, with a choice for a business without a website; a demo or a real agent | `nfb-discovery/references/first-question.md`; skill `nfb-demo` |
 | Buttons, links, the length and the last line of a message | `nfb-harness/SKILL.md`, "Use buttons", "Every message to the user", "Every turn" |
+| The terms, and the diagrams for a business user | `nfb-plan/references/terms-and-diagrams.md`; `tools/call_diagrams.py` |
+| The model and the permission mode of the user's client | `nfb-harness/references/your-client.md` |
+| A large knowledge base, and when the agent can answer first | `nfb-data/references/studio-base.md`, part 0 |
+| A tool that waits while the caller dictates | `nfb-contract-forge/references/worksheet.md`, section 3 |
 | Speaking during long work | `nfb-harness/SKILL.md`, "Long work: speak first" |
 | Where the harness runs, and whether it is up to date | `nfb-harness/SKILL.md`, "Preflight"; `README.md`, "Install" |
 | Connecting Knowledge Studio and Google Sheets | `nfb-discovery/references/connectors.md`; for Antigravity `connect-antigravity.md` |
@@ -18,7 +22,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | The business's live agent | `nfb-harness/SKILL.md`, "The business's live agent is production too" |
 | One question for the whole creation, and the test caller in the same "yes" | `nfb-build/references/create.md` |
 | One "yes" for the fixes of a run | `nfb-test/references/run.md`, "Before the run" |
-| Who tests first, and when the user calls | `nfb-harness/SKILL.md`, "YOU TEST THE AGENT"; `nfb-build/references/create.md`, "The user's first call comes last"; `nfb-test/references/run.md` §8.4 |
+| Who tests first, and when the user calls | `nfb-harness/SKILL.md`, "YOU TEST THE AGENT"; `nfb-build/references/create.md`, "The user's test calls come last"; `nfb-test/references/run.md` §8.4 |
 | The automatic test caller: its place in the book, its direction, its limits (it cannot press keys) | `nfb-test/references/ai-assessor.md`; `nfb-sheet/references/summary-and-contract-tabs.md` |
 | Free units: count, tell in time, look here first when calls stop | `nfb-test/references/free-units.md` |
 | Session timeouts during a run | `nfb-test/references/run.md` §8.2 |

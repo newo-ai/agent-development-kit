@@ -4,6 +4,20 @@ You do all of this yourself with the tools of the Knowledge Studio connector; th
 
 **What still needs the person** (say it when it comes up, not before): the sign-in and the consent, once; the permission to publish, which ends after 30 days (`grant_expired`: sign in to the connector again and allow it); a card or a top-up; connecting Newo again when it was disconnected; sometimes, an agent that lost its connection to a published base (part 3, point 5); recordings or transcripts of calls, which go in only on the Studio page, where consent and anonymisation run.
 
+## 0. A large base comes in two stages
+
+The user should hear their agent answer today, not after the last document was read. With 31 pages or more:
+
+1. **The small base first.** Choose the pages that answer most calls: hours, prices, services, policies, the FAQ, contacts; **30 at most** (Studio counts, part 3, "Studio refuses"). Bring only these in (part 1) and publish them into the AKB (part 2). No search is built.
+2. Check that the agent finds them (part 4) and ask one question in a new chat. Go on with the contract, the test cases and the text run on this base. After it the user may hear the agent once (`../../nfb-test/references/run.md`, §8.4a).
+3. **The large base in the background.** Add the other pages and files to the same open version (part 1). **Topics that you wrote by hand go in too**, with `add_text_source`: once the search is connected, the agent looks only there, and a topic that stands only in the AKB is no longer found. Then the price, the one yes and `start_autopublish` (part 3).
+4. **The switch.** The publication connects the agent to the large base. Not in the middle of a run or a call: finish the current case first. Then part 4 again, with two questions: one that the small base already answered, and one whose answer stands only in the large one. Both must be right.
+5. The knowledge cases that ran on the small base run again, in the same cells.
+
+Do not do it the other way round, and do not build both at once. The large build fails or waits for a "yes": the agent goes on with the small base; say in one line which topics it does not know yet.
+
+(The parts are checked one by one, below. **To confirm:** the whole way from the small to the large base on one agent.)
+
 ## 1. Bring the sources in
 
 **The whole document goes in, never your digest of it.** An agent that gets a summary of a catalog cannot answer from the catalog. Compare what went in with the size of the original before you write Done.
