@@ -2,7 +2,7 @@
 
 You do all of this yourself with the tools of the Knowledge Studio connector; the user only answers questions in the chat. Open this file when files must be uploaded, or when the base has 31 pages or more.
 
-**What still needs the person** (say it when it comes up, not before): the sign-in and the consent, once; the permission to publish, which ends after 30 days (`grant_expired`: sign in to the connector again and allow it); a card or a top-up; connecting Newo again when it was disconnected; recordings or transcripts of calls, which go in only on the Studio page, where consent and anonymisation run.
+**What still needs the person** (say it when it comes up, not before): the sign-in and the consent, once; the permission to publish, which ends after 30 days (`grant_expired`: sign in to the connector again and allow it); a card or a top-up; connecting Newo again when it was disconnected; an agent switched off from a base that is already in Production (part 3, point 5); recordings or transcripts of calls, which go in only on the Studio page, where consent and anonymisation run.
 
 ## 1. Bring the sources in
 
@@ -51,6 +51,7 @@ One run builds, tests and publishes.
 5. **Did it publish?** Read `get_publish_status`; a finished job alone is no proof.
    - The first publication creates Production, prepares Staging and connects the agent.
    - Production was there before: the new version is only in Staging. Show the result of its test next to the one in Production, then `promote_to_production`: the first call returns a summary and a code valid for 10 minutes, and the second one, after a yes, sends the code. When Staging scored lower, do not force it: say which questions got worse.
+   - Production is there, but the agent does not use it (`project_attributes_setting_knowledge_source` is not `akb_studio`): the tools cannot connect it again yet (`publish_version` sends you to Autopublish, and Autopublish stops at Staging). Ask the user for one click on **Publish** on the Studio page, and say why. This is the only case in which you send them there to publish.
    - The job ended `awaiting_approval`: nothing is published. `get_publish_status` lists the request; after a yes, `publish_version` with its id as `confirmation_code`.
 
 _Studio refuses because the base is small._ Studio counts for itself: one for a website page, one for a Word, Markdown or text file, however long, and the pages for a PDF, but only one until it has read that PDF. So a big PDF is "small" right after the upload. You counted 31 or more and it counted fewer: pass `use_search_index: true` to `start_autopublish`, and note both counts in `build-notes.md`. Never use it to build a search for a small base.
