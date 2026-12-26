@@ -26,6 +26,8 @@ The user already said it in plain words ("a brand new one, do not touch the othe
 - **A general approval is not a choice.** "I approve everything", "just finish it", "do what you think is best" cover the assumptions about the work you showed. They never cover writing to an agent that this session did not create.
 - **No answer, or two readings:** ask once more, with the buttons, and not a third time. Still no choice, or the user is away: take the reading that changes nothing that exists, a new agent. A new account needs its own "yes" (`../../nfb-build/references/create.md`), so without it prepare the texts, write nothing on the platform, and say what you wait for.
 
+**One exception, the test copy.** The user works on an agent and it has a test copy: a fix is tried on the copy without a question, when every condition in `../../nfb-change/references/test-copy.md` is met. The live agent itself still needs the choice and the "yes".
+
 ## Before the first write of the session
 1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: Studio does not choose for you, and a wrong ID means the user's test caller or another agent.
    **Every confirmation names the organization and its customer IDN**, for example: "I will change the greeting of Mia (<organization>, C_NE_…). OK?"

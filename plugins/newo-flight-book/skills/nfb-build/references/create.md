@@ -49,7 +49,7 @@ a template defect. Never create the agent with the Newo MCP `create_customer`: o
 - **On an existing account** (a bench or a re-build): **never wipe or delete anything.** If it takes real
   calls, the live-agent rule applies (§0.1): stop. Otherwise read the settings, the connectors and the knowledge topics,
   and save the old values in `build-notes.md`. Show the user one list, old value → new value, and change only what they
-  say "yes" to. Search for what is left of the account's previous life (names, greetings, e-mails, phone numbers).
+  say "yes" to (a fix tried on the test copy of a working agent needs no "yes": `../../nfb-change/references/test-copy.md`). Search for what is left of the account's previous life (names, greetings, e-mails, phone numbers).
   What can only be removed by deleting it goes to Newo support, sent by the user; make no test call while an old
   phone number or e-mail is still active (check N).
 ### 6.2 Check it came up (5–10 minutes after creation)

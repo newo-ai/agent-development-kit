@@ -11,7 +11,7 @@ Then say in one message how many cases, text or voice, your estimate of the time
 
 **Count the units before you start** (`free-units.md`): a new account has 50 free units, and the assessor's account has its own 50. Say how many this run uses. More than are left on either account: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs the "yes" for a run that costs money (`ai-assessor.md`, "A run"). You cannot tell how many are left: ask as if it costs money.
 
-Always ask first, whatever the user said before, for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. On an agent that takes real calls every fix needs its own "yes".
+Always ask first, whatever the user said before, for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. On an agent that takes real calls every fix needs its own "yes"; on its test copy it is tried first, without one (`../../nfb-change/references/test-copy.md`).
 
 **Say how it goes, without being asked.** One line when the run starts, one line at every Fail, and one line about every ten minutes: "9 of 21 done: 7 good, 2 Fail; I am fixing SDU-07; about 25 minutes left." Never more than that in the middle of a run: the details are in the sheet. When you wait for something (an install, a call that does not start), say what and for how long.
 

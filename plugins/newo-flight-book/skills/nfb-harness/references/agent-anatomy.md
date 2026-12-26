@@ -17,6 +17,13 @@ Explain this to the user only as far as they need it. Internally, every agent is
 | **Call transfer** | to a number, by hours, with a fallback | **(live)**, needs transfer enabled on the account by Newo |
 | **SMS to the caller** | confirmation, a link | **(live)** |
 | **Back-end lookup** | mock in phase 1, real API later | mock **(live)**; real per integration |
+**Standard functions come from the base.** Transfer to a person, text messages, opening hours, hanging up and a message to the team belong to the base of every agent. Do not build one in an account.
+1. Look whether the base has it **for this voice mode**: the tool stands in the tools of the install report, and its setting is on. A voice model with native tools and one without them do not always offer the same.
+2. Prove it with one call before you rely on it.
+3. It is missing: check the settings first (a transfer that is switched off looks the same). Still missing: one ticket to Newo for the base (`../../nfb-debug/references/before-a-core-change.md`, "The ticket to Newo"), not a copy in each industry or account.
+
+**One "ask for a person" call is among the first five calls of every new agent**, and is repeated after every new template version and every change of the voice model. A missing transfer writes no error into any log: only a call shows it.
+
 **3. Vertical profile** (data, not code): the words the business uses (patient / client / guest), the typical services
 and their durations, the fields a booking or a request needs, what counts as urgent, the fields of the report.
 Which template pack exists today:

@@ -10,7 +10,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - a booking request outside opening hours (the agent must say the business is closed then and offer another time);
 - the caller gives a different phone number than the one they call from; the caller corrects a detail;
 - an unclear request; a question the knowledge base cannot answer;
-- the caller asks for a person (transfer, or the "no transfer" behaviour);
+- the caller asks for a person (transfer, or the "no transfer" behaviour). **Play it among the first five calls**, and again after every new template version or change of the voice model (`../../nfb-harness/references/agent-anatomy.md`, "Standard functions"). In test mode the agent says that it will not transfer; the call that rings a phone is §6.6;
 - for an IVR: every destination of the routing directory at least once (each department and each reason), one real
   transfer that rings a tester's phone (§6.6) and the same with nobody answering. Write these without being asked;
 - an urgent case;

@@ -11,6 +11,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
 
+**The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
+
 ## Steps
 
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first.
