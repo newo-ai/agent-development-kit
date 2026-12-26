@@ -33,4 +33,5 @@ Skills are in `skills/`. If your client does not load skills, open `skills/<skil
 - One rule lives in one file. Link to it; do not copy it.
 - `SKILL.md` holds the order, the traps and the "done" list. Details go to `references/`.
 - Feedback from a run goes in as `nfb-harness/references/run-lessons.md` describes.
+- Write for a public reader: no names, no identifiers, no stories about past problems (`nfb-harness/references/neutral-texts.md`).
 - Keep the § numbers: they connect the files to each other and to the frozen Google Doc 2.1.

@@ -1,6 +1,6 @@
 # Connect Knowledge Studio in Antigravity
 
-Correct on 23.12.2026: checked against Google's own pages ([MCP](https://antigravity.google/docs/mcp), [settings](https://antigravity.google/docs/settings), [marketplace](https://antigravity.google/docs/marketplace)) and a user's screens. Google changes this app often: if a screen looks different, open the MCP page again, and correct this file.
+Correct on 23.12.2026: checked against Google's own pages ([MCP](https://antigravity.google/docs/mcp), [settings](https://antigravity.google/docs/settings), [marketplace](https://antigravity.google/docs/marketplace)) and the app itself. Google changes this app often: if a screen looks different, open the MCP page again, and correct this file.
 
 **Do not explain it from memory.** Asked how to connect a server, Antigravity's agent answers "Additional Options (...) → MCP Servers". That menu is in the Antigravity **IDE**, another program. In the Antigravity **app** the user looks for it and finds nothing. A second trap: for a user who chose "Knowledge Work" at the first start, the app **hides** the list of MCP servers until one setting is changed.
 

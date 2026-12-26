@@ -18,7 +18,7 @@ Take every row that fits the change. "Dialogs" = Sample Dialogs tab (R2), "Cases
 
 ## Greeting places
 
-Checked on a live agent on 22.12.2026.
+Checked on a live agent.
 
 | Setting | Who uses it |
 |---|---|

@@ -14,7 +14,7 @@ Write the answers into the defect's row in the Defects tab. The first answer tha
    - **the industry pack, then the base contract:** Newo changes these. Send the defect with the change you propose (`grade-and-fix.md`, §8.5).
 5. **WHY EXACTLY CAN THEY NOT?** Name each mechanism you tried or ruled out, and the reason. Without this list there is no core change.
 
-Example (23.12.2026). An agent with an empty knowledge base said "let me check that" and found nothing. The core was patched twice to answer faster. The cause was one line of the contract: it offered the search tool with nowhere to search. A condition on the tool removed the whole class, and the patches came out again.
+Example. An agent with an empty knowledge base says "let me check that" and has nothing to find. Faster code does not help: the contract offers the search tool with nowhere to search. One condition on the tool solves the whole class, without a change to the core.
 
 ## Only the core can do it
 

@@ -93,7 +93,7 @@ newo.events.send_system(
 
 Write the mock in NSL unless the project already uses Python.
 
-**What is proven.** On a live test account in contract mode (23.12.2026, sandbox chat, one run each): the agent said the result by itself for found, not found and error, 10 to 15 seconds after the caller's message. Without the mark it said nothing, 0 of 3. **(to confirm)**: a phone call, the no-answer case on the platform, a second lookup after a corrected value, and the Python form.
+**What is checked.** In contract mode, in the sandbox chat: the agent says the result by itself for found, not found and error, 10 to 15 seconds after the caller's message. The mark is needed for it. **(to confirm)**: a phone call, the no-answer case on the platform, a second lookup after a corrected value, and the Python form.
 
 ## Step 5.1: install and connect it
 
@@ -101,7 +101,7 @@ For a new agent it is on the setup list of the creation "yes": name it there in 
 1. Check that this is the project's test agent, never a production account or the business's live agent, and that no session is open.
 2. Create the empty project: `POST /api/v3/designer/projects` with `{"idn": "BackendMock", "title": "BackendMock", "description": "..."}`.
 3. Import the ZIP: `import-url`, upload, `import-url/complete` with `"project_idn": "BackendMock"` and `"publish_after_import": false` (`reference/api.md`). Never import into `naf`. Never print the signed upload address.
-4. Publish the version. For a new project this did **not** activate it (seen on 23.12.2026; for a running project the API reference says that a publish also activates). Activate it with `POST /api/v3/designer/customer-links` and `{"project_idn": "BackendMock", "link": {"type": "local", "data": {"project_version_id": "<version id>"}}}`.
+4. Publish the version. For a new project this does **not** activate it (for a running project the API reference says that a publish also activates). Activate it with `POST /api/v3/designer/customer-links` and `{"project_idn": "BackendMock", "link": {"type": "local", "data": {"project_version_id": "<version id>"}}}`.
 5. Read `customer-links`: `BackendMock` is linked, and `naf` has the same version as before.
 6. Connect the lookup tool in `project_attributes_settings_platform_tools`: a tool with the key `backend_mock_request` and the action `send_event`. **The tool key is the event name.** Two conditions: all fields are given, and the agent's latest message says that it is checking now. `useConversationHistory` is `true`. Save the old value in `build-notes.md` first, and keep the tools that are already there. Write the value as one JSON **string**, never as an object: an object is refused (G19 in `../../nfb-build/references/apply-rules.md`). Read it back.
 7. **Prove it after the contract check and before the text run.** Wait until the contract layer is installed and row 11b of `nfb-build` lets you chat: a RED there means not even one chat. Then in the sandbox chat run found, not found and error. For each, the log must show the request, the right fields and the `urgent_message`, and the agent must say this answer. A right sentence without a request in the log is a Fail.

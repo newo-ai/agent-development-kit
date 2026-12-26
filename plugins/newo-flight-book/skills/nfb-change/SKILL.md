@@ -7,9 +7,9 @@ description: Carry one change through every place of a Newo agent that depends o
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
 
-**Why this skill exists:** one behaviour lives in several places. In a real run the sample dialogs and the scenario were changed, but the phone still said the old greeting, and the agent reported "it works" after a chat test only.
+**Why this skill exists:** one behaviour lives in several places. A new greeting in the dialogs and the scenario is not yet the greeting the phone says, and a chat test does not show it.
 
-**The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, which known mistakes to look for, and how to tell the user before anything changes.
+**The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
 
 ## Steps
 

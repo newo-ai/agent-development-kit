@@ -24,7 +24,7 @@ If a call reason needs the business's data (free slots, an order's status, a cus
   project that imitates the API (`../../nfb-data/references/mock-project.md`, opened in step 3.4, not now). Say it in the
   phase plan in plain words: "I will prepare a test API in your Newo account. It answers like your real one: found, not
   found, error. We connect the real one after the tests."
-- **Exception: a read-only knowledge or search API the business already has** (named in the requirements or a cut-over plan) is wired in phase 1, not mocked: `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves; never in the chat. Mock only writes and account data. (An agent whose search API was pushed to phase 2 answered from a few hand-made topics, and its lookups stalled.)
+- **Exception: a read-only knowledge or search API the business already has** (named in the requirements or a cut-over plan) is wired in phase 1, not mocked: `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves; never in the chat. Mock only writes and account data. (Without it the agent of phase 1 can answer only from hand-made topics.)
 - Real APIs, authentication and writing into the real CRM come in phase 2, after the flow works.
 ### 3.3 Levels of automation
 Explain to the user that the agent's behaviour grows in levels, and place each call reason on one, as an experienced product manager and architect would:

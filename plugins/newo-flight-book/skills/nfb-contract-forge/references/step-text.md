@@ -4,7 +4,7 @@ A must-ask item belongs in a gate first. The text helps the model do it well; it
 
 ## One step, one thing
 
-- A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away: in one project a step of 6,056 characters held eight topics, and the last ones were lost.
+- A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away.
 - At most about 1,200 characters in a step, four to six steps in a scenario.
 - A step that asks a question says what happens for each answer: yes, no, "I don't know", a correction, another topic.
 - A read-back ends the turn with its question. Nothing is said after it.
@@ -33,11 +33,11 @@ Before and after:
 > - "How many machines do you have?"
 > - "Who services them today?"
 
-The second one is what `contract_forge.py layer` writes. On a live test agent (23.12.2026, one chat) all three were asked in this order, the third was refused, and the request went out with the first two.
+The second one is what `contract_forge.py layer` writes. With it the agent asks all three in this order, and a caller who refuses the third still gets the request sent with the first two (checked in the chat).
 
 ## One rule, one place
 
-- Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule held only when all places said the same.
+- Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule holds only when all places say the same.
 - Do not repeat a rule of the template. Do not write a line for one case where every case reads it: it will be said in the others.
 - A new sentence needs a place in the text the model reads. After the install, find it in the scenario texts. Not there: it was written under a key or a block that is not shown.
-- Phone numbers, amounts and dates are written the way they are spoken. "800.00" was heard as eight hundred thousand.
+- Phone numbers, amounts and dates are written the way they are spoken. "800.00" can be heard as another amount.

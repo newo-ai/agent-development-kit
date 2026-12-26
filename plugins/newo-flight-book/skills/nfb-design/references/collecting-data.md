@@ -1,8 +1,8 @@
 # Ask for data in parts
 
-Source: feedback from a real run (22.12.2026), not the Google Doc. It makes "one question per turn" (§5A.3b) concrete.
+This file makes "one question per turn" (§5A.3b) concrete.
 
-**What went wrong.** The greeting asked for the card number, the transaction date and the amount in one sentence. The caller needs time to find and say each value. The agent takes a pause as the end of the turn, speaks over the caller, and loses digits.
+**Why.** Asked for a card number, a date and an amount in one sentence, the caller needs time to find and say each value. The agent may take a pause as the end of the turn.
 
 ## Rules
 

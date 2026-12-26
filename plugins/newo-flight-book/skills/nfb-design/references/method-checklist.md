@@ -1,6 +1,6 @@
 # The sample-dialog method: checklist and lessons
 
-## 5A. The contract from sample dialogs (the method, proven on a real-estate support agent, December 2026)
+## 5A. The contract from sample dialogs (the method)
 Do this after the notes are agreed (§5) and before you change the agent's contract (§6.4). The contract is derived from conversations; you never write it first. Each step below has a tab in the project sheet, so that anyone (you, another Claude Code or Codex session, a person) can redo it from the same inputs.
 ### 5A.0 End-to-end checklist (do it in this order, each step reviewed before the next)
 1. Inputs. Read the materials and the anonymized transcripts the user sent (§2.1a), the client's requirement documents, the legacy test plan and, when the business already runs a voice agent or a call center, 30-60 anonymized conversations the customer exports or approves for you (§2.1a). When the user asks you to look at the live calls themselves, follow "Live calls" in §0.1. Never write to a production org.
@@ -28,7 +28,7 @@ Read this before you apply 5A to a new agent. Gaps first (the method as written 
 
 - C4. Start from the contract the agent already has, never from an empty file: the Support industry contract and the creator's layer (5A step 4). Change only what this business needs; keep the gates and exit gates.
 
-- G13. A step the client requires keeps its fields and a gate. A required step (for example a qualification questionnaire) has its own fields and a gate that blocks the close until it is offered or declined; contract v2 dropped it (`collects: []`, no exit gate) and a real call went unqualified.
+- G13. A step the client requires keeps its fields and a gate. A required step (for example a qualification questionnaire) has its own fields and a gate that blocks the close until it is offered or declined. `collects: []` with no exit gate leaves the step out.
 
 - G17. The reference layer is not a template for every rule. A reference layer may hold a rule that is right only for its own business (for example, never asking for the caller's phone number, while §4.3 says the agent confirms the caller-ID number); for C4, take the structure of the reference layer, not its account-specific rules, and resolve each against the new agent's R1.
 

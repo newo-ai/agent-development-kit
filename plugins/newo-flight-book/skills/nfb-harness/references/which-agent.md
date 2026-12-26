@@ -2,7 +2,7 @@
 
 **Nothing is written to an existing agent before the user has chosen exactly that agent.** One sign-in to Knowledge Studio reaches every agent it created, also those of other sessions, and the default organization is simply the newest one. That an agent is in reach, has the same business name or is the default says nothing about what the user wants now.
 
-In a real project a user asked for a new agent for an event. The session saw the agent the user had made in another session, and asked "create a new one, or reuse that one?". The user answered with a sentence about the scenario ("use the sales scenario that we already have"), then "I approve everything, just finish it". The session took this as leave to rewrite the older agent. The user stopped it; only a rejected write saved that agent.
+You ask "create a new one, or reuse that one?", and the user answers with a sentence about the scenario ("use the sales scenario that we already have") and "I approve everything, just finish it". Neither is a choice of the agent: ask again, with buttons.
 
 ## When to ask
 At the start, before any design or write, when **both** are true:

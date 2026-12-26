@@ -9,7 +9,7 @@ A dialog shows what is heard. A requirement also holds what nobody hears: the re
 3. **Then the contract:** run the forge again for what changed (`../SKILL.md`, "When to run it"). Often nothing changes. Say so and stop.
 4. **Then the test cases.** They are nearly a copy of the dialogs, so a changed dialog is a changed case. A service row gets a criterion in its case, or a technical case of its own.
 
-All four in one go. In one project the dialogs grew from 16 to 21 and the contract stayed as it was; in another a rule reached one test case and neither the contract nor the other cases.
+All four in one go: a new dialog also needs its place in the contract, and a new rule also needs its other test cases.
 
 ## Service rows: what the caller does not hear
 
@@ -26,4 +26,4 @@ Write them into the dialog where they happen, speaker `Platform`, or `Tool call`
 
 Then walk the dialog again: a service row can open a gate, delay an answer or need a value nobody asked for.
 
-**"Sent" is not "arrived".** In one project the log said that the message was sent, and a condition of the report kept it from the team. The expected result of a service row is what the receiver got.
+**"Sent" is not "arrived".** A log can say that a message was sent while a condition of the report keeps it from the team. The expected result of a service row is what the receiver got.

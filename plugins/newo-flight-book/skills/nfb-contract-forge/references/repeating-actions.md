@@ -57,14 +57,14 @@ You mark the scenario of the action with `repeat_once`. At the install the platf
 
 ## Do not build a reset
 
-Versions 3.12 and 3.13 of this harness advised a signal that empties the name, the time and "it is booked" before the next person. **It failed in 6 of 6 live calls** (24.12.2026), although it worked offline: the values came back from the conversation, or the second booking ran on the first one's data. `check` reports such a signal of the layer as RED. An agent that has one: take the signal and its fields out of the layer, decide `second`, build the layer again.
+Do not empty the name, the time and "it is booked" with a signal before the next person. The model reads the earlier values from the conversation again, so the second booking can run on the first one's data. `check` reports such a signal of the layer as RED. An agent that has one: take the signal and its fields out of the layer, decide `second`, build the layer again.
 
 ## Look also at
 
 - **The second time, said too early.** "9:00 for me and 11:00 for him": the first record is still open, so 11:00 can land in it. Let the agent finish the first one and then ask for the second time again.
 - **The end report.** Does it name both people? **(to confirm)** Read the report of the test call.
 - **The same time for both.** Some booking connectors treat the same caller at the same time as a repeat and drop it without a word. Test this case by itself. If it drops: message, and a defect for Newo.
-- **One opening for two people:** the list said "9:00 is free" once. Search again before the second booking.
+- **One opening for two people:** the list says "9:00 is free" once. Search again before the second booking.
 - **Half done:** the first is booked, the second is not. The agent says exactly that.
-- **Whose name is on it:** the caller's or the visitor's? A parent's name on a child's booking is a common mistake.
+- **Whose name is on it:** the caller's or the visitor's? A parent's name on a child's booking has to be said.
 - **Seven versions of a sentence** ("never say both are booked", "ask again for the birth date") do not replace a second record. If you write the third such sentence, stop: the structure is wrong.

@@ -6,7 +6,7 @@ You do all of this yourself with the tools of the Knowledge Studio connector; th
 
 ## 1. Bring the sources in
 
-**The whole document goes in, never your digest of it.** In one project a catalog of 1.3 million characters was "loaded" as a summary of 4,000: the agent knew almost nothing of it, and the plan said Done. Compare what went in with the size of the original before you write Done.
+**The whole document goes in, never your digest of it.** An agent that gets a summary of a catalog cannot answer from the catalog. Compare what went in with the size of the original before you write Done.
 
 | What you have | Tool |
 |---|---|
@@ -72,4 +72,4 @@ Published does not mean that the agent uses it. The contract offers the search t
 3. Ask one question whose answer stands only in the new sources, in a **new** sandbox chat: one that began before the install does not get the search. No answer from the base: write nothing in this chat for 11 minutes (it closes about 10 minutes after the last message; do other work meanwhile), then open another new chat and ask again. Still none: "For Newo" in `build-notes.md`, and no invitation to call.
 4. The same question by voice is the first case of the voice run. The chat does not prove the phone.
 
-(What was seen working, 25-26.12.2026: one file uploaded and built with a separate `start_rebuild`; the next day the same base through `estimate_autopublish` and `start_autopublish` to Production, with 10 questions and `use_search_index: true`; one `reinstall_agent` on an agent with an empty base, after which the first new chat found the answer; the contract that installs itself after `publish_version`, with nobody talking and with an open chat; `search_state` `available` on an agent with a published search. **To confirm:** the same after Autopublish and `promote_to_production`; Autopublish straight after the upload, with files not read yet; a large base; the search by voice.)
+(Checked: one file uploaded and built with a separate `start_rebuild`; the same base through `estimate_autopublish` and `start_autopublish` to Production, with 10 questions and `use_search_index: true`; one `reinstall_agent` on an agent with an empty base, after which the first new chat found the answer; the contract that installs itself after `publish_version`, with nobody talking and with an open chat; `search_state` `available` on an agent with a published search. **To confirm:** the same after Autopublish and `promote_to_production`; Autopublish straight after the upload, with files not read yet; a large base; the search by voice.)

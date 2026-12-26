@@ -2,7 +2,7 @@
 
 ## The fewest scenarios
 
-**Every change of scenario costs time and risks a tear.** Measured on real calls: 2.5 to 3.8 seconds from the routing call until the new instruction is there, and up to 7 seconds in which the old one still rules. In that gap the agent repeated a question, promised what the old scenario allowed, or missed a correction of the caller.
+**Every change of scenario costs time and risks a tear.** Measured on real calls: 2.5 to 3.8 seconds from the routing call until the new instruction is there, and up to 7 seconds in which the old one still rules. In that gap the agent still acts by the old scenario: plan no question, promise or correction there.
 
 1. Put all dialogs side by side and write down only the target actions, not the topics.
 2. **Start with one scenario** that holds everything. The farewell is the template's.

@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into thirteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.19 (25.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.19.1 (26.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -66,9 +66,10 @@ its stage starts, and a reference file (1 to 13 KB) when its step starts.
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
-| `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; the known pitfalls of real projects |
+| `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
 | `skills/nfb-change` | carries one change through all places that depend on it |
-| `nfb-harness/references/run-lessons.md` | feedback from runs, its cause, and the file that now holds the rule |
+| `nfb-harness/references/run-lessons.md` | an index of topics: which file holds the rule that feedback on a run belongs to |
+| `nfb-harness/references/neutral-texts.md` | how to write what others can read: no names, no stories |
 | `nfb-harness/references/section-map.md` | which file holds each § |
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
@@ -85,11 +86,12 @@ its stage starts, and a reference file (1 to 13 KB) when its step starts.
 1. One rule lives in one file. Link to it; do not copy it.
 2. `SKILL.md` holds the order, the traps and the "done" list; details go to `references/`.
 3. A remark from a run: find the cause, change the rule in one file, add a check if the problem can
-   come back, then add a row to `nfb-harness/references/run-lessons.md`.
+   come back, then add the topic to `nfb-harness/references/run-lessons.md` if it is new.
 4. Resolve a row of `known-conflicts.md` in the rule's own file, then delete the row and its Pack note.
 5. Raise the version: the minor number for rules and texts, the major number when the Flight Book's
    structure changes (tabs, columns, the header). Change it in `nfb-harness/SKILL.md`,
    `.claude-plugin/plugin.json` and the marketplace entry, and in the template sheet's
    `Harness version` cell for a major change.
-6. No secrets, no personal data, no customer identifiers: this repository is public
-   ([CONTRIBUTING.md](../../CONTRIBUTING.md)).
+6. No secrets, no personal data, no names or identifiers of customers, and no stories about past
+   problems, in the files, the commits and the pull requests: this repository is public
+   (`nfb-harness/references/neutral-texts.md`, [CONTRIBUTING.md](../../CONTRIBUTING.md)).

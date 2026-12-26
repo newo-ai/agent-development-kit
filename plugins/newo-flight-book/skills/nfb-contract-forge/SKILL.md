@@ -13,7 +13,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 
 ## When to run it
 
-| What happened | What to do |
+| What changed | What to do |
 |---|---|
 | The first dialogs and requirements are approved | The whole order below |
 | A dialog was added, removed or reworded, or its steps changed | Rows 1 to 9 for that dialog, then rows 4 and 5 for **all** dialogs, then 10 to 12 |
@@ -61,7 +61,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **One shared action, several purposes.** A field that a quote needs must not block a complaint sent with the same tool: use `only_when`.
 - **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.
-- **A fix made of more text.** What held in real projects: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom helped with counting, completeness, number formats and scenario changes.
+- **A fix made of more text.** What holds: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom help with counting, completeness, number formats and scenario changes.
 - **Green is not proof.** The script compares; it does not think. A green check with an unread dialog is worth nothing.
 
 ## Done when
