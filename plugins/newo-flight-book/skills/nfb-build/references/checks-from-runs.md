@@ -1,4 +1,4 @@
-# Checks AM to AS
+# Checks AM to AT
 
 Add a new check here when feedback shows a new class of problem, and one row in `../../nfb-harness/references/run-lessons.md`. Both in neutral words (`../../nfb-harness/references/neutral-texts.md`).
 
@@ -11,3 +11,4 @@ Add a new check here when feedback shows a new class of problem, and one row in 
 | AQ | **An action done twice in one call.** A parent who also books for a child needs a second record. | Every dialog with a repeated action has a decision, second, list or message, and `walk` shows no `STALE RESULT` (`../../nfb-contract-forge/references/repeating-actions.md`). |
 | AR | **No placeholder reaches the model.** A text may hold `[[a setting]]`; the platform puts the value in its place. An empty setting, a wrong name or a value that comes too late leaves the bracket. | Dump the **first** instruction of the first call and of the first chat (`../../nfb-debug/references/debugging-algorithm.md`) and search it for `[[`: no hit. On a hit read the setting it names, then write the value itself into the step. |
 | AS | **Every setting taken from the template fits the dialogs.** The template switches off what the usual agent does not need, the calendar for example. | The table in `../../nfb-contract-forge/references/known-steps.md`, part 2a. A caller names a day in a dialog: `contract_forge.py check` with `--settings` has no RED about a day, and in the first call with a day the calendar block of the instruction holds dates. |
+| AT | **The languages are the agreed ones, everywhere, and multilingual is off.** A language or a switch copied from an earlier agent has nobody who asked for it, and the switch makes the callers harder to understand. | `tools/languages_check.py` with the requirements, the dialogs, the account's language settings and both voice connectors: 0 RED (`../../nfb-design/references/languages.md`). |

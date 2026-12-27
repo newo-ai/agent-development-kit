@@ -12,10 +12,11 @@ show it as a hypothesis instead.
 The **country** is asked once and drives the phone-number region, date formats and the default voice. Never ask it
 twice in different words, and never set it in more than one place by hand.
 
-**Languages: always ask, also when the site is in one language.** "Should the agent really speak only <language>? In which other languages do people call you, and how often?" Start from what you see: the languages of the site, the area, the staff. The answer decides the greeting and the dialogs (`../../nfb-sample-dialogs/references/situations.md`, part 3):
+**Languages: always ask, also when the site is in one language.** "Should the agent really speak only <language>? In which other languages do people call you, and how often?" Start from what you see: the languages of the site, the area, the staff. The answer becomes one row of the Requirements tab, with the source of each language (`languages.md`), and decides the greeting and the dialogs (`../../nfb-sample-dialogs/references/situations.md`, part 3):
 - _One language._ Write it down as decided. No dialogs in other languages.
 - _One second language that many callers speak._ Recommend to say it in the greeting, in that language: "También hablo español. (I also speak Spanish.)" The callers then know at once that they can.
-- _Many languages._ Recommend one general sentence instead of a list: "I can speak many languages."
+- _Many languages._ Recommend one general sentence instead of a list: "I can speak many languages." Ask which ones callers really use: these are the secondary languages. The multilingual switch stays off.
+- _A language you found only in an earlier agent._ Ask: "Your earlier agent was also set up for <language>. Do people call you in it?"
 When that country is not one where the platform issues a number at creation (the United States, Canada, the United Kingdom, Australia, the Netherlands), tell the user before creation and follow §6.8.
 ### 4.2 The agent's persona
 Propose, do not ask from zero: first name, voice (male or female; the standard voices are Alnilam and Kore), the tone
@@ -71,4 +72,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4, §6.6: `../../nfb-build/references/settings.md`
 - §6.7: `../../nfb-build/references/voice-and-languages.md`
 - §6.8: `../../nfb-build/references/phone-number.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AS: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AT: `../../nfb-build/references/checks-from-runs.md`

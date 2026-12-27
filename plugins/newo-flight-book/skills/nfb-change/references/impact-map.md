@@ -12,7 +12,7 @@ Take every row that fits the change. "Dialogs" = Sample Dialogs tab (R2), "Cases
 | **A field added, removed, or required / desired** | Requirements; `build-notes.md` field table; field, level and gate; tool arguments; report fields; test users and the mock; dialogs; Cases |
 | **Wording of one line** | that step; the greeting if it says the same thing; other scenarios with the same line; dialogs; Cases |
 | **When to transfer or end** | gates and routes; transfer settings; routing directory; the "never" list; dialogs; Cases |
-| **A language added or changed** | which languages the greeting names, and the dialog in the second language (`../../nfb-sample-dialogs/references/situations.md`, part 3); primary and secondary language settings; languages on **both** voice connectors; greeting, disclaimer, speaking style; Layer texts; translation switch; English translations in dialogs and Cases |
+| **A language added or changed** | the languages row with its source, first (`../../nfb-design/references/languages.md`); which languages the greeting names, and the dialog in the second language (`../../nfb-sample-dialogs/references/situations.md`, part 3); primary and secondary language settings; languages on **both** voice connectors; greeting, disclaimer, speaking style; Layer texts; translation switch; English translations in dialogs and Cases |
 | **Business or agent name** | business name, phonetic name, agent name; all greeting places; persona; Layer; sheet header |
 | **Data in the mock or the knowledge base** | Test Users tab; the mock project (new version, published, checked again) or the topic; dialogs and Cases that say this data |
 

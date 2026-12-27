@@ -6,6 +6,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 |---|---|
 | The greeting: every place that holds a copy of it | skill `nfb-change`; check AM |
 | The languages of the voice connectors, and what to do when their write does not succeed | `nfb-build/references/voice-and-languages.md`; check AN |
+| Which languages an agent has, who asked for them, the multilingual switch | `nfb-design/references/languages.md`; `tools/languages_check.py`; check AT |
 | Which dialogs an agent needs; the template dialogs of each industry | skill `nfb-sample-dialogs`, `references/template-dialogs.md` |
 | The caller cannot get a text; a second language; a rough day; a caller who calls again | `nfb-sample-dialogs/references/situations.md` |
 | A day in a dialog, and the calendar in the contract; settings taken from the template | `nfb-contract-forge/references/known-steps.md`; `tools/contract_forge.py`; check AS |

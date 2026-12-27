@@ -16,7 +16,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 | What changed | What to do |
 |---|---|
 | The first dialogs and requirements are approved | The whole order below |
-| A dialog was added, removed or reworded, or its steps changed | Rows 1 to 9 (with 1a) for that dialog, then rows 4 and 5 for **all** dialogs, then 10 to 12 |
+| A dialog was added, removed or reworded, or its steps changed | Rows 1 to 9 (with 1a and 1b) for that dialog, then rows 4 and 5 for **all** dialogs, then 10 to 12 |
 | A requirement changed | `references/two-sides.md` first: does a dialog change with it? Then as above |
 | A test showed that the contract is wrong (`nfb-debug`) | The rows of the broken part, then 10 to 12 |
 
@@ -30,6 +30,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 |---|---|---|
 | 1 | **Read ALL dialogs and requirements**, then run `contract_forge.py read`: it lists every call, field, question, gate and scenario change, and what already looks wrong. | `references/worksheet.md` |
 | 1a | **FIND WHAT EXISTS, BEFORE YOU WRITE.** For each small step of the dialogs (a booking, a text, a phone number, a message to the team, a transfer, the ending) look how the template and other industries do it, and fill the comparison table. A contract starts from what was already learned. **The same for its settings:** each one you take from the template is compared with what the dialogs need (part 2a there). | `references/known-steps.md` |
+| 1b | **Languages.** Take the answer from the languages row of the Requirements tab, never from an earlier agent: primary, secondary, multilingual yes or no, each with its source. The dialogs show the same languages. Differences go to the owner before you go on. | `../nfb-design/references/languages.md` |
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
 | 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. | `references/worksheet.md` |
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
@@ -73,6 +74,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 - [ ] The comparison table is filled for every small step, and for each action "texts agree" stands in `build-notes.md`.
 - [ ] Every setting taken from the template was compared with the dialogs.
+- [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

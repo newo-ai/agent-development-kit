@@ -36,4 +36,4 @@ Look first at core rules and at what the prompt of the channel carries: many cau
 Where the § references lead (open one only when the step needs it):
 - §5A.3a, §5A.3b, §5A.3c: `../../nfb-design/references/contract.md`
 - §5A.7, §8.5: `grade-and-fix.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AS: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AT: `../../nfb-build/references/checks-from-runs.md`

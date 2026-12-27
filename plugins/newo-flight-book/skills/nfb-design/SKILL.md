@@ -16,7 +16,7 @@ The order is fixed: **requirements (R1) → sample dialogs (R2) → contract lay
 
 1. Read `references/interview.md`. Ask only about phase 1, and only what the site and the materials do not answer.
 2. Write `build-notes.md` from the template in `references/build-notes.md`. Change it until the user says "yes".
-3. Write the Requirements tab (`references/requirements.md`). A conflict between sources stays OPEN until the user decides.
+3. Write the Requirements tab (`references/requirements.md`), with the languages in one row of a fixed form (`references/languages.md`). A conflict between sources stays OPEN until the user decides.
 
 ## Step 4.2: sample dialogs (the most important step)
 

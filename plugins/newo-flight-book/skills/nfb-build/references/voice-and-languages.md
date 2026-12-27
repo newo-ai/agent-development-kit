@@ -9,7 +9,7 @@ The voice standard applies to every new agent, at creation and at every migratio
 **Exception, e-mail or spelled names by voice → Grok**: when the requirements collect an e-mail address by voice, or verify callers by e-mail or a spelled name, set `v2v_mode` = `grok` on both voice connectors. Gemini 3.8 Live hears and reads back addresses and spelled names poorly; Grok 3.0 does it well. Write it in `build-notes.md` as the voice-standard exception with this reason (check Q). Set them on both voice connectors (phone and web) and read them back. Check that the voice model can call tools; an agent whose model cannot call tools improvises and never books.
 
 ### 6.9 Languages on the voice connectors
-When the business has a primary language, and also when it has other languages (§4.1), write them into the voice connectors' language settings. Without them the native model guesses the caller's language on every call; a caller in the second language gets misheard as the first.
+When the business has a primary language, and also when it has other languages (§4.1), write them into the voice connectors' language settings. Which languages these are, and the account's own settings with the multilingual switch: `../../nfb-design/references/languages.md`. Without them the native model guesses the caller's language on every call; a caller in the second language gets misheard as the first.
 
 _Where._ Set them on **both** voice connectors (`newo_voice_connector`, phone, and `newo_voice_connector_web`) with `update_connector_settings` of the Knowledge Studio connector, only the language settings (or `update_connector` of the Newo MCP), and read them back. This is part of "Right after creation" and is not a question for the user.
 
@@ -63,4 +63,4 @@ Where the § references lead (open one only when the step needs it):
 - §7.1: `checks-s-ak.md`
 - §8: `../../nfb-test/SKILL.md`
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AS: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AT: `checks-from-runs.md`

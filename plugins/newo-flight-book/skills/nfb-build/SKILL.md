@@ -1,6 +1,6 @@
 ---
 name: nfb-build
-description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AS. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
+description: Step 5.1 of the NFB Harness. Create one Newo agent through Knowledge Studio, write its settings, routing directory, knowledge, voice standard and languages, apply the contract layer, read everything back and run checks A to AT. Use when a Newo agent is created, configured, re-installed or checked before a call, or needs a local phone number. Only for a project run with a Flight Book.
 ---
 
 # Step 5.1: build the agent
@@ -19,7 +19,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 3 | **Tell the user the agent's name, ID and phone number in the message in which you say that it exists.** Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
 | 3a | **Step 5.1a, in the same turn:** links to both accounts into row 5.1a of the plan, and one short message: please attach a payment method to the agent **and** to Knowledge Studio. Explain more only when asked. Do not wait for it. | `references/payment-methods.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
-| 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
+| 5 | Voice standard. Languages from the languages row (`../nfb-design/references/languages.md`): the account's primary and secondary languages, multilingual `False`, and the codes on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
 | 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
 | 8 | Knowledge. 31 pages or more: the small base now, the large one in the background. | `../nfb-data/references/knowledge.md` |
@@ -29,7 +29,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 11 | **Take the layer that `nfb-contract-forge` made in step 4.3** (no layer yet: its rows 1 to 10 now), never one from memory. Rows 4 to 10 can change the installed contract: save it again and run its row 10 once more. Show what it changes, get a "yes", and apply it. | `../nfb-contract-forge/SKILL.md`, `references/apply-rules.md` |
 | 11b | **Check what is installed, not what you wrote:** `tools/contract_forge.py check` with the contract, texts and report read back after the install through the Newo MCP (Knowledge Studio shows them as `***`). **RED: no test run, not even one chat** (the script is wrong or cannot run: same place, "The only way past a RED"). Then `walk` SDU-01 through the gates. | `../nfb-contract-forge/references/worksheet.md`, "Check and walk" |
 | 11a | **Fill the Contract Design tab** from the contract that is installed now, with `tools/contract_tab.py`, and answer its self-check. Also when no layer of your own was applied. After the first real call or chat fill Scenario Blocks. | `../nfb-sheet/references/summary-and-contract-tabs.md`, `../nfb-design/references/scenario-blocks.md` |
-| 12 | All checks: A to R and AL, S to AK, AM to AS. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
+| 12 | All checks: A to R and AL, S to AK, AM to AT. Fix, then report in five lines. A check that needs a call is closed in the test run. | `references/checks-a-r.md`, `references/checks-s-ak.md`, `references/checks-from-runs.md` |
 | 13 | Only when row 11b lets you chat. At level 3 first prove the mock: found, not found and error, in the log **and** in what the agent says (`../nfb-data/references/mock-project.md`, step 7). Then two or three cases of your own in the sandbox chat. **Do not ask the user to test by phone yet**; you may offer the first listen, once (`../nfb-test/references/run.md`, §8.4a). Fill the Test Cases tab (step 5.2) and **start the text run in the same turn, without asking** (`nfb-test`, step 5.3). | `references/create.md`, `../nfb-test/references/cases.md` |
 | 14 | Request the local number, if the user wants it. | `references/phone-number.md` |
 

@@ -82,6 +82,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | X10 | Does a step say "say so", "tell them" or "explain" for something the caller must hear? | It is left out | The sentence itself, in the step (`step-text.md`) |
 | X11 | Does a text carry a placeholder in double square brackets? | On a call the model can get the bracket instead of the value | Search the finished instruction of the first call for `[[` (check AR) |
 | X12 | Was a setting taken over because it is the template's? | Something the dialogs need is switched off | `known-steps.md`, part 2a |
+| X13 | Is the multilingual switch on, or is there a second language that nobody asked for? | Callers are understood worse; dialogs and tests for calls that never come | One row with a source for each language; the switch off (`../../nfb-design/references/languages.md`) |
 
 ## What nobody hears
 

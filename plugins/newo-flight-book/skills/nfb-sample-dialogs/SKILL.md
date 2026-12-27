@@ -20,6 +20,7 @@ Three skills belong together: this one writes the dialogs, `nfb-contract-forge` 
 | # | Do | Read first |
 |---|---|---|
 | 1 | **Collect the calls as the business sees them:** the interview, transcripts and recordings, its own instructions for the staff, the site. One line for each situation: what the caller wants, how often, how it ends. | `build-notes.md` of the project |
+| 1a | **Languages.** Take the answer from the languages row of the Requirements tab: primary, secondary, multilingual yes or no, each with its source. No row, no source, or found only in an earlier agent's texts: ask the owner first; no dialog in that language until then. | `../nfb-design/references/languages.md` |
 | 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). First settle the greeting with its sentence about languages (`references/situations.md`, part 3): it opens every dialog. Look up the template of just these situations for the order of the questions. | `references/template-dialogs.md` |
 | 3 | **Compare the whole list with the templates:** the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | the industry files that `references/template-dialogs.md` names |
 | 4 | **Go through the defaults:** texts and links, languages, days and times, calling back, closed hours. | `references/situations.md` |
@@ -78,7 +79,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - **Starting with the templates.** The user then approves a stranger's calls and does not tell you their own.
 - **Stopping after the interview.** The calls nobody mentioned are the ones that fail.
 - **Copying a template's names, prices or hours.** Names and numbers come from the Test Users tab, facts from the business.
-- **A dialog in a language the agent does not need.** One language: no foreign dialogs (`references/situations.md`).
+- **A dialog in a language nobody asked for.** One language: no foreign dialogs. A language that stands only in the old agent's texts is a question, not a dialog (`../nfb-design/references/languages.md`).
 - **A price, an address or an hour nobody gave you.** Ask for it, or let the agent say that it does not have it. Never fill it in.
 - **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
 - **"The link is on its way. Goodbye!"** The caller is left alone with it. Help them open it, or say that it comes in three minutes (`references/situations.md`, part 1a).
@@ -90,6 +91,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] The user approved the main dialogs in the chat, and the list of the added ones.
 - [ ] The comparison table names every template of the general file and of the industry: used, or left out with the reason.
 - [ ] Every default of `references/situations.md` that applies has its dialog; the call-back question was asked.
+- [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] Every line that is not in English has its English translation in brackets; the caller's values stand there literally.
 - [ ] `tools/book_check.py` has no `FIX` for the tab.

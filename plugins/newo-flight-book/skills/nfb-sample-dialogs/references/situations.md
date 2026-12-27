@@ -43,13 +43,13 @@ For a text, a call back or a message to the team. Two dialogs, because each show
 
 ## 3. Languages
 
-What the interview found decides (`../../nfb-design/references/interview.md`, "Languages"):
+The languages row of the Requirements tab decides; no second language without a source (`../../nfb-design/references/languages.md`):
 
 | The agent speaks | Dialogs | Greeting |
 |---|---|---|
 | **one language** | none in another language. They cost tokens and test time and prove nothing | nothing about languages |
 | **one more language, often** | at least one in which the caller speaks it **right after the greeting**: the most frequent case (G-12) | recommend one short sentence in that language: "También hablo español. (I also speak Spanish.)" |
-| **several or many** | the same, for the most frequent of them. Others only when the business names them as important | recommend one general sentence: "I can speak many languages." |
+| **several or many** | the same, for the most frequent of them. Others only when the business names them as important | recommend one general sentence: "I can speak many languages." The multilingual switch stays off |
 
 - In that dialog the agent answers in the caller's language from its first answer to the goodbye, and the action happens like in the primary language.
 - Settle in one question in which language the team wants its messages.

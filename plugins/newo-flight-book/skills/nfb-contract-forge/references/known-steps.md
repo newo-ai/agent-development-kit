@@ -129,7 +129,7 @@ A template carries settings as well as steps, and they fit the usual agent, not 
 | a text, a transfer, a booking | the function is on, and its tool is not in `disabled_tools`. For a text or an e-mail also: what may be sent ("What may be sent") |
 | a question answered from the knowledge base | the search is on, and there is a base to search |
 | a caller who is recognised | the session and memory settings of the call-back dialog |
-| a second language | the languages of the account and of both voice connectors |
+| a second language | the languages of the account and of both voice connectors; the multilingual switch stays off (`../../nfb-design/references/languages.md`) |
 
 ## 3. A yes stands in five places, or it does not hold
 
