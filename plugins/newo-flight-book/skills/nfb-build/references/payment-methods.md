@@ -20,7 +20,7 @@ Write the addresses out, not behind a word: `tools/book_check.py` looks for both
 
 One message, in the user's language, both links in it:
 
-> "One thing for you, about 5 minutes: please attach a payment method in both accounts, [your agent](…) and [Knowledge Studio](…). There is a free part in each: about 50 calls on the agent, and a sign-up bonus of $40 in Knowledge Studio. That is usually enough to set up and test the agent. When it is used up and there is no payment method, everything stops, so I recommend doing it now. I go on working meanwhile."
+> "One thing for you, about 5 minutes: please attach a payment method in both accounts, your agent `<link>` and Knowledge Studio `<link>`. There is a free part in each: about 50 calls on the agent, and a sign-up bonus of $40 in Knowledge Studio. That is usually enough to set up and test the agent. When it is used up and there is no payment method, everything stops, so I recommend doing it now. I go on working meanwhile."
 
 Take the amount of the bonus from the billing page of this organization: it is $40 for sign-ups from 28.12.2026 (UTC) on, $20 before.
 
