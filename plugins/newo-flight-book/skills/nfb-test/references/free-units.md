@@ -2,6 +2,8 @@
 
 A new Newo account starts on Pay As You Go with **50 free units, once**. When they are used up and no payment card is attached, the agent is blocked: no calls, chats or text messages, in or out. **This will happen in every project that tests seriously.** It is not a defect of the agent, the contract or the platform. The user must hear it from you **before** it happens. It is no case for Newo support either: a card solves it.
 
+The payment methods were asked for right after the creation (step 5.1a, `../../nfb-build/references/payment-methods.md`). Both attached: count on, but leave out the warning.
+
 ## Two accounts, two balances
 The tested agent and the AI assessor are two accounts, each with its own units and its own card. A call between them uses units on **both**. Either one can run out first, and the calls stop in the same way.
 

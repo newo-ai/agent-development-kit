@@ -58,6 +58,20 @@ class Fix(unittest.TestCase):
         self.assertEqual([r["updateCells"]["start"]["rowIndex"] for r in json.loads(out)], [9])
 
 
+class Write(unittest.TestCase):
+    def test_text_and_colour_go_out_in_one_write(self):
+        code, out = run("write", {"sheetId": 7, "cells": {"C9": DIALOG, "AA10": "U: Hi"}})
+        first, second = (r["updateCells"] for r in json.loads(out))
+        self.assertEqual((code, first["fields"]), (0, "userEnteredValue,textFormatRuns"))
+        self.assertEqual(first["start"], {"sheetId": 7, "rowIndex": 8, "columnIndex": 2})
+        self.assertEqual(first["rows"][0]["values"][0], {"userEnteredValue": {"stringValue": DIALOG}, "textFormatRuns": dc.runs_for(DIALOG)})
+        self.assertEqual(second["start"], {"sheetId": 7, "rowIndex": 9, "columnIndex": 26})
+
+    def test_a_text_without_a_user_line_or_a_wrong_cell_is_refused(self):
+        self.assertIn("no line starts with 'U:'", run("write", {"sheetId": 7, "cells": {"C9": "A: Hi U: Hello"}})[0])
+        self.assertIn("is not a cell", run("write", {"sheetId": 7, "cells": {"C": DIALOG}})[0])
+
+
 class Check(unittest.TestCase):
     def test_a_black_cell_fails_and_is_named(self):
         code, out = run("check", answer((DIALOG, []), row=11))

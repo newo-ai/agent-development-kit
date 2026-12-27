@@ -21,7 +21,7 @@ import pathlib
 import re
 import sys
 
-from dialog_cells import lines_of
+from dialog_cells import USER, lines_of, name as cell_name, wrong_lines
 from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
@@ -41,7 +41,7 @@ TABS = {
 }
 SECTIONS = {"1 · Scenarios": "SC-", "2 · Tools": "TL-", "3 · Fields": "FD-", "4 · Gates": "GT-", "5 · Attributes": "AT-", "8 · Self-check": "CK-"}
 PLACE = ["sheets.properties.title", "sheets.data.startRow", "sheets.data.startColumn"]
-TEXT = PLACE + ["sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue.formulaValue"]
+TEXT = PLACE + ["sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue.formulaValue", "sheets.data.rowData.values.textFormatRuns"]
 LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
                 ("textFormat.fontFamily", "textFormat.fontSize", "textFormat.bold", "backgroundColorStyle")]
 EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
@@ -70,6 +70,8 @@ READ_BACK = re.compile(r"Read back on \d{4}-\d\d-\d\d from the contract installe
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
+PAYMENT = "5.1a"  # a letter, so that the steps behind it keep their numbers
+PAY_LINKS = (("the agent's account", re.compile(r"https://portal\S*/customer/C_\w+")), ("Knowledge Studio", re.compile(r"https://\S*knowledge\S*/o/C_\w+")))
 BEFORE = ("Line", "Wait", "You are", "Goal")  # what "Before you call" says in every case; "First" only when it is needed
 
 
@@ -90,6 +92,29 @@ def unprepared(cells):
         if lacks:
             found.append("%s%d (%s)" % (chr(64 + before), r, ", ".join(lacks)))
     return found
+
+
+def black(sheets, dialog):
+    """Test cases with a user line that is not bold blue, or an agent line that is: ['C9', 'C12', ...]"""
+    found = []
+    for sheet in sheets:
+        for block in sheet.get("data") or [] if sheet["properties"]["title"] == "Test Cases" else []:
+            for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1):
+                for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1):
+                    said = str((value or {}).get("formattedValue", ""))
+                    if r > 8 and c == dialog and any(map(USER.match, said.split("\n"))) and wrong_lines(said, value.get("textFormatRuns") or []):
+                        found.append(cell_name(r - 1, c - 1))
+    return found
+
+
+def unpaid(plan, header):
+    """What the row 5.1a lacks once the agent exists. A link is written as an address, so that it can be read here."""
+    row = next((r for (r, c), t in plan.items() if c == 1 and r > header and t[0] == PAYMENT), 0)
+    if not row:
+        return "no row %s 'Attach your payment method' below 5.1" % PAYMENT
+    told = plan.get((row, 9), ("",))[0]
+    lacks = [name for name, link in PAY_LINKS if not link.search(told)]
+    return "row %s has no link to %s in 'Materials and links'" % (PAYMENT, " and ".join(lacks)) if lacks and plan.get((row, 3), ("",))[0] != "Not needed" else ""
 
 
 def content(path):
@@ -256,6 +281,8 @@ def contradictions(steps, agent, last):
     found = ["%s is Done while %s is Not started" % (step, before) for step, before in NEEDS if steps.get(step) == "Done" and waits(before)]
     if agent and waits("5.1"):
         found.append("the agent exists (its IDN is in row 2) while 5.1 is Not started")
+    if agent and waits(PAYMENT):
+        found.append("the agent exists while %s is Not started: ask for the payment methods" % PAYMENT)
     never = [case for case, grade in last.items() if grade == ""]
     if steps.get("5.3") == "Done" and never:
         found.append("5.3 is Done while nobody ran %s" % some(never))
@@ -281,7 +308,7 @@ def check(sheets, report):
     titles, formulas = list(grids), formula_cells(sheets)
     text = lambda tab, r, c: grids.get(tab, {}).get((r, c), ("", {}))[0]
     plan = grids.get("Implementation Plan", {})
-    steps = {t[0]: text("Implementation Plan", r, 3) for (r, c), t in plan.items() if c == 1 and re.match(r"\d\.\d$", t[0])}
+    steps = {t[0]: text("Implementation Plan", r, 3) for (r, c), t in plan.items() if c == 1 and re.match(r"\d\.\d[a-z]?$", t[0])}
     # In progress is not enough: a requirement or a dialog may just have been started.
     done = lambda step: steps.get(step) == "Done"
     agent = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
@@ -353,6 +380,9 @@ def check(sheets, report):
             lacks = unprepared(cells) if due[tab] and not demo else []
             if lacks:
                 wrong.append("\"Before you call\" is not complete: %s (nfb-sheet/references/before-you-call.md)" % some(lacks))
+            colourless = black(sheets, dialog)
+            if colourless:
+                wrong.append("user lines that are not bold blue: %s; tools/dialog_cells.py fix" % some(colourless))
             ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
@@ -390,6 +420,9 @@ def check(sheets, report):
             against = contradictions(steps, agent, last)
             if against:
                 wrong.append("the plan contradicts itself: %s; set the true status" % ", ".join(against))
+            card = unpaid(cells, header) if agent and not demo and header else ""
+            if card:
+                wrong.append(card + " (nfb-build/references/payment-methods.md)")
             version = text(tab, 2, 10)
             if version != current_version():
                 wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))

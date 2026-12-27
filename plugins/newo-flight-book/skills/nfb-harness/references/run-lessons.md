@@ -25,6 +25,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | Who tests first, and when the user calls | `nfb-harness/SKILL.md`, "YOU TEST THE AGENT"; `nfb-build/references/create.md`, "The user's test calls come last"; `nfb-test/references/run.md` §8.4 |
 | The automatic test caller: its place in the book, its direction, its limits (it cannot press keys) | `nfb-test/references/ai-assessor.md`; `nfb-sheet/references/summary-and-contract-tabs.md` |
 | Free units: count, tell in time, look here first when calls stop | `nfb-test/references/free-units.md` |
+| The payment methods of the agent and of Knowledge Studio, asked for at the creation | `nfb-build/references/payment-methods.md`; step 5.1a |
 | Session timeouts during a run | `nfb-test/references/run.md` §8.2 |
 | Text and voice: different tools, two rates | `nfb-test/SKILL.md`, "Done when"; `nfb-test/references/run.md` §8.2 |
 | How many retests a fix needs, and when to stop | `nfb-test/references/run.md` §8.2a |
@@ -33,7 +34,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | Before a change of the core | `nfb-debug/references/before-a-core-change.md` |
 | Grades written case by case; the current step in the header | `nfb-sheet/SKILL.md`, "Sync check" |
 | The look of a new row | `nfb-sheet/references/project-tabs.md`, "Adding a row" |
-| Colours and translations of the dialog cells | `tools/dialog_cells.py`; `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `nfb-design/references/requirements-and-dialogs.md` |
+| Colours and translations of the dialog cells: text and colour in one write | `tools/dialog_cells.py`, `tools/book_check.py`; `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `nfb-design/references/requirements-and-dialogs.md` |
 | The language of the plan, the defects and the log | `nfb-sheet/references/create-and-share.md`, "Language" |
 | What a result cell holds | `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `tools/result_cells.py` |
 | The number of dialogs and cases in the titles | `nfb-sheet/references/requirements-and-test-cases-tabs.md`, "The number in the title" |

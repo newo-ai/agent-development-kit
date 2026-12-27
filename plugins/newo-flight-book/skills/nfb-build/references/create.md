@@ -20,6 +20,8 @@ the first setup: everything on the list shown with the creation question ("Right
   - _No questions about access._ **Access to the new agent is never a question for the user.** Every change needs the user's confirmation. For a new test agent, show the full "Right after creation" list below in the creation question (§6 intro) and get one "yes" for it; after that, ask before each further change, except the fixes of your test runs. Never print a key or token, write it to a file or log, or show it in the chat. Tell the user one line: "I work on the new agent through Knowledge Studio."
 **Name and number at once.** As soon as `get_agent_creation` ends, tell the user the agent's name, its ID and its phone number in one message, without being asked: "Your agent is here: Mia, C_NE_…, +1 …. It does not know your business yet. I am teaching it now and will tell you when it is worth a call."
 
+**The payment methods come next, in the same turn** (step 5.1a): fill row 5.1a of the plan with the links to both accounts, the agent and Knowledge Studio, and ask the user in one short message to attach a payment method in both. Text, links and answers to questions: `payment-methods.md`. Then go on working.
+
 **The user's test calls come last.** Do not ask for a call right after the creation: the agent is not ready, and an early call only confuses. Go on without asking for one:
 
 (1) the settings of "Right after creation" below, the routing directory included when the agent routes calls;

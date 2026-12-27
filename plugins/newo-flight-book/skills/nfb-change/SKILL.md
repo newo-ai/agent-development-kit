@@ -18,7 +18,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: has somebody solved it already (`../nfb-debug/references/mine-or-the-template.md`)?
 2. **Make the list of places.** Read `references/impact-map.md` and take every row that fits. Then search for the old text itself: a distinctive piece of the old phrase in all settings (`newo_request` on the attributes with `match`), in the contract layer, in the connectors, and in the sheet. Add each hit to the list.
 3. **Save the old values** in `build-notes.md`, for a roll-back.
-4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included.
+4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included. Test Cases, column C: write with `tools/dialog_cells.py write`, then `check`, or the user lines lose their bold blue.
 5. **Ask the other side, then the contract.** A changed requirement: does a dialog change? A changed dialog: is there a requirement for it? (`../nfb-contract-forge/references/two-sides.md`.) Then load `nfb-contract-forge` and run it for what changed: something may go, something may be simpler, often nothing changes, and then you write that down. **A new requirement changes dialogs, layer and cases in one go, never only the case.** Also: the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-design/references/collecting-data.md` when the change touches a question or a greeting.
 6. **Get the "yes", then change the agent.** Several changes: one list, one "yes", one install. Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
 6a. After the install `tools/contract_forge.py check` prints 0 RED before the next test.
@@ -38,6 +38,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - [ ] The old text has no hit in the settings, the layer or the sheet.
 - [ ] Each channel that callers use was tested after the change.
 - [ ] The Contract Design tab was written again after the install (`tools/contract_tab.py`): its line 2 shows the last install time.
+- [ ] The user lines of every changed dialog in Test Cases are bold blue: `tools/dialog_cells.py check` passes on the cells read back.
 - [ ] The change is in the Implementation Log.
 
 Next: back to the skill you came from, usually `nfb-test`.

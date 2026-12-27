@@ -1,0 +1,56 @@
+# Step 5.1a: attach your payment method
+
+Two accounts were created: the **agent** (a Newo account) and its **Knowledge Studio** organization. Each has its own payment method. Both start with a free part, and when it is used up, that account stops. So the user hears it at the beginning, not when the agent falls silent in the middle of the tests.
+
+**When:** in the turn in which both accounts exist, right after the message with the agent's name and number (`create.md`, "Name and number at once"). Do not wait for the answer: go on working. Say it short; explain only what the user asks about.
+
+## 1. Fill the row
+
+Row `5.1a` of the Implementation Plan, `Attach your payment method`, below 5.1 (a letter, so that 5.2 to 5.4 keep their numbers). Status `In progress`, and in `Materials and links`, with the agent's IDN:
+
+```text
+Agent: https://portal.newo.ai/customer/<IDN>/dashboard (menu Billing, Manage Payment Methods)
+Knowledge Studio: https://app.knowledge.newo.ai/o/<IDN>/settings/billing
+Please attach a payment method in both.
+```
+
+Write the addresses out, not behind a word: `tools/book_check.py` looks for both.
+
+## 2. Say it, short
+
+One message, in the user's language, both links in it:
+
+> "One thing for you, about 5 minutes: please attach a payment method in both accounts, [your agent](…) and [Knowledge Studio](…). There is a free part in each: about 50 calls on the agent, and a sign-up bonus of $40 in Knowledge Studio. That is usually enough to set up and test the agent. When it is used up and there is no payment method, everything stops, so I recommend doing it now. I go on working meanwhile."
+
+Take the amount of the bonus from the billing page of this organization: it is $40 for sign-ups from 28.12.2026 (UTC) on, $20 before.
+
+## 3. When the user asks
+
+Answer the question that was asked, in two or three sentences. Never the whole list.
+
+| Question | Answer |
+|---|---|
+| Why two accounts? | The agent takes the calls. Knowledge Studio is the workshop: through it I create, set up and test your agent for you, without you clicking through settings. A large knowledge base is made there too, when you have many articles. |
+| What is free? | Agent: 50 units, once. A call of up to 3 minutes is 1 unit, a text chat usually 0.5; tests count. Knowledge Studio: the sign-up bonus, once per person, valid for 90 days. It pays for the work on the knowledge base and its tests. |
+| What will I pay later for the agent? | On Pay As You Go $0 a month, and the price per unit after the free ones. A monthly plan has a lower price per unit. Read https://newo.ai/pricing on that day, and `../../nfb-test/references/free-units.md`, "Warn". |
+| What will I pay later for Knowledge Studio? | No monthly fee: you pay for what is used, for example for building articles, tests and searches. No more tests, and the agent does not search there: nothing is used. The prices are on its page `…/o/<IDN>/settings/prices`; name what stands there, also what is listed as "billing starts later". |
+| Will you charge me when I attach the card? | Knowledge Studio: the bank holds $1 for a moment to check the card and releases it. The card is charged only when the balance falls below zero. Agent, on Pay As You Go: only from the 51st unit on. |
+| Am I bound to anything? | No long-term contract. You can cancel at any time. |
+| Can I do it later? | Yes, while the free part lasts; I tell you in time. After that the agent does not answer and the tests stop until it is done. |
+| Who tests my agent? | An automatic test caller that phones it and plays your customers. It is an account of its own with 50 free units of its own; it needs a payment method only when they run low (`../../nfb-test/references/free-units.md`). |
+
+A question that is not in the table: read the price page, or say that you do not know. Never promise an amount.
+
+## 4. What you never do
+
+- Never take card details in the chat, never type them into a page, never choose or buy a plan for the user.
+- The payment method is not a "yes" to spend. What a run costs beyond the free part is asked each time (`../../nfb-test/references/run.md`, "Before the run").
+- Never stop the work because of this step while the free part lasts.
+
+## 5. When the step is done
+
+- One is attached: Progress 50%, and the row says which one is open. Both: `Done`. The user's word is enough.
+- Only the owner of an account can do it. No Billing in the menu of the agent, or a partner pays for the customer: the partner does it; write that into the row.
+- Not needed at all (Newo or the partner pays for this account): `Not needed`, with the reason in the row.
+- Still open: say it again at about 20 units, at about 40 units, and before 6.2 at the latest. **No real callers before it is done.**
+- A demo agent: the row stays `Not needed`. The user wants the real agent: this is the first thing you ask (`../../nfb-demo/SKILL.md`, "From the demo to the real agent").

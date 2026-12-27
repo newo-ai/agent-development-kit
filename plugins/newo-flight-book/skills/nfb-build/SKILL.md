@@ -17,6 +17,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 2 | Call `create_agent` **once**, with a fixed `idempotency_key`. Follow `get_agent_creation`. Never create a second one. | `references/create.md` |
 | 2a | **Create the automatic test caller** (the AI assessor), or take the one the user has, and write its five fields into the Executive Summary. It is a creation of its own, with its own `idempotency_key`, covered by the "yes" of row 1 only when the user chose both; "Only the agent": log `No test caller: <reason>` instead. Do not wait for it: go on with row 3. | `../nfb-test/references/ai-assessor.md` |
 | 3 | **Tell the user the agent's name, ID and phone number in the message in which you say that it exists.** Check the template and the install report. Write the IDN in the notes, the sheet header and the Agents tab. Write the Flight Book link into the agent. | `references/create.md` |
+| 3a | **Step 5.1a, in the same turn:** links to both accounts into row 5.1a of the plan, and one short message: please attach a payment method to the agent **and** to Knowledge Studio. Explain more only when asked. Do not wait for it. | `references/payment-methods.md` |
 | 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
@@ -47,6 +48,7 @@ Read the value back. Report the value you read, not the value you meant to write
 ## Done when
 
 - [ ] Both voice connectors show the languages (check AN), or the reason stands in `build-notes.md`: Gemini 2.5, Grok, or the known write fault.
+- [ ] Row 5.1a of the plan holds the links to both accounts, and the user was asked for the payment methods.
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).

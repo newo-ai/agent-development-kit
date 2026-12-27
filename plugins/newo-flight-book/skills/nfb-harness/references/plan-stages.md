@@ -4,9 +4,11 @@
 
 _Stage 3._ Stage 3 applies only to the levels of automation chosen in §3.3 (level 2 needs 3.1; level 3 needs 3.2 to 3.4 and later 6.1); a step that does not apply stays in the table marked Not needed.
 
-_Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
+_Steps and sections._ The steps map to the NFB Harness: 1.1 is §2.1; 1.2 to 1.4 are §2.1a; 1.5 is §2.2 to §2.4; 1.6 is the Working Group below; 2.1 is §3.3; 2.2 is §3.1 and §3.2; 3.1 is §3.4; 3.2 to 3.4 are §3.5 and 5A.2a; 4.1 is §4, §5 and 5A.1; 4.2 is 5A.2; 4.3 is 5A.3 and 5A.4; 5.1 is §6 and §7; 5.1a is `../../nfb-build/references/payment-methods.md`; 5.2 is 5A.5; 5.3 is 5A.6 and §8; 5.4 is 5A.7; 6.1 is §3.5 and §9; 6.2 is §9; 6.3 to 6.5 are §9 and the ADK go-live.
 
 _Step 4.2 and the creation._ The agent and the test caller are created inside step 4.2, as soon as the user agreed to the lines of the dialogs, because the dialogs take their tool names from the installed contract. Then 5.1 is In progress while 4.2 and 4.3 go on; it is Done when the contract layer is installed and checked.
+
+_Step 5.1a._ The payment methods are asked for in the turn in which the agent and its Knowledge Studio organization exist, so also inside step 4.2. The step stays In progress until both are attached, holds up nothing while the free part lasts, and never counts as the current step (the formula of `Current step` leaves it out, like 1.6).
 
 _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created together with the agent, or right after it (§8.2b). 5.2 is Done only when the test cases are written **and** the test caller is `ready`, or the log says `No test caller: <reason>`. In 5.3 you start the text run yourself, then the voice run by the test caller; the user is invited to call from 80% (§8.4), not before.
 
@@ -33,6 +35,7 @@ _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created toget
 | 4.3 | Designing the agent's logic | 10-30 min, my work | nothing | the fields, tools, gates and scenarios designed from the sample dialogs |
 | **Stage 5** | **Building and testing** | **a few hours to a few days** | | |
 | 5.1 | Creating and setting up the agent and its automatic test caller | 5-10 min | say "yes" to the creation of both; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
+| 5.1a | Attach your payment method | 5 min | a payment method in both accounts, the agent and Knowledge Studio, by the links in this row; only the owner of the account can add it; best done now | both accounts go on when the free part is used up: about 50 calls of the agent, and the sign-up bonus of Knowledge Studio |
 | 5.2 | Test cases | 5-10 min | look through them | the Test cases tab: one row per sample dialog, SDU (no identification) and SDA (an identified caller, built on the test users), the whole dialog in one cell |
 | 5.3 | Test runs | 30-90 min | nothing at first: we test by text, then the automatic test caller calls the agent; from 80%, a few calls from you, the main conversations first | every test case run and graded in the sheet |
 | 5.4 | Error analysis and fixes | 1-3 hours, repeated | a business answer when a fix needs one | the agent at 95% reliability or higher |

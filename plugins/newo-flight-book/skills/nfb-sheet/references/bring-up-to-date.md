@@ -26,7 +26,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Tab | Must show | Source |
 |---|---|---|
 | Executive Summary | every row a value or `N/A`, the current step and rates, the five assessor rows | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
-| Implementation Plan | every step with its true status, percent and date, in the current list of steps | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
+| Implementation Plan | every step with its true status, percent and date, in the current list of steps; an older book gets row 5.1a (below) | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
@@ -37,6 +37,8 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |
 | Implementation Log | the user's messages and your answers up to now, looking like body text | the chat; `project-tabs.md` |
+
+**Row 5.1a in an older book** (since version 3.20): `insertDimension` one row directly below 5.1, `inheritFromBefore`, so that the look and the ranges of the stage formulas go with it. Write Step (as text), Name, Status, Progress, Time and the two texts from `plan-stages.md`, copy the bar formula of column E from the row above, and fill `Materials and links` as in `../../nfb-build/references/payment-methods.md`. In the formula of `Current step` add `*(A8:A38&""<>"5.1a")` behind each `(A8:A38&""<>"1.6")`. The payment methods are attached already: `Done`; ask the user once if you do not know.
 
 ## What never happens in an update
 

@@ -10,6 +10,7 @@ import unittest
 from unittest import mock
 
 import book_check
+from dialog_cells import runs_for
 
 IDN = "C_NE_EXAMPLE"
 BEFORE = "Line: any phone\nWait: 2 min after your last call\nYou are: Sam Lee (TU-01)\nGoal: move a booking"
@@ -36,9 +37,12 @@ class Book:
         plan.update({(2, 7): "Agent: " + IDN, (2, 10): book_check.current_version()})
         for r, step in enumerate(("3.3", "4.1", "4.2", "5.2"), 6):
             plan.update({(r, 1): step, (r, 3): "Done"})
+        plan.update({(10, 1): "5.1a", (10, 2): "Attach your payment method", (10, 3): "In progress",
+                     (10, 9): "Agent: https://portal.newo.ai/customer/%s/dashboard\nKnowledge Studio: https://app.knowledge.newo.ai/o/%s/settings/billing" % (IDN, IDN)})
         plan.update({(3, 1): "Overall progress", (3, 2): "60%", (3, 6): "Current step", (3, 7): "5.3  Test runs", (12, 1): "Stage 5", (12, 3): "In progress", (12, 4): "40%"})
         self.tabs["Executive Summary"].update({(6, 1): "Assessor status", (6, 2): "ready", (9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
                                                (11, 1): "Open decisions (OPEN requirements)", (11, 2): "0", (12, 1): "Harness version", (12, 2): book_check.current_version()})
+        self.runs = {}  # (tab, row, column): textFormatRuns
         self.formulas = {("Implementation Plan", 3, 2), ("Implementation Plan", 3, 7), ("Implementation Plan", 12, 3), ("Implementation Plan", 12, 4)}
         self.formulas |= {("Executive Summary", r, 2) for r in range(9, 13)}
         cases = self.tabs["Test Cases"]
@@ -58,7 +62,7 @@ class Book:
         out = []
         for tab, cells in self.tabs.items():
             typed = lambda r, c, t: {"formulaValue": "=A1"} if (tab, r, c) in self.formulas else {"stringValue": t}
-            block = [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"formattedValue": t, "userEnteredValue": typed(r, c, t)}]}]} for (r, c), t in cells.items()]
+            block = [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"formattedValue": t, "userEnteredValue": typed(r, c, t), "textFormatRuns": self.runs.get((tab, r, c), [])}]}]} for (r, c), t in cells.items()]
             block += [{"startRow": r - 1, "startColumn": c - 1, "rowData": [{"values": [{"effectiveFormat": f}]}]}
                       for (name, r, c), f in self.look.items() if name == tab]
             out.append({"properties": {"title": tab}, "data": block})
@@ -87,7 +91,8 @@ class Values(unittest.TestCase):
     def test_a_case_that_the_test_user_does_not_list_is_a_look(self):
         book = Book()
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
-        book.tabs["Test Cases"][10, 3] = "A: Your card?\nU: 4321 0123 5678 1234."
+        book.tabs["Test Cases"][10, 3] = said = "A: Your card?\nU: 4321 0123 5678 1234."
+        book.runs["Test Cases", 10, 3] = runs_for(said)
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -239,6 +244,29 @@ class Tabs(unittest.TestCase):
         self.assertFix("Implementation Plan", "the agent exists (its IDN is in row 2) while 5.1 is Not started")
         self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"
         self.assertPasses()
+
+    def test_the_row_for_the_payment_methods(self):
+        plan = self.book.tabs["Implementation Plan"]
+        links = plan[10, 9]
+        plan[10, 9] = links.split("\n")[0]
+        self.assertFix("Implementation Plan", "row 5.1a has no link to Knowledge Studio in 'Materials and links'")
+        plan[10, 3] = "Not needed"  # somebody else pays for the account
+        self.assertPasses()
+        plan.update({(10, 3): "Not started", (10, 9): links})
+        self.assertFix("Implementation Plan", "the agent exists while 5.1a is Not started")
+        plan[10, 1] = "x"
+        self.assertFix("Implementation Plan", "no row 5.1a 'Attach your payment method' below 5.1")
+        plan[2, 7] = "<C_NE_...>"
+        self.assertPasses()
+
+    def test_user_lines_that_lost_their_colour(self):
+        said = "A: Hello.\nU: A table for two, please."
+        self.book.tabs["Test Cases"][9, 3] = said
+        self.assertFix("Test Cases", "user lines that are not bold blue: C9; tools/dialog_cells.py fix")
+        self.book.runs["Test Cases", 9, 3] = runs_for(said)
+        self.assertPasses()
+        self.book.tabs["Test Cases"][9, 3] = "A: Hello there, Olive Bistro.\nU: A table for two, please."  # changed without the colour
+        self.assertFix("Test Cases", "not bold blue: C9")
 
     def test_the_test_runs_are_done_only_when_every_case_ran(self):
         self.book.tabs["Implementation Plan"].update({(13, 1): "5.3", (13, 3): "Done"})
