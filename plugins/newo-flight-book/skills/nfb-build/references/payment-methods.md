@@ -22,7 +22,9 @@ One message, in the user's language, both links in it:
 
 > "One thing for you, about 5 minutes: please attach a payment method in both accounts, your agent `<link>` and Knowledge Studio `<link>`. There is a free part in each: about 50 calls on the agent, and a sign-up bonus of $40 in Knowledge Studio. That is usually enough to set up and test the agent. When it is used up and there is no payment method, everything stops, so I recommend doing it now. I go on working meanwhile."
 
-Take the amount of the bonus from the billing page of this organization: it is $40 for sign-ups from 28.12.2026 (UTC) on, $20 before.
+**Look at the balance before you name a bonus.** The bonus is given once per person, for one organization only, and a new business gets a Knowledge Studio organization of its own. So the user's second organization starts at $0. The amount depends on the day on which the **person** signed up to Knowledge Studio: $40 from 28.12.2026 (UTC) on, $20 before. Take what the billing page of this organization shows; you cannot see it: ask whether this is their first organization there.
+
+No bonus here: leave the bonus out and say "Knowledge Studio starts at $0 for this business, because the sign-up bonus was given to your first one. It needs the payment method before I use anything there that costs money."
 
 ## 3. When the user asks
 
@@ -31,10 +33,10 @@ Answer the question that was asked, in two or three sentences. Never the whole l
 | Question | Answer |
 |---|---|
 | Why two accounts? | The agent takes the calls. Knowledge Studio is the workshop: through it I create, set up and test your agent for you, without you clicking through settings. A large knowledge base is made there too, when you have many articles. |
-| What is free? | Agent: 50 units, once. A call of up to 3 minutes is 1 unit, a text chat usually 0.5; tests count. Knowledge Studio: the sign-up bonus, once per person, valid for 90 days. It pays for the work on the knowledge base and its tests. |
+| What is free? | Agent: 50 units, once. A call of up to 3 minutes is 1 unit, a text chat usually 0.5; tests count. Knowledge Studio: the sign-up bonus, once per person and for one organization only, valid for 90 days from the creation of that organization. It pays for the work on the knowledge base and its tests. |
 | What will I pay later for the agent? | On Pay As You Go $0 a month, and the price per unit after the free ones. A monthly plan has a lower price per unit. Read https://newo.ai/pricing on that day, and `../../nfb-test/references/free-units.md`, "Warn". |
 | What will I pay later for Knowledge Studio? | No monthly fee: you pay for what is used, for example for building articles, tests and searches. No more tests, and the agent does not search there: nothing is used. The prices are on its page `…/o/<IDN>/settings/prices`; name what stands there, also what is listed as "billing starts later". |
-| Will you charge me when I attach the card? | Knowledge Studio: the bank holds $1 for a moment to check the card and releases it. The card is charged only when the balance falls below zero. Agent, on Pay As You Go: only from the 51st unit on. |
+| Will you charge me when I attach the card? | Knowledge Studio: the bank holds $1 for a moment to check the card and releases it. The card is charged only when the balance falls below zero, then at least $20 at a time. Agent, on Pay As You Go: only from the 51st unit on. |
 | Am I bound to anything? | No long-term contract. You can cancel at any time. |
 | Can I do it later? | Yes, while the free part lasts; I tell you in time. After that the agent does not answer and the tests stop until it is done. |
 | Who tests my agent? | An automatic test caller that phones it and plays your customers. It is an account of its own with 50 free units of its own; it needs a payment method only when they run low (`../../nfb-test/references/free-units.md`). |
@@ -46,6 +48,7 @@ A question that is not in the table: read the price page, or say that you do not
 - Never take card details in the chat, never type them into a page, never choose or buy a plan for the user.
 - The payment method is not a "yes" to spend. What a run costs beyond the free part is asked each time (`../../nfb-test/references/run.md`, "Before the run").
 - Never stop the work because of this step while the free part lasts.
+- Never tell the terms of one account as those of the other: the bonus, the $1 hold and the $20 are Knowledge Studio only.
 
 ## 5. When the step is done
 
