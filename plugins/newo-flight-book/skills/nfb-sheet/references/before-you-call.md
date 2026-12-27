@@ -61,9 +61,9 @@ For every case in which the agent **sends a text**. The first text after a long 
 | **a cold line** (G-17) | `Wait: no call to this agent from anybody for 2 hours` and `First: ask the other testers; the first call of the day is the best moment` |
 
 - **It is about the agent's number, not the caller's.** Another tester, the automatic caller or your own chat with the agent warms the line for everybody.
-- In the cold case the caller asks for the link **within the first three minutes** of the call: the waiting time runs from the start of the call.
+- In the cold case the caller asks for the link **within the first two minutes** of the call: the waiting time runs from the start of the call, and on a new agent it is over after two.
 - In a run play the cold case **first**. Its own call warms the line for the others.
-- Two hours and three minutes are the platform's usual times. This agent's own stand in `project_attributes_setting_cv2_sms_warm_ttl_s` and `project_attributes_setting_cv2_sms_warmup_s`, in seconds; empty means the usual ones.
+- Two hours, and two to three minutes, are the platform's usual times. This agent's own stand in `project_attributes_setting_cv2_sms_warm_ttl_s` and `project_attributes_setting_cv2_sms_warmup_s`, in seconds; empty means 7200 and 180.
 - A case that sends no text needs no such line.
 
 ## Who fills it, who uses it

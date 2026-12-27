@@ -75,15 +75,22 @@ Two results, two ways to go on (why, and the dialogs: `../../nfb-sample-dialogs/
 
 ### What may be sent
 
-The agent has a setting that says what it may send by text message and by e-mail, content and links. **Fill it for both ways with this default. It is no question for the user:** tell them in one line that it stands there. Ask only when the business wants something unusual, such as documents or results.
+One general rule says what an agent may send by text message and by e-mail, content and links. **It is no question for the user:** tell them in one line that it holds. Ask only when the business wants something unusual, such as documents or results.
 
-> MAY BE SENT by text message or e-mail: anything the business publishes openly (its website and pages, booking / ordering / payment page, menu, price list, address, directions, opening hours, public phone and e-mail); to this person, the details of their own booking, request or order and what they told in this conversation. NEVER: anything about another person, except someone this person is booking for in this conversation (a child, family, a guest of their party); card or ID numbers, passwords, codes, health details, internal notes, anything not confirmed. In doubt: do not send, say so, pass it to the team.
+- **May be sent:** anything the business publishes openly (its website and pages, booking, ordering or payment page, menu, price list, address, directions, opening hours, public phone and e-mail); to this person, the details of their own booking, request or order and what they told in this conversation.
+- **Never:** anything about another person, except someone this person is booking for in this conversation (a child, family, a guest of their party); card or ID numbers, passwords, codes, health details, internal notes, anything not confirmed.
+- **In doubt:** do not send, say so, pass it to the team.
 
-- In the agent's primary language. Real links and message texts that already stand there stay, behind the default.
-- An agent that already works for the business keeps its own list, unless the user wants this one.
-- The setting only permits. That a text is sent at all is decided by the function (on or off) and the step.
+**(planned: the platform holds this rule itself and checks every written text against it.)** So do not copy it into the contract or a step. What goes where, for `sms` and for `email`:
 
-**(planned: which setting is the official one.** The platform has more than one with nearly the same name; until this line names it, compare what stands in each with the default, change nothing in an older agent, and note it under "For Newo" in `build-notes.md`.**)**
+| Setting | What stands in it |
+|---|---|
+| `project_attributes_setting_<sms or email>_send_information_allowed_content_items` | only what is **different** for this business: more, or less. Nothing different: with the planned check it stays empty |
+| `project_attributes_setting_<sms or email>_send_information_allowed_content` | exact wordings and links |
+
+- **Until the check is released** leave in the first setting what the creator wrote there, and add only what the dialogs send and the list does not name: empty, it permits nothing yet.
+- An agent that already works for the business keeps its own list, unless the user wants a change.
+- The settings only permit. That a text is sent at all is decided by the function (on or off) and the step.
 
 ### A day or a time
 
