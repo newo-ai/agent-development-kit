@@ -67,16 +67,20 @@ def agreed(data, red):
     rows = data.get("values", data) if isinstance(data, dict) else data
     if not isinstance(rows, list) or not all(isinstance(r, list) for r in rows):
         sys.exit("The requirements file is not an answer of get_values: no list of rows in it.")
-    head = next((r for r in rows if "Requirement" in r and "Status" in r), None)
+
+    def column(row, name):
+        """A header may say more than its name: 'Status (Agreed / OPEN)'."""
+        return next((i for i, text in enumerate(row) if re.match(r"\s*%s\s*(\(|$)" % name, str(text))), None)
+
+    head = next((r for r in rows if None not in (column(r, "Requirement"), column(r, "Status"))), None)
     if not head:
         sys.exit("No header row with Requirement, Source and Status in the requirements file. Read the tab from A1.")
-    place = {name: i for i, name in enumerate(head)}
-    source = next((i for name, i in place.items() if str(name).startswith("Source")), None)
+    text, source, status = (column(head, name) for name in ("Requirement", "Source", "Status"))
 
     def cell(row, at):
         return str(row[at]) if at is not None and at < len(row) else ""
 
-    found = [(r, ROW.match(cell(r, place["Requirement"]))) for r in rows]
+    found = [(r, ROW.match(cell(r, text))) for r in rows]
     found = [(r, m) for r, m in found if m]
     if len(found) != 1:
         red("Requirements: %s of the form \"Languages: primary ...; secondary ... or none; multilingual no\" (%s)"
@@ -84,7 +88,7 @@ def agreed(data, red):
         return None
     row, match = found[0]
     return {"id": cell(row, 0).strip() or "the row", "primary": match["primary"].strip(), "secondary": names(match["secondary"]),
-            "multi": match["multi"].lower() == "yes", "source": cell(row, source), "status": cell(row, place["Status"]).strip()}
+            "multi": match["multi"].lower() == "yes", "source": cell(row, source), "status": cell(row, status).strip()}
 
 
 def source_of(source, language):

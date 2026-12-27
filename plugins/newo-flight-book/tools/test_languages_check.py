@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 TOOL = pathlib.Path(__file__).resolve().parent / "languages_check.py"
-HEAD = ["ID", "Requirement", "Phase", "Area", "Source (document, call, person, date)", "Legacy test plan IDs", "Owner", "Status", "Notes"]
+HEAD = ["ID", "Requirement", "Phase", "Area", "Source (document, call, person, date)", "Legacy test plan IDs", "Owner", "Status (Agreed / OPEN)", "Notes"]
 AGREED = "Languages: primary English; secondary Spanish; multilingual no"
 SOURCE = "English: the website. Spanish: the owner, interview, 2026-12-27"
 
@@ -86,6 +86,11 @@ class Languages(unittest.TestCase):
 
     def test_an_open_row(self):
         self.assertRed("the languages are OPEN, not Agreed", need=requirements(status="OPEN"))
+
+    def test_a_short_header(self):
+        need = requirements()
+        need["values"][2] = ["ID", "Requirement", "Phase", "Area", "Source", "", "Owner", "Status"]
+        self.assertGreen(need=need)
 
     def test_no_row(self):
         self.assertRed("Requirements: no row of the form", need=requirements("The agent speaks English and Spanish"))
