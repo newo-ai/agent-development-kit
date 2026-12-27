@@ -51,7 +51,7 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] Both voice connectors show the languages (check AN), or the reason stands in `build-notes.md`: Gemini 2.5, Grok, or the known write fault.
 - [ ] Row 5.1a of the plan holds the links to both accounts, and the user was asked for the payment methods.
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
-- [ ] The six points of check AU are true (`references/clean-account.md`), on a new account too.
+- [ ] Check AU is OK, 9 of 9, on a new account too, and its line stands in the Implementation Log (`references/clean-account.md`).
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
 - [ ] At level 3: found, not found and error are proven: the log shows each request to the mock project and its answer, and the agent said it; no test records are in the knowledge base.

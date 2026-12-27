@@ -1,6 +1,8 @@
 # Run, playbook and the bar
 
 ### Before the run: say it, start it
+**No run without the line `Check AU: OK` in the Implementation Log** (`../../nfb-build/references/clean-account.md`). It is missing: do the check now, it needs no question.
+
 **On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. A demo agent has its own four checks and runs without test mode (`nfb-demo`). An agent that takes real calls: the live-agent rule (§0.1).
 
 Then say in one message how many cases, text or voice, your estimate of the time and of the units, with the link to the run column, and start in the same turn. This holds for the text run, for the run of the automatic test caller, for the rest of a run that was interrupted, and for the cases that a change of the user touches: run them again yourself, all of them, not one quick chat.
