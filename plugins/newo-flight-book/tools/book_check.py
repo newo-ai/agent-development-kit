@@ -94,6 +94,14 @@ def unprepared(cells):
     return found
 
 
+def unwarmed(cells):
+    """Cases with a real text message whose "Before you call" does not say whether the agent's line must be warm or cold: ['B9', ...]"""
+    before = case_columns(cells)[0]
+    said = {r: t for (r, c), (t, _) in cells.items() if before and c == before and r > 8}
+    return ["%s%d" % (chr(64 + before), r) for r, t in sorted(said.items())
+            if re.search(r"receive texts", t) and "no text will come" not in t and not re.search(r"\d hours?\b", t)]
+
+
 def black(sheets, dialog):
     """Test cases with a user line that is not bold blue, or an agent line that is: ['C9', 'C12', ...]"""
     found = []
@@ -380,6 +388,9 @@ def check(sheets, report):
             lacks = unprepared(cells) if due[tab] and not demo else []
             if lacks:
                 wrong.append("\"Before you call\" is not complete: %s (nfb-sheet/references/before-you-call.md)" % some(lacks))
+            cold = unwarmed(cells) if due[tab] and not demo else []
+            if cold:
+                looks.append("Test Cases: warm or cold line is not said: %s (nfb-sheet/references/before-you-call.md)" % some(cold))
             colourless = black(sheets, dialog)
             if colourless:
                 wrong.append("user lines that are not bold blue: %s; tools/dialog_cells.py fix" % some(colourless))

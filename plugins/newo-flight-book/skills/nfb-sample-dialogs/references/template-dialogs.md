@@ -29,7 +29,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | ID | Situation | Take it when |
 |---|---|---|
 | G-01 | A message to the team | always |
-| G-02 | A link by text, a named weekday | the agent sends links |
+| G-02 | A link by text, warm line; a named weekday | the agent sends links |
 | G-03 | Another number instead of a yes | the agent uses a phone number |
 | G-04 | No texts here: another number | the agent sends links |
 | G-05 | No texts here: the short address by voice | the agent sends links and there is a short address |
@@ -44,6 +44,8 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-14 | Not for this business: a wrong number, a sales call | the business gets such calls |
 | G-15 | "Is it ready?", "Where is it?" | customers wait for something, and the agent cannot see it |
 | G-16 | The page shows nothing that suits | the agent sends links to a booking page |
+| G-17 | A link by text, cold line: it comes in about three minutes | the agent sends texts |
+| G-18 | The agent stays on the line while the caller fills in the form | the agent sends links to a page with a form |
 
 Add from your own knowledge of the business: an emergency (`templates-clinic.md`, C-05; `templates-home-services.md`, H-02), an unhappy caller, silence, an interruption.
 
@@ -67,7 +69,7 @@ U: No, thank you.
 A: Thank you for calling. Goodbye!
 ```
 
-## G-02 · A link by text, a named weekday
+## G-02 · A link by text, warm line; a named weekday
 
 ```
 A: Thank you for calling <business>. How can I help you?
@@ -75,11 +77,19 @@ U: I'd like to come in on Friday at eight, two of us.
 A: Friday, January eighth, at eight, for two people. I can text you the link to book it. Is the number ending in 0102 right for the text?
 U: Yes.
 A: I'm texting you the link right now.
-→ text with the link to the number from caller ID
-A: The link is on its way. It is booked once you finish on that page. Anything else?
-U: No, that's all.
+→ text with the link to the number from caller ID; result: sent
+A: The link has been sent. It is booked once you finish on that page. Please tell me when you see the text.
+U: Got it.
+A: Great. Please tap the link. Does the page open?
+U: Yes, it does.
+A: Do you see a free time on Friday at eight?
+U: Yes, there is one.
+A: Would you like me to stay on the line while you fill in the form, or will you manage on your own?
+U: I'll do it myself, thank you.
 A: Thank you for calling. Goodbye!
 ```
+
+The questions after the text, and when to stop: `situations.md`, part 1a. "I'll do it myself" already at the first one: straight to the goodbye.
 
 "Friday" is a complete day: no question about the date. The agent says the details back because the business asked for them here. When the page alone takes the day and the number of people, leave them out: "I can text you the link to our booking page. Is the number ending in 0102 right for the text?" Said back, they sound like a booking.
 
@@ -93,11 +103,11 @@ U: Send it to 650 555 0133.
 A: That is 650 555 0133. Is that right?
 U: Yes.
 A: I'm texting you the link right now.
-→ text with the link to 650 555 0133
-A: The link is on its way to the number ending in 0133. Anything else?
-U: No, thanks.
-A: Thank you for calling. Goodbye!
+→ text with the link to 650 555 0133; result: sent
+A: The link has been sent to the number ending in 0133. Please tell me when you see the text.
 ```
+
+Then as in G-02.
 
 ## G-04 · No texts here: another number
 
@@ -109,11 +119,12 @@ U: Yes, my wife's: 650 555 0144.
 A: That is 650 555 0144. Is that right?
 U: Yes.
 A: I'm texting you the link right now.
-→ text with the link to 650 555 0144
-A: The link is on its way to that phone. Anything else?
-U: No, thank you.
-A: Thank you for calling. Goodbye!
+→ text with the link to 650 555 0144; result: sent
+A: The link has been sent to the number ending in 0144. Please tell me when it is there.
+U: Yes, my wife has it.
 ```
+
+Then as in G-02, from "Please tap the link".
 
 ## G-05 · No texts here: the short address by voice
 
@@ -157,14 +168,14 @@ A: Thank you for calling. Goodbye!
 After the text went out:
 
 ```
-A: The link is on its way. Anything else?
+A: The link has been sent. Please tell me when you see the text.
 U: Nothing has come yet.
 A: I sent it to the number ending in 0107. Shall I send it again, or to another number?
 U: Again, please.
 A: I'm texting you the link right now.
-→ text with the link, again
-A: I've sent it once more. Anything else?
-U: Now it's here. Thanks, bye.
+→ text with the link, again; result: sent
+A: I've sent it once more. Please tell me when you see it.
+U: Now it's here. I'll do the rest myself, bye.
 A: Thank you for calling. Goodbye!
 ```
 
@@ -216,12 +227,10 @@ A: Is the number ending in 0111 right for the text?
 U: Yes.
 A: I'm texting you the link right now.
 → text with the link to the number from caller ID
-A: The link is on its way. Anything else?
-U: No, thanks.
-A: Thank you for calling. Goodbye!
+A: The link has been sent. Please tell me when you see the text.
 ```
 
-"No, something else": the agent goes on as on a first call. The first call was finished: "Welcome back. What else can I help you with?" The owner wants no recognition: the second call starts as a first one.
+Then as in G-02. "No, something else": the agent goes on as on a first call. The first call was finished: "Welcome back. What else can I help you with?" The owner wants no recognition: the second call starts as a first one.
 
 ## G-12 · A second language right after the greeting
 
@@ -282,13 +291,44 @@ When this is the most frequent call, tell the user: here a connected system help
 
 ## G-16 · The page shows nothing that suits
 
-After the link went out:
+The caller has the page open (G-02):
 
 ```
-A: The link is on its way. Anything else?
-U: There is nothing free on Friday.
+A: Do you see a free time on Friday at eight?
+U: No, there is nothing free on Friday.
 A: I'm sorry. Would another day work, or shall I pass your request to the team?
 U: Pass it on, please.
 ```
 
 Then the name, the number, the read-back and the yes as in G-06. Never a second link to the same page.
+
+## G-17 · A link by text, cold line
+
+As G-02 up to the yes to the number:
+
+```
+A: I'm texting you the link right now.
+→ text with the link to the number from caller ID; result: queued, it leaves in about three minutes
+A: The text will come in about three minutes. If it hasn't come by then, please call us again. Anything else?
+U: No, that's fine.
+A: Thank you for calling. Goodbye!
+```
+
+Not "sent", no second try, and no waiting on the line.
+
+## G-18 · The agent stays on the line
+
+As G-02 up to the last question:
+
+```
+A: Would you like me to stay on the line while you fill in the form, or will you manage on your own?
+U: Please stay with me.
+A: Of course, I'm here. Take your time and ask me anything about the page.
+[the caller fills in the form, about 20 seconds of silence]
+U: Okay, done. It says it's booked.
+A: Wonderful. Is there anything else I can help you with?
+U: No.
+A: Thank you for calling. Goodbye!
+```
+
+The silence is part of the test: after some seconds without a word the platform asks whether the caller is still there, and after several such questions it can end the call. Listen to this dialog in a voice call before you promise it.

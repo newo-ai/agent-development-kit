@@ -21,6 +21,7 @@ them in the same step (§7, check B).
   policies, slots, destinations, schedule, rules with a catch-all last). Also set `project_attributes_setting_transfer_call_enabled`
   to `True`: a creator leaves it off when it got no transfer number, and then the platform refuses every transfer the
   directory chooses ("Call Transfer feature is not enabled"); the install report warns `routing_without_platform_transfer`.
+- **What may be sent** by text message and e-mail: a safe default, written without a question to the user (`../../nfb-contract-forge/references/known-steps.md`, "What may be sent").
 - **No transfer**: if phase 1 has no transfer, turn the transfer tool off in settings; the template adds the "no
   transfer" rule itself (check `install_report.no_transfer_rule = true`). Do not write your own rule into prompts.
 

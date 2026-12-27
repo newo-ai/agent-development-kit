@@ -28,7 +28,7 @@ An empty last column is the best result.
 | **Move a booking** | which booking (found first), one exact new time that was offered | to moving exactly this one to exactly that time | the phrase with the call; then the result as it is |
 | **Cancel a booking** | which booking (found first) | to cancelling exactly this one, with weekday, date and time said aloud. It cannot be undone | the same |
 | **Message to the team** | what they want, the name, the phone number | to passing on **this** message, read back in a few words | never announce it earlier: the only words about passing it on are the phrase, said with the call. Closed now: say so and when it opens; the team gets it then, with no promise when they answer |
-| **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result; it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
+| **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result, then help with the link; it waits: "in about three minutes" ("After the link" below); it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
 | **A day or a time** ("Friday", "at the weekend", "in the evening") | nothing; a named day is complete | none of its own; weekday and date are said once, in the read-back | the date comes from the computed calendar, never from a question: "A day or a time" below |
 | **Phone number** | the caller ID, when there is one | to its last four digits, as a question of its own. No, or no caller ID: ask, read the new number back in full, and wait for the yes | never read out the rest; never a yes from another question. The words of the question: "The number the agent already has" below |
 | **Record a value** (name, date, number of people) | that the caller said it | none | silently, in the same turn; only what was really said, never a guess |
@@ -61,6 +61,29 @@ The team is the last step. The order, one question at a time (why, and the dialo
 - The number the link goes to is an argument of the action (`pitfalls.md`, T10).
 
 **(planned: part of the support template, not yet proven in a live call.** The installed contract has these questions already: add nothing.**)**
+
+### After the link
+
+Two results, two ways to go on (why, and the dialogs: `../../nfb-sample-dialogs/references/situations.md`, part 1a):
+
+> THE TEXT HAS BEEN SENT (its result says so): stay with them, one question per turn, and wait for each answer. "Please tell me when you see the text." They see it: "Please tap the link. Does the page open?" It opens: ask whether the page shows what they want, for a booking a free time on the day they named. It does: "Would you like me to stay on the line while you fill in the form, or will you manage on your own?" Never ask for a card number or a password. Nothing free there: offer another day on that page, or a request for the team. As soon as they say that they are fine or will do it later, go to the goodbye. THE TEXT WAITS (the result says that it is queued): ask none of this. Say once: "The text will come in about three minutes. If it hasn't come by then, please call us again."
+
+- It belongs into **every** step that sends a link, not only into the booking.
+- The tool has texts of its own for "sent" and "queued". They must say the same (part 4).
+
+**(planned: part of the support template, not yet proven in a live call.** The installed contract has it already: add nothing.**)**
+
+### What may be sent
+
+The agent has a setting that says what it may send by text message and by e-mail, content and links. **Fill it for both ways with this default. It is no question for the user:** tell them in one line that it stands there. Ask only when the business wants something unusual, such as documents or results.
+
+> MAY BE SENT by text message or e-mail: anything the business publishes openly (its website and pages, booking / ordering / payment page, menu, price list, address, directions, opening hours, public phone and e-mail); to this person, the details of their own booking, request or order and what they told in this conversation. NEVER: anything about another person, except someone this person is booking for in this conversation (a child, family, a guest of their party); card or ID numbers, passwords, codes, health details, internal notes, anything not confirmed. In doubt: do not send, say so, pass it to the team.
+
+- In the agent's primary language. Real links and message texts that already stand there stay, behind the default.
+- An agent that already works for the business keeps its own list, unless the user wants this one.
+- The setting only permits. That a text is sent at all is decided by the function (on or off) and the step.
+
+**(planned: which setting is the official one.** The platform has more than one with nearly the same name; until this line names it, compare what stands in each with the default, change nothing in an older agent, and note it under "For Newo" in `build-notes.md`.**)**
 
 ### A day or a time
 
@@ -96,7 +119,7 @@ A template carries settings as well as steps, and they fit the usual agent, not 
 |---|---|
 | a day or a time of day | the calendar ("A day or a time") |
 | "we are open until ...", "closed now" | the blocks for the opening hours and "open now" in the layout |
-| a text, a transfer, a booking | the function is on, and its tool is not in `disabled_tools` |
+| a text, a transfer, a booking | the function is on, and its tool is not in `disabled_tools`. For a text or an e-mail also: what may be sent ("What may be sent") |
 | a question answered from the knowledge base | the search is on, and there is a base to search |
 | a caller who is recognised | the session and memory settings of the call-back dialog |
 | a second language | the languages of the account and of both voice connectors |

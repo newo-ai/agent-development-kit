@@ -15,7 +15,7 @@ The usual order; the restaurant's own calls decide.
 | RS-07 | **Questions:** hours, parking, the menu | short answers from the facts |
 | RS-08 | **An allergy or a diet** | no promise; the kitchen confirms |
 | RS-09 | **Something left behind** | what it is and when, then as G-01 |
-| | From the general file | G-03 to G-07 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
+| | From the general file | G-02 to G-07, G-17 and G-18 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
 
 Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
 
@@ -30,16 +30,16 @@ A: Tonight at half past six, for three people. I can text you the link to choose
 U: Yes, that's right.
 A: I'm texting you the link right now.
 → text with the link to the number from caller ID
-A: The link is on its way. Your table is reserved once you finish on that page. Anything else?
-U: No, thank you.
-A: Thank you for calling. Goodbye!
+A: The link has been sent. Your table is reserved once you finish on that page. Please tell me when you see the text.
 ```
+
+Then as in G-02: does the page open, "Do you see a free table for three tonight at half past six?", shall I stay on the line. A cold line: G-17.
 
 ## RS-02 · The link shows no free time
 
 ```
-A: The link is on its way. Your table is reserved once you finish on that page. Anything else?
-U: It says there is nothing free tonight.
+A: Do you see a free table for three tonight at half past six?
+U: No, it says there is nothing free tonight.
 A: I'm sorry. I can pass your request to the team, or <what the restaurant offers without a reservation>. Which would you prefer?
 U: Pass it on, please. My name is Nora Whitfield.
 A: So, tonight at half past six, for three people, Nora Whitfield, on the number ending in 0122. Is that right?

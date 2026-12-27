@@ -11,7 +11,7 @@ For businesses that come to the customer: plumbing, heating and cooling, electri
 | H-05 | **Where is the technician?** | no guess: a message to the team with the name and the address |
 | H-06 | **Moving or cancelling a visit** | as RS-04 when the agent has no calendar, else as C-02 |
 | H-07 | **Not satisfied with the work** | one sentence of regret, no excuse and no promise; what happened; the team |
-| | From the general file | G-01, G-03, G-08, G-09, G-11, G-12, G-13; G-04 to G-07 when the agent sends links |
+| | From the general file | G-01, G-03, G-08, G-09, G-11, G-12, G-13; G-02, G-04 to G-07, G-17 and G-18 when the agent sends links |
 
 Ask the owner: which cases are urgent, and who answers them at night? Is there a fee for the visit, and may the agent say it? Which areas do you serve? What must the technician know before the visit?
 

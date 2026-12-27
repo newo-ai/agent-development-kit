@@ -16,6 +16,24 @@ One question at a time, in this order. A caller who says at once "just take a me
 
 **Dialogs:** three short ones, G-04 to G-06. **(planned: the support template's own default, not yet proven in a live call.** Look into the installed contract; when it lacks the order, your layer brings it: `../../nfb-contract-forge/references/known-steps.md`, "No texts on that number"**)**
 
+## 1a. The link is out: help the caller to use it
+
+A link that nobody opens is a lost booking. So the agent does not end the call with "the link is on its way". What it says depends on whether the text really left:
+
+**Warm line: the text was sent.** The agent stays and takes the caller to the page, one question per turn, waiting for each answer:
+
+1. "Please tell me when you see the text."
+2. "Please tap the link. Does the page open?"
+3. "Do you see a free table for tonight at seven?" In general: is what they came for on that page? Nothing free: G-16.
+4. "Would you like me to stay on the line while you fill in the form, or will you manage on your own?"
+5. The goodbye; or the agent stays and answers questions about the page. It never asks for a card number or a password.
+
+"I'll do it myself", "later", "I'm driving" ends this at once, at any question. A text **without** a link (an address, a confirmation) needs only the first question.
+
+**Cold line: the text waits.** The first text after a long quiet time (about two hours without a call) leaves about three minutes later. The agent says so once and does not keep the caller: "The text will come in about three minutes. If it hasn't come by then, please call us again. Anything else?" It never says "sent", and it does not send again.
+
+**Dialogs:** every agent that sends links gets G-02 (warm), G-17 (cold) and G-18 (the agent stays on the line). Show them to the user with your recommendation, like every added dialog; the contract is made from what they agree to. **(planned: the support template's own words for both lines, not yet proven in a live call.** Until the installed contract has them: `../../nfb-contract-forge/references/known-steps.md`, "After the link"**)**
+
 ## 2. The agent uses a phone number
 
 For a text, a call back or a message to the team. Two dialogs, because each shows a fault that the happy path hides:

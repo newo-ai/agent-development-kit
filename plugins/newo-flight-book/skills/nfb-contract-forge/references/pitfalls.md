@@ -50,6 +50,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T9 | Does one tool serve several purposes with one phrase? | A complaint gets the phrase of an order | A phrase that fits all, or one for each purpose |
 | T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md` |
 | T11 | Can one line of the agent start two sends? | A tool of its own sends the link, the ordinary text tool starts on the agent's phrase, and the caller gets two texts | One way to send for each purpose; the other one is off (`disabled_tools` in the layer) |
+| T12 | Does the agent say "sent" while the text still waits, or say goodbye right after a link? | The caller waits for a text that is not there, or never opens the page | Two ways to go on, one per result (`known-steps.md`, "After the link") |
 
 ## Scenarios and silences
 

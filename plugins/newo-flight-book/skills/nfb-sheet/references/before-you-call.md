@@ -11,7 +11,7 @@ Line: mobile phone that can receive texts
 Wait: 2 min after your last call
 You are: Jordan Ellis (TU-02), a guest who has been here before
 Goal: book a table for four on Saturday evening
-First: call during opening hours, 5 PM to 10 PM in Denver
+First: the agent had a call in the last 2 hours; if not, make one short call and wait 3 min
 ```
 
 | Line | What to write |
@@ -51,18 +51,33 @@ The setting is changed for the time of a run (`../../nfb-test/references/run.md`
 - **The call-back case is the exception:** `no: call back within 1 min, from the same number`. The time is the one agreed with the business owner.
 - **Waiting does not make the agent forget.** It may still know the name or the last request from this number. A case for a first-time caller says so under `First`, and you reset the caller before the tester dials.
 
+## Warm line, cold line
+
+For every case in which the agent **sends a text**. The first text after a long quiet time waits about three minutes, and the agent says so; later ones go at once, and the agent helps with the link (`../../nfb-sample-dialogs/references/situations.md`, part 1a). So the same call passes at noon and fails in the morning, unless the cell says which line it needs:
+
+| The case needs | Write |
+|---|---|
+| **a warm line** (almost all) | `First: the agent had a call in the last 2 hours; if not, make one short call and wait 3 min` |
+| **a cold line** (G-17) | `Wait: no call to this agent from anybody for 2 hours` and `First: ask the other testers; the first call of the day is the best moment` |
+
+- **It is about the agent's number, not the caller's.** Another tester, the automatic caller or your own chat with the agent warms the line for everybody.
+- In the cold case the caller asks for the link **within the first three minutes** of the call: the waiting time runs from the start of the call.
+- In a run play the cold case **first**. Its own call warms the line for the others.
+- Two hours and three minutes are the platform's usual times. This agent's own stand in `project_attributes_setting_cv2_sms_warm_ttl_s` and `project_attributes_setting_cv2_sms_warmup_s`, in seconds; empty means the usual ones.
+- A case that sends no text needs no such line.
+
 ## Who fills it, who uses it
 
-- You write it together with the case, and again when the dialog, the test user or the setting changes. `tools/book_check.py` names every case where one of the four lines is missing.
+- You write it together with the case, and again when the dialog, the test user or the setting changes. `tools/book_check.py` names every case where one of the four lines is missing, and every case with a text that does not say warm or cold.
 - **The automatic test caller:** `You are`, `Goal` and `First` go into its `brief`, with the dialog. `Line` decides `transport`: `phone` when the case needs a real number or a text, else `webrtc`. It keeps the pause itself.
-- **The rule for all cases** stands once in A4, so that the cells stay short: `Before you call: from the same number wait as long as column B says; another number needs no wait. If the agent goes on with your last call, hang up, wait and call again.`
+- **The rule for all cases** stands once in A4, so that the cells stay short: `Before you call: from the same number wait as long as column B says; another number needs no wait. If the agent goes on with your last call, hang up, wait and call again.` When the agent sends texts, also: `Warm line = the agent had a call in the last 2 hours: the text comes at once and the agent helps you with the link. Cold line = no call for 2 hours: the text comes in about three minutes, and the agent says so.`
 - What the agent has to be set to for a case (a time window, a search that answers nothing) and how to undo it is your work, not the tester's: it stays at the start of Expected behaviour (`Condition: ...`).
 
 ## An older book
 
 Insert the column with `insertDimension` (Test Cases, before the dialog), never by writing over a column: formulas and colour rules move along. Then:
 
-1. Write the header `Before you call`, 180 px wide, in the look of its neighbours; freeze the first five columns; write A4 (A4:D4 merged, wrapped, row 44 px high, so that the whole rule is readable).
+1. Write the header `Before you call`, 180 px wide, in the look of its neighbours; freeze the first five columns; write A4 (A4:D4 merged, wrapped, row 44 px high, 88 px with the sentences on warm and cold, so that the whole rule is readable).
 2. Fill the cell for every case.
 3. Links that name a run column (`range=F1:F40` in the Executive Summary, the plan or a report) now point one column too far left: move them.
 4. Tell everybody who writes into this tab: Run 1 is now column G.

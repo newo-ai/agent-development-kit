@@ -67,7 +67,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/caller-lines.md` | how pauses, interruptions, slips and second calls are written |
 | `references/collecting-data.md` | how much one question may ask |
 | `references/situations.md` | the defaults: texts and links, languages, days and times, calling back, closed hours |
-| `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-16 |
+| `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-18 |
 | `references/templates-restaurant.md` | restaurants and bars |
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
 | `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
@@ -81,6 +81,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - **A dialog in a language the agent does not need.** One language: no foreign dialogs (`references/situations.md`).
 - **A price, an address or an hour nobody gave you.** Ask for it, or let the agent say that it does not have it. Never fill it in.
 - **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
+- **"The link is on its way. Goodbye!"** The caller is left alone with it. Help them open it, or say that it comes in three minutes (`references/situations.md`, part 1a).
 - **Asking for the exact date when the caller said "Friday".** Friday is a complete answer.
 - **A sentence such as "says that it cannot".** Write the words the agent says. What is not written out is not said.
 

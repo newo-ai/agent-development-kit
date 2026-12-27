@@ -299,6 +299,15 @@ class Tabs(unittest.TestCase):
         self.book.tabs["Executive Summary"].update({(7, 1): "Agent type", (7, 2): "Demo agent"})
         self.assertPasses()  # nobody else calls a demo by a script
 
+    def test_a_case_with_a_text_says_warm_or_cold(self):
+        cases = self.book.tabs["Test Cases"]
+        text = "Line: mobile phone that can receive texts\nWait: 2 min after your last call\nYou are: Sam Lee (TU-01)\nGoal: get the link"
+        cases[9, 2] = text
+        cases[10, 2] = text + "\nFirst: the agent had a call in the last 2 hours; if not, make one short call and wait 3 min"
+        cases[11, 2] = text.replace("2 min after your last call", "no call to this agent from anybody for 2 hours")
+        self.assertPasses()
+        self.assertIn("warm or cold line is not said: B9 (", self.book.check()[2])
+
     def test_a_book_without_the_column_gets_it(self):
         cases = self.book.tabs["Test Cases"]
         self.book.tabs["Test Cases"] = {(r, c - (c > 2)): t for (r, c), t in cases.items() if not (c == 2 and r > 7)}
