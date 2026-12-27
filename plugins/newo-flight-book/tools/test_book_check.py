@@ -70,7 +70,7 @@ class Placeholders(unittest.TestCase):
             self.assertNotIn("placeholder", found["Sample Dialogs"] + found["Test Cases"], said)
 
     def test_the_directions_of_caller_lines_pass(self):
-        said = re.findall(r"`U: ([^`]+)`", (TOOLS.parent / "skills/nfb-sheet/references/caller-lines.md").read_text(encoding="utf-8"))
+        said = re.findall(r"`U: ([^`]+)`", (TOOLS.parent / "skills/nfb-sample-dialogs/references/caller-lines.md").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(said), 12)
         for line in said + ["[laughs]", "[stays silent for 5 s]"]:
             out = everything(line, "A: Your name, [name]?\nU: " + line)

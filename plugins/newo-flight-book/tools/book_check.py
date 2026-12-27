@@ -48,7 +48,7 @@ EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real te
 # In a caller's line: something that stands for a value. The caller has to say the value itself.
 MASK = re.compile(r"\[[^\[\]\n]+\]|<[^<>\n]{2,}>|\{[^{}\n]+\}|[*•]{3,}|#{3,}|_{3,}|(?<![A-Za-z])[xX]{3,}(?![A-Za-z])"
                   r"|(?<=\d{3}[ .-])[xX]{2}(?![A-Za-z])|(?<![A-Za-z])[xX]{2}(?=[ .-]\d{3})")
-# Not a value, but what the caller does, or the line between two calls (nfb-sheet/references/caller-lines.md). Another language: the translation behind it says so.
+# Not a value, but what the caller does, or the line between two calls (nfb-sample-dialogs/references/caller-lines.md). Another language: the translation behind it says so.
 STAGE = re.compile(r"\[\s*(silen|paus|says (?:nothing|goodbye|no\b)|no answer|nois|background|interrupt|hangs? up|(?:is|stays?|keeps?|remains?)\b|waits?|stops?\b|press|types?|spells?|speaks|calls? |in "
                    r"|does(?: not|n't)\b|while\b|each\b|after\b|(?:laughs?|coughs?|sneezes|sighs|cries|shouts|whispers|mumbles|talks|starts|begins|breathes)\b|\d+(?:[.,]\d+)? ?s(?:ec\w*)?\b)", re.I)
 # A remark, in either bracket, that names a value and does not say it: (gives the card number), [spells the last name].
@@ -431,7 +431,7 @@ def check(sheets, report):
     for look in looks:
         print("LOOK     " + look)
     if looks:
-        print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sheet/references/caller-lines.md).")
+        print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sample-dialogs/references/caller-lines.md).")
     fails = [case for case, grade in last.items() if grade == "Fail"]
     if fails:
         print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": below 80% do not ask the user to test by phone yet; from 80% on, name these cases before the user calls"))

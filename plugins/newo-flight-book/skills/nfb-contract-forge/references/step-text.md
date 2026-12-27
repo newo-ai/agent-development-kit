@@ -5,6 +5,7 @@ A must-ask item belongs in a gate first. The text helps the model do it well; it
 ## One step, one thing
 
 - A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away.
+- **What the caller must hear stands there as a sentence.** "Say so" or "explain that you cannot" is skipped. Before: "A cancellation: you cannot do it yourself, say so." After: "Your first answer to a cancellation is: "I can't cancel it myself, but I'll pass it to the team.""
 - At most about 1,200 characters in a step, four to six steps in a scenario.
 - A step that asks a question says what happens for each answer: yes, no, "I don't know", a correction, another topic.
 - A read-back ends the turn with its question. Nothing is said after it.

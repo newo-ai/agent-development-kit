@@ -1,0 +1,95 @@
+---
+name: nfb-sample-dialogs
+description: Step 4.2 of the NFB Harness. Compose the sample dialogs of a Newo voice agent, the conversations it is built from and tested against. First the calls as the business knows them (interview, real calls), then the template dialogs of its industry and of similar ones, then the usual defaults (a caller who cannot receive texts, a second language, a rough day, a call-back), all approved by the user. Use when sample dialogs are written, completed, reviewed or changed, or when the user asks which conversations an agent should be able to have. Only for a project run with a Flight Book.
+---
+
+# Sample dialogs: which conversations the agent can have
+
+If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
+
+**THE AGENT IS BUILT FROM THESE DIALOGS AND TESTED AGAINST THEM.** The fields, gates, tools and scenarios are derived from them, and the test cases copy them. A wrong dialog gives a wrong agent; a missing one gives a caller the agent has no answer for. Spend the user's attention here.
+
+Three skills belong together: this one writes the dialogs, `nfb-contract-forge` turns them into the contract, `nfb-debug` finds out why a call went another way.
+
+**Needs:** the agreed `build-notes.md` and requirements (step 4.1). **Result:** the Sample Dialogs tab, approved by the user.
+
+## The order
+
+**The business first, the templates second.** The owner knows how their calls go, and their words make the agent sound like them. But in an interview people tell the usual call; nobody thinks of the caller with a landline. The templates bring those.
+
+| # | Do | Read first |
+|---|---|---|
+| 1 | **Collect the calls as the business sees them:** the interview, transcripts and recordings, its own instructions for the staff, the site. One line for each situation: what the caller wants, how often, how it ends. | `build-notes.md` of the project |
+| 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). | `references/writing-dialogs.md` |
+| 3 | **Compare with the templates:** the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | `references/template-dialogs.md` and the file of the industry |
+| 4 | **Go through the defaults:** texts and links, languages, days and times, calling back. | `references/situations.md` |
+| 5 | **Show the user what you add,** as one list with your recommendation, and get the "yes". They approve the added dialogs like their own. | "The missing dialogs" below |
+| 6 | **Write the tab in four passes** (below). | `references/writing-dialogs.md`, `references/caller-lines.md`, `references/collecting-data.md` |
+| 7 | **Check,** then go on with the contract. | "Done when" |
+
+A change of a dialog later: `nfb-change` leads, and this skill holds the rules for the lines.
+
+## The main dialogs, in the chat
+
+Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
+
+Start from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
+
+## The missing dialogs
+
+For each template and each default decide: is it in the business's own list already, does it fit, is it left out? Keep the table in `build-notes.md`:
+
+| Situation | From the business | Template | Decision |
+|---|---|---|---|
+| Table for tonight | yes, main call | R-01 | theirs, in the template's order |
+| No texts on this number | no | G-04 to G-06 | add |
+| Pickup order | no | R-06 | left out: no pickup (R-12) |
+
+Then one message to the user: "These calls did not come up in our talk, but callers of businesses like yours make them. I recommend adding them:", one line for each, in plain words, with what the agent does at the end. Buttons: add all, choose. Where the business must decide something (what happens on a request for tonight?), ask that and nothing else. The user reads them in the tab afterwards.
+
+**Do not add everything.** Leave out what this business cannot meet. One to three dialogs are enough for a simple agent, ten to fifteen or more are usual for an industry agent.
+
+**No template for this industry?** Take the general ones and the nearest industry. Write under "For Newo" in `build-notes.md` which situations were new, in neutral words, so that the next agent of this industry starts with them.
+
+## The four passes
+
+(a) lines and times, (b) tools, results and fields, (c) gates, (d) scenarios. The user reviews after (b) and after (d); you check (a) and (c). Link straight to the Sample Dialogs tab, and to the title row when you name one dialog.
+
+- **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent and the test caller (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
+- What no caller hears (a report, a webhook, the first message of an outbound call) goes in as a service row: `../nfb-contract-forge/references/two-sides.md`.
+- An SDA dialog (an identified caller) needs the Test Users tab: fill it before the dialog (`../nfb-data/references/test-users-and-mock.md`).
+
+## References
+
+| File | What it holds |
+|---|---|
+| `references/writing-dialogs.md` | the tab: columns, rows, colours, titles, literal values, translations (§5A.2) |
+| `references/caller-lines.md` | how pauses, interruptions, slips and second calls are written |
+| `references/collecting-data.md` | how much one question may ask |
+| `references/situations.md` | the defaults: texts and links, languages, days and times, calling back |
+| `references/template-dialogs.md` | how to use the templates; the general dialogs G-01 to G-14 |
+| `references/templates-restaurant.md` | restaurants and bars |
+| `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
+| `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
+| `references/templates-other.md` | support desks, phone menus, hotels, shops, property, outbound calls |
+
+## Easy to get wrong
+
+- **Starting with the templates.** The user then approves a stranger's calls and does not tell you their own.
+- **Stopping after the interview.** The calls nobody mentioned are the ones that fail.
+- **Copying a template's names, prices or hours.** Names and numbers come from the Test Users tab, facts from the business.
+- **A dialog in a language the agent does not need.** One language: no foreign dialogs (`references/situations.md`).
+- **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
+- **Asking for the exact date when the caller said "Friday".** Friday is a complete answer.
+- **A sentence such as "says that it cannot".** Write the words the agent says. What is not written out is not said.
+
+## Done when
+
+- [ ] The user approved the main dialogs in the chat, and the list of the added ones.
+- [ ] The comparison table names every template of the general file and of the industry: used, or left out with the reason.
+- [ ] Every default of `references/situations.md` that applies has its dialog; the call-back question was asked.
+- [ ] Each phase-1 requirement is covered by at least one dialog.
+- [ ] Every line that is not in English has its English translation in brackets; the caller's values stand there literally.
+- [ ] `tools/book_check.py` has no `FIX` for the tab.
+
+Next: `nfb-contract-forge`.

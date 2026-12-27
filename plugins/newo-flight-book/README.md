@@ -1,9 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
 The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into thirteen
+for a demo agent in about ten minutes), split into fourteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.20.0 (26.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.21.0 (27.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -40,9 +40,9 @@ here, as a pull request.
   install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
   quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** copy the thirteen `skills/nfb-*` folders to the project's
+- **Codex and other clients:** copy the fourteen `skills/nfb-*` folders to the project's
   `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
-  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all thirteen side by side: they link to each other.
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all fourteen side by side: they link to each other.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).

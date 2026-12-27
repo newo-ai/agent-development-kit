@@ -1,0 +1,62 @@
+# Situations to settle for every agent
+
+The defaults below hold in every industry. The business may choose another way: then its way is a requirement in R1, and the dialog shows that. Otherwise do it like this without a long discussion.
+
+## 1. The caller cannot receive the text
+
+Whenever the agent offers a link by text, some callers are on a landline or have no mobile phone with them. The team is the last step, not the first:
+
+1. **"Is there another number at hand that can receive texts?"** Yes: take it, read it back in full, wait for the yes, send the link **there**.
+2. No: **"Do you have a computer or another device with internet at hand?"** Yes: say the short web address, slowly and in words ("example dot com, slash, reservations"), say what to press there, and offer to say it once more.
+3. No: take a request for the team, and say honestly that they will get it but that you cannot promise when they answer.
+
+One question at a time, in this order. A caller who says at once "just take a message" gets step 3 at once.
+
+**The short address.** Only one that can be said and remembered: the site's name and one word. Never the long link of a booking system with codes in it. Look for it on the website (a page such as /reservations, /book or /appointments), or ask for it in the interview. There is none: recommend that the business sets one up on its own site (it only has to lead to the booking page); until then leave out step 2. Write the address into the business facts, or the agent has nothing to say.
+
+**Dialogs:** three short ones, G-04 to G-06. **(planned: the support template's own default, not yet proven in a live call.** Look into the installed contract; when it lacks the order, your layer brings it: `../../nfb-contract-forge/references/known-steps.md`, "No texts on that number"**)**
+
+## 2. The agent uses a phone number
+
+For a text, a call back or a message to the team. Two dialogs, because each shows a fault that the happy path hides:
+
+1. _Another number instead of a yes_ (G-03). The agent asks about the last four digits, and the caller answers with a different number. The agent reads the new number back in full, waits for the yes, and the text or message carries the **new** number (its digits stand in the tool's row).
+2. _"The text has not come"_ (G-07). The agent does not say that it is checking, unless a tool can check. It names the last digits of the number the text went to, and offers to send it again or to take another number.
+
+## 3. Languages
+
+What the interview found decides (`../../nfb-design/references/interview.md`, "Languages"):
+
+| The agent speaks | Dialogs | Greeting |
+|---|---|---|
+| **one language** | none in another language. They cost tokens and test time and prove nothing | nothing about languages |
+| **one more language, often** | at least one in which the caller speaks it **right after the greeting**: the most frequent case (G-12) | recommend one short sentence in that language: "También hablo español. (I also speak Spanish.)" |
+| **several or many** | the same, for the most frequent of them. Others only when the business names them as important | recommend one general sentence: "I can speak many languages." |
+
+- In that dialog the agent answers in the caller's language from its first answer to the goodbye, and the action happens like in the primary language.
+- Settle in one question in which language the team wants its messages.
+- The call still opens in the primary language. The sentence in the greeting is short and stands at its end, before the question.
+- Name a language in the greeting only when the agent was heard speaking it well. Rare languages: `../../nfb-build/references/voice-and-languages.md`, §6.10.
+- A caller of a one-language agent speaks another language: the agent says in its own language what it speaks. That needs no dialog.
+
+## 4. Days and times
+
+Callers say "Friday", "at the weekend", "tomorrow evening", "around seven". That is an answer, not a reason for a question.
+
+- **A named day is complete.** Friday is the next Friday. The agent says weekday and date once, when it says the details back, and never asks "Which date is that?"
+- **A rough day or time becomes one or two real choices:** "at the weekend" → "Saturday, January second, or Sunday, January third?"; "in the evening" → "Six or eight o'clock?" Only days and hours when the business is open.
+- **The caller cannot or will not say it more exactly:** a request goes to the team as it was said. A booking needs a time, so the agent offers one.
+- "Friday" on a Friday, or "next Friday": one question, with both dates in it.
+
+**Dialogs:** at least one with a named weekday, and one with a rough day or time (G-02 and G-13), when the agent takes days at all. Write the date the agent says as a real one that fits, and say in column F `date as on the day of the call`: the test runs on another day.
+
+**In the contract** this needs more than a sentence: the computed calendar must reach the model (`../../nfb-contract-forge/references/known-steps.md`, "A day or a time"). A right dialog alone does not bring it.
+
+## 5. The caller calls again
+
+**A mandatory call-back dialog.** A caller whose call dropped, or who calls back a few minutes after a finished call, is common, and an agent that does not handle it asks the same questions again. Every agent gets this dialog:
+1. **Ask the business owner first, and record the answer as a requirement in R1:** must the agent recognise a caller who calls back shortly after an earlier call, and within what time? If yes: which part of the earlier call must it remember (the caller's name, the request, the fields already collected, the result already given, a promise made), and how does it go on (welcome back and "what else can I help with" after a finished call; carry on from the next open question after a dropped call)? If no: the agent greets as on a first call and the earlier answers are not used.
+2. **Write the dialog that follows from the answer.** If the agent recognises the caller: `SD-xx · CALL BACK` with two short calls from the same number, the first one dropped or finished, the second within the agreed time, with the happy path after the call-back: which facts are carried over (named on their rows, source `remembered` or this conversation), which question is NOT asked again, which line the agent opens with. If it does not: the dialog shows a plain second call that asks again, so the test sheet guards that choice too.
+3. **Derive from it, as for every dialog:** the fields carried over (and their persona scope), the tools and gates that must already be open on the second call, the scenario the second call starts in, and the account settings that switch recognition on or off and set its window (the reconnect and session timeouts, the persona memory of the earlier answers). Read those settings back on the live agent after each apply; a dialog that says "recognised" on an agent whose settings switch it off is a failed install, not a model defect.
+4. **Give it a step in the contract.** The template shows the model the earlier conversation, but has no step for it: `../../nfb-contract-forge/references/known-steps.md`, "The caller calls again".
+5. **Test it with two calls** from the same caller number, the second placed within the window; grade the second call's opening line and the questions it did not ask again.

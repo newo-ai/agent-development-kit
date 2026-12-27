@@ -7,6 +7,7 @@ Input files (each may hold the bare value or a whole API answer):
   texts.json      project_attributes_private_dynamic_cv2_scenario_texts    what the model reads
   report.json     project_attributes_private_dynamic_cv2_install_report
   layer.json      project_attributes_setting_cv2_contract_org_layer        the account's own layer
+  settings.json   project_attributes_setting_calendar_injection_is_enabled when a caller names a day or a time of day
 
 1. read    every tool call, field, question, gate and scenario of all dialogs, as a draft plan
      python3 contract_forge.py read dialogs.json --contract contract.json [--layer live_layer.json] -o plan.json
@@ -42,6 +43,15 @@ FAILED = re.compile(r"\s*(fail|error|not |no |reject|refus|unavailable|unsuccess
 QUESTION = re.compile(r"[^.!?？؟]*[?？؟]")
 MUST_ASK, OFFER = "**CRITICAL STEP** ", "ONLY WHEN IT FITS what the caller has just said"  # how the steps of this script begin
 SMALL_TALK = re.compile(r"(anything else|something else|can i help|is that (right|correct)|did i get that right|does that work)", re.I)
+CALENDAR = "project_attributes_setting_calendar_injection_is_enabled"
+# A day or a part of the day that somebody has to turn into a date; other languages: the translation in brackets says it.
+DAY = re.compile(
+    r"\b((?:mon|tues|wednes|thurs|fri|satur|sun)days?|week-?ends?|today|tonight|tomorrow|"
+    r"(?:this|next|coming|later (?:this|that|in the)|end of (?:the|this|next)) (?:week|month)|"
+    r"(?:in|this|early|late) (?:the )?(?:morning|noon|afternoon|evening)|"
+    r"in (?:an?|a few|two|three|\d+) (?:hours?|days?|weeks?))\b", re.I)
+DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
+UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
@@ -320,6 +330,21 @@ class Contract:
     def tools_of(self, scenario):
         phases = [p.get("native") for p in listed((self.scenarios.get(scenario) or {}).get("phases")) if isinstance(p, dict)]
         return listed(self.voice.get("always")) + listed(self.voice.get(scenario)) + [p for p in phases if p]
+
+    def blocks_of(self, scenario):
+        """The blocks of the instruction of a scenario, or None: this contract has no layout for it."""
+        given = self.scenarios.get(scenario) or {}
+        layout = given.get("layout") or objects_or_plain(self.data.get("scenario_layouts")).get(scenario) or self.data.get("default_layout")
+        found = objects(self.data, "layouts").get(layout) if isinstance(layout, str) else None
+        if found is None:
+            return None
+        phases = [p for p in listed(given.get("phases")) if isinstance(p, dict)]
+        out = [str(b) for b in listed(found.get("blocks"))]
+        for name in self.tools_of(scenario) + [p["tool"] for p in phases if p.get("tool")]:  # a tool brings the blocks it needs
+            tool = self.native.get(name) or next((d for d in self.native.values() if (d.get("schema") or {}).get("name") == name), None) or \
+                self.platform.get(name) or {}
+            out += [str(b) for b in listed(tool.get("needs_context"))]
+        return out
 
     def runs_without(self, tool, name, signal=None):
         """Can the action run while everything else is known and only this value is missing?"""
@@ -803,7 +828,68 @@ def texts_of(texts, scenario):
     return str(value or "")
 
 
-def check(plan, contract, dialogs, texts, report, layer):
+def setting(settings, name):
+    """The value of a setting in any answer that holds it: {name: value}, an attribute, a list of attributes. None: not there."""
+    if isinstance(settings, dict):
+        if name in settings:
+            return settings[name]
+        if settings.get("idn") == name:
+            return settings.get("value")
+    for item in settings.values() if isinstance(settings, dict) else settings if isinstance(settings, list) else []:
+        found = setting(item, name)
+        if found is not None:
+            return found
+    return None
+
+
+def days_in(dialogs, plan, contract):
+    """[(scenario, caller lines that name a day, is it used there)]. It is used where the next action takes it; said in another
+    scenario before, it only passes through. No action after it: where it is said. "": no scenario of the contract fits."""
+    pairs, home = [], {a["tool"]: a.get("scenario") for a in plan.get("actions", []) if a.get("kind") == "action"}
+    for dialog in dialogs or []:
+        for i, row in enumerate(dialog["rows"]):
+            word = DAY.search(row["text"]) if row["who"] == "caller" else None
+            if word:
+                here = [n for n in (scenario_at(dialog, i),) if n in contract.scenarios]
+                then = [n for n in (home.get(c["tool"]) for c in dialog["calls"] if c["at"] > i) if n in contract.scenarios][:1]
+                place = "%s \"%s\"" % (row["id"], word.group(1))
+                pairs += [((then or here or [""])[0], place, True)] + [(n, place, False) for n in here if then and n not in then]
+    used = grouped((n, place) for n, place, yes in pairs if yes)
+    passed = grouped((n, place) for n, place, yes in pairs if not yes and n not in dict(used))
+    return [(n, rows, True) for n, rows in used] + [(n, rows, False) for n, rows in passed]
+
+
+def check_days(dialogs, plan, contract, texts, settings, red, look):
+    """A caller names a day: is the calendar computed, does it reach the model, does a rule say what to do with it?"""
+    days = days_in(dialogs, plan, contract)
+    if not days:
+        return
+    how = "known-steps.md, \"A day or a time\""
+    value = None if settings is None else setting(settings, CALENDAR)
+    if settings is None:
+        look("callers name a day (%s): read %s and give it with --settings" % (days[0][1], CALENDAR))
+    elif str(value).strip().lower() != "true":
+        red("callers name a day (%s) and the calendar is not computed: %s is %s. The model has no dates and asks for them (%s)"
+            % (days[0][1], CALENDAR, "missing or empty" if value in (None, "") else value, how))
+    for name, rows, used in days:
+        if not name:
+            look("a day is named in %s, and no scenario of the contract belongs to that line: check the calendar there by hand" % rows)
+            continue
+        blocks = contract.blocks_of(name)
+        if not used:
+            if blocks is not None and "calendar" not in blocks:
+                look("%s: a day is said there (%s) and its layout has no block \"calendar\". Right only when the agent goes on to the "
+                     "next scenario without a question about the day" % (name, rows))
+            continue
+        if blocks is not None and "calendar" not in blocks:
+            red("%s: callers name a day there (%s) and its layout has no block \"calendar\" (%s)" % (name, rows, how))
+        steps = json.dumps(contract.scenarios[name].get("phases") or [], ensure_ascii=False)
+        rules = json.dumps([contract.data.get(k) for k in ("standing_rules", "standing_rules_lean")], ensure_ascii=False)
+        if not DAY_RULE.search(steps + rules + texts_of(texts, name)):
+            red("%s: callers name a day there (%s) and no step says what to do with a weekday or a rough day (%s)" % (name, rows, how))
+
+
+def check(plan, contract, dialogs, texts, report, layer, settings=None):
     out = []
 
     def red(text):
@@ -958,6 +1044,7 @@ def check(plan, contract, dialogs, texts, report, layer):
             red("the layer's signal %s forgets the result of a finished action. This reset failed on live calls: take it out and use "
                 "\"second\" (repeating-actions.md)" % name)
     out += gate_lines([f for d in dialogs or [] for f in walk(d, plan, contract)])
+    check_days(dialogs, plan, contract, texts, settings, red, look)
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
     if report:
@@ -976,6 +1063,12 @@ def check(plan, contract, dialogs, texts, report, layer):
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
     for match in list(SILENCE.finditer(own))[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
+    for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):
+        look("the layer says \"%s\": what the caller must hear stands in the step word for word, or it is left out (step-text.md)" % said)
+    marks = list(dict.fromkeys(re.findall(r"\[\[\s*([\w.]+)\s*\]\]", own)))
+    if marks:
+        look("placeholders in the layer (%s): search the finished instruction of the first call for \"[[\"; one that is still there "
+             "reaches the model as it stands" % ", ".join(marks[:6]))
     for name, data in objects(layer, "fields").items():
         if re.search(r"\d(?:[\s.\-]*\d){5,}", json.dumps([data.get("ask"), data.get("description")])):
             red("%s: digits of an example in its text; a model reads them out or stores them" % name)
@@ -1003,7 +1096,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("read", "layer", "check", "walk"))
     parser.add_argument("file", help="dialogs.json for read, plan.json for the others")
-    for name in ("contract", "dialogs", "texts", "report", "layer", "dialog"):
+    for name in ("contract", "dialogs", "texts", "report", "layer", "settings", "dialog"):
         parser.add_argument("--" + name)
     parser.add_argument("-o", "--out")
     args = parser.parse_args()
@@ -1045,11 +1138,12 @@ def main():
                 parser.error("--dialogs is needed")
             found = check(plan, contract, dialogs, load_object(args.texts, "the scenario texts", *contract.scenarios, *(
                 str(s["canvas_idn"]) for s in contract.scenarios.values() if s.get("canvas_idn"))),
-                          load_object(args.report, "an install report", "installed"), live)
+                          load_object(args.report, "an install report", "installed"), live, load(args.settings))
             absent = [n for n in ("texts", "report", "layer") if not getattr(args, n)]
+            unread = not args.settings and days_in(dialogs, plan, contract)  # check says it in a line of its own
             if absent:
                 found.append(("LOOK", "not checked, because it was not given: %s. After an install give all three" % ", ".join(absent)))
-            return finish(found, "" if absent else ". The dialogs may run.")
+            return finish(found, "" if absent or unread else ". The dialogs may run.")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as handle:
             json.dump(result, handle, ensure_ascii=False, indent=1)

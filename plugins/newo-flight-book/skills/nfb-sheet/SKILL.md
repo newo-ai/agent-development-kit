@@ -28,7 +28,8 @@ Rules for each case: `references/create-and-share.md`.
 | Working Group, Implementation Log, Agents | `references/project-tabs.md` |
 | Requirements, Test Cases, Defects, grades | `references/requirements-and-test-cases-tabs.md` |
 | What a tester must know before dialling: which phone, how long to wait, who they are | `references/before-you-call.md` |
-| Requirements (R1) and Sample Dialogs (R2) content | `../nfb-design/references/requirements-and-dialogs.md` |
+| Requirements (R1) content | `../nfb-design/references/requirements.md` |
+| Sample Dialogs (R2) content | skill `nfb-sample-dialogs`, `../nfb-sample-dialogs/references/writing-dialogs.md` |
 | Scenario blocks (R3) | `../nfb-design/references/scenario-blocks.md` |
 | Test Users | `../nfb-data/references/test-users-and-mock.md` |
 

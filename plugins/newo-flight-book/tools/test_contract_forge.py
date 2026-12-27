@@ -560,6 +560,84 @@ class Reading(unittest.TestCase):
         self.assertEqual(len(forge.bad_phones({"text": "book(phone='5550100142')", "hidden": ""})), 1)
 
 
+class Days(unittest.TestCase):
+    """A caller names a day: the calendar is computed, stands in the layout of that scenario, and a step says what to do with it."""
+    ON, OFF = {forge.CALENDAR: "True"}, [{"idn": forge.CALENDAR, "value": "False"}]
+    RULE = "A day they name is complete: take its date from your calendar."
+
+    def setUp(self):
+        self.data = sheet(dialog(
+            "SDU-01", "HAPPY PATH · A visit on a day of the week",
+            ("Agent", "Example Repairs, how can I help you?", "", "", "care"),
+            ("Caller", "Somebody should come on Friday at eight."),
+            ("Agent", "What is your name?"),
+            ("Caller", "Dana Reed."),
+            ("Agent", "I'm passing your message to the team right now."),
+            ("Tool call", "relay_message(message='visit on Friday', full_name='Dana Reed')"),
+            ("Tool result", "ok")))
+        self.dialogs, self.plan, _ = decide(self.data, CONTRACT, relay_message=("care", "details"))
+        self.contract = copy.deepcopy(CONTRACT)
+        self.contract.update(default_layout="usual", layouts={"usual": {"blocks": ["role", "scenario_text", "turn_rules"]}})
+
+    def found(self, settings, contract=None):
+        run = forge.check(self.plan, forge.Contract(contract or self.contract), self.dialogs, None, None, None, settings)
+        return [t for level, t in run if level == "RED" and "name a day" in t]
+
+    def test_a_template_without_a_calendar_is_red_in_three_places(self):
+        found = self.found(self.OFF)
+        self.assertEqual(len(found), 3, found)
+        self.assertIn("SDU-01.02 \"Friday\"", found[0])
+        self.assertIn("is False", found[0])
+        self.assertIn("missing or empty", self.found([])[0])
+
+    def test_setting_block_and_rule_make_it_green(self):
+        self.contract["layouts"]["usual"]["blocks"].insert(2, "calendar")
+        self.contract["scenarios"]["care"]["phases"][0]["step"] = self.RULE
+        self.assertEqual(self.found(self.ON), [])
+
+    def test_the_layout_of_the_scenario_wins_and_a_tool_can_bring_the_block(self):
+        self.contract["scenarios"]["care"]["phases"][0]["step"] = self.RULE
+        self.contract["layouts"]["own"] = {"blocks": ["role", "calendar"]}
+        self.contract["scenarios"]["care"]["layout"] = "own"
+        self.assertEqual(self.found(self.ON), [])
+        del self.contract["scenarios"]["care"]["layout"]
+        self.assertEqual(len(self.found(self.ON)), 1)
+        self.contract["native_tools"]["relay_message"]["needs_context"] = ["calendar"]
+        self.assertEqual(self.found(self.ON), [])
+
+    def test_a_day_that_only_passes_through_is_shown_not_red(self):
+        self.contract["scenarios"]["intro"] = {"phases": [{"step": "Find out what they want."}], "layout": "short"}
+        self.contract["layouts"]["short"] = {"blocks": ["role"]}
+        self.contract["layouts"]["usual"]["blocks"].append("calendar")
+        self.contract["scenarios"]["care"]["phases"][0]["step"] = self.RULE
+        for row in self.dialogs[0]["rows"]:
+            row["scenario"] = "intro" if row["scenario"] == "care" else row["scenario"]
+        run = forge.check(self.plan, forge.Contract(self.contract), self.dialogs, None, None, None, self.ON)
+        self.assertEqual(self.found(self.ON), [])
+        self.assertTrue([t for level, t in run if level == "LOOK" and t.startswith("intro: a day is said there")])
+
+    def test_a_contract_without_layouts_needs_the_setting_and_the_rule_only(self):
+        self.assertEqual(len(self.found(self.ON, CONTRACT)), 1)
+
+    def test_no_day_no_question(self):
+        dialogs, plan, _ = decide(sheet(REQUEST), CONTRACT, relay_message=("care", "details"))  # "today" is said by the agent only
+        run = forge.check(plan, forge.Contract(self.contract), dialogs, None, None, None, None)
+        self.assertFalse([t for _, t in run if "name a day" in t])
+
+    def test_a_translation_counts_and_a_greeting_does_not(self):
+        self.assertTrue(forge.DAY.search("Para el viernes. (For Friday.)"))
+        self.assertTrue(forge.DAY.search("Some time at the weekend"))
+        for text in ("Good evening, I have a question.", "My name is Sunny.", "Happy to wait a week or so."):
+            self.assertIsNone(forge.DAY.search(text), text)
+
+    def test_what_must_be_said_and_placeholders_are_shown(self):
+        layer = {"slots": {"care.details": [{"step": "A cancellation: you cannot do it, say so. Name [[project_business_name]]."}]}}
+        run = forge.check(self.plan, forge.Contract(self.contract), self.dialogs, None, None, layer, self.ON)
+        shown = " ".join(t for level, t in run if level == "LOOK")
+        self.assertIn('the layer says "say so"', shown)
+        self.assertIn("placeholders in the layer (project_business_name)", shown)
+
+
 class CommandLine(unittest.TestCase):
     def run_forge(self, *args, **files):
         with tempfile.TemporaryDirectory() as folder:
@@ -588,6 +666,7 @@ class CommandLine(unittest.TestCase):
                 self.assertNotIn("Traceback", out, (name, bad))
         self.assertNotEqual(self.run_forge("check", "plan", "--contract", "contract", **good)[0], 0)
         self.assertNotIn("may run", self.run_forge(*args[:6], **good)[1])
+        self.assertNotIn("Traceback", self.run_forge(*args, "--settings", "settings", **good, settings=[])[1])
         self.assertNotEqual(self.run_forge("walk", *args[1:6], "--dialog", "SDU-99", **good)[0], 0)
 
 

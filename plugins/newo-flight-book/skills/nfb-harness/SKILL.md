@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.20.0** (26.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.21.0** (27.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -79,7 +79,8 @@ Say nothing about the preflight when everything is there.
 | 1.1-1.6 | Website, materials, how calls are handled today | `nfb-discovery` |
 | 2.1-2.2 | Levels of automation and the three phases | `nfb-plan` |
 | 3.1-3.4 | Knowledge base, test users, mock back end | `nfb-data` |
-| 4.1-4.3 | Interview, requirements, sample dialogs, contract | `nfb-design` |
+| 4.1-4.3 | Interview, requirements, the order of stage 4 | `nfb-design` |
+| 4.2, and whenever dialogs are written or completed | The sample dialogs: the business's own calls, then the template dialogs of its industry | `nfb-sample-dialogs` |
 | 4.3, and after every change of a dialog or a requirement | From the sample dialogs to the contract: the mental experiment, the layer, the check | `nfb-contract-forge` |
 | 5.1 | Create the agent, settings, contract, checks | `nfb-build` |
 | 5.1a | The payment methods of both accounts, asked for as soon as they exist | `nfb-build`, `references/payment-methods.md` |

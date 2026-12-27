@@ -33,6 +33,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | G7 | Is something allowed once, and is it closed afterwards? | A further identity attempt is still accepted | A closed state |
 | G8 | Does the second search count as the same one? | Another time of day, same day: no new search | All values that change the answer are in the key |
 | G9 | Can a yes to a phone number count before the agent has said the number? | The number is recorded and counted as confirmed in one turn; a misheard digit stays | The template's check: the last four digits of the caller ID, or a new number read back in full; only the answer after it counts |
+| G10 | Does a gate or a step want an exact date where the caller said a weekday? | The date is asked for again and again | A named day is complete (`known-steps.md`, "A day or a time") |
 
 ## Tools
 
@@ -76,6 +77,10 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | X6 | How does it sound? | "800.00", dates, codes read digit by digit | Written as it is spoken |
 | X7 | Does the FAQ or the business text tell the agent to do something ("collect name and phone")? | The model follows it instead of the scenario | Facts only; what is asked stands in the step |
 | X8 | What does the agent do with the summary of an earlier call? | A caller who calls again is asked everything anew | A sentence of its own at the start (`known-steps.md`, "The caller calls again") |
+| X9 | Does a dialog name a day or a time, and is the calendar empty, or not in the layout of that scenario? | The agent asks for the date, or says a wrong one | Setting, block and rule (`known-steps.md`, "A day or a time") |
+| X10 | Does a step say "say so", "tell them" or "explain" for something the caller must hear? | It is left out | The sentence itself, in the step (`step-text.md`) |
+| X11 | Does a text carry a placeholder in double square brackets? | On a call the model can get the bracket instead of the value | Search the finished instruction of the first call for `[[` (check AR) |
+| X12 | Was a setting taken over because it is the template's? | Something the dialogs need is switched off | `known-steps.md`, part 2a |
 
 ## What nobody hears
 

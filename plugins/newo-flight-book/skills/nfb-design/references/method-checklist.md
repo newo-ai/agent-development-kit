@@ -42,7 +42,8 @@ Where the § references lead (open one only when the step needs it):
 - §5: `build-notes.md`
 - §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
 - §5A: `../SKILL.md`
-- §5A.1, §5A.2: `requirements-and-dialogs.md`
+- §5A.1: `requirements.md`
+- §5A.2: `../../nfb-sample-dialogs/references/writing-dialogs.md`
 - §5A.3, §5A.3a, §5A.3b, §5A.3c: `contract.md`
 - §5A.4: `scenario-blocks.md`
 - §5A.5: `../../nfb-test/references/cases.md`

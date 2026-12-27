@@ -31,7 +31,7 @@ _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created toget
 | 3.4 | The mock back end (level 3) | my work | nothing | a test API as a separate Newo project (installed in 5.1) that authenticates a test user or refuses, and returns that user's data (history, balances, documents) |
 | **Stage 4** | **Designing the agent** | **20-55 min** | | |
 | 4.1 | Technical requirements | 5-15 min | answer what the website and your materials did not say; say "yes" to the requirements | the Requirements tab |
-| 4.2 | Sample dialogs | 10-20 min | agree the two or three main conversations one at a time in the chat, then read the rest and correct them | the Sample dialogs tab: how the agent should talk, case by case, built from your transcripts where you shared them |
+| 4.2 | Sample dialogs | 10-20 min | agree the two or three main conversations one at a time in the chat, then read the rest and correct them | the Sample dialogs tab: how the agent should talk, case by case: your own calls, and the ones that callers of businesses like yours make |
 | 4.3 | Designing the agent's logic | 10-30 min, my work | nothing | the fields, tools, gates and scenarios designed from the sample dialogs |
 | **Stage 5** | **Building and testing** | **a few hours to a few days** | | |
 | 5.1 | Creating and setting up the agent and its automatic test caller | 5-10 min | say "yes" to the creation of both; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
@@ -56,7 +56,8 @@ Where the § references lead (open one only when the step needs it):
 - §3.5, §5A.2a: `../../nfb-data/references/test-users-and-mock.md`
 - §4: `../../nfb-design/references/interview.md`
 - §5: `../../nfb-design/references/build-notes.md`
-- §5A.1, §5A.2: `../../nfb-design/references/requirements-and-dialogs.md`
+- §5A.1: `../../nfb-design/references/requirements.md`
+- §5A.2: `../../nfb-sample-dialogs/references/writing-dialogs.md`
 - §5A.3: `../../nfb-design/references/contract.md`
 - §5A.4: `../../nfb-design/references/scenario-blocks.md`
 - §5A.5: `../../nfb-test/references/cases.md`

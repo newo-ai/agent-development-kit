@@ -6,10 +6,11 @@ When the agent was built with the sample-dialog method (§5A), the test cases ar
 Every phase-1 requirement gets at least one test case; every call reason gets its happy path plus the most likely
 deviations. Write the cases into the **Test cases** tab before the first run. Typical set for phase 1 (15–25 cases):
 - the happy path of each phase-1 call reason;
-- the same in the second language, if any;
+- the main call in the second language, spoken right after the greeting, when the agent has one; an agent with one language gets no such case;
 - a booking request outside opening hours (the agent must say the business is closed then and offer another time);
 - the caller gives a different phone number than the one they call from, best of all in place of the yes to the agent's question about the number: check which number the text or the message really went to; the caller corrects a detail;
-- when the agent sends texts: the caller says that the text has not come;
+- when the agent sends texts: the caller says that the text has not come; the caller cannot get texts at all (another number, the short address, the team: `../../nfb-sample-dialogs/references/situations.md`, part 1);
+- when the agent takes days: a weekday without a date, and a rough day or time;
 - an unclear request; a question the knowledge base cannot answer;
 - the caller asks for a person (transfer, or the "no transfer" behaviour). **Play it among the first five calls**, and again after every new template version or change of the voice model (`../../nfb-harness/references/agent-anatomy.md`, "Standard functions"). In test mode the agent says that it will not transfer; the call that rings a phone is §6.6;
 - for an IVR: every destination of the routing directory at least once (each department and each reason), one real
@@ -17,7 +18,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - an urgent case;
 - the caller types on the phone's keypad, when the agent accepts it (a menu, an extension, a card number). Such a case stands in a row of its own, with the key presses in the dialog: `U: [types 4321 0123 5678 1234 on the keypad]`. Only a live tester can play it, so never build a key press into a case that tests something else;
 - silence: the caller says nothing for a while (`U: [says nothing for 20 s]`);
-- the caller interrupts; the caller speaks again after the goodbye (how such lines are written: `../../nfb-sheet/references/caller-lines.md`);
+- the caller interrupts; the caller speaks again after the goodbye (how such lines are written: `../../nfb-sample-dialogs/references/caller-lines.md`);
 - one call on the phone and one on the web for the same case;
 - for each function where the agent calls out (a reminder, a callback, a collection call): the customer agrees, the customer refuses, a wrong person answers, voicemail. These cases have `(out)` in their ID (§5.2). The voicemail text is approved by the user word for word and never says why you call when that is private (a debt, a medical result): somebody else may listen.
 

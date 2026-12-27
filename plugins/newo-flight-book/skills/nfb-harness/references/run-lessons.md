@@ -6,7 +6,11 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 |---|---|
 | The greeting: every place that holds a copy of it | skill `nfb-change`; check AM |
 | The languages of the voice connectors, and what to do when their write does not succeed | `nfb-build/references/voice-and-languages.md`; check AN |
-| How much one question may ask | `nfb-design/references/collecting-data.md`; check AO |
+| Which dialogs an agent needs; the template dialogs of each industry | skill `nfb-sample-dialogs`, `references/template-dialogs.md` |
+| The caller cannot get a text; a second language; a rough day; a caller who calls again | `nfb-sample-dialogs/references/situations.md` |
+| A day in a dialog, and the calendar in the contract; settings taken from the template | `nfb-contract-forge/references/known-steps.md`; `tools/contract_forge.py`; check AS |
+| Placeholders that reach the model | check AR |
+| How much one question may ask | `nfb-sample-dialogs/references/collecting-data.md`; check AO |
 | The first question, with a choice for a business without a website; a demo or a real agent | `nfb-discovery/references/first-question.md`; skill `nfb-demo` |
 | Buttons, links, the length and the last line of a message | `nfb-harness/SKILL.md`, "Use buttons", "Every message to the user", "Every turn" |
 | The terms, and the diagrams for a business user | `nfb-plan/references/terms-and-diagrams.md`; `tools/call_diagrams.py` |
@@ -34,11 +38,11 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | Before a change of the core | `nfb-debug/references/before-a-core-change.md` |
 | Grades written case by case; the current step in the header | `nfb-sheet/SKILL.md`, "Sync check" |
 | The look of a new row | `nfb-sheet/references/project-tabs.md`, "Adding a row" |
-| Colours and translations of the dialog cells: text and colour in one write | `tools/dialog_cells.py`, `tools/book_check.py`; `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `nfb-design/references/requirements-and-dialogs.md` |
+| Colours and translations of the dialog cells: text and colour in one write | `tools/dialog_cells.py`, `tools/book_check.py`; `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `nfb-sample-dialogs/references/writing-dialogs.md` |
 | The language of the plan, the defects and the log | `nfb-sheet/references/create-and-share.md`, "Language" |
 | What a result cell holds | `nfb-sheet/references/requirements-and-test-cases-tabs.md`; `tools/result_cells.py` |
 | The number of dialogs and cases in the titles | `nfb-sheet/references/requirements-and-test-cases-tabs.md`, "The number in the title" |
-| The caller's values stand literally in the dialogs; pauses, interruptions, a second call | `nfb-design/references/requirements-and-dialogs.md`; `nfb-sheet/references/caller-lines.md`; `tools/book_check.py` |
+| The caller's values stand literally in the dialogs; pauses, interruptions, a second call | `nfb-sample-dialogs/references/writing-dialogs.md`; `nfb-sample-dialogs/references/caller-lines.md`; `tools/book_check.py` |
 | Bringing an older book up to date: its content too | `nfb-sheet/references/bring-up-to-date.md`; `tools/book_check.py`, `tools/contract_tab.py` |
 | From the dialogs to the contract, and the check after the install | skill `nfb-contract-forge`; `tools/contract_forge.py`; check AP |
 | An action done twice in one call | `nfb-contract-forge/references/repeating-actions.md`; check AQ |

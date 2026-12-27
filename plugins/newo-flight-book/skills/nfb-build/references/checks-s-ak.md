@@ -30,7 +30,7 @@ More §7 checks from the same read (run them with A to AH):
 
 ---
 Where the § references lead (open one only when the step needs it):
-- §5A.2: `../../nfb-design/references/requirements-and-dialogs.md`
+- §5A.2: `../../nfb-sample-dialogs/references/writing-dialogs.md`
 - §5A.3: `../../nfb-design/references/contract.md`
 - §5A.8: `../../nfb-harness/references/section-map.md`
 - §5A.9: `../../nfb-debug/references/debugging-algorithm.md`

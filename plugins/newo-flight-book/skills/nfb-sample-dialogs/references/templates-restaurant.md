@@ -1,0 +1,99 @@
+# Template dialogs: restaurants and bars
+
+For a restaurant that books through a page of its own (the agent texts the link) or by a request to the team. The agent sees no free tables unless a booking system is connected, so it never says that a table is free.
+
+The usual order; the restaurant's own calls decide.
+
+| ID | Situation | What is special |
+|---|---|---|
+| R-01 | **A new table** | people, day and time in one question; then the link |
+| R-02 | **The link shows no free time** | not a second link: a request to the team, or what the restaurant offers without a reservation |
+| R-03 | **A large party or an event** | from the size the restaurant names: no link, the team arranges it |
+| R-04 | **A change, a cancellation, running late** | the agent says first what it cannot do itself, then takes the message |
+| R-05 | **A time outside the opening hours** | the nearest open time as an offer |
+| R-06 | **Food to go** | where to order; the agent takes no order unless a system is connected |
+| R-07 | **Questions:** hours, parking, the menu | short answers from the facts |
+| R-08 | **An allergy or a diet** | no promise; the kitchen confirms |
+| R-09 | **Something left behind** | what it is and when, then as G-01 |
+| | From the general file | G-03 to G-07 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
+
+Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
+
+## R-01 · A new table
+
+```
+A: Thank you for calling <restaurant>. How can I help you?
+U: Hi, I need a table for tonight.
+A: Of course. For how many people, and at what time?
+U: Three, at half past six.
+A: Tonight at half past six, for three people. I can text you the link to choose your table. Is the number ending in 0121 right for the text?
+U: Yes, that's right.
+A: I'm texting you the link right now.
+→ text with the link to the number from caller ID
+A: The link is on its way. Your table is reserved once you finish on that page. Anything else?
+U: No, thank you.
+A: Thank you for calling. Goodbye!
+```
+
+## R-02 · The link shows no free time
+
+```
+A: The link is on its way. Your table is reserved once you finish on that page. Anything else?
+U: It says there is nothing free tonight.
+A: I'm sorry. I can pass your request to the team, or <what the restaurant offers without a reservation>. Which would you prefer?
+U: Pass it on, please. My name is Nora Whitfield.
+A: So, tonight at half past six, for three people, Nora Whitfield, on the number ending in 0122. Is that right?
+U: Yes.
+A: I'm passing your request to the team right now.
+→ message to the team: tonight 6:30 PM, 3 people, Nora Whitfield, number from caller ID
+A: The team has your request. It is not a reservation until they confirm it. Anything else?
+U: No, thanks.
+A: Thank you for calling. Goodbye!
+```
+
+## R-03 · A large party
+
+```
+U: I'd like a table for sixteen people.
+A: For sixteen people our team arranges the table with you. Which day and time, and is there an occasion?
+U: Saturday at seven, it's an anniversary.
+A: Saturday, January second, at seven, for an anniversary. What name is it for?
+U: Henry Collins.
+A: Can the team reach you on the number ending in 0123?
+U: Yes.
+A: So, sixteen people on Saturday, January second, at seven, an anniversary, for Henry Collins. Shall I pass this on?
+U: Yes, please.
+A: I'm passing your request to the team right now.
+→ message to the team: 16 people, Saturday January 2, 7 PM, anniversary, Henry Collins, number from caller ID
+A: The team has it. Nothing is reserved until they confirm it with you. Anything else?
+U: No, that's it.
+A: Thank you for calling. Goodbye!
+```
+
+## R-04 · A cancellation
+
+```
+U: I'd like to cancel my reservation.
+A: I can't cancel it myself, but I'll pass it to the team at once. What name is it under, and for which day and time?
+U: Lucas Hayes, tonight at seven.
+A: Can the team reach you on the number ending in 0124?
+U: Yes.
+A: So the team should cancel the table for Lucas Hayes, tonight at seven. Shall I pass this on?
+U: Yes.
+A: I'm passing it to the team right now.
+→ message to the team: cancel tonight 7 PM, Lucas Hayes, number from caller ID
+A: The team has your cancellation. The reservation stands until they confirm it. Anything else?
+U: No, thanks.
+A: Thank you for calling. Goodbye!
+```
+
+Running late is the same with one line more: "I can't promise that the table is held."
+
+## R-08 · An allergy
+
+```
+U: Do you have dishes without nuts? I'm allergic.
+A: The kitchen has to confirm that for each dish, so I can't promise it. Please tell your server as well. Shall I pass your question to the team now?
+U: No, I'll ask when I'm there.
+A: All right. Anything else?
+```

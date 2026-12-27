@@ -67,7 +67,9 @@ Give `--layer` whenever the agent already has one: the result is the old layer w
 
 After the install save the contract again (Newo MCP), the texts (`..._cv2_scenario_texts`) and the report (`..._cv2_install_report`; compare its `ran` time, an install takes some seconds):
 
-`python3 tools/contract_forge.py check plan.json --contract contract.json --dialogs dialogs.json --texts texts.json --report report.json --layer layer.json`
+`python3 tools/contract_forge.py check plan.json --contract contract.json --dialogs dialogs.json --texts texts.json --report report.json --layer layer.json --settings settings.json`
+
+`settings.json` is the answer to a read of the setting `project_attributes_setting_calendar_injection_is_enabled` (or `{"<setting>": "<value>"}`). It is needed only when a caller names a day or a time of day in a dialog; `check` then looks for the calendar in three places (`known-steps.md`, "A day or a time").
 
 - **RED: no test run.** Fix the contract or the dialog, not the plan, unless the plan was wrong.
 - **LOOK:** decide, and write one line why.

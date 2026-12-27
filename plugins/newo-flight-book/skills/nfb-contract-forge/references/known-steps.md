@@ -28,7 +28,8 @@ An empty last column is the best result.
 | **Move a booking** | which booking (found first), one exact new time that was offered | to moving exactly this one to exactly that time | the phrase with the call; then the result as it is |
 | **Cancel a booking** | which booking (found first) | to cancelling exactly this one, with weekday, date and time said aloud. It cannot be undone | the same |
 | **Message to the team** | what they want, the name, the phone number | to passing on **this** message, read back in a few words | never announce it earlier: the only words about passing it on are the phrase, said with the call. Closed now: say so, and say that the team calls back |
-| **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result; it did not go out: say so and offer the message to the team |
+| **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result; it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
+| **A day or a time** ("Friday", "at the weekend", "in the evening") | nothing; a named day is complete | none of its own; weekday and date are said once, in the read-back | the date comes from the computed calendar, never from a question: "A day or a time" below |
 | **Phone number** | the caller ID, when there is one | to its last four digits, as a question of its own. No, or no caller ID: ask, read the new number back in full, and wait for the yes | never read out the rest; never a yes from another question. The words of the question: "The number the agent already has" below |
 | **Record a value** (name, date, number of people) | that the caller said it | none | silently, in the same turn; only what was really said, never a guess |
 | **Transfer to a person** | that the caller asked for a person, or the situation needs one | the request itself; no second question | one sentence that names where the call goes. Nobody answers, closed, or test mode: a line for each |
@@ -49,13 +50,54 @@ A rule such as "do not ask for a number you already have" is not enough: while t
 
 No caller ID: only then does the step ask for the number.
 
+### No texts on that number
+
+The team is the last step. The order, one question at a time (why, and the dialogs: `../../nfb-sample-dialogs/references/situations.md`, part 1):
+
+> NO TEXTS ON THAT NUMBER: first ask "Is there another number at hand that can receive texts?" Yes: take it, read it back, and after their yes send the link there. No: ask "Do you have a computer or another device with internet at hand?" Yes: say the short web address from your business facts, slowly and in words, what to press there, and offer to say it once more. No to that as well: take a request for the team, and say "The team will get it, but I can't promise when they get back to you."
+
+- The address stands in the business facts. There is none: leave the second question out of the step.
+- A general rule of the template may forbid links in speech. The step then names this one address as the exception.
+- The number the link goes to is an argument of the action (`pitfalls.md`, T10).
+
+**(planned: part of the support template, not yet proven in a live call.** The installed contract has these questions already: add nothing.**)**
+
+### A day or a time
+
+**A caller names a day in any dialog? Then three things must be there. One missing, and the agent asks for the date again and again, or says a wrong one:**
+
+| What | Where | How to see it |
+|---|---|---|
+| **The calendar is computed** | the setting `project_attributes_setting_calendar_injection_is_enabled` is `True`. The support template leaves it `False` | read the setting back |
+| **It reaches the model** | the block `calendar` in the layout of **every** scenario in which a day is named: `layouts.<layout>.blocks` in the layer (with `_merge: true`, the whole list, `calendar` before `turn_rules`), or `"needs_context": ["calendar"]` on the tool that takes the day | the installed contract, `layouts`; on a call the block is there **and not empty** |
+| **A rule what to do with it** | the step that takes the day | the text of the scenario |
+
+The rule, to copy:
+
+> A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): offer one or two real choices from the calendar and the opening hours. They cannot say it more exactly: go on with what they said.
+
+"Take the day" is not a rule. `contract_forge.py check` prints RED for each of the three. The setting works from the next call on.
+
 ### The caller calls again
 
-The model sees a short summary of the earlier conversation. Without a step that uses it, the agent asks everything anew. First settle with the business owner whether callers are recognised, and for how long (`../../nfb-design/references/requirements-and-dialogs.md`, "A mandatory call-back dialog"). Then add one sentence at the start of the scenario:
+The model sees a short summary of the earlier conversation. Without a step that uses it, the agent asks everything anew. First settle with the business owner whether callers are recognised, and for how long (`../../nfb-sample-dialogs/references/situations.md`, part 5). Then add one sentence at the start of the scenario:
 
 > The earlier conversation ended with an unfinished request: name it with the details already given, and ask whether the call is about that. On a yes, go on from the first thing still missing.
 
 On a no, start as on a first call. Test it with two calls where the second caller does **not** repeat the details; if they do, the call proves nothing.
+
+## 2a. What the template switches off, your dialogs may need
+
+A template carries settings as well as steps, and they fit the usual agent, not yours. "It comes from the template" is no reason. Put every setting that you take over next to the dialogs and ask: **does a line need what this switches off?** Write the ones that differ into the comparison table.
+
+| A dialog has | The setting or part to look at |
+|---|---|
+| a day or a time of day | the calendar ("A day or a time") |
+| "we are open until ...", "closed now" | the blocks for the opening hours and "open now" in the layout |
+| a text, a transfer, a booking | the function is on, and its tool is not in `disabled_tools` |
+| a question answered from the knowledge base | the search is on, and there is a base to search |
+| a caller who is recognised | the session and memory settings of the call-back dialog |
+| a second language | the languages of the account and of both voice connectors |
 
 ## 3. A yes stands in five places, or it does not hold
 

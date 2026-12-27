@@ -20,5 +20,6 @@ Where the § references lead (open one only when the step needs it):
 - §0.1: `../../nfb-harness/SKILL.md`
 - §2.3: `calls-and-scope.md`
 - §3.3: `../../nfb-plan/references/phases-and-levels.md`
-- §5A.1, §5A.2: `../../nfb-design/references/requirements-and-dialogs.md`
+- §5A.1: `../../nfb-design/references/requirements.md`
+- §5A.2: `../../nfb-sample-dialogs/references/writing-dialogs.md`
 - §0.5: welcome message `website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
