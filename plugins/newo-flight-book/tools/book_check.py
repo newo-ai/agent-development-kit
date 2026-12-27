@@ -22,7 +22,7 @@ import re
 import sys
 
 from dialog_cells import lines_of
-from result_cells import problems, results
+from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
 TABS = {
@@ -31,7 +31,7 @@ TABS = {
     "Working Group": ("#", ["#", "Role", "Name", "Title", "Phone", "E-mail", "Responsible for", "Notes"], []),
     "Requirements": ("ID", ["ID", "Requirement", "Phase", "Area", "Source", "Legacy test plan IDs", "Owner", "Status", "Notes"], ["Requirements (R1)"]),
     "Sample Dialogs": ("Line ID", ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"], ["Sample Dialogs (R2)", "Sample dialogs"]),
-    "Test Cases": ("ID", ["ID", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"], ["Test cases"]),
+    "Test Cases": ("ID", ["ID", "Before you call", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"], ["Test cases"]),
     "Test Users": ("User ID", ["User ID", "Name", "Gender", "Age", "Phone", "E-mail", "Identifiers", "Situation", "Data", "Used in"], []),
     "Agents": ("IDN", ["IDN", "Name in the Newo platform", "Agent", "Role", "Version", "Phone", "Status", "Created by", "Notes"], []),
     "Defects": ("ID", ["ID", "Case", "Run", "What happened", "In sample dialog", "Derived into", "Transferred to instruction", "In model context", "Root cause", "Layer"], []),
@@ -68,6 +68,28 @@ FORMULAS = {"Implementation Plan": ("Overall progress", "Current step"),
 NEEDS = (("4.2", "4.1"), ("4.3", "4.2"), ("5.2", "4.2"), ("5.3", "5.1"), ("5.3", "5.2"), ("5.4", "5.3"), ("6.3", "6.2"), ("6.4", "6.2"), ("6.5", "6.2"))
 READ_BACK = re.compile(r"Read back on \d{4}-\d\d-\d\d from the contract installed on the agent")  # contract_tab.py writes it
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
+
+
+BEFORE = ("Line", "Wait", "You are", "Goal")  # what "Before you call" says in every case; "First" only when it is needed
+
+
+def case_columns(cells):
+    """(Before you call, dialog, first run) of the Test Cases tab, columns from 1. Older books have no "Before you call": 0."""
+    header = {c: (t[0] if isinstance(t, tuple) else t) for (r, c), t in cells.items() if r == 8}
+    place = {t: c for c, t in header.items()}
+    before = place.get("Before you call", 0)
+    return before, place.get("Caller / User Dialog", 3 if before else 2), first_run(header) or (7 if before else 6)
+
+
+def unprepared(cells):
+    """Cases whose "Before you call" lacks a line that a live tester needs: ['B9 (Wait, Goal)', ...]"""
+    before, found = case_columns(cells)[0], []
+    for r in sorted(r for (r, c), (t, _) in cells.items() if before and c == 1 and r > 8 and NUMBERED["Test Cases"].match(t)):
+        said = {line.partition(":")[0].strip() for line in cells.get((r, before), ("",))[0].split("\n") if line.partition(":")[2].strip()}
+        lacks = [label for label in BEFORE if label not in said]
+        if lacks:
+            found.append("%s%d (%s)" % (chr(64 + before), r, ", ".join(lacks)))
+    return found
 
 
 def content(path):
@@ -112,11 +134,13 @@ def hides(remark):
 
 def masked(tab, body, text):
     """Cells where a caller's line has a placeholder instead of the test user's value: ['E12 ([name])', ...]"""
-    found = []
+    found, dialog = [], 0
+    if tab == "Test Cases":
+        dialog = case_columns({(8, c): text(tab, 8, c) for c in range(1, 27)})[1]
     for (r, c), cell in sorted(body.items()):
         if tab == "Sample Dialogs" and c == 5 and re.match(r"(caller|user|customer)\b", text(tab, r, 4), re.I):
             said = [cell]
-        elif tab == "Test Cases" and c == 2 and r > 8:
+        elif tab == "Test Cases" and c == dialog and r > 8:
             said = [line for _, line, user in lines_of(cell) if user]
         else:
             continue
@@ -132,7 +156,8 @@ def unplayable(tab, body, text):
     """What a tester could only guess, as [(cell, what), ...]. Older cases may have it: they are not rewritten."""
     found = []
     if tab == "Test Cases":
-        cells = [("B%d" % r, t.split("\n")) for (r, c), t in sorted(body.items()) if c == 2 and r > 8]
+        dialog = case_columns({(8, c): text(tab, 8, c) for c in range(1, 27)})[1]
+        cells = [("%s%d" % (chr(64 + dialog), r), t.split("\n")) for (r, c), t in sorted(body.items()) if c == dialog and r > 8]
     else:
         cells = [("E%d" % r, [("A: " if re.match("agent", text(tab, r, 4), re.I) else "U: ") + t]) for (r, c), t in sorted(body.items())
                  if c == 5 and re.match(r"(agent|caller|user|customer)\b", text(tab, r, 4), re.I)]
@@ -161,7 +186,7 @@ def unplayable(tab, body, text):
     return found
 
 
-def unlisted(users, cases):
+def unlisted(users, cases, dialog):
     """Cases whose caller says a number (12 digits or more) of a test user whose row does not name the case."""
     owner, listed = {}, {}
     for (r, c), t in users.items():
@@ -173,7 +198,7 @@ def unlisted(users, cases):
     found = []
     for (r, c), t in sorted(cases.items()):
         name = NUMBERED["Test Cases"].match(cases.get((r, 1), ""))
-        if c != 2 or not name:
+        if c != dialog or not name:
             continue
         said = {re.sub(r"\D", "", n) for _, line, user in lines_of(t) if user for n in re.findall(r"\d(?:[ -]?\d){11,18}(?!\d)", line)}
         for number in sorted(said):
@@ -214,11 +239,11 @@ def typed_over(tab, cells, header, formulas):
 
 def last_grades(cells):
     """{case ID: its latest grade, 'Fail', 'Success A', ...; None when it has results without a grade; '' when nobody ran it}"""
-    found = {}
+    found, first = {}, case_columns(cells)[2]
     for (r, c), (t, _) in sorted(cells.items()):
         name = NUMBERED["Test Cases"].match(t) if c == 1 and r > 8 else None
         if name:
-            runs = [cells[r, run][0] for run in range(max(at[1] for at in cells), 5, -1) if cells.get((r, run), ("",))[0]]
+            runs = [cells[r, run][0] for run in range(max(at[1] for at in cells), first - 1, -1) if cells.get((r, run), ("",))[0]]
             # the newest run column first, in a cell the newest result first; RETEST and NOT RUN are no grades
             graded = (re.match(r"Fail|Success(?: [AB])?", one[0].strip()) for run in runs for one in results(run))
             found[name.group(1)] = next((g.group(0) for g in graded if g), None if runs else "")
@@ -260,7 +285,8 @@ def check(sheets, report):
     # In progress is not enough: a requirement or a dialog may just have been started.
     done = lambda step: steps.get(step) == "Done"
     agent = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
-    grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c > 5 and re.match(r"(Fail|Success)", t[0])]
+    _, dialog, runs_from = case_columns(grids.get("Test Cases", {}))
+    grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c >= runs_from and re.match(r"(Fail|Success)", t[0])]
     last = last_grades(grids.get("Test Cases", {}))
     due = {"Executive Summary": True, "Implementation Plan": True, "Implementation Log": True, "Working Group": True,
            "Requirements": done("4.1"), "Sample Dialogs": done("4.2"), "Test Cases": done("5.2") or bool(grades), "Test Users": done("3.3"),
@@ -320,11 +346,14 @@ def check(sheets, report):
             if look:
                 looks.append("%s: %s%s" % (tab, "; ".join(look[:8]), "; and %d more" % (len(look) - 8) if len(look) > 8 else ""))
         if tab == "Test Users" and due[tab]:
-            missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8})
+            missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8}, dialog)
             if missing:
                 looks.append("Test Users: 'Used in' does not name a case that says this user's number: %s" % ", ".join(missing[:8]))
         if tab == "Test Cases":
-            ran = [c for (r, c), t in body.items() if r > 8 and c > 5 and re.match(r"Fail|Success", t)]
+            lacks = unprepared(cells) if due[tab] and not demo else []
+            if lacks:
+                wrong.append("\"Before you call\" is not complete: %s (nfb-sheet/references/before-you-call.md)" % some(lacks))
+            ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
             if bad:

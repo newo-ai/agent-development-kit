@@ -18,7 +18,7 @@ A plain value write leaves the link as dead text, so "add" gives one request wit
 1. Read the run columns with get_spreadsheet: ranges ["Test Cases!F1:Z200"], fields ["sheets.properties",
    "sheets.data.startRow", "sheets.data.startColumn", "sheets.data.rowData.values.formattedValue",
    "sheets.data.rowData.values.textFormatRuns", "sheets.data.rowData.values.note"]. Save the answer to a file.
-2. python3 result_cells.py add read.json F12 --grade Fail --session <session ID> --recording <URL or ID>
+2. python3 result_cells.py add read.json G12 --grade Fail --session <session ID> --recording <URL or ID>
        --comment "D-07: ..." --detail "v26 · phone"
    prints the requests for update_spreadsheet. The earlier results of the cell stay below the new one. Send it, and
    read again before the next "add" to the same cell. --recording none: a chat, or no recording. --regrade: another
@@ -43,7 +43,16 @@ UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 LINK = re.compile(r"https://portal\.newo\.ai/customer/(\w+)/recording/(%s)" % UUID)
 SILENT = re.compile(r"No recording · (?:%s|session unknown)" % UUID)
 SESSION = re.compile(r"\bsession (?:%s|unknown)" % UUID)
-FIRST_ROW, FIRST_COLUMN, IDN_ROW = 8, 5, 1  # from 0: row 9, column F, row 2
+FIRST_ROW, HEADER_ROW, IDN_ROW = 8, 7, 1  # from 0: row 9, row 8, row 2
+
+
+def first_run(header):
+    """The column of Run 1, counted like the keys of {column: text of row 8}: behind "Requirement IDs". Books from
+    before version 3.20 have no column "Before you call", so their runs start one column earlier."""
+    for column, text in sorted(header.items()):
+        if text.startswith("Requirement ID"):
+            return column + 1
+    return min((column for column, text in header.items() if re.match(r"Run\b", text)), default=None)
 
 
 def results(text):
@@ -119,17 +128,24 @@ def text_of(cells, row, column):
     return cells.get((row, column), {}).get("formattedValue", "")
 
 
+def run_columns(cells):
+    """The first run column, from 0. Without row 8 in the read: column F, the first run of the older books."""
+    first = first_run({c: cell.get("formattedValue", "") for (r, c), cell in cells.items() if r == HEADER_ROW})
+    return 5 if first is None else first
+
+
 def add(args):
     cells, sheet = read(args.file)
     place = re.fullmatch(r"([A-Z]+)(\d+)", args.cell)
     if not place:
-        sys.exit("The cell is a letter and a number, for example F12.")
+        sys.exit("The cell is a letter and a number, for example G12.")
     column = 0
     for letter in place.group(1):
         column = column * 26 + ord(letter) - 64
     row, column = int(place.group(2)) - 1, column - 1
-    if row < FIRST_ROW or column < FIRST_COLUMN:
-        sys.exit("Results stand from row 9 down and from column F on.")
+    first = run_columns(cells)
+    if row < FIRST_ROW or column < first:
+        sys.exit("Results stand from row 9 down and from column %s on." % name(0, first)[:-1])
     if row > max([199] + [r for r, _ in cells]) or column > max([25] + [c for _, c in cells]):
         sys.exit("%s was not read, so what stands there would be lost. Read a range that holds it." % args.cell)
     old, note = text_of(cells, row, column).strip(), cells.get((row, column), {}).get("note", "").strip()
@@ -175,8 +191,9 @@ def add(args):
 
 def results_of(cells, every):
     """[((row, column), cell)] with a result: the newest run column, or every one."""
+    first = run_columns(cells)
     filled = {(r, c): cell for (r, c), cell in cells.items()
-              if r >= FIRST_ROW and c >= FIRST_COLUMN and cell.get("formattedValue", "").strip()}
+              if r >= FIRST_ROW and c >= first and cell.get("formattedValue", "").strip()}
     newest = max((c for _, c in filled), default=0)
     return [(place, cell) for place, cell in sorted(filled.items()) if every or place[1] == newest]
 

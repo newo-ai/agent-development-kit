@@ -13,7 +13,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 1. Read `references/cases.md` and `../nfb-sheet/references/requirements-and-test-cases-tabs.md`.
 2. One row per sample dialog, same ID, the whole dialog in one cell; short knowledge questions may be added without a dialog. **User lines bold blue, English in brackets when the agent speaks another language**: colour and check the column with `tools/dialog_cells.py` before you go on. Make the failure criteria concrete.
-2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts column C with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
+2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts Expected behaviour with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
 3. Compare with the list of typical cases. Every requirement has a case.
 4. Set the direction: a case where the agent places the call has `(out)` in its ID, on the Sample Dialogs tab too. All others are inbound.
 
@@ -55,7 +55,8 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 ## Done when
 
 - [ ] The session timeouts have their old values again, read back, and the "to restore" line in the log is closed.
-- [ ] Test Cases column B: `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column B").
+- [ ] Every case has its four lines in "Before you call" (`../nfb-sheet/references/before-you-call.md`).
+- [ ] Test Cases, the dialogs (column C): `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column C").
 - [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
 - [ ] The user was not asked to test by phone before 80% (the first listen is not a test), and never had to ask for the tests.

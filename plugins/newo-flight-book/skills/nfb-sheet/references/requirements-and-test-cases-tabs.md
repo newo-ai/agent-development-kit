@@ -7,34 +7,36 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
 2. **Test cases**: one **row per test case**, one **column per test run**. This layout is the official standard
 .
    Every new test sheet is created this way, without being asked.
-   - **Columns**: `A ID | B Caller / User Dialog (the whole sample dialog, in the agent's language) | C Expected behaviour | D Failure criteria
-     | E Requirement IDs | F, G, … one column per run` (F = Run 1, G = Run 2, …). No Phase, Channel or
+   - **Columns**: `A ID | B Before you call | C Caller / User Dialog (the whole sample dialog, in the agent's language) | D Expected behaviour | E Failure criteria
+     | F Requirement IDs | G, H, … one column per run` (G = Run 1, H = Run 2, …). No Phase, Channel or
      Priority columns: they crowd the sheet.
+   - **Books from before version 3.20 have no column B "Before you call"**: everything behind the ID stands one column further left there (Run 1 = F) until the column is inserted. The tools read both. Look at row 8 before you write.
+   - **Column B, Before you call** (since 27.12.2026): the phone or web call the case needs, how long to wait after the last call, who the caller is and what they want, in four short lines: `before-you-call.md`.
    - **A test case is a whole sample dialog** (the standard since 20.12.2026). Each row is one sample dialog of the R2 tab, under the same ID, graded as a whole on its business result. Atomic cases cut out of a dialog (one skill, one fragment of a conversation) are no longer written: a fragment graded Fail in isolation inflates the Fail rate, and the Fail rate is what the business owner decides go-live on.
    - **Every dialog has a case, not every case has a dialog** (since 25.12.2026). Each sample dialog has a test case with the same ID. An agent that answers from a knowledge base may have more cases than dialogs: a short question with its answer is a whole conversation, not a fragment, and needs no dialog. Such a case gets an ID that no dialog has. So the two numbers in the titles may differ; a dialog without a case is a mistake, and `tools/book_check.py` names it.
    - **The number in the title** (since 25.12.2026). A1 of Sample Dialogs shows how many dialogs there are, A1 of Test Cases how many cases: `Sample Dialogs (18) · <Business name>`, `Test Cases (25) · <Business name>`. A formula counts them, so the number is always right:
      - Sample Dialogs: `="Sample Dialogs ("&SUMPRODUCT(--REGEXMATCH(A4:A&"","^[A-Z]+-[0-9]+[a-z]? ?(\(out\))? ?·"))&") · <Business name>"`
      - Test Cases: `="Test Cases ("&SUMPRODUCT(--REGEXMATCH(A9:A&"","^[A-Z]+-[0-9]+"))&") · <Business name>"`
      The template has both. Replace only `<Business name>` inside the formula (a `"` in the name is written `""`), never the whole cell with a typed text. Read A1 back after the write: it shows a number, not `#ERROR!`.
-   - **Column B, Caller / User Dialog**: the whole dialog in one cell, one turn per line, a line break inside the cell between turns (`\n` through the API): `A: ` before each agent line, `U: ` before each user (caller) line. User lines are bold blue (`#0000FF`), agent lines plain black (rich text inside the cell; through the API, `textFormatRuns`). The template's example row shows the format. **The caller of a test gets this cell and nothing else**, so pauses with their length, interruptions and silence stand in the line itself, in square brackets: `caller-lines.md`. **A plain value write leaves the whole cell black, so the colour is always a second step, after every write to column B** ("How to colour", below). Tool calls are not written in B: they are in C and in the R2 tab.
+   - **Column C, Caller / User Dialog**: the whole dialog in one cell, one turn per line, a line break inside the cell between turns (`\n` through the API): `A: ` before each agent line, `U: ` before each user (caller) line. User lines are bold blue (`#0000FF`), agent lines plain black (rich text inside the cell; through the API, `textFormatRuns`). The template's example row shows the format. **The caller of a test gets this cell and "Before you call", nothing else**, so pauses with their length, interruptions and silence stand in the line itself, in square brackets: `caller-lines.md`. **A plain value write leaves the whole cell black, so the colour is always a second step, after every write to column C** ("How to colour", below). Tool calls are not written there: they are in Expected behaviour and in the R2 tab.
    - **How to colour the user lines**:
      1. Write the texts (`update_values` is fine).
-     2. Read the cells back with `get_spreadsheet` (ranges `Test Cases!B9:B60`; fields `sheets.properties`, `sheets.data.startRow`, `sheets.data.startColumn`, `sheets.data.rowData.values.formattedValue`, `sheets.data.rowData.values.textFormatRuns`) and save the answer to a file.
+     2. Read the cells back with `get_spreadsheet` (ranges `Test Cases!C9:C60`; fields `sheets.properties`, `sheets.data.startRow`, `sheets.data.startColumn`, `sheets.data.rowData.values.formattedValue`, `sheets.data.rowData.values.textFormatRuns`) and save the answer to a file.
      3. Run `python3 <plugin folder>/tools/dialog_cells.py fix <file>`. It prints the requests for `update_spreadsheet` for every wrong cell. They change the colour, never the text. Send them.
      4. Read again and run `dialog_cells.py check <file>`, with `--translated` when the agent does not speak English. The step is done when it says that all cells are right.
 
-     No Python: build the request yourself. One run at the start of each speaker's part; `startIndex` counts UTF-16 units from the start of the cell (a line break is 1, an emoji 2). For `U: Hello?` / `A: Hi.` in B9 of the tab with sheet ID 575752966:
+     No Python: build the request yourself. One run at the start of each speaker's part; `startIndex` counts UTF-16 units from the start of the cell (a line break is 1, an emoji 2). For `U: Hello?` / `A: Hi.` in C9 of the tab with sheet ID 575752966:
      ```json
-     {"updateCells": {"start": {"sheetId": 575752966, "rowIndex": 8, "columnIndex": 1}, "fields": "textFormatRuns",
+     {"updateCells": {"start": {"sheetId": 575752966, "rowIndex": 8, "columnIndex": 2}, "fields": "textFormatRuns",
        "rows": [{"values": [{"textFormatRuns": [
          {"startIndex": 0, "format": {"bold": true, "foregroundColorStyle": {"rgbColor": {"blue": 1}}}},
          {"startIndex": 10, "format": {"bold": false, "foregroundColorStyle": {"rgbColor": {}}}}]}]}]}}
      ```
-   - **Column C, Expected behaviour**: which searches and tool calls the agent makes and where (knowledge base, back end, CRM, team queue), what it must find there, and what it must say and do.
-   - **Column D, Failure criteria**: what turns this dialog into a Fail - the Fail definition under Grades below, made concrete for the dialog: which contact details must reach which CRM or queue, which facts must be said and said right, what must not be said before identification. Whatever is not a Fail is graded Success A or Success B.
-   - **English in brackets (columns B, C, D, and the lines of the Sample Dialogs tab)**: written together with the phrase, not added later. Every phrase in a language other than English - the caller's lines, the agent's expected words, quoted words in the failure criteria - is followed by its English translation in brackets, so a tester who does not know the agent's language can read and replay the case. Examples: `"Ich möchte einen Hörtest machen." ("I would like to do a hearing test.")`, `says "Wir rufen Sie zurück" ("We will call you back")`. This holds for every language (German, Spanish, Armenian, …); English text needs nothing. The run cells (F, G, …) follow the same rule when they quote the agent.
-   - **Rows 1–8** (the run header): A1 the tab's title with the number of cases, `Test Cases (25) · <Business name>` (a formula, see "The number in the title" above; the business, not the agent or the bench), never wrapped - it runs over the empty cells to its right; column D holds the labels, each run column its values:
-     | row | label (column D) | run column (F, G, …) |
+   - **Column D, Expected behaviour**: which searches and tool calls the agent makes and where (knowledge base, back end, CRM, team queue), what it must find there, and what it must say and do.
+   - **Column E, Failure criteria**: what turns this dialog into a Fail - the Fail definition under Grades below, made concrete for the dialog: which contact details must reach which CRM or queue, which facts must be said and said right, what must not be said before identification. Whatever is not a Fail is graded Success A or Success B.
+   - **English in brackets (columns C, D, E, and the lines of the Sample Dialogs tab)**: written together with the phrase, not added later. Every phrase in a language other than English - the caller's lines, the agent's expected words, quoted words in the failure criteria - is followed by its English translation in brackets, so a tester who does not know the agent's language can read and replay the case. Examples: `"Ich möchte einen Hörtest machen." ("I would like to do a hearing test.")`, `says "Wir rufen Sie zurück" ("We will call you back")`. This holds for every language (German, Spanish, Armenian, …); English text needs nothing. The run cells (G, H, …) follow the same rule when they quote the agent.
+   - **Rows 1–8** (the run header): A1 the tab's title with the number of cases, `Test Cases (25) · <Business name>` (a formula, see "The number in the title" above; the business, not the agent or the bench), never wrapped - it runs over the empty cells to its right; column E holds the labels, each run column its values:
+     | row | label (column E) | run column (G, H, …) |
      |---|---|---|
      | 1 | Start Date-Time | two lines in one cell: `2026-12-18 17:00 UTC`, a line break, `2026-12-18 09:00 PST` (see Run time below) |
      | 2 | Agent IDN | `C_NE_…` |
@@ -43,21 +45,21 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | 5 | Success rate (A + B), % (count) | computed, e.g. `73% (8)` |
      | 6 | Success A, Success B, % (count) | computed, both in one cell, e.g. `A = 18% (2), B = 55% (6)` |
      | 7 | Fail, % (count) | computed, e.g. `27% (3)` |
-     | 8 | the column header: `ID`, `Caller / User Dialog`, `Expected behaviour`, `Failure criteria`, `Requirement IDs`, `Run 1`, `Run 2`, … | |
+     | 8 | the column header: `ID`, `Before you call`, `Caller / User Dialog`, `Expected behaviour`, `Failure criteria`, `Requirement IDs`, `Run 1`, `Run 2`, … | |
      Cases start at row 9. Rows 5–7 count, in each run column, the latest grade of every case cell (a retest goes on top, so the first words of a cell are its latest grade), in percent of Success A + Success B + Fail (NOT RUN,
-     BLOCKED and RETEST are not counted), e.g. for F5:
-     `=LET(r,F9:F200,a,COUNTIF(r,"Success A*"),b,COUNTIF(r,"Success B*"),f,COUNTIF(r,"Fail*"),t,a+b+f,IF(t=0,"",TEXT((a+b)/t,"0%")&" ("&(a+b)&")"))`
-     (F6 ends with `"A = "&TEXT(a/t,"0%")&" ("&a&"), B = "&TEXT(b/t,"0%")&" ("&b&")"))`, F7 with `TEXT(f/t,"0%")&" ("&f&")"))`). A run column with no grades yet shows nothing. A new run column copies F1:F7 and changes the letter. Rows 5–7 are formulas: never type a number into them.
-   - **Run time** (row 1 of each run column, F1, G1, …): the start of the run in two time zones, in one cell on two lines - UTC on the first line, a line break inside the cell (Ctrl/Cmd+Enter in Sheets, `\n` in the value written through the API), then the same date and time in the tester's time zone, e.g. `2026-12-18 17:00 UTC` / `2026-12-18 09:00 PST`. Format `YYYY-MM-DD HH:MM <zone>`, 24-hour clock. A person testing writes their own time zone; an automated run (Claude) writes the time zone of the person whose Claude runs it, when known; if not known, UTC only.
-   - **Wrap**: every run column (F to the last) is formatted with word wrap (Format → Wrapping → Wrap) and aligned to
+     BLOCKED and RETEST are not counted), e.g. for G5:
+     `=LET(r,G9:G200,a,COUNTIF(r,"Success A*"),b,COUNTIF(r,"Success B*"),f,COUNTIF(r,"Fail*"),t,a+b+f,IF(t=0,"",TEXT((a+b)/t,"0%")&" ("&(a+b)&")"))`
+     (G6 ends with `"A = "&TEXT(a/t,"0%")&" ("&a&"), B = "&TEXT(b/t,"0%")&" ("&b&")"))`, G7 with `TEXT(f/t,"0%")&" ("&f&")"))`). A run column with no grades yet shows nothing. A new run column copies G1:G7 and changes the letter. Rows 5–7 are formulas: never type a number into them.
+   - **Run time** (row 1 of each run column, G1, H1, …): the start of the run in two time zones, in one cell on two lines - UTC on the first line, a line break inside the cell (Ctrl/Cmd+Enter in Sheets, `\n` in the value written through the API), then the same date and time in the tester's time zone, e.g. `2026-12-18 17:00 UTC` / `2026-12-18 09:00 PST`. Format `YYYY-MM-DD HH:MM <zone>`, 24-hour clock. A person testing writes their own time zone; an automated run (Claude) writes the time zone of the person whose Claude runs it, when known; if not known, UTC only.
+   - **Wrap**: every run column (G to the last) is formatted with word wrap (Format → Wrapping → Wrap) and aligned to
      the top, so a long result reads inside its own column. A1 is the exception: no wrap.
    - **A phone number starting with "+"** (row 3, or any cell) is written with a leading apostrophe: `'+<country> <number>`.
      Without it Sheets reads "+" as a formula and shows `#ERROR!`. Through the Sheets API write the value with the
      apostrophe too (it is not shown in the cell).
-   - **Freeze**: the first 8 rows and the first 4 columns (A–D), so the header and the case stay in view when scrolling
+   - **Freeze**: the first 8 rows and the first 5 columns (A–E), so the header and the case stay in view when scrolling
      down or right.
    - **Header colours**: row 8 (the column header, A8 to the last run column) has the standard header look (§0.5, The look: fill #54181C, bold text #FFF8F3, thin #DEC8AC lines above and below, 30 px high); among rows 5–7 only row 5 (Success rate) is bold; no other cell has a fill of its own. All cells are aligned to the top.
-   - **Conditional formatting**: three rules on one range, the run columns F to the last run column, rows 1 to the last case row (F1:Q60 in the reference; widen the range when you add run columns or cases). Each rule is "Text starts with" and sets only the background colour, the text stays black:
+   - **Conditional formatting**: three rules on one range, the run columns G to the last run column, rows 1 to the last case row (G1:Q120 in the template; widen the range when you add run columns or cases). Each rule is "Text starts with" and sets only the background colour, the text stays black:
      in this order, `Fail` → `#FF9900` (orange), `Success A` → `#B6D7A8` (green), `Success B` → `#D9EAD3` (light green). NOT RUN, BLOCKED, RETEST stay
      uncoloured.
    - **Case ID** (one standard for every agent, since 20.12.2026): the sample dialog's own ID - `SDU-` (sample dialog, unauthenticated: no identification needed) or `SDA-` (sample dialog, authenticated: the caller is identified first); they replace `TU-` and `TA-` - a two-digit number, and the channel

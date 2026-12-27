@@ -12,6 +12,7 @@ from unittest import mock
 import book_check
 
 IDN = "C_NE_EXAMPLE"
+BEFORE = "Line: any phone\nWait: 2 min after your last call\nYou are: Sam Lee (TU-01)\nGoal: move a booking"
 TAPE = "https://portal.newo.ai/customer/%s/recording/11111111-0000-4000-8000-00000000000f" % IDN
 DARK = {"textFormat": {"fontFamily": "Manrope", "fontSize": 9}, "backgroundColorStyle": {"rgbColor": {"red": 0.1, "green": 0.1, "blue": 0.1}}}
 PLAIN = {"textFormat": {"fontFamily": "Manrope", "fontSize": 9}, "backgroundColorStyle": {"rgbColor": {"red": 1, "green": 1, "blue": 1}}}
@@ -45,7 +46,8 @@ class Book:
             del cases[4, c], cases[5, c]
             cases.update({(8, c): column, (9, c): "x"})
         cases.update({(1, 1): "Test Cases (3) · Olive Bistro", (9, 1): "SDU-01", (10, 1): "SDA-02 (out)", (11, 1): "SDU-03"})  # SDU-03: a short question
-        cases.update({(2, 6): IDN, (9, 6): "Success A\n" + TAPE})
+        cases.update({(2, 7): IDN, (9, 7): "Success A\n" + TAPE})
+        cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
         contract = self.tabs["Contract Design"]
         contract[2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-23 10:15 UTC"
@@ -85,7 +87,7 @@ class Values(unittest.TestCase):
     def test_a_case_that_the_test_user_does_not_list_is_a_look(self):
         book = Book()
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
-        book.tabs["Test Cases"][10, 2] = "A: Your card?\nU: 4321 0123 5678 1234."
+        book.tabs["Test Cases"][10, 3] = "A: Your card?\nU: 4321 0123 5678 1234."
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -145,7 +147,7 @@ class Tabs(unittest.TestCase):
         del cases[10, 1]
         cases[1, 1] = "Test Cases (2) · Olive Bistro"
         self.assertFix("Test Cases", "sample dialogs without a test case: SDA-02")
-        cases.update({(9, 6): "", (2, 6): ""})
+        cases.update({(9, 7): "", (2, 7): ""})
         self.book.tabs["Implementation Plan"][9, 3] = "In progress"
         self.assertPasses()
 
@@ -215,7 +217,7 @@ class Tabs(unittest.TestCase):
             for c in range(1, 11):
                 self.book.tabs["Defects"][r, c] = self.book.tabs["Defects"][r, c] if r == 4 else ""
         self.assertPasses()
-        self.book.tabs["Test Cases"][9, 6] = "Fail\n%s\nNo greeting" % TAPE
+        self.book.tabs["Test Cases"][9, 7] = "Fail\n%s\nNo greeting" % TAPE
         self.assertFix("Defects", "EMPTY")
 
     def test_a_step_that_is_done_before_the_step_it_needs(self):
@@ -241,7 +243,7 @@ class Tabs(unittest.TestCase):
     def test_the_test_runs_are_done_only_when_every_case_ran(self):
         self.book.tabs["Implementation Plan"].update({(13, 1): "5.3", (13, 3): "Done"})
         self.assertFix("Implementation Plan", "5.3 is Done while nobody ran SDA-02, SDU-03")
-        self.book.tabs["Test Cases"].update({(10, 6): "NOT RUN\nThe AI assessor cannot press keys on the phone's tone keypad.", (11, 6): "Success A\n" + TAPE})
+        self.book.tabs["Test Cases"].update({(10, 7): "NOT RUN\nThe AI assessor cannot press keys on the phone's tone keypad.", (11, 7): "Success A\n" + TAPE})
         self.assertPasses()
 
     def grades(self, *cells):
@@ -249,28 +251,43 @@ class Tabs(unittest.TestCase):
         cases = self.book.tabs["Test Cases"]
         cases[1, 1] = "Test Cases (%d) · Olive Bistro" % len(cells)
         for r, runs in enumerate(cells, 9):
-            cases.update({(r, 1): {9: "SDU-01", 10: "SDA-02 (out)"}.get(r, "SDU-%02d" % (r - 8)), (2, 6): IDN, (2, 7): IDN})
-            for c in (6, 7):
+            cases.update({(r, 1): {9: "SDU-01", 10: "SDA-02 (out)"}.get(r, "SDU-%02d" % (r - 8)), (2, 7): IDN, (2, 8): IDN, (r, 2): BEFORE})
+            for c in (7, 8):
                 cases[r, c] = "%s\n%s\nwhy" % (runs[c], TAPE) if c in runs else ""
 
     def test_the_analysis_is_done_only_at_95_percent(self):
         self.book.tabs["Implementation Plan"].update({(13, 1): "5.4", (13, 3): "Done"})
-        self.grades(*[{6: "Fail"}] + [{6: "Success B"}] * 18)
+        self.grades(*[{7: "Fail"}] + [{7: "Success B"}] * 18)
         self.assertFix("Implementation Plan", "5.4 is Done while the last grade is Fail in 1 of 19 cases (SDU-01), more than 5%")
-        self.grades(*[{6: "Fail"}] + [{6: "Success B"}] * 19)
+        self.grades(*[{7: "Fail"}] + [{7: "Success B"}] * 19)
         self.assertPasses()
         self.assertIn("the last grade is Fail in SDU-01\n", self.book.check()[2])
+
+    def test_what_to_do_before_the_call(self):
+        cases = self.book.tabs["Test Cases"]
+        cases[10, 2] = "Line: any phone\nWait:\nYou are: Sam Lee (TU-01)\nGoal: move a booking"
+        cases[11, 2] = ""
+        self.assertFix("Test Cases", '"Before you call" is not complete: B10 (Wait), B11 (Line, Wait, You are, Goal)')
+        self.book.tabs["Executive Summary"].update({(7, 1): "Agent type", (7, 2): "Demo agent"})
+        self.assertPasses()  # nobody else calls a demo by a script
+
+    def test_a_book_without_the_column_gets_it(self):
+        cases = self.book.tabs["Test Cases"]
+        self.book.tabs["Test Cases"] = {(r, c - (c > 2)): t for (r, c), t in cases.items() if not (c == 2 and r > 7)}
+        self.assertFix("Test Cases", "columns missing or moved: Before you call")
+        self.assertNotIn("not complete", self.book.check()[2])
+        self.assertNotIn("standard form", self.book.check()[2])  # Requirement IDs are no results, Run 1 is
 
     def test_an_open_fail_is_a_look(self):
         said = "LOOK     Test Cases: the last grade is Fail in %s: below 80%% do not ask the user to test by phone yet"
         self.assertNotIn("the last grade is Fail", self.book.check()[2])
-        self.grades({6: "Success B", 7: "Fail"}, {6: "Fail"}, {6: "Fail", 7: "Success B"})  # a later run wins; without one the older grade stands
+        self.grades({7: "Success B", 8: "Fail"}, {7: "Fail"}, {7: "Fail", 8: "Success B"})  # a later run wins; without one the older grade stands
         self.assertPasses()
         self.assertIn(said % "SDU-01, SDA-02", self.book.check()[2])
         self.assertNotIn("LOOK does not count", self.book.check()[2])  # that note is about the lines of the callers
         fail, good = "Fail\n%s\nwhy" % TAPE, "Success B\n%s\nwhy" % TAPE
         cases = self.book.tabs["Test Cases"]
-        cases.update({(9, 7): "RETEST: the caller spoke over the agent\n\n" + fail, (10, 7): good + "\n\n" + fail})
+        cases.update({(9, 8): "RETEST: the caller spoke over the agent\n\n" + fail, (10, 8): good + "\n\n" + fail})
         self.assertPasses()
         self.assertIn(said % "SDU-01", self.book.check()[2])
 

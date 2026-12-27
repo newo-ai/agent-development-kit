@@ -1,6 +1,6 @@
 # How the caller's lines are written
 
-**One text for two readers.** The cell `Caller / User Dialog` of a test case is all that a live tester or the automatic caller gets. Both must make the same call from it. So every pause, interruption, slip and off-topic answer stands **in the caller's line itself**, in ordinary words, and never only in Expected behaviour or in column F: the caller does not see those, so that nobody helps the agent to pass.
+**One text for two readers.** The cell `Caller / User Dialog` of a test case, with `Before you call` next to it (`before-you-call.md`), is all that a live tester or the automatic caller gets. Both must make the same call from it. So every pause, interruption, slip and off-topic answer stands **in the caller's line itself**, in ordinary words, and never only in Expected behaviour or in column F: the caller does not see those, so that nobody helps the agent to pass.
 
 The same lines stand in Sample Dialogs, column E. Write them there first: the case is a copy.
 
