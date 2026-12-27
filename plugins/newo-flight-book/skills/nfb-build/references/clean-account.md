@@ -15,7 +15,7 @@ All five are true, or you do not empty anything:
 4. **The way back is saved:** all settings, both voice connectors without their keys, the other connectors and the webhooks without their secrets, the contract layer, the list of projects and versions, the knowledge topics.
 5. **It runs the template and the industry pack that the new agent needs** (`create.md`, §6.2). It does not: a new account, no conversion.
 
-Then one question, with the number of values: "I will empty <name>, <organization>, <IDN>, and set it up as <new agent>. 212 old settings go. Only its ID, its phone number and its keys stay. The old values are saved. OK?" This "yes" covers the emptying and the new setup, once. Deleting is not covered: a project, a connector or a topic that can only be deleted goes to Newo support, sent by the user.
+Then one question, with the number of values: "I will empty <name>, <organization>, <IDN>, and set it up as <new agent>. 212 old settings go. Only its ID, its phone number and its keys stay. The old values are saved. OK?" This "yes" covers the emptying and the new setup, once. Deleting is not covered: a project is removed by the user in the Builder, and a connector or a topic that can only be deleted goes to Newo support, sent by the user.
 
 An agent that stays and only changes is **not** emptied: `../../nfb-change/SKILL.md`.
 
@@ -39,18 +39,28 @@ An agent that stays and only changes is **not** emptied: `../../nfb-change/SKILL
 |---|---|---|---|
 | 1 | Account name | the name of this agent's business | the account's name in Knowledge Studio and in the Builder. It is wrong: ask the user to rename the account |
 | 2 | Business facts | website, address, hours, questions and answers, menu, phone numbers and e-mails are those of the Requirements tab | the business settings, and the copies: `agent_creator_source`, `agent_creator_business_info_website_url`, `project_business_website_url` |
-| 3 | Settings | every value that is not empty has an origin: written by this project, or made by the platform in the setup. No third kind | all settings, by a script and not by eye |
+| 3 | Settings | no value of the earlier agent. How to sort them: below | all settings, by a script and not by eye |
 | 4 | Languages | the agreed ones; the stored translations are in the agent's language (for an agent in English old ones are harmless) | check AT; `lang` in `project_attributes_private_dynamic_cv2_core_texts` (hidden in Knowledge Studio: read it through the Newo MCP) |
-| 5 | Connectors, webhooks | only those this agent uses, with its values; `client_website_url` of `newo_chat` is its website | the connector list and the webhook lists; read only named settings, never a key |
-| 6 | Projects | only `naf` and the projects of this agent | the project list **and** the list of linked projects: an unlinked project is still there |
-| 7 | Knowledge | only topics of this business | the topic list |
-| 8 | Callers and people | the testers were reset; everybody with access is known to the user | the list of people with access: show it to the user, who decides |
+| 5 | Connectors, webhooks | no website, number, address, mailbox or system of the earlier agent in any of them; `client_website_url` of `newo_chat` is this agent's website. The template creates many connectors itself: one that this agent does not use, with no foreign value, is not a hit | the connector list and the webhook lists; read only named settings, never a key |
+| 6 | Projects | only `naf` and the projects of this agent | the project list **and** the list of linked projects: an unlinked project is still there. A project with published versions is removed by the user in the Builder |
+| 7 | Knowledge | only topics of this business, and the topics that the setup makes itself | the topic list, read **after** the setup |
+| 8 | Callers and people | the testers are unknown to the agent; everybody with access is known to the user | callers: below. The list of people with access: show it to the user, who decides |
 | 9 | Test mode | you know which one is on, and you said it | `project_attributes_setting_test_mode`, read after the last install: an install can put it back. What it means for texts: check AV |
 
-**Then search everything once more** for the earlier agent: its names, web domains, phone numbers, e-mail domains, city. You collected these words in step 0. No hit.
+**Row 3, how to sort.** Let a script put every setting that is not empty into the first group that fits:
+1. written by this project (your list from step 1);
+2. made by the platform: the name begins with `project_attributes_private_`;
+3. the same value as on an agent newly created from the same template, when you have one to compare with;
+4. the rest. Read it value by value. **A fact about a business is a hit:** a name, a place, a price, a phone number, an address, a text for callers, a language. An on/off switch, a number of seconds or a template text without such a fact is no hit: count it as "not traced". A switch that changes what callers hear (test mode, reports, transfers, texts, languages) is compared with the notes in any case.
 
-**One hit or one wrong row is a Fail: nobody calls.** Fix it, run the setup again, and run all nine rows again. What only Newo support can remove (a project, a topic, a connector) keeps the check on Fail until it is gone, or until the user accepts it by name.
+**Row 7: what the setup makes comes back.** A leftover can also be made by the installation itself: the setup writes the template's own topics and texts every time, and deleting them does not help. So read the account after the last setup, never before it. A topic that carries the template's step names and no fact of a business is the template's: name it in the result. It gets into a call: a defect of the template (`../../nfb-debug/references/mine-or-the-template.md`).
 
-**Write the result into the Implementation Log**, one line: `Check AU: OK, 9 of 9, <n> settings read, 0 hits for <the words searched>`. With no such line the check was not done, and the test run does not start (`../../nfb-test/references/run.md`).
+**Row 8, the callers.** `GET /api/v1/bff/conversations/user-personas?page=1&per=50` lists who talked to the agent, most recent first. Find the testers by their numbers. Whoever is on it from the time of the earlier agent may be greeted by an old name or an old booking. The sure way: test from a number that never called this account, and in the chat with a new persona for each case. It must be the same number: say so to the user, and ask Newo support for the reset; emptying a caller's data by hand is **(to confirm)**.
+
+**Then search everything once more** for the earlier agent: its names, web domains, phone numbers, e-mail domains, city. You collected these words in step 0. No hit. Take only words that name the earlier business. A word that the template itself uses (a language, an industry) finds the template's own texts: such a find counts only in a value that this project or the earlier agent wrote.
+
+**One hit or one wrong row is a Fail: nobody calls.** Fix it, run the setup again, and run all nine rows again. What only the user or Newo support can remove (a project, a topic, a connector) keeps the check on Fail until it is gone, or until the user accepts it by name.
+
+**Write the result into the Implementation Log**, one line: `Check AU: OK, 9 of 9, <n> settings read, <m> not traced, 0 hits for <the words searched>`. With no such line the check was not done, and the test run does not start (`../../nfb-test/references/run.md`).
 
 A tool that empties an account and prints this report is **(planned)**. Until it exists, do it by this page.
