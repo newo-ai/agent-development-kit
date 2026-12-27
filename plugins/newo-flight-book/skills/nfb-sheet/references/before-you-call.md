@@ -62,7 +62,7 @@ The setting is changed for the time of a run (`../../nfb-test/references/run.md`
 
 Insert the column with `insertDimension` (Test Cases, before the dialog), never by writing over a column: formulas and colour rules move along. Then:
 
-1. Write the header `Before you call`, 180 px wide, in the look of its neighbours; freeze the first five columns; write A4.
+1. Write the header `Before you call`, 180 px wide, in the look of its neighbours; freeze the first five columns; write A4 (A4:D4 merged, wrapped, row 44 px high, so that the whole rule is readable).
 2. Fill the cell for every case.
 3. Links that name a run column (`range=F1:F40` in the Executive Summary, the plan or a report) now point one column too far left: move them.
 4. Tell everybody who writes into this tab: Run 1 is now column G.
