@@ -18,6 +18,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | F10 | Is an "if" in a requirement clear? | "If carried" reads as "optional", and the item can be skipped | A condition is a gate, not a remark |
 | F11 | Must something be counted ("at most three")? | The number is named, and nothing counts | Count in the contract, not in the text |
 | F12 | Does the template collect something this business does not want? | The agent asks for it | Remove the field **and** its tool |
+| F13 | Is something the agent already has, such as the caller's number, in the list of what is still to be collected? | It is asked for, in spite of a rule against it | Out of the list; a last question of its own, word for word (`known-steps.md`, "The number the agent already has") |
 
 ## Gates
 
@@ -73,6 +74,8 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | X4 | Does the template say a line your dialogs do not have? | An extra "Did I get that right?" | Changed at its source |
 | X5 | Does the model really see the new rule? | The layout has no place for it, and a new wording changes nothing | Look at the real context before you reword |
 | X6 | How does it sound? | "800.00", dates, codes read digit by digit | Written as it is spoken |
+| X7 | Does the FAQ or the business text tell the agent to do something ("collect name and phone")? | The model follows it instead of the scenario | Facts only; what is asked stands in the step |
+| X8 | What does the agent do with the summary of an earlier call? | A caller who calls again is asked everything anew | A sentence of its own at the start (`known-steps.md`, "The caller calls again") |
 
 ## What nobody hears
 

@@ -38,6 +38,7 @@ The second one is what `contract_forge.py layer` writes. With it the agent asks 
 ## One rule, one place
 
 - Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule holds only when all places say the same.
+- **The FAQ and the business text hold facts, no orders to the agent.** "Collect date, name and phone" there is followed instead of the step (`known-steps.md`, part 4).
 - Do not repeat a rule of the template. Do not write a line for one case where every case reads it: it will be said in the others.
 - A new sentence needs a place in the text the model reads. After the install, find it in the scenario texts. Not there: it was written under a key or a block that is not shown.
 - Phone numbers, amounts and dates are written the way they are spoken. "800.00" can be heard as another amount.
