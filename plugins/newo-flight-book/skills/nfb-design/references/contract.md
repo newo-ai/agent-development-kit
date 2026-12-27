@@ -33,4 +33,4 @@ Where the § references lead (open one only when the step needs it):
 - §4.3: `interview.md`
 - §5A.0: `method-checklist.md`
 - §7: `../../nfb-build/references/checks-a-r.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AT: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AV: `../../nfb-build/references/checks-from-runs.md`

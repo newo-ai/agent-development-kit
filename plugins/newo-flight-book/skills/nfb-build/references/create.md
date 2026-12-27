@@ -48,11 +48,13 @@ and run the checks that do not need the contract layer (A to Q, AL); R and the o
 a template defect. Never create the agent with the Newo MCP `create_customer`: only the Knowledge Studio path is checked to give the Newo template. If the Knowledge Studio MCP cannot be connected, offer the Knowledge Studio web app (next point); never fall back to `create_customer` or ask for access to a creator account.
 **Functions into the contract, after creation.** The Creator gives one support scenario; build the rest from the functions in the notes (§2.4), as an account layer, in their order. The starting function is the starting scenario (e.g. lead capture, its fields, no knowledge lookup, exiting through a gate that also passes on "declined", then help). Support with verification gets its tools: verify the caller and read their record (mock with fictional records in phase 1, §3.2). Sales gets lead capture and its target action. Every function must be visible in the contract as a scenario or a tool before the first test run (check R).
 - **In Knowledge Studio (web app)**, when the MCP cannot be connected: the user creates the agent there and gives you the IDN. This also gives the Newo template; check it with `newo_request` GET `/api/v3/designer/customer-links` as above.
-- **On an existing account** (a bench or a re-build): **never wipe or delete anything.** If it takes real
-  calls, the live-agent rule applies (§0.1): stop. Otherwise read the settings, the connectors and the knowledge topics,
-  and save the old values in `build-notes.md`. Show the user one list, old value → new value, and change only what they
-  say "yes" to (a fix tried on the test copy of a working agent needs no "yes": `../../nfb-change/references/test-copy.md`). Search for what is left of the account's previous life (names, greetings, e-mails, phone numbers).
-  What can only be removed by deleting it goes to Newo support, sent by the user; make no test call while an old
+- **On an existing account.** It takes real calls: the live-agent rule applies (§0.1), stop. Otherwise there are two cases, and the user says which:
+  - _The agent on it stays and changes:_ never empty or delete anything. Read the settings, the connectors and the knowledge topics,
+    and save the old values in `build-notes.md`. Show the user one list, old value → new value, and change only what they
+    say "yes" to (a fix tried on the test copy of a working agent needs no "yes": `../../nfb-change/references/test-copy.md`).
+  - _The account is given for **another** agent:_ everything of the earlier agent goes, then everything is filled again. Conditions, the question to the user and the order: `clean-account.md`.
+
+  In both cases what can only be removed by deleting it goes to Newo support, sent by the user; make no test call while an old
   phone number or e-mail is still active (check N).
 ### 6.2 Check it came up (5–10 minutes after creation)
 | Setting | Expected |
@@ -76,4 +78,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.8: `phone-number.md`
 - §7: `checks-a-r.md`
 - §8.2: `../../nfb-test/references/run.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AT: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AV: `checks-from-runs.md`

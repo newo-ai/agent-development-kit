@@ -48,6 +48,8 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | From the dialogs to the contract, and the check after the install | skill `nfb-contract-forge`; `tools/contract_forge.py`; check AP |
 | An action done twice in one call | `nfb-contract-forge/references/repeating-actions.md`; check AQ |
 | Settings after an install; the live layer is the one to edit | `nfb-build/references/apply-rules.md`, G17, G18 |
+| An account that had another agent before | `nfb-build/references/clean-account.md`; check AU |
+| Was the text really sent? | check AV |
 | Many settings in one write | `nfb-harness/references/platform-tools.md`, "Write settings in one go" |
 | What works only after the account setup | `nfb-harness/references/platform-tools.md`, "The account setup"; `nfb-build/references/settings.md` §6.3 |
 | The routing directory: what a calculation proves, no question twice | `nfb-build/references/routing-directory.md` |

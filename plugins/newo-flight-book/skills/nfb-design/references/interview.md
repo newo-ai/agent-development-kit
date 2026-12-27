@@ -72,4 +72,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4, §6.6: `../../nfb-build/references/settings.md`
 - §6.7: `../../nfb-build/references/voice-and-languages.md`
 - §6.8: `../../nfb-build/references/phone-number.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AT: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AV: `../../nfb-build/references/checks-from-runs.md`

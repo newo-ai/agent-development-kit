@@ -31,6 +31,8 @@ test call and it will not transfer, and ends the call (the `test_mode` line of `
 passes when the session shows `route_call` to the expected destination and the agent said that line. Only cases that must
 ring a phone (a real transfer test) run with `test_mode` `False`, and only while every number in the routing directory, the
 transfer settings and the connectors is a tester's; set it back to `True` right after and write both times into the notes.
+**Test mode also simulates texts and e-mails, and the agent still says "sent".** Say it before every call in which a text plays a part, and read the setting right before: an install can put it back to `True`. A case that is about the text itself (it arrives, the link opens, the cold line) runs with `False`, under the same condition and with the same way back as a real transfer test, from a real phone. How it is graded: check AV.
+
 **The test phone and e-mail are never a question.** Asking "which phone numbers and e-mails should the testers use?" stops the person building the agent: at this stage they cannot answer it. Set them by default to that person (the owner, or whoever works with you now): their mobile number for every transfer (working hours and after hours) and for lead and text alerts, their e-mail for call reports and lead notifications.
 
 _No number yet._ If you do not have their mobile number yet, ask for it with its reason: "Please send me your mobile number: during the tests I will forward calls and send text alerts to it. You can change it later."
@@ -55,4 +57,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4a: `routing-directory.md`
 - §6.10: `voice-and-languages.md`
 - §7: `checks-a-r.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AT: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AV: `checks-from-runs.md`
