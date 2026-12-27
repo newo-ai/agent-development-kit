@@ -6,20 +6,20 @@ The usual order; the restaurant's own calls decide.
 
 | ID | Situation | What is special |
 |---|---|---|
-| R-01 | **A new table** | people, day and time in one question; then the link |
-| R-02 | **The link shows no free time** | not a second link: a request to the team, or what the restaurant offers without a reservation |
-| R-03 | **A large party or an event** | from the size the restaurant names: no link, the team arranges it |
-| R-04 | **A change, a cancellation, running late** | the agent says first what it cannot do itself, then takes the message |
-| R-05 | **A time outside the opening hours** | the nearest open time as an offer |
-| R-06 | **Food to go** | where to order; the agent takes no order unless a system is connected |
-| R-07 | **Questions:** hours, parking, the menu | short answers from the facts |
-| R-08 | **An allergy or a diet** | no promise; the kitchen confirms |
-| R-09 | **Something left behind** | what it is and when, then as G-01 |
+| RS-01 | **A new table** | people, day and time in one question; then the link |
+| RS-02 | **The link shows no free time** | not a second link: a request to the team, or what the restaurant offers without a reservation |
+| RS-03 | **A large party or an event** | from the size the restaurant names: no link, the team arranges it |
+| RS-04 | **A change, a cancellation, running late** | the agent says first what it cannot do itself, then takes the message |
+| RS-05 | **A time outside the opening hours** | the nearest open time as an offer |
+| RS-06 | **Food to go** | where to order; the agent takes no order unless a system is connected |
+| RS-07 | **Questions:** hours, parking, the menu | short answers from the facts |
+| RS-08 | **An allergy or a diet** | no promise; the kitchen confirms |
+| RS-09 | **Something left behind** | what it is and when, then as G-01 |
 | | From the general file | G-03 to G-07 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
 
 Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
 
-## R-01 · A new table
+## RS-01 · A new table
 
 ```
 A: Thank you for calling <restaurant>. How can I help you?
@@ -35,7 +35,7 @@ U: No, thank you.
 A: Thank you for calling. Goodbye!
 ```
 
-## R-02 · The link shows no free time
+## RS-02 · The link shows no free time
 
 ```
 A: The link is on its way. Your table is reserved once you finish on that page. Anything else?
@@ -51,26 +51,26 @@ U: No, thanks.
 A: Thank you for calling. Goodbye!
 ```
 
-## R-03 · A large party
+## RS-03 · A large party
 
 ```
 U: I'd like a table for sixteen people.
 A: For sixteen people our team arranges the table with you. Which day and time, and is there an occasion?
 U: Saturday at seven, it's an anniversary.
-A: Saturday, January second, at seven, for an anniversary. What name is it for?
+A: Saturday, January ninth, at seven, for an anniversary. What name is it for?
 U: Henry Collins.
 A: Can the team reach you on the number ending in 0123?
 U: Yes.
-A: So, sixteen people on Saturday, January second, at seven, an anniversary, for Henry Collins. Shall I pass this on?
+A: So, sixteen people on Saturday, January ninth, at seven, an anniversary, for Henry Collins. Shall I pass this on?
 U: Yes, please.
 A: I'm passing your request to the team right now.
-→ message to the team: 16 people, Saturday January 2, 7 PM, anniversary, Henry Collins, number from caller ID
+→ message to the team: 16 people, Saturday January 9, 7 PM, anniversary, Henry Collins, number from caller ID
 A: The team has it. Nothing is reserved until they confirm it with you. Anything else?
 U: No, that's it.
 A: Thank you for calling. Goodbye!
 ```
 
-## R-04 · A cancellation
+## RS-04 · A cancellation
 
 ```
 U: I'd like to cancel my reservation.
@@ -89,7 +89,7 @@ A: Thank you for calling. Goodbye!
 
 Running late is the same with one line more: "I can't promise that the table is held."
 
-## R-08 · An allergy
+## RS-08 · An allergy
 
 ```
 U: Do you have dishes without nuts? I'm allergic.

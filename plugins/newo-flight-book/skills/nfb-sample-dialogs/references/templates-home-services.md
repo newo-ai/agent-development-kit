@@ -9,7 +9,7 @@ For businesses that come to the customer: plumbing, heating and cooling, electri
 | H-03 | **What does it cost?** | what the business publishes; else "it depends", what it depends on, and a visit or a call back |
 | H-04 | **Do you come to my area?** | the postal code against the list of areas; outside: say so, no visit offered |
 | H-05 | **Where is the technician?** | no guess: a message to the team with the name and the address |
-| H-06 | **Moving or cancelling a visit** | as R-04 when the agent has no calendar, else as C-02 |
+| H-06 | **Moving or cancelling a visit** | as RS-04 when the agent has no calendar, else as C-02 |
 | H-07 | **Not satisfied with the work** | one sentence of regret, no excuse and no promise; what happened; the team |
 | | From the general file | G-01, G-03, G-08, G-09, G-11, G-12, G-13; G-04 to G-07 when the agent sends links |
 

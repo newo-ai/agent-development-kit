@@ -26,10 +26,10 @@ Lists of situations to compare with the business's own. For the dialogs take the
 
 | Situation | Start from | What is special |
 |---|---|---|
-| A room | R-01 | arrival, nights, people; the link, or a request |
+| A room | RS-01 | arrival, nights, people; the link, or a request |
 | A question about the stay (breakfast, parking, pets, late arrival) | G-09 | facts, short |
 | A guest in the house needs something | H-02 | the room number, at once to the reception |
-| Changing or cancelling | R-04 | the conditions of the rate are a matter for the team |
+| Changing or cancelling | RS-04 | the conditions of the rate are a matter for the team |
 
 ## Shops and showrooms
 

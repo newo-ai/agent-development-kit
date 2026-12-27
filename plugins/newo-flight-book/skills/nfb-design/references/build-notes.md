@@ -12,7 +12,8 @@ AI position: <first | second (overflow/after hours) | behind IVR (options …)>
 Primary scenario: <…>  Secondary: <…>
 Test or live: <test | approved for live by …>
 ## Business card
-- Name / country / languages / time zone
+- Name / country / languages (only one, or which others and how often) / time zone
+- Short web address for bookings that can be said aloud (or: none, recommended)
 - Locations (and how the caller's location is decided)
 - Hours, holidays
 - Owner e-mail and mobile (the test transfer number and the test report e-mail, §6.6); other testers only if the user named them
@@ -29,6 +30,8 @@ Test or live: <test | approved for live by …>
 ## Hand-over and results
 - Transfer (test number, hours) / messages and reports (addresses, fields) / after hours / urgent
 ## Never
+## Sample dialogs
+| Situation | From the business | Template | Decision (added / theirs / left out, why) |
 ## Systems (for phase 2): <names, API yes/no>
 ## Open questions
 ```

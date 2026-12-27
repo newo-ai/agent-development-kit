@@ -27,7 +27,7 @@ An empty last column is the best result.
 | **Find an existing booking** | that the caller has one; the platform asks for what is missing | none | "One moment, I'm looking up ..."; read back only what came back |
 | **Move a booking** | which booking (found first), one exact new time that was offered | to moving exactly this one to exactly that time | the phrase with the call; then the result as it is |
 | **Cancel a booking** | which booking (found first) | to cancelling exactly this one, with weekday, date and time said aloud. It cannot be undone | the same |
-| **Message to the team** | what they want, the name, the phone number | to passing on **this** message, read back in a few words | never announce it earlier: the only words about passing it on are the phrase, said with the call. Closed now: say so, and say that the team calls back |
+| **Message to the team** | what they want, the name, the phone number | to passing on **this** message, read back in a few words | never announce it earlier: the only words about passing it on are the phrase, said with the call. Closed now: say so and when it opens; the team gets it then, with no promise when they answer |
 | **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result; it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
 | **A day or a time** ("Friday", "at the weekend", "in the evening") | nothing; a named day is complete | none of its own; weekday and date are said once, in the read-back | the date comes from the computed calendar, never from a question: "A day or a time" below |
 | **Phone number** | the caller ID, when there is one | to its last four digits, as a question of its own. No, or no caller ID: ask, read the new number back in full, and wait for the yes | never read out the rest; never a yes from another question. The words of the question: "The number the agent already has" below |
@@ -75,6 +75,8 @@ The team is the last step. The order, one question at a time (why, and the dialo
 The rule, to copy:
 
 > A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): offer one or two real choices from the calendar and the opening hours. They cannot say it more exactly: go on with what they said.
+
+The agent only texts a link to a page where the caller chooses the day: leave out the second sentence (`../../nfb-sample-dialogs/references/situations.md`, part 4).
 
 "Take the day" is not a rule. `contract_forge.py check` prints RED for each of the three. The setting works from the next call on.
 

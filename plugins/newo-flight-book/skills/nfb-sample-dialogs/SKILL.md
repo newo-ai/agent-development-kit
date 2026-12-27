@@ -20,9 +20,9 @@ Three skills belong together: this one writes the dialogs, `nfb-contract-forge` 
 | # | Do | Read first |
 |---|---|---|
 | 1 | **Collect the calls as the business sees them:** the interview, transcripts and recordings, its own instructions for the staff, the site. One line for each situation: what the caller wants, how often, how it ends. | `build-notes.md` of the project |
-| 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). | `references/writing-dialogs.md` |
-| 3 | **Compare with the templates:** the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | `references/template-dialogs.md` and the file of the industry |
-| 4 | **Go through the defaults:** texts and links, languages, days and times, calling back. | `references/situations.md` |
+| 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). First settle the greeting with its sentence about languages (`references/situations.md`, part 3): it opens every dialog. Look up the template of just these situations for the order of the questions. | `references/template-dialogs.md` |
+| 3 | **Compare the whole list with the templates:** the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | the industry files that `references/template-dialogs.md` names |
+| 4 | **Go through the defaults:** texts and links, languages, days and times, calling back, closed hours. | `references/situations.md` |
 | 5 | **Show the user what you add,** as one list with your recommendation, and get the "yes". They approve the added dialogs like their own. | "The missing dialogs" below |
 | 6 | **Write the tab in four passes** (below). | `references/writing-dialogs.md`, `references/caller-lines.md`, `references/collecting-data.md` |
 | 7 | **Check,** then go on with the contract. | "Done when" |
@@ -33,7 +33,7 @@ A change of a dialog later: `nfb-change` leads, and this skill holds the rules f
 
 Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
 
-Start from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
+The situation is the business's, the shape comes from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
 
 ## The missing dialogs
 
@@ -41,11 +41,11 @@ For each template and each default decide: is it in the business's own list alre
 
 | Situation | From the business | Template | Decision |
 |---|---|---|---|
-| Table for tonight | yes, main call | R-01 | theirs, in the template's order |
+| Table for tonight | yes, main call | RS-01 | theirs, in the template's order |
 | No texts on this number | no | G-04 to G-06 | add |
-| Pickup order | no | R-06 | left out: no pickup (R-12) |
+| Pickup order | no | RS-06 | left out: no pickup (requirement R-12) |
 
-Then one message to the user: "These calls did not come up in our talk, but callers of businesses like yours make them. I recommend adding them:", one line for each, in plain words, with what the agent does at the end. Buttons: add all, choose. Where the business must decide something (what happens on a request for tonight?), ask that and nothing else. The user reads them in the tab afterwards.
+Then one message to the user: "These calls did not come up in our talk, but callers of businesses like yours make them. I recommend adding them:", one line for each, in plain words, with what the agent does at the end. Buttons: add all, choose. What the business must decide (who sees a request for tonight?) is asked after that, one question per message, each with your recommendation. The user reads the dialogs in the tab afterwards.
 
 **Do not add everything.** Leave out what this business cannot meet. One to three dialogs are enough for a simple agent, ten to fifteen or more are usual for an industry agent.
 
@@ -57,7 +57,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 
 - **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent and the test caller (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
 - What no caller hears (a report, a webhook, the first message of an outbound call) goes in as a service row: `../nfb-contract-forge/references/two-sides.md`.
-- An SDA dialog (an identified caller) needs the Test Users tab: fill it before the dialog (`../nfb-data/references/test-users-and-mock.md`).
+- **Every person in a dialog comes from the Test Users tab,** also a caller who only gives a name. For an SDA dialog (an identified caller) fill it before the dialog, with the data the mock knows (`../nfb-data/references/test-users-and-mock.md`).
 
 ## References
 
@@ -66,8 +66,8 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/writing-dialogs.md` | the tab: columns, rows, colours, titles, literal values, translations (§5A.2) |
 | `references/caller-lines.md` | how pauses, interruptions, slips and second calls are written |
 | `references/collecting-data.md` | how much one question may ask |
-| `references/situations.md` | the defaults: texts and links, languages, days and times, calling back |
-| `references/template-dialogs.md` | how to use the templates; the general dialogs G-01 to G-14 |
+| `references/situations.md` | the defaults: texts and links, languages, days and times, calling back, closed hours |
+| `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-16 |
 | `references/templates-restaurant.md` | restaurants and bars |
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
 | `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
@@ -79,6 +79,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - **Stopping after the interview.** The calls nobody mentioned are the ones that fail.
 - **Copying a template's names, prices or hours.** Names and numbers come from the Test Users tab, facts from the business.
 - **A dialog in a language the agent does not need.** One language: no foreign dialogs (`references/situations.md`).
+- **A price, an address or an hour nobody gave you.** Ask for it, or let the agent say that it does not have it. Never fill it in.
 - **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
 - **Asking for the exact date when the caller said "Friday".** Friday is a complete answer.
 - **A sentence such as "says that it cannot".** Write the words the agent says. What is not written out is not said.

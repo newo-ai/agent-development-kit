@@ -7,13 +7,22 @@ A template dialog shows one situation in the shortest call that carries it: the 
 1. Take the dialog of the situation. Put in the business's own words, facts and rules. Keep the order of the questions and the place of the yes, unless a requirement asks for another way.
 2. Replace every name and number with those of a test user (Test Users tab). The names here are examples.
 3. `→` marks an action. In the tab it becomes a tool call and its result, with the real tool of the installed contract, on rows of their own (`writing-dialogs.md`).
-4. Write the title and source row: `Synthetic - template G-04, covers R-08`, or the real call when there is one.
-5. `<...>` in an agent's line is a fact of this business: fill it in. In a caller's line there is never one.
-6. The agent speaks another language: write the lines in it, with the English translation in brackets.
+4. **Write the whole call,** from the greeting to the goodbye. Where a template starts in the middle, the lines before it are those of the dialog it names or of your main dialog.
+5. Write the title and source row: `Synthetic - template G-04, covers R-08`, or the real call when there is one.
+6. `<...>` in an agent's line is a fact of this business: fill it in. In a caller's line there is never one.
+7. The agent speaks another language: write the lines in it, with the English translation in brackets.
 
 The lines are proposals, not proven texts. The user approves each dialog that stays.
 
-**The industry files:** `templates-restaurant.md`, `templates-clinic.md`, `templates-home-services.md`, `templates-other.md`. Each begins with a list of the situations of that industry, the usual order first. Read the one that fits, and the nearest other one: a hotel has a restaurant's bookings, a clinic has a repair service's urgent calls.
+**The industry files.** Each begins with a list of the situations, the usual order first. Read the one that fits, and the nearest other one:
+
+| Business | Read | Nearest |
+|---|---|---|
+| restaurant, bar, café | `templates-restaurant.md` | `templates-other.md`, Hotels |
+| practice, hairdresser, physiotherapist, others with appointments | `templates-clinic.md` | `templates-home-services.md` when calls are urgent |
+| repair or cleaning at the customer's place | `templates-home-services.md` | `templates-clinic.md` when the agent books |
+| workshop where customers bring the thing (cars, bicycles, phones) | `templates-clinic.md` (the appointment) | `templates-other.md`, Shops; G-15 ("Is it ready?") |
+| shop, hotel, property, law office, insurance, support desk, phone menu, outbound calls | `templates-other.md` | the file its rows name |
 
 ## The general situations
 
@@ -33,6 +42,8 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-12 | A second language right after the greeting | the agent has a second language |
 | G-13 | A rough day | the agent takes days or times |
 | G-14 | Not for this business: a wrong number, a sales call | the business gets such calls |
+| G-15 | "Is it ready?", "Where is it?" | customers wait for something, and the agent cannot see it |
+| G-16 | The page shows nothing that suits | the agent sends links to a booking page |
 
 Add from your own knowledge of the business: an emergency (`templates-clinic.md`, C-05; `templates-home-services.md`, H-02), an unhappy caller, silence, an interruption.
 
@@ -61,7 +72,7 @@ A: Thank you for calling. Goodbye!
 ```
 A: Thank you for calling <business>. How can I help you?
 U: I'd like to come in on Friday at eight, two of us.
-A: Friday, January first, at eight, for two people. I can text you the link to book it. Is the number ending in 0102 right for the text?
+A: Friday, January eighth, at eight, for two people. I can text you the link to book it. Is the number ending in 0102 right for the text?
 U: Yes.
 A: I'm texting you the link right now.
 → text with the link to the number from caller ID
@@ -70,7 +81,7 @@ U: No, that's all.
 A: Thank you for calling. Goodbye!
 ```
 
-"Friday" is a complete day: no question about the date.
+"Friday" is a complete day: no question about the date. The agent says the details back because the business asked for them here. When the page alone takes the day and the number of people, leave them out: "I can text you the link to our booking page. Is the number ending in 0102 right for the text?" Said back, they sound like a booking.
 
 ## G-03 · Another number instead of a yes
 
@@ -132,10 +143,10 @@ A: Then I'll take your request for the team. What name is it for?
 U: Noah Carter.
 A: Can the team reach you on the number ending in 0106?
 U: Yes.
-A: So, two people on Friday, January first, at eight, for Noah Carter. Shall I pass this on?
+A: So, two people on Friday, January eighth, at eight, for Noah Carter. Shall I pass this on?
 U: Yes.
 A: I'm passing your request to the team right now.
-→ message to the team: 2 people, Friday January 1, 8 PM, Noah Carter, number from caller ID
+→ message to the team: 2 people, Friday January 8, 8 PM, Noah Carter, number from caller ID
 A: The team has your request. It is not a booking yet, and I can't promise when they get back to you. Anything else?
 U: No.
 A: Thank you for calling. Goodbye!
@@ -157,6 +168,8 @@ U: Now it's here. Thanks, bye.
 A: Thank you for calling. Goodbye!
 ```
 
+The second one does not come either: go on as in G-05, then G-06.
+
 ## G-08 · The caller wants a person
 
 ```
@@ -166,7 +179,7 @@ A: I'm transferring you to our team now.
 → transfer
 ```
 
-The second half depends on the transfer. Nobody answers: "Nobody can take the call right now. Shall I take a message for them?", then as in G-01. No transfer in this phase, or outside its hours: "I can't connect you right now, but I can pass a message to the team. What is it about?"
+The second half depends on the transfer. Nobody answers: "Nobody can take the call right now. Shall I take a message for them?", then as in G-01. Outside the hours of the transfer: "I can't connect you right now, but I can pass a message to the team. What is it about?" No transfer at all: "I can't transfer calls, but I can pass a message to the team. What is it about?" Never "right now" when it is never possible.
 
 ## G-09 · A question the agent cannot answer
 
@@ -182,7 +195,7 @@ A: Thank you for calling. Goodbye!
 ## G-10 · The caller changes their mind
 
 ```
-A: Friday, January first, at six, for two people. Is the number ending in 0110 right for the text?
+A: Friday, January eighth, at six, for two people. Is the number ending in 0110 right for the text?
 U: Oh wait, make it eight o'clock, and we'll be three.
 A: Friday at eight, for three people. Is the number ending in 0110 right for the text?
 U: Yes.
@@ -195,15 +208,20 @@ A change is not a yes to the number: the question comes again.
 ## G-11 · The call drops, the caller calls again
 
 ```
-A: Friday, January first, at eight, for two people. Is the number ending in 0111 right for the text?
+A: Friday, January eighth, at eight, for two people. Is the number ending in 0111 right for the text?
 [call 1 drops; call 2 starts about 20 seconds later from the same number, +1 650 555 0111]
-A: Welcome back. You wanted to come on Friday at eight, with two people. Shall I text the link to the number ending in 0111?
+A: Welcome back. You wanted to come on Friday at eight, with two people. Are you calling about that?
+U: Yes.
+A: Is the number ending in 0111 right for the text?
 U: Yes.
 A: I'm texting you the link right now.
 → text with the link to the number from caller ID
+A: The link is on its way. Anything else?
+U: No, thanks.
+A: Thank you for calling. Goodbye!
 ```
 
-The owner wants no recognition: the second call starts as a first one.
+"No, something else": the agent goes on as on a first call. The first call was finished: "Welcome back. What else can I help you with?" The owner wants no recognition: the second call starts as a first one.
 
 ## G-12 · A second language right after the greeting
 
@@ -220,13 +238,13 @@ Then the main dialog of this agent to its end, every line in the caller's langua
 
 ```
 U: I'd like to come at the weekend, in the evening.
-A: Saturday, January second, or Sunday, January third?
+A: Saturday, January ninth, or Sunday, January tenth?
 U: Saturday.
 A: At six or at eight?
 U: Eight is good.
 ```
 
-A request for the team may also go as it was said: "at the weekend, in the evening". Never "Which date exactly?"
+Offer only days and hours when the business is open. How far to narrow it down: `situations.md`, part 4. Never "Which date exactly?"
 
 ## G-14 · Not for this business
 
@@ -239,3 +257,38 @@ A: No problem. Goodbye!
 ```
 
 A seller: "Thank you, but we take no offers on this line." No name, no number and no message to the team, also when they ask for the manager.
+
+## G-15 · "Is it ready?"
+
+The agent cannot see repairs, orders or results:
+
+```
+A: Thank you for calling <business>. How can I help you?
+U: Is my bike ready? I brought it in on Tuesday.
+A: I can't see the repairs myself, but I can ask the team to call you about it. What name is it under?
+U: Grace Turner.
+A: Can the team reach you on the number ending in 0115?
+U: Yes.
+A: So the team should tell you if your bike from Tuesday is ready. Shall I pass this on?
+U: Yes, please.
+A: I'm passing your message to the team right now.
+→ message to the team: is the bike brought in on Tuesday ready?, Grace Turner, number from caller ID
+A: The team has your question. I can't promise when they get back to you. Anything else?
+U: No, thanks.
+A: Thank you for calling. Goodbye!
+```
+
+When this is the most frequent call, tell the user: here a connected system helps most (`../../nfb-plan/references/phases-and-levels.md`). With one, the caller is identified first and the agent says what the system returned.
+
+## G-16 · The page shows nothing that suits
+
+After the link went out:
+
+```
+A: The link is on its way. Anything else?
+U: There is nothing free on Friday.
+A: I'm sorry. Would another day work, or shall I pass your request to the team?
+U: Pass it on, please.
+```
+
+Then the name, the number, the read-back and the yes as in G-06. Never a second link to the same page.

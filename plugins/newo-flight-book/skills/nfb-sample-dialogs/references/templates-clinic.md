@@ -29,18 +29,18 @@ A: Have you been to us before?
 U: No, it's my first time.
 A: Welcome. Which day would suit you, and rather in the morning or the afternoon?
 U: Thursday, in the morning.
-A: I'm looking at Thursday morning, December thirty-first.
-→ free times: Thursday December 31, morning
+A: I'm looking at Thursday morning, January seventh.
+→ free times: Thursday January 7, morning
 A: I have nine o'clock or ten thirty. Which would you like?
 U: Ten thirty.
 A: What is your first and last name?
 U: Emma Carter.
 A: Can we reach you on the number ending in 0131?
 U: Yes.
-A: So, a check-up on Thursday, December thirty-first, at ten thirty, for Emma Carter. Shall I book it?
+A: So, a check-up on Thursday, January seventh, at ten thirty, for Emma Carter. Shall I book it?
 U: Yes, please.
 A: I'm submitting your booking right now.
-→ book: Emma Carter, check-up, Thursday December 31, 10:30 AM, number from caller ID
+→ book: Emma Carter, check-up, Thursday January 7, 10:30 AM, number from caller ID
 A: You are booked for Thursday at ten thirty. Anything else?
 U: No, thank you.
 A: See you on Thursday. Goodbye!
@@ -56,18 +56,18 @@ A: Of course. What is your first and last name?
 U: Liam Foster.
 A: One moment, I'm looking up your appointment.
 → find the appointment: Liam Foster, number from caller ID
-A: I see Tuesday, December twenty-ninth, at two. Which day would suit you instead?
+A: I see Tuesday, January fifth, at two. Which day would suit you instead?
 U: Later that week, in the afternoon.
 A: Wednesday or Thursday?
 U: Thursday.
 A: I'm looking at Thursday afternoon.
-→ free times: Thursday December 31, afternoon
+→ free times: Thursday January 7, afternoon
 A: I have two o'clock or three thirty. Which would you like?
 U: Three thirty.
-A: So I move it from Tuesday at two to Thursday, December thirty-first, at three thirty. Is that right?
+A: So I move it from Tuesday at two to Thursday, January seventh, at three thirty. Is that right?
 U: Yes.
 A: I'm changing your appointment right now.
-→ move the appointment: Thursday December 31, 3:30 PM
+→ move the appointment: Thursday January 7, 3:30 PM
 A: It is now on Thursday at three thirty. Anything else?
 U: No, thanks.
 A: See you on Thursday. Goodbye!
