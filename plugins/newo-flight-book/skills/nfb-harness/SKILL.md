@@ -115,7 +115,7 @@ Say nothing about the preflight when everything is there.
 - **THE CONTRACT COMES OUT OF THE FORGE.** No layer is written from memory, and no test runs while `tools/contract_forge.py check` is red (when the script itself is wrong or cannot run: `../nfb-contract-forge/references/worksheet.md`, "Check and walk"). A demo agent uses the ready layer of `nfb-demo` instead. A requirement, its dialog, the contract and the test case change together (`nfb-contract-forge`).
 - **THE BEST IS THE ENEMY OF THE GOOD.** Fix what is critical or repeats; a harmless oddity seen once is written down and waits (`../nfb-debug/references/what-went-wrong.md`).
 - **STANDARD FUNCTIONS COME FROM THE BASE.** Transfer to a person, text messages, opening hours, hanging up, a message to the team: before you build one, check that the base already has it (`references/agent-anatomy.md`, "Standard functions").
-- **MINE, OR THE TEMPLATE'S?** Before you fix a defect or design a step that other agents have too, compare it with the way the template does it (`../nfb-debug/references/mine-or-the-template.md`).
+- **HAS SOMEBODY SOLVED THIS ALREADY?** Before you write a contract, and before you fix a defect, look how the template and other industries do the same step (`../nfb-contract-forge/references/known-steps.md`, `../nfb-debug/references/mine-or-the-template.md`). A ticket or a core change comes last, with that comparison.
 - **Fix the template, not the account.** If the agent misbehaves because of how the template works, you do not patch
   the account with custom prompts, custom code or one-off settings. You record it as a template defect (§8.5) and send
   it to Newo. Only the business's own data (§6.3–§6.5) is written to the account. Two things are allowed besides:

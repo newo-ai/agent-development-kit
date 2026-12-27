@@ -35,7 +35,7 @@ The sample dialogs are what the agent is built from and tested against: the fiel
 
 **The contract is made with the skill `nfb-contract-forge`.** Load it now. It walks through all dialogs line by line, finds the fewest fields, gates, tools and scenarios that carry them, builds the layer with a script and checks it. Run it again after every later change of a dialog or a requirement.
 
-1. Read `references/contract.md`: the rules behind it.
+1. Read `references/contract.md`: the rules behind it. **Before anything is written:** how do the template and other industries do the same small steps (`../nfb-contract-forge/references/known-steps.md`)?
 2. Start from the contract the agent already has, never from an empty file. For a new agent this means: it is created before pass (b) of the dialogs, and its installed contract is the base.
 3. Reconcile R2 with the fields and gates. Run the self-check from its three angles and write the answers down.
 4. The Contract Design tab is filled from the **installed** contract, so for a new agent it is filled in step 5.1, right after the install, not here. If the agent already exists, fill it now.

@@ -2,6 +2,8 @@
 
 **BEFORE YOU TOUCH THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** The core is the shared code of every agent on the Newo template (project `naf`, registry `production_mul`). It runs in every agent of every business, so a patch for one agent's symptom can break the others, and it hides the real cause.
 
+**NO COMPARISON, NO CORE CHANGE AND NO TICKET.** First look how the same step is done in the template and in other industries, and write it down (`mine-or-the-template.md`). Most defects end there, in the contract.
+
 ## The five questions, in this order
 
 Write the answers into the defect's row in the Defects tab. The first answer that settles the defect ends the list.
@@ -45,6 +47,7 @@ For Newo support, sent by the user (ADK skill `draft-support-request`). No keys,
 | Situation | what the caller asked, what the agent did, what it should have done |
 | Evidence | agent IDN, session ID, template version, the part of the model's context at that turn that shows the cause |
 | How often | in how many calls out of how many, in how many runs |
+| Compared with | where the same step exists already (the template, which industries), its text there, and why that solution does not fit |
 | Why not a layer above | each mechanism tried or ruled out, with the reason |
 | Who else | general (any agent) or only this business |
 | Proposed change | what the core would do, and what it could break |

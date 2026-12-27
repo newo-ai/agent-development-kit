@@ -27,7 +27,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | G2 | Does the ending open before the last question? | The call can end with a question still open; the sheet shows it before the first test | Derive the gate from what must be asked before |
 | G3 | Does a gate wait for something the action can do without? | A repair request waits for an appointment time it does not need | Asked, never required |
 | G4 | Does it depend on how something is said or written? | A number read out as one block does not count when the rule wants digit by digit | The meaning opens the gate, not the form |
-| G5 | Which yes counts? | A yes to another question opens the action, or the right yes comes after the check | The yes to the final question, inside the call itself |
+| G5 | Which yes counts? | A yes to another question opens the action, or the right yes comes after the check | The yes to the final question, inside the call itself, in all five places (`known-steps.md`, part 3) |
 | G6 | Can a caller who declines, says goodbye or changes the topic still get out? | The same request is refused again and again | An exit for each of them |
 | G7 | Is something allowed once, and is it closed afterwards? | A further identity attempt is still accepted | A closed state |
 | G8 | Does the second search count as the same one? | Another time of day, same day: no new search | All values that change the answer are in the key |
@@ -38,7 +38,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | # | Ask | What it leads to | Do |
 |---|---|---|---|
 | T1 | Do two values of a routing tool fit the same words? | "Can I see it?" goes to a person instead of to a viewing | One value for each caller phrase, checked over all dialogs |
-| T2 | Does the description of a tool contradict the step? | The model follows the description | One of the two is changed |
+| T2 | Does the description of a tool, or its `commit.after`, contradict the step? | The model follows the text closest to the call | All texts of one action side by side (`known-steps.md`, part 4) |
 | T3 | Is the form of an argument left open? | "Tuesday", "12/11", "11.12." reach the back end | Fixed by the platform or the connector, not by a sentence |
 | T4 | What does an empty, long or broken answer look like? | Empty entries read aloud; the best option cut off | Short, best first; a line for "nothing" |
 | T5 | Is the phrase said without the call? | "I'm sending it now" with no action behind it | Phrase and call in one step |
@@ -46,7 +46,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T7 | Does the dialog promise what no tool can do? | "I'll check your order" | Take it out of the dialog, or build it |
 | T8 | Is something noted in the closing turn? | The agent says goodbye twice | Nothing to record in the last turn |
 | T9 | Does one tool serve several purposes with one phrase? | A complaint gets the phrase of an order | A phrase that fits all, or one for each purpose |
-| T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md`, answer b |
+| T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md` |
 | T11 | Can one line of the agent start two sends? | A tool of its own sends the link, the ordinary text tool starts on the agent's phrase, and the caller gets two texts | One way to send for each purpose; the other one is off (`disabled_tools` in the layer) |
 
 ## Scenarios and silences

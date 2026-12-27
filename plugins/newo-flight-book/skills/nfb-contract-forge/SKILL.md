@@ -16,7 +16,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 | What changed | What to do |
 |---|---|
 | The first dialogs and requirements are approved | The whole order below |
-| A dialog was added, removed or reworded, or its steps changed | Rows 1 to 9 for that dialog, then rows 4 and 5 for **all** dialogs, then 10 to 12 |
+| A dialog was added, removed or reworded, or its steps changed | Rows 1 to 9 (with 1a) for that dialog, then rows 4 and 5 for **all** dialogs, then 10 to 12 |
 | A requirement changed | `references/two-sides.md` first: does a dialog change with it? Then as above |
 | A test showed that the contract is wrong (`nfb-debug`) | The rows of the broken part, then 10 to 12 |
 
@@ -29,6 +29,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | # | Do | Read first |
 |---|---|---|
 | 1 | **Read ALL dialogs and requirements**, then run `contract_forge.py read`: it lists every call, field, question, gate and scenario change, and what already looks wrong. | `references/worksheet.md` |
+| 1a | **FIND WHAT EXISTS, BEFORE YOU WRITE.** For each small step of the dialogs (a booking, a text, a phone number, a message to the team, a transfer, the ending) look how the template and other industries do it, and fill the comparison table. A contract starts from what was already learned. | `references/known-steps.md` |
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
 | 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. | `references/worksheet.md` |
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
@@ -59,7 +60,8 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 - **Copying the Gates column.** Gates drawn in a dialog are often too early or invented. Derive each one from "what must be true before this action".
 - **One shared action, several purposes.** A field that a quote needs must not block a complaint sent with the same tool: use `only_when`.
-- **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`../nfb-debug/references/mine-or-the-template.md`).
+- **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`references/known-steps.md`).
+- **Two texts of one action that disagree.** The tool says "when all is known", the step says "after the yes": the model follows the one closest to the call. Put them side by side (`references/known-steps.md`, part 4).
 - **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.
 - **A fix made of more text.** What holds: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom help with counting, completeness, number formats and scenario changes.
@@ -67,6 +69,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 ## Done when
 
+- [ ] The comparison table is filled for every small step, and for each action "texts agree" stands in `build-notes.md`.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

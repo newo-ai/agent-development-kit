@@ -15,7 +15,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 ## Steps
 
-1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: is it yours or the template's (`../nfb-debug/references/mine-or-the-template.md`)?
+1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: has somebody solved it already (`../nfb-debug/references/mine-or-the-template.md`)?
 2. **Make the list of places.** Read `references/impact-map.md` and take every row that fits. Then search for the old text itself: a distinctive piece of the old phrase in all settings (`newo_request` on the attributes with `match`), in the contract layer, in the connectors, and in the sheet. Add each hit to the list.
 3. **Save the old values** in `build-notes.md`, for a roll-back.
 4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included.
