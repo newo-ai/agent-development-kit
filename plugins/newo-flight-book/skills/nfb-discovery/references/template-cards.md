@@ -15,24 +15,61 @@ A type of agent that Newo has built and tested before is not designed again. Its
 
 Another client's agent is never the sample: not its contract, not its dialogs, not its name.
 
+Each card below is made from `templates/<name>.manifest.json` in the plugin folder. Do not edit it here: change the manifest, then `python3 scripts/template_cards.py` in the repository.
+
+<!-- card: interview -->
+
 ## Card: structured interview
 
-**It fits when** the agent asks a fixed list of questions in a fixed order; people, not the agent, judge the answers; the whole interview is in English.
+**(planned: not in the standard base yet)**
 
-**It does:** says that it is an AI and that the call is recorded; asks each question word for word; waits through pauses; repeats a question; accepts "I don't know" and "skip"; stops at the first wish to stop; keeps a time limit. Dialogs: `../../nfb-sample-dialogs/references/templates-interview.md`.
+**It fits when:**
 
-**It does not:** give a score or an opinion, answer questions about fees or dates, take messages, transfer, speak another language, or go on after a dropped call where it stopped.
+- The agent asks a fixed list of questions in a fixed order.
+- People, not the agent, judge the answers.
+- The whole interview is in English.
+
+**Not for:**
+
+- Another language than English.
+- A talk whose next question depends on the answer.
+
+**It does:**
+
+- Says that it is an AI and that the call is recorded.
+- Asks each question word for word, and repeats it when asked.
+- Waits through pauses.
+- Accepts "I don't know" and "skip".
+- Stops at the first wish to stop.
+- Keeps a time limit, and lets the person finish the answer.
+
+**It does not:**
+
+- Give a score or an opinion.
+- Answer questions about fees or dates.
+- Take messages or transfer.
+- Go on after a dropped call where it stopped.
+
+**Languages:**
+
+- English
 
 | Ask the owner | Needed | Without an answer |
 |---|---|---|
 | The list of questions, in the order and the exact words | yes | no agent |
 | The name of the school or company, as people should hear it | yes | no agent |
 | Where the answers go: which e-mail address | yes | no agent |
-| The greeting: show the finished text (who speaks, that it is an AI, that it is recorded, "Are you ready to begin?") and get the "yes" | yes | made from the name |
-| What happens after the interview, and by which way (the closing says it) | yes | show the standard closing, get the "yes" |
-| Is there a time limit? | no | none |
+| The greeting: who speaks, that it is an AI, that the call is recorded, "Are you ready to begin?" | yes, show it and get the "yes" | made from the name; without the "yes" no real person is interviewed |
+| What happens after the interview, and by which way: the closing says it | yes, show it and get the "yes" | the standard closing, once the owner said "yes" to it |
+| Is there a time limit? | no | no limit |
 | May the agent ask one question more about an answer? About which questions, and how many in the whole interview? | no | no further questions |
 | The voice, the interviewer's name, the time zone | no | the standard |
+
+**The dialogs:** always IV-01 to IV-09, IV-11; with `follow_ups` IV-12; with `time_limit` IV-10.
+
+<!-- end of card -->
+
+Dialogs: `../../nfb-sample-dialogs/references/templates-interview.md`.
 
 Say to the owner: "The questions are read out as you write them. Please read them aloud once: a question of three sentences is hard to remember on the phone." A long one: recommend to split or shorten it; they decide.
 
@@ -40,19 +77,50 @@ Say to the owner: "The questions are read out as you write them. Please read the
 
 **What the team gets** (planned): the standard e-mail after the call, with each question and the answer word for word.
 
+<!-- card: restaurant -->
+
 ## Card: restaurant
 
-**It fits when** the business is a restaurant, bar or café, and the calls are about tables, large parties, hours and the menu.
+**(planned: not in the standard base yet)**
 
-**It does:** the way to a table that this restaurant has (the agent books itself, a link, or a request to the team), a large party to the team, questions from the facts. Dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md`; an agent that books itself: `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`.
+**It fits when:**
 
-**It does not:** promise a table that no system confirmed, take food orders, promise anything about allergies.
+- The business is a restaurant, a bar or a café.
+- The calls are about tables, large parties, hours and the menu.
+
+**Not for:**
+
+- Orders of food by phone as the main call.
+
+**It does:**
+
+- Takes the way to a table that this restaurant has: the agent books itself, a link, or a request to the team.
+- Passes a large party to the team.
+- Answers questions from the facts.
+- Offers a day and a clock time when the guest says "at the weekend" or "late".
+
+**It does not:**
+
+- Promise a table that no system confirmed.
+- Take food orders.
+- Promise anything about allergies.
+
+**Languages:**
+
+- the main language of the restaurant
+- one second language that guests really use
 
 | Ask the owner | Needed | Without an answer |
 |---|---|---|
-| The way to book: first look, then ask (`restaurant-booking.md`) | yes | a request to the team |
+| How guests book a table: look first, then ask (`restaurant-booking.md`) | yes | a request to the team |
 | From how many people the team takes over | yes | no agent |
 | Where requests go, and who sees one for the same evening in time | yes | no agent |
-| The opening hours, and those of the kitchen when they differ | yes, from the website | show what you found, get the "yes" |
+| The opening hours, the last time for a table, and the days without service | yes, show it and get the "yes" | what the website shows, once the owner said "yes" to it |
 | What to offer when no table is free | no | a request to the team |
-| The name of the agent, the voice, a second language that guests really use | no | the standard; one language |
+| The name of the agent, the voice, a second language that guests really use | no | the standard, one language |
+
+**The dialogs:** always RS-03 to RS-10, RB-14, G-08, G-09, G-11, G-13, G-14, G-19, G-20; with `way_to_book=link` RS-01, RS-02, G-02 to G-07, G-16 to G-18; with `way_to_book=system` RB-01 to RB-13.
+
+<!-- end of card -->
+
+Dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md` (RS), `../../nfb-sample-dialogs/references/templates-restaurant-booking.md` (RB), `../../nfb-sample-dialogs/references/template-dialogs.md` (G).
