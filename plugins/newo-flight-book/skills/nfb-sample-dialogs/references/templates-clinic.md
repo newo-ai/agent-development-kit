@@ -27,7 +27,7 @@ A: Thank you for calling <practice>. How can I help you?
 U: I need a check-up.
 A: Have you been to us before?
 U: No, it's my first time.
-A: Welcome. Which day would suit you, and rather in the morning or the afternoon?
+A: Welcome, I'm happy to help you with that. Which day would suit you, and rather in the morning or the afternoon?
 U: Thursday, in the morning.
 A: I'm looking at Thursday morning, January seventh.
 → free times: Thursday January 7, morning
@@ -41,7 +41,7 @@ A: So, a check-up on Thursday, January seventh, at ten thirty, for Emma Carter. 
 U: Yes, please.
 A: I'm submitting your booking right now.
 → book: Emma Carter, check-up, Thursday January 7, 10:30 AM, number from caller ID
-A: You are booked for Thursday at ten thirty. Anything else?
+A: You're all set: Thursday, January seventh, at ten thirty. Anything else?
 U: No, thank you.
 A: See you on Thursday. Goodbye!
 ```
@@ -85,7 +85,7 @@ A: I'm passing it to the team right now. Please make that call now.
 → urgent message to the team: Mia Sullivan, swelling and trouble breathing, told to call the emergency number, number from caller ID
 ```
 
-The user approves these lines word for word. Pain without such signs: the earliest free time, or the duty line of the practice.
+The user approves these lines word for word. Pain without such signs: compassion first ("I'm sorry you're in pain. Let's find the earliest time."), then the earliest free time, or the duty line of the practice.
 
 ## C-07 · A question for the doctor
 

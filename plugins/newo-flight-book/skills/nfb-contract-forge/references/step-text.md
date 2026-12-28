@@ -36,6 +36,20 @@ Before and after:
 
 The second one is what `contract_forge.py layer` writes. With it the agent asks all three in this order, and a caller who refuses the third still gets the request sent with the first two (checked in the chat).
 
+## Reactions
+
+The dialogs show how the agent reacts to the person: a congratulation, joy about a guest, regret (`../../nfb-sample-dialogs/references/warm-speech.md`). In the contract a reaction is **a moment with its condition, not a sentence to repeat**. It is the one exception to "word for word": a fixed "Happy birthday!" is said to the caller whose mother has the birthday, and a fixed "Wonderful!" to the one who cancels.
+
+| The reaction belongs to | Where it goes |
+|---|---|
+| one step (a wish to book, the result, the goodbye) | that step, in front of its question: `They want to come: show in a few words that you are glad, then ask "For how many people, and at what time?"` |
+| any moment of the call (a happy event, a complaint, pain, a loss) | once for the whole agent, in its speaking style (the setting `project_representative_agent_voice_speaking_style`), as a short list: `They mention a happy event: congratulate in a few words, once, and again in the goodbye.` Never the same line in every scenario |
+
+- The question, the commit phrase and every sentence that must be said stay word for word behind the reaction.
+- Joy about a result stands only in the step that comes after the confirmed result.
+- **Go through the reactions of the dialogs one by one:** each has its place in the contract, or `build-notes.md` says why not. The script does not check this.
+- After the install read one scenario text and look for it; then one call with a happy event and one with a complaint. A tool that is called later or no longer, or a question that is left out: shorten the reaction, never the step.
+
 ## One rule, one place
 
 - Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule holds only when all places say the same.

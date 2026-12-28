@@ -20,7 +20,7 @@ Ask the owner: which cases are urgent, and who answers them at night? Is there a
 ```
 A: Thank you for calling <company>. How can I help you?
 U: My dishwasher doesn't drain any more.
-A: I'm sorry, let's get that looked at. What is the address?
+A: I'm sorry to hear that, let's get it looked at. What is the address?
 U: 12 Example Street, Springfield.
 A: 12 Example Street, Springfield. When would a visit suit you?
 U: Some time this week, rather in the afternoon.
@@ -36,7 +36,7 @@ A: I'm passing your request to the team right now.
 → message to the team: dishwasher does not drain, 12 Example Street in Springfield, Wed or Thu afternoon, Ethan Brooks, number from caller ID
 A: The team has your request and confirms the time with you. Anything else?
 U: No, thank you.
-A: Thank you for calling. Goodbye!
+A: Thank you for calling, I hope it runs again soon. Goodbye!
 ```
 
 The day is wanted, not required: a caller who does not know gets the visit all the same.

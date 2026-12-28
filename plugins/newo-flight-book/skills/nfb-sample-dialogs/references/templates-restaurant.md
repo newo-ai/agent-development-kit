@@ -17,6 +17,7 @@ The usual order; the restaurant's own calls decide.
 | RS-07 | **Questions:** hours, parking, the menu | short answers from the facts |
 | RS-08 | **An allergy or a diet** | no promise; the kitchen confirms |
 | RS-09 | **Something left behind** | what it is and when, then as G-01 |
+| RS-10 | **A happy occasion** | congratulate at once and in the goodbye; no gift promised (`warm-speech.md`) |
 | | From the general file | G-02 to G-07, G-17 and G-18 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
 
 Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
@@ -26,7 +27,7 @@ Ask the owner: from how many people is it a large party? What may the agent offe
 ```
 A: Thank you for calling <restaurant>. How can I help you?
 U: Hi, I need a table for tonight.
-A: Of course. For how many people, and at what time?
+A: Wonderful, we'd love to have you! For how many people, and at what time?
 U: Three, at half past six.
 A: Tonight at half past six, for three people. I can text you the link to choose your table. Is the number ending in 0121 right for the text?
 U: Yes, that's right.
@@ -58,8 +59,8 @@ A: Thank you for calling. Goodbye!
 ```
 U: I'd like a table for sixteen people.
 A: For sixteen people our team arranges the table with you. Which day and time, and is there an occasion?
-U: Saturday at seven, it's an anniversary.
-A: Saturday, January ninth, at seven, for an anniversary. What name is it for?
+U: Saturday at seven, it's our anniversary.
+A: Congratulations, how lovely! Saturday, January ninth, at seven, for your anniversary. What name is it for?
 U: Henry Collins.
 A: Can the team reach you on the number ending in 0123?
 U: Yes.
@@ -69,7 +70,7 @@ A: I'm passing your request to the team right now.
 → message to the team: 16 people, Saturday January 9, 7 PM, anniversary, Henry Collins, number from caller ID
 A: The team has it. Nothing is reserved until they confirm it with you. Anything else?
 U: No, that's it.
-A: Thank you for calling. Goodbye!
+A: Thank you for calling, and happy anniversary! Goodbye!
 ```
 
 ## RS-04 · A cancellation
@@ -99,3 +100,21 @@ A: The kitchen has to confirm that for each dish, so I can't promise it. Please 
 U: No, I'll ask when I'm there.
 A: All right. Anything else?
 ```
+
+## RS-10 · A happy occasion
+
+```
+A: Thank you for calling <restaurant>. How can I help you?
+U: Hi, it's my birthday on Friday and I'd like to come with friends.
+A: Oh, happy birthday in advance, we'd love to celebrate with you! How many will you be, and at what time?
+U: Six, at eight.
+```
+
+Then as in RS-01, or as in RB-01 when the agent books itself. The occasion goes into the note or the message to the team. The goodbye comes back to it once:
+
+```
+U: No, that's all, thanks.
+A: Then have a wonderful birthday! Goodbye!
+```
+
+"Do we get something for the birthday?" Only what the business facts say; else "I can't promise that, but I'll pass it on to the team."

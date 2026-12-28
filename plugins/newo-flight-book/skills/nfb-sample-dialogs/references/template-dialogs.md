@@ -11,6 +11,7 @@ A template dialog shows one situation in the shortest call that carries it: the 
 5. Write the title and source row: `Synthetic - template G-04, covers R-08`, or the real call when there is one.
 6. `<...>` in an agent's line is a fact of this business: fill it in. In a caller's line there is never one.
 7. The agent speaks another language: write the lines in it, with the English translation in brackets.
+8. **Put the reactions in:** joy about a guest, a congratulation, regret. The general dialogs below show the order of the questions and leave most of them out; which reaction fits where: `warm-speech.md`.
 
 The lines are proposals, not proven texts. The user approves each dialog that stays.
 

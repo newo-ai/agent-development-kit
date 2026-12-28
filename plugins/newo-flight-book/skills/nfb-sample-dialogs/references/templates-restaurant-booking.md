@@ -4,7 +4,7 @@ For a restaurant whose agent sees free tables and books them itself: through the
 
 **Use this file only when the connection is really there and answers in a test.** Booking through the button is **(planned)**; for a direct connection ask Newo support first. Until then the agent texts the link or takes a request, and a dialog in which it books would promise what it cannot do.
 
-RS-03 (a large party), RS-05 to RS-09 and the general dialogs hold here too.
+RS-03 (a large party), RS-05 to RS-10 and the general dialogs hold here too.
 
 **These dialogs are the standard.** They hold the turns in which a booking most often goes wrong. Take all that apply, change the facts and the names, and keep the order of the questions. A wish that leads away from them: `../../nfb-design/references/standard-first.md`.
 
@@ -35,7 +35,7 @@ Ask the owner: which seating areas may a guest choose? From how many people is i
 
 ```
 U: Hi, a table for two on Friday at seven, please.
-A: Friday, January eighth, at seven - one moment, I'm checking the open tables now.
+A: With pleasure! Friday, January eighth, at seven - one moment, I'm checking the open tables now.
 → free times for Friday January 8, 2 people: 7:00 PM indoors and patio
 A: Seven o'clock is free, indoors or on the patio. Which would you like?
 U: Indoors.
@@ -47,9 +47,9 @@ A: A table for two on Friday, January eighth, at seven, indoors, for Nora Whitfi
 U: Yes.
 A: I'm booking your table right now.
 → booking: 2 people, Friday January 8, 7 PM, indoors, Nora Whitfield, number from caller ID
-A: It's booked: two people on Friday, January eighth, at seven, indoors. Anything else?
+A: Wonderful, it's booked: two people on Friday, January eighth, at seven, indoors. Anything else?
 U: No, thanks.
-A: Thank you for calling. Goodbye!
+A: We look forward to seeing you on Friday. Goodbye!
 ```
 
 ## RB-02 · The wanted area is taken at that time
