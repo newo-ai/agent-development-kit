@@ -1,6 +1,6 @@
 # Template dialogs: restaurants and bars
 
-For a restaurant that books through a page of its own (the agent texts the link) or by a request to the team. The agent sees no free tables unless a booking system is connected, so it never says that a table is free.
+For a restaurant that books through a page of its own (the agent texts the link) or by a request to the team. The agent sees no free tables unless a booking system is connected, so it never says that a table is free. Which of the two it is, and what comes later: `../../nfb-discovery/references/restaurant-booking.md`.
 
 The usual order; the restaurant's own calls decide.
 

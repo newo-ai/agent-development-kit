@@ -13,7 +13,7 @@ settings (greetings, schedule texts, the routing directory, the phone region). W
 them in the same step (§7, check B).
 ### 6.4 Functions and capabilities
 - **Booking**: set the booking mode from §4.3 and the services; disable everything that belongs to a booking system
-  the business does not have (in request mode no slot search, no patient lookup).
+  the business does not have (in request mode no slot search, no patient lookup). A restaurant: the way it books in phase 1 stands in the Requirements tab (`../../nfb-discovery/references/restaurant-booking.md`).
 - **Fields**: the profile's fields plus the user's choices, each with its level from the §4.3 table (hard = required, soft = desirable); every question the agent asks must match the field it fills
   (a field asking for "full name" while the greeting asks only for a first name produces a second question).
 - **Routing directory** (IVR): one JSON setting, `project_attributes_setting_routing_directory`; the old transfer map

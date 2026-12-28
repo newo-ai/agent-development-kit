@@ -18,7 +18,8 @@ interview when we get there."
 ### 3.2 Back end in phase 1: mock first
 If a call reason needs the business's data (free slots, an order's status, a customer record):
 - **Booking**: phase 1 uses `request` mode (the agent checks opening hours, takes the request, the team confirms) or a
-  mock calendar. The conversation flow is what phase 1 proves.
+  mock calendar. The conversation flow is what phase 1 proves. **A restaurant** needs no mock: it starts with its own
+  booking page or with requests, the direct connection is phase 2 (`../../nfb-discovery/references/restaurant-booking.md`).
 - **Account data**: phase 1 either hands these calls to the team (message or transfer) or answers from a **mock**
   with fictional records, so the flow (identify → look up → answer) can be tested. Recommend the mock: a separate Newo
   project that imitates the API (`../../nfb-data/references/mock-project.md`, opened in step 3.4, not now). Say it in the
