@@ -46,7 +46,7 @@ For each template and each default decide: is it in the business's own list alre
 | No texts on this number | no | G-04 to G-06 | add |
 | Pickup order | no | RS-06 | left out: no pickup (requirement R-12) |
 
-Then one message to the user: "These calls did not come up in our talk, but callers of businesses like yours make them. I recommend adding them:", one line for each, in plain words, with what the agent does at the end. Buttons: add all, choose. What the business must decide (who sees a request for tonight?) is asked after that, one question per message, each with your recommendation. The user reads the dialogs in the tab afterwards.
+Then one message to the user: "These calls did not come up in our talk, but callers of businesses like yours make them. I recommend adding them:", one line for each, in plain words, with what the agent does at the end. Buttons: add all, choose. A dialog the owner wants to go another way than the template: `../nfb-design/references/standard-first.md`. What the business must decide (who sees a request for tonight?) is asked after that, one question per message, each with your recommendation. The user reads the dialogs in the tab afterwards.
 
 **Do not add everything.** Leave out what this business cannot meet. One to three dialogs are enough for a simple agent, ten to fifteen or more are usual for an industry agent.
 
@@ -70,6 +70,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/situations.md` | the defaults: texts and links, languages, days and times, calling back, closed hours |
 | `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-18 |
 | `references/templates-restaurant.md` | restaurants and bars |
+| `references/templates-restaurant-booking.md` | restaurants whose agent books in the system itself: RB-01 to RB-14 |
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
 | `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
 | `references/templates-other.md` | support desks, phone menus, hotels, shops, property, outbound calls |

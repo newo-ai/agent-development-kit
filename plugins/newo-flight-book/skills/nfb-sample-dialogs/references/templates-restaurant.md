@@ -2,6 +2,8 @@
 
 For a restaurant that books through a page of its own (the agent texts the link) or by a request to the team. The agent sees no free tables unless a booking system is connected, so it never says that a table is free. Which of the two it is, and what comes later: `../../nfb-discovery/references/restaurant-booking.md`.
 
+The agent books in the system itself: `templates-restaurant-booking.md` first, then RS-03 and RS-05 to RS-09 from here.
+
 The usual order; the restaurant's own calls decide.
 
 | ID | Situation | What is special |

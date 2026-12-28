@@ -11,6 +11,8 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | The caller cannot get a text; a second language; a rough day; a caller who calls again | `nfb-sample-dialogs/references/situations.md` |
 | A day in a dialog, and the calendar in the contract; settings taken from the template | `nfb-contract-forge/references/known-steps.md`; `tools/contract_forge.py`; check AS |
 | Placeholders that reach the model | check AR |
+| Booking in a system: wanted area taken, a refusal, no answer, a yes to two times | `nfb-sample-dialogs/references/templates-restaurant-booking.md`; `nfb-contract-forge/references/known-steps.md`, "Book in a system" |
+| An owner who wants to leave the standard | `nfb-design/references/standard-first.md` |
 | How much one question may ask | `nfb-sample-dialogs/references/collecting-data.md`; check AO |
 | The first question, with a choice for a business without a website; a demo or a real agent | `nfb-discovery/references/first-question.md`; skill `nfb-demo` |
 | Buttons, links, the length and the last line of a message | `nfb-harness/SKILL.md`, "Use buttons", "Every message to the user", "Every turn" |

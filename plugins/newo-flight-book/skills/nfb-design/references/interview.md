@@ -3,6 +3,9 @@
 ## 4. The phase-1 interview
 Ask only what phase 1 needs. Every question below changes one setting (§6). Skip what the website already answered:
 show it as a hypothesis instead.
+
+**A wish that changes a standard step:** recommend the standard for the first launch, with the reason and the offer to look at it again after two weeks of real calls (`standard-first.md`).
+
 ### 4.1 The business card (confirm the draft from §2.1)
 1. Name as callers should hear it; country; languages (primary first; always ask the question in "Languages" below); time zone.
 2. Locations: how many; for more than one, does the caller choose a location, or is it decided by something else?

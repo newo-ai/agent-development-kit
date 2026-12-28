@@ -110,6 +110,21 @@ The agent only texts a link to a page where the caller chooses the day: leave ou
 
 "Take the day" is not a rule. `contract_forge.py check` prints RED for each of the three. The setting works from the next call on.
 
+### Book in a system
+
+For an agent that sees free times and books them. The dialogs: `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`. The template has these parts; when you write or change such a step, keep all of them:
+
+| Part | How it holds |
+|---|---|
+| **What is free is worked out by the code,** not by the model | The connection writes one short sentence into a field that the model sees: where the wished time is free, where it is taken, the nearest times there. A model on a call does not compare two lists of twenty times |
+| **A refusal says why** | The reason ("taken in that area", "only on the page", "not known") goes into a field of its own, and the step has a way on for each reason. With "failed" alone the agent can only pass it to the team |
+| **One attempt, one result** | The later result replaces the earlier one (`answered_by_exclusive` on the tool): after a second, good attempt the first "failed" is gone |
+| **Closed is not full** | The opening hours come before the search; the text of the empty answer asks for them as well |
+| **No answer is not "nothing free"** | Two lines, one for each |
+| **A yes to one thing** | A yes to two times chooses none. A yes to the phone number confirms the number. Only a yes to the last read-back books (part 3) |
+| **Not known whether it is booked** | The connection looks the booking up itself. Still not known: the guest is told not to count on it, the team checks, and that time is never sent again |
+| **What the system cannot do** | It is off for this provider, and the step says who does it instead |
+
 ### The caller calls again
 
 The model sees a short summary of the earlier conversation. Without a step that uses it, the agent asks everything anew. First settle with the business owner whether callers are recognised, and for how long (`../../nfb-sample-dialogs/references/situations.md`, part 5). Then add one sentence at the start of the scenario:

@@ -34,6 +34,8 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | G8 | Does the second search count as the same one? | Another time of day, same day: no new search | All values that change the answer are in the key |
 | G9 | Can a yes to a phone number count before the agent has said the number? | The number is recorded and counted as confirmed in one turn; a misheard digit stays | The template's check: the last four digits of the caller ID, or a new number read back in full; only the answer after it counts |
 | G10 | Does a gate or a step want an exact date where the caller said a weekday? | The date is asked for again and again | A named day is complete (`known-steps.md`, "A day or a time") |
+| G11 | Does the agent offer two choices, and can the answer be just "yes"? | The agent picks one itself | A bare yes to two choices chooses none: ask which one |
+| G12 | Does one question hold the phone number and the details of the action? | The yes to the number starts the action | The question about the number stands alone; the read-back comes after it (part 3 of `known-steps.md`) |
 
 ## Tools
 
@@ -51,6 +53,9 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md` |
 | T11 | Can one line of the agent start two sends? | A tool of its own sends the link, the ordinary text tool starts on the agent's phrase, and the caller gets two texts | One way to send for each purpose; the other one is off (`disabled_tools` in the layer) |
 | T12 | Does the agent say "sent" while the text still waits, or say goodbye right after a link? | The caller waits for a text that is not there, or never opens the page | Two ways to go on, one per result (`known-steps.md`, "After the link") |
+| T13 | Must the model compare lists, count or calculate before it answers? | It confirms what is not free | The code writes the finished sentence into a field the model sees (`known-steps.md`, "Book in a system") |
+| T14 | Does the model learn why an action was refused? | It gives up and passes everything to the team | The reason in a field, and a way on for each reason |
+| T15 | What happens when an action gives no answer at all? | It is done twice, or called done | Look it up; not known: say so, and the team checks. Never send it again |
 
 ## Scenarios and silences
 
@@ -83,6 +88,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | X11 | Does a text carry a placeholder in double square brackets? | On a call the model can get the bracket instead of the value | Search the finished instruction of the first call for `[[` (check AR) |
 | X12 | Was a setting taken over because it is the template's? | Something the dialogs need is switched off | `known-steps.md`, part 2a |
 | X13 | Is the multilingual switch on, or is there a second language that nobody asked for? | Callers are understood worse; dialogs and tests for calls that never come | One row with a source for each language; the switch off (`../../nfb-design/references/languages.md`) |
+| X14 | Does a rule for every caller of this industry stand only in the FAQ of one business? | The next agent does not have it | Into the step, and as a proposal for the template (`../../nfb-debug/references/mine-or-the-template.md`) |
 
 ## What nobody hears
 
