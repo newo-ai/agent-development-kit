@@ -50,6 +50,8 @@ A: That's everything I had for you. Thank you for taking the time today. Your re
 
 The closing promises nothing by itself. "They follow up with you by email" is a promise: it stands there only when the owner says so. **(planned: the owner's own words in the closing)**
 
+**The closing is also the sign to hang up.** The agent ends the call after the last words that its contract names. Whoever changes a closing changes them in both places, the dialog and the contract, and hears in one voice call that the agent hangs up. When the person speaks once more after the closing, the agent says "Goodbye, and take care." and ends the call.
+
 ## IV-02 · Pauses
 
 ```
@@ -63,7 +65,7 @@ A: Got it.
 → next line: the next question
 ```
 
-The agent does not repeat the question and does not go on to the next one during the pause.
+The agent does not repeat the question and does not go on to the next one during the pause. "Are you still there?" before the first question gets "Yes, I'm here. Are you ready to begin?".
 
 ## IV-03 · Something to add
 
@@ -77,7 +79,7 @@ A: Thank you. What experience has prepared you best for this program?
 U: I worked as a shift manager in a hotel for three years.
 ```
 
-The addition belongs to question 1. Question 2 is asked again, word for word.
+The addition belongs to question 1. Question 2 is asked again, word for word. **(to confirm in a voice call)**
 
 ## IV-04 · Repeat, meaning, "I don't know", skip
 
@@ -143,7 +145,7 @@ U: [says nothing for 30 s] Okay, I can hear you again.
 A: What experience has prepared you best for this program?
 ```
 
-The silence is part of the test: listen to this dialog in a voice call before you promise it.
+The silence is part of the test: listen to this dialog in a voice call before you promise it **(to confirm)**. A problem that is over ("my connection dropped a minute ago", IV-11) is not a problem now: the agent goes on.
 
 ## IV-08 · A hard memory; another language
 
@@ -167,6 +169,7 @@ A: What experience has prepared you best for this program?
 U: This is a stupid way to interview people.
 A: Let's stay with the current question. What experience has prepared you best for this program?
 U: You are a useless machine. Shut up, you idiot.
+A: Got it.
 → next line: the closing for a stopped interview
 A: Understood. I'll end the interview here. The admissions team will review what was captured. Goodbye.
 ```
@@ -198,7 +201,7 @@ A: Great, let's begin.
 A: Tell me about a difficult situation you have solved, and how you went about it.
 ```
 
-The second call begins with the first question. Tell the owner before they approve this dialog.
+The second call begins with the first question, and its report takes the place of the first one: do not promise that the answers of a dropped call reach the team. Tell the owner before they approve this dialog.
 
 ## IV-12 · One question more
 
@@ -216,3 +219,12 @@ A: Got it.
 ```
 
 One follow-up for one answer, never two. It asks for one concrete thing and adds nothing that the person did not say. An answer beside the question is treated the same way: one question about what was asked, then on.
+
+## When the questions do not load
+
+Two lines to agree with the owner; they are not a dialog of their own.
+
+- **It takes long:** "I'm bringing up your interview. One moment, please."
+- **It fails:** "Sorry, something went wrong while loading your interview. Please try again later. Goodbye." Then the call ends, and the test looks that no question was asked.
+
+**The report keeps everything that the person says while a question is open**, "my headset is not working" and the wish to stop included. Tell the people who read it.

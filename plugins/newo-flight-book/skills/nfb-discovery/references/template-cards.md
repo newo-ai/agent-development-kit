@@ -48,7 +48,7 @@ Each card below is made from `templates/<name>.manifest.json` in the plugin fold
 - Give a score or an opinion.
 - Answer questions about fees or dates.
 - Take messages or transfer.
-- Go on after a dropped call where it stopped.
+- Go on after a dropped call where it stopped, or keep the answers of that call.
 
 **Languages:**
 
