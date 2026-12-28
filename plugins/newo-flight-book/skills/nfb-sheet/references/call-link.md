@@ -44,7 +44,8 @@ All but the last row stand in every link; the tool writes none without them. A l
 ## Who can open it
 
 - **Every member of the Studio organization the agent is connected to** (owner, editor or viewer), signed in to Knowledge Studio. The agent stands there as the Production or the Staging agent. A tester who is not a member plays the cases by phone, or the owner invites them.
-- **A Production agent** asks for a tick on the page first, and can be called only from an invented number of the form +1 xxx 555-01xx. So give the test users such numbers from the start.
+- **Newo staff** can also open the link of an agent that stands on their own list of test agents in Studio (`add_test_agents`), without being a member. The list is personal: the agent must be on the list of the person who opens the link, not only on the list of the one who wrote the book.
+- **A Production agent, and an agent from the own list,** ask for a tick on the page before each call, and can be called only from an invented number of the form +1 xxx 555-01xx. So give the test users such numbers from the start.
 - **Before you tell the user to use the links**, ask them to open one and to make a short call. Which browsers and phones work beside Chrome on a computer is **(to confirm)**. When it does not call, say so and give the agent's phone number: the cases are played by phone as before.
 
 **The automatic caller does not get this line.** Leave it out of the `brief`: it would read it aloud.
