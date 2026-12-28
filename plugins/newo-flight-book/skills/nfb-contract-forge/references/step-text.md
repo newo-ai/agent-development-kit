@@ -47,6 +47,8 @@ The dialogs show how the agent reacts to the person: a congratulation, joy about
 
 - The question, the commit phrase and every sentence that must be said stay word for word behind the reaction.
 - Joy about a result stands only in the step that comes after the confirmed result.
+- **A reaction never delays a tool:** the call goes out in the same turn, with its commit phrase. The list in the speaking style stays short, up to about 600 characters.
+- **New agents only.** The speaking style of an agent that already takes calls is not changed for the tone alone; the owner asks for it, and it is tested like every change.
 - **Go through the reactions of the dialogs one by one:** each has its place in the contract, or `build-notes.md` says why not. The script does not check this.
 - After the install read one scenario text and look for it; then one call with a happy event and one with a complaint. A tool that is called later or no longer, or a question that is left out: shorten the reaction, never the step.
 
