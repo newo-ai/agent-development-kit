@@ -1,6 +1,6 @@
 # Standard first: how to advise an owner who wants it differently
 
-**Recommend the standard for the first launch, and say why.** The standard behaviour of a template has been through many test calls. Every change of it is new behaviour: it needs its own dialogs, its own part of the contract and its own calls, and it can disturb what worked before. An owner cannot know that; you do, so say it before they decide.
+**Recommend the standard for the first launch, and say why.** The standard behaviour of a template has been through many test calls. Every change of it is new behaviour: it needs its own dialogs, its own part of the contract and its own calls, and it can disturb what worked before. Say it before the owner decides.
 
 You advise, the owner decides. Say it once, kindly and with the reason. After a clear "I still want it" do it, without a second attempt.
 
@@ -32,7 +32,7 @@ Four sentences: what you understood, what the standard does, what the change cos
 | Several limits with a rule each ("up to 8, 9 to 12, more than 25") | Each limit is a branch with its own dialogs | One limit: below it the agent books, from it on the team does |
 | Many languages, or the multilingual switch | Callers in the main language are understood worse; every dialog again in each language | The main language, and one second language that callers really use (`languages.md`) |
 | Exact sentences for every step | A sentence that must be literal competes with the words that start an action | Exact words for the greeting and for legal texts; the tone for the rest |
-| A direct connection before the launch | The launch waits for keys, a plan and the vendor | The booking button or page first, the connection in phase 2 |
+| A direct connection before the launch | The launch waits for keys, a plan and the vendor | The booking page or a request first, the connection in phase 2 (`../../nfb-discovery/references/restaurant-booking.md`) |
 | Exceptions for single days, tables or guests ("on Fridays the patio only until six, but for regulars ...") | Rules that meet each other; nobody can test all of them | What the booking system knows, stands in the booking system. The agent offers what it returns |
 | The agent decides about a refund, a held table, a discount | A promise the team has to keep | The agent passes it on and says that the team decides |
 | Several reports to several people | More places where a message can get lost | One report to one address; more after the launch |

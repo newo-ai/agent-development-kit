@@ -1,6 +1,10 @@
 # Template dialogs: a restaurant whose agent books in the system
 
-For a restaurant whose agent sees free tables and books them itself: through the button "Reserve a table" or through a direct connection. Which of the two it is, and what each can do: `../../nfb-discovery/references/restaurant-booking.md`. No such system yet: `templates-restaurant.md`. RS-03 (a large party), RS-05 to RS-09 and the general dialogs hold here too.
+For a restaurant whose agent sees free tables and books them itself: through the button "Reserve a table" or through a direct connection. Which of the two it is, and what each can do: `../../nfb-discovery/references/restaurant-booking.md`. No such system yet: `templates-restaurant.md`.
+
+**Use this file only when the connection is really there and answers in a test.** Booking through the button is **(planned)**; for a direct connection ask Newo support first. Until then the agent texts the link or takes a request, and a dialog in which it books would promise what it cannot do.
+
+RS-03 (a large party), RS-05 to RS-09 and the general dialogs hold here too.
 
 **These dialogs are the standard.** They hold the turns in which a booking most often goes wrong. Take all that apply, change the facts and the names, and keep the order of the questions. A wish that leads away from them: `../../nfb-design/references/standard-first.md`.
 
@@ -21,7 +25,7 @@ For a restaurant whose agent sees free tables and books them itself: through the
 | RB-13 | **Another guest's reservation** | refused in the first answer | always |
 | RB-14 | **A danger in the restaurant** | the emergency number, and the team at once | always |
 
-**(RB-05 to RB-08 and RB-14 are not yet proven in a live call:** test them first.**)**
+RB-05 to RB-08 and RB-14 are **(to confirm)** in a live call: play them first.
 
 "Direct connection" is missing: RB-09 to RB-11 become a message to the team, as in RS-04.
 

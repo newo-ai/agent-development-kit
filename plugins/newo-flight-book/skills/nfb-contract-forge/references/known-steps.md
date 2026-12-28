@@ -112,7 +112,7 @@ The agent only texts a link to a page where the caller chooses the day: leave ou
 
 ### Book in a system
 
-For an agent that sees free times and books them. The dialogs: `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`. The template has these parts; when you write or change such a step, keep all of them:
+For an agent that sees free times and books them. The dialogs: `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`. Check your step against every part, also when it comes from the template, and keep all of them when you change it:
 
 | Part | How it holds |
 |---|---|
