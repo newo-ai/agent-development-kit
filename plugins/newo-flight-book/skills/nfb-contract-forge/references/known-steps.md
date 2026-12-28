@@ -104,9 +104,14 @@ One general rule says what an agent may send by text message and by e-mail, cont
 
 The rule, to copy:
 
-> A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): do not ask back; offer a day with a clock time, or two, from the calendar and the opening hours. A CLOSED TIME: say when it opens and offer the nearest open time in the same sentence. They cannot say it more exactly: go on with what they said.
+> A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): never ask which day exactly; <the sentence for this agent>. A CLOSED TIME: say when it opens and name the nearest open time in the same sentence.
 
-The agent only texts a link to a page where the caller chooses the day: leave out the second sentence (`../../nfb-sample-dialogs/references/situations.md`, part 4).
+The sentence for this agent, one of four (`../../nfb-sample-dialogs/references/situations.md`, part 4):
+
+- a, a table that needs a clock time: "offer a real day with a clock time from the calendar and the opening hours, then check it"
+- b, an appointment from a search: "search that whole part of the day and offer the free times that come back; name no time of your own before that"
+- c, a request for the team: "it is complete, pass it on as they said it"
+- d, only a link: "ask nothing about the day, send the link"
 
 "Take the day" is not a rule. `contract_forge.py check` prints RED for each of the three. The setting works from the next call on.
 

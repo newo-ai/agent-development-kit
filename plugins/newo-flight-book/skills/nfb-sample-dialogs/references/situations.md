@@ -62,18 +62,20 @@ The languages row of the Requirements tab decides; no second language without a 
 Callers say "Friday", "at the weekend", "tomorrow evening", "around seven". That is an answer, not a reason for a question.
 
 - **A named day is complete.** Friday is the next Friday. The agent says weekday and date once, when it says the details back, and never asks "Which date is that?"
-- **A rough day or time is answered with an offer:** a concrete day with a clock time. "At the weekend, in the evening" → "How about Saturday, January ninth, at seven?" Two choices are fine, a question back is not. Only days and hours when **this** business is open; a closed time gets the nearest open one.
-- **How far the agent goes** depends on what it does with the day:
+- **A rough day or time is never answered with "Which day exactly?"** What the agent does instead depends on what it does with the day:
 
-| The agent | A rough day or time |
-|---|---|
-| books by itself | is narrowed down until there is one exact time that was offered |
-| sends a request to the team | gets one offer; if the caller leaves it open, it goes to the team as it was said |
-| texts a link to a page where the caller chooses | is not narrowed down. The agent asks for the day only when the business wants it, for example to know which link, or for a request if the page shows nothing |
+| | The agent | "At the weekend, in the evening" |
+|---|---|---|
+| a | **books a table or another place that needs a clock time** and checks what is free | offers a real day with a clock time, then checks it: "How about Saturday, January ninth, at seven?" |
+| b | **books an appointment from a search** | searches the whole part of the day and offers the free times that came back. It names no clock time of its own before that |
+| c | **sends a request that the team arranges** | takes it as it was said: a rough answer is complete. No exact time is offered or asked for |
+| d | **only texts a link to a page where the caller chooses** | asks nothing about the day and sends the link |
 
+- **A closed time, for all four:** the agent says when the business is open and names the nearest open time. In c and d it goes on with what the caller then wants.
+- **What the caller agreed to is what goes out,** in the check, the booking, the link or the message.
 - "Friday" on a Friday, or "next Friday": one question, with both dates in it.
 
-**Dialogs, mandatory for every agent whose callers name a day or a time:** a named weekday (G-02), and three rough ones, each a dialog and a test case of its own: a weekend evening (G-13), a time when the business is closed (G-19), "late" (G-20). Name the template in the source row (`template G-13`): `tools/book_check.py` looks for the three. One really cannot happen here (open day and night, the page alone takes the day): one line in the Implementation Log, `No rough day G-19: <reason>`.
+**Dialogs, mandatory for every agent whose callers name a day or a time:** a named weekday (G-02), and three rough ones, each a dialog and a test case of its own: a weekend evening (G-13), a time when the business is closed (G-19), "late" (G-20). Name the template in the source row (`template G-13`): `tools/book_check.py` looks for the three. Which kind the agent is, a to d, stands in the expected behaviour of the case. One really cannot happen here (open day and night): one line in the Implementation Log, `No rough day G-19: <reason>`.
 
 Write the date the agent says as a real one that fits, and say in column F `date as on the day of the call`: the test runs on another day.
 
