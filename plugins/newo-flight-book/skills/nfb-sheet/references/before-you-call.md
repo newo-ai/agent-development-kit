@@ -38,13 +38,19 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 
 **The same number: wait. Another number: no wait.** The agent recognises the caller by the number. Until the last conversation is closed, a new call from this number goes on with it, and the case tests nothing (RETEST). Testers with different numbers can call at the same time and do not disturb each other.
 
-The time comes from the agent's setting `project_attributes_setting_conversation_session_timeout_unfinished_voice`: that many seconds plus 30, rounded up to whole minutes.
+The time comes from a setting of the agent: that many seconds plus 30, rounded up to whole minutes. Which setting:
+
+1. **`project_attributes_setting_voice_session_close_after_call_s`**, when the agent has it (empty means 60). It closes a call that ended without a goodbye; after a goodbye the call closes sooner, but a tester cannot tell, so write the longer time.
+2. Only when the agent does not have it (an older template): `project_attributes_setting_conversation_session_timeout_unfinished_voice`. On an agent that has the first one, this one says nothing about a normal call, whatever value stands in it.
 
 | Setting | Write |
 |---|---|
+| 0 s | `1 min after your last call` |
 | 60 or 90 s (the usual one) | `2 min after your last call` |
 | 180 s | `4 min after your last call` |
-| 300 s (older agents) | `6 min after your last call` |
+| 300 s | `6 min after your last call` |
+
+A text that the agent promised and has not sent yet keeps the conversation open until about 30 s after the text, five minutes at most. After such a case the tester waits for the text first: say so in the next case that is played from the same number.
 
 The setting is changed for the time of a run (`../../nfb-test/references/run.md`, "Session timeouts"): write the time for the value that is on when people call, and correct the column when it changes.
 
