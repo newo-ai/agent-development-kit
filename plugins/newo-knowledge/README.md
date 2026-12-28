@@ -34,5 +34,5 @@ agent and then configure and debug it (settings, skills, connectors, sessions, l
 sign-in after `create_agent`.
 
 **The browser shows `{"error":"invalid_request"}`:** Allow was pressed twice, or the page belongs to an earlier or
-expired attempt. Close the Studio tabs, look in the program whether the connector already works, and if not, start the
+expired attempt. Do not press Back. Close the Studio tabs, look in the program whether the connector already works, and if not, start the
 sign-in again from the program and use only the new page.
