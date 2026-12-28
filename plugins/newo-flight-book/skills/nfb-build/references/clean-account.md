@@ -41,7 +41,7 @@ An agent that stays and only changes is **not** emptied: `../../nfb-change/SKILL
 | 2 | Business facts | website, address, hours, questions and answers, menu, phone numbers and e-mails are those of the Requirements tab | the business settings, and the copies: `agent_creator_source`, `agent_creator_business_info_website_url`, `project_business_website_url` |
 | 3 | Settings | no value of the earlier agent. How to sort them: below | all settings, by a script and not by eye |
 | 4 | Languages | the agreed ones; the stored translations are in the agent's language (for an agent in English old ones are harmless) | check AT; `lang` in `project_attributes_private_dynamic_cv2_core_texts` (hidden in Knowledge Studio: read it through the Newo MCP) |
-| 5 | Connectors, webhooks | no website, number, address, mailbox or system of the earlier agent in any of them; `client_website_url` of `newo_chat` is this agent's website. The template creates many connectors itself: one that this agent does not use, with no foreign value, is not a hit | the connector list and the webhook lists; read only named settings, never a key |
+| 5 | Connectors, webhooks | no website, number, address, mailbox or system of the earlier agent in any of them; `client_website_url` of `newo_chat` is this agent's website. The template creates many connectors itself: one that this agent does not use, with no foreign value, is not a hit. **A calendar somebody signed in to** does not show whose it is: ask the user whether it is this agent's | the connector list and the webhook lists; read only named settings, never a key |
 | 6 | Projects | only `naf` and the projects of this agent | the project list **and** the list of linked projects: an unlinked project is still there. A project with published versions is removed by the user in the Builder |
 | 7 | Knowledge | only topics of this business, and the topics that the setup makes itself | the topic list, read **after** the setup |
 | 8 | Callers and people | the testers are unknown to the agent; everybody with access is known to the user | callers: below. The list of people with access: show it to the user, who decides |
@@ -63,4 +63,4 @@ An agent that stays and only changes is **not** emptied: `../../nfb-change/SKILL
 
 **Write the result into the Implementation Log**, one line: `Check AU: OK, 9 of 9, <n> settings read, <m> not traced, 0 hits for <the words searched>`. With no such line the check was not done, and the test run does not start (`../../nfb-test/references/run.md`).
 
-A tool that empties an account and prints this report is **(planned)**. Until it exists, do it by this page.
+A tool that empties an account and prints this report is **(planned)**. Until it exists, do it by this page. Three things stay with you even then: whose calendar is signed in, who has access to the account, and the words of the earlier agent on an account that was never emptied before (nothing has recorded them: collect them in step 0).
