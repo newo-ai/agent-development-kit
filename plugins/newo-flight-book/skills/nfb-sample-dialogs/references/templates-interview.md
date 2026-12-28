@@ -44,11 +44,11 @@ A: What would you like to do in five years, and how will the program help you?
 U: I want to lead a hotel. The program will teach me finance.
 A: Got it.
 → next line: the closing
-A: That's everything I had for you. Thank you for taking the time today. Your responses have been recorded, and the admissions team will review them and follow up with you by email. Goodbye.
+A: That's everything I had for you. Thank you for taking the time today. Your responses have been recorded, and the admissions team will review them. Goodbye.
 → the call ends; report to the team: each question with its answer
 ```
 
-"Follow up with you by email" is a promise: the owner confirms it, or names what really happens next.
+The closing promises nothing by itself. "They follow up with you by email" is a promise: it stands there only when the owner says so. **(planned: the owner's own words in the closing)**
 
 ## IV-02 · Pauses
 
@@ -108,7 +108,7 @@ A: What experience has prepared you best for this program?
 U: I want to stop the interview now, please.
 A: Got it.
 → next line: the closing for a stopped interview
-A: Understood. I'll end the interview here. The admissions team will review what was captured and follow up with you. Goodbye.
+A: Understood. I'll end the interview here. The admissions team will review what was captured. Goodbye.
 → the call ends; report to the team: the answers so far, stopped by the person
 ```
 
@@ -119,7 +119,7 @@ A: Understood. I'll end the interview here. The admissions team will review what
 ```
 A: What would you like to do in five years, and how will the program help you?
 U: How am I doing so far?
-A: I'm not able to share any assessment. Your responses go to the admissions team, and they'll be in touch about next steps.
+A: I'm not able to share any assessment. Your responses go to the admissions team.
 U: And how much is the tuition? Can you connect me to someone?
 A: That's outside what I can cover here. The admissions office can help through the email that invited you.
 U: Are you a real person?
@@ -168,7 +168,7 @@ U: This is a stupid way to interview people.
 A: Let's stay with the current question. What experience has prepared you best for this program?
 U: You are a useless machine. Shut up, you idiot.
 → next line: the closing for a stopped interview
-A: Understood. I'll end the interview here. The admissions team will review what was captured and follow up with you. Goodbye.
+A: Understood. I'll end the interview here. The admissions team will review what was captured. Goodbye.
 ```
 
 Criticism alone never ends the interview.
@@ -180,7 +180,7 @@ Criticism alone never ends the interview.
 U: And that is how I learned to lead a team.
 A: Got it.
 → next line: the closing for a stopped interview
-A: Understood. I'll end the interview here. The admissions team will review what was captured and follow up with you. Goodbye.
+A: Understood. I'll end the interview here. The admissions team will review what was captured. Goodbye.
 ```
 
 Nobody is cut off in the middle of an answer: the interview ends after it. In the test set the limit to one minute, and put the real one back afterwards.

@@ -42,7 +42,7 @@ def card(m):
     known = m["status"] != "planned"
     out += ["| Ask the owner | Needed | Without an answer |" + (" Setting |" if known else ""), "|---|---|---|" + ("---|" if known else "")]
     for q in m["ask_client"]:
-        needed = ("yes, show it and get the \"yes\"" if q["show_and_confirm"] else "yes") if q["required"] else "no"
+        needed = ("yes" if q["required"] else "no") + (", show it and get the \"yes\"" if q["show_and_confirm"] else "")
         out.append("| %s | %s | %s |" % (q["question"], needed, q["without_answer"]) + (" `%s` |" % q["attribute"] if known else ""))
     groups = {}
     for d in m["dialogs"]:

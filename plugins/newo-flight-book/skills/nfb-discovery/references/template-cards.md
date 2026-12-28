@@ -60,7 +60,7 @@ Each card below is made from `templates/<name>.manifest.json` in the plugin fold
 | The name of the school or company, as people should hear it | yes | no agent |
 | Where the answers go: which e-mail address | yes | no agent |
 | The greeting: who speaks, that it is an AI, that the call is recorded, "Are you ready to begin?" | yes, show it and get the "yes" | made from the name; without the "yes" no real person is interviewed |
-| What happens after the interview, and by which way: the closing says it | yes, show it and get the "yes" | the standard closing, once the owner said "yes" to it |
+| What happens after the interview, and by which way? The closing says it only when the owner confirms it | no, show it and get the "yes" | the neutral closing, which promises nothing |
 | Is there a time limit? | no | no limit |
 | May the agent ask one question more about an answer? About which questions, and how many in the whole interview? | no | no further questions |
 | The voice, the interviewer's name, the time zone | no | the standard |
@@ -97,7 +97,7 @@ Say to the owner: "The questions are read out as you write them. Please read the
 - Takes the way to a table that this restaurant has: the agent books itself, a link, or a request to the team.
 - Passes a large party to the team.
 - Answers questions from the facts.
-- Offers a day and a clock time when the guest says "at the weekend" or "late".
+- Understands "at the weekend" and "late" without asking for the exact day.
 
 **It does not:**
 

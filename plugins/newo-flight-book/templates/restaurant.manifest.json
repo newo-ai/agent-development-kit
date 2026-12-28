@@ -14,7 +14,7 @@
     "Takes the way to a table that this restaurant has: the agent books itself, a link, or a request to the team.",
     "Passes a large party to the team.",
     "Answers questions from the facts.",
-    "Offers a day and a clock time when the guest says \"at the weekend\" or \"late\"."
+    "Understands \"at the weekend\" and \"late\" without asking for the exact day."
   ],
   "cannot": [
     "Promise a table that no system confirmed.",

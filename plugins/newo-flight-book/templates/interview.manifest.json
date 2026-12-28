@@ -76,12 +76,12 @@
     },
     {
       "id": "closing",
-      "question": "What happens after the interview, and by which way: the closing says it",
+      "question": "What happens after the interview, and by which way? The closing says it only when the owner confirms it",
       "attribute": null,
       "scope": "template",
-      "required": true,
-      "default": null,
-      "without_answer": "the standard closing, once the owner said \"yes\" to it",
+      "required": false,
+      "default": "neutral",
+      "without_answer": "the neutral closing, which promises nothing",
       "check": "promises only what the owner confirmed",
       "show_and_confirm": true
     },
