@@ -126,6 +126,15 @@ class Add(Sheet):
             done = self.run_tool("add", cell, "--grade", "Success A", "--session", CALL[0], "--recording", "none")
             self.assertIn("was not read", done.stderr, cell)
 
+    def test_the_runs_start_behind_the_requirements(self):
+        good = ("--grade", "Success A", "--session", CALL[0], "--recording", TAPE[0])
+        self.cells = {(1, 6): {"formattedValue": IDN}, (7, 5): {"formattedValue": "Requirement IDs"}, (7, 6): {"formattedValue": "Run 1"},
+                      (11, 5): {"formattedValue": "R-01"}}
+        refused = self.run_tool("add", "F12", *good)
+        self.assertIn("from column G on", refused.stderr)
+        self.assertEqual(self.run_tool("add", "G12", *good).returncode, 0)
+        self.assertIn("No results in this file", self.run_tool("check").stdout)  # R-01 is no result
+
     def test_columns_after_z(self):
         self.cells[1, 26] = {"formattedValue": IDN}
         self.add("Success A", 0, cell="AA12")

@@ -12,20 +12,20 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 ## Step 5.2: cases
 
 1. Read `references/cases.md` and `../nfb-sheet/references/requirements-and-test-cases-tabs.md`.
-2. One row per sample dialog, same ID, the whole dialog in one cell. **User lines bold blue, English in brackets when the agent speaks another language**: colour and check the column with `tools/dialog_cells.py` before you go on. Make the failure criteria concrete.
-2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts column C with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
+2. One row per sample dialog, same ID, the whole dialog in one cell; short knowledge questions may be added without a dialog. **User lines bold blue, English in brackets when the agent speaks another language**: write the column with `tools/dialog_cells.py write` (text and colour in one write) and run `check` before you go on; again after every change of a dialog. Make the failure criteria concrete.
+2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts Expected behaviour with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
 3. Compare with the list of typical cases. Every requirement has a case.
 4. Set the direction: a case where the agent places the call has `(out)` in its ID, on the Sample Dialogs tab too. All others are inbound.
 
 ## Step 5.3: runs
 
-**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.** A user who asks to call earlier may. "Without a question" holds only for a **test agent** and inside the free units: check both first (`references/run.md`, "Before the run").
+**You do the testing. The order is fixed: text run, then the automatic test caller, then the user's own calls from 80%.** A user who asks to call earlier may, and you may offer the first listen once (`references/run.md`, §8.4a). "Without a question" holds only for a **test agent** and inside the free units: check both first (`references/run.md`, "Before the run").
 
 00. **No run while the contract check is red.** `tools/contract_forge.py check` on the installed contract prints 0 RED (`../nfb-contract-forge/references/worksheet.md`, "Check and walk"). The contract cannot be read (no Newo MCP), or the script is wrong or cannot run (same place): the log says so, and the text run is the first check. A run against a contract that cannot do the dialog costs units and proves only that.
 0. **Start the text run yourself, without a question**, as soon as the contract layer is applied, check R and the contract check passed and the Test Cases tab is filled. Say it in one line: "I am testing the agent now: 12 conversations by text, about 40 minutes, about 6 of the 50 free units. You do not have to do anything." Never ask "shall I run the tests?" or "shall I run the remaining ones?", and never send the user to call instead.
 0a. **The automatic test caller is part of every project.** Read `Assessor status` on the Executive Summary **now**, before the text run. `none`: look for the one the user already has; none found and no line `No test caller:` in the log: ask for the "yes" in this same message and create it while the text run goes on (`references/ai-assessor.md`). The voice run then starts without a pause.
 1. Read `references/run.md`. Write the run header when the run starts.
-2. Before the run: check that the test data still answers, that a probe event is handled, and which tools the chat has. **Save the two unfinished-session timeouts, set them to 60 s, and restore them when the run ends** (`references/run.md`, §8.2; the "yes" to the tests must have named it). Without this every case waits up to ten minutes.
+2. Before the run: check that the test data still answers, that a probe event is handled, and which tools the chat has. **Save the session timeouts that `references/run.md`, §8.2 names (the chat's; the call's only on an older template), set them to 60 s, and restore them when the run ends** (the "yes" to the tests must have named it). Without this every case waits up to ten minutes.
 3. **Text run first**, by you, in the sandbox chat. Go to voice when its Fail rate is below 15%.
 4. **Voice run by the automatic test caller (the AI assessor), started by you** when the text run is below 15% Fail. Read `references/ai-assessor.md` first.
    - Inside the free units of both accounts it needs no new "yes": tell the user the number of calls and start. Ask only when the run would cost money, and then name the price.
@@ -55,10 +55,11 @@ The full definitions are in the sheet reference. Use them, not this summary, whe
 ## Done when
 
 - [ ] The session timeouts have their old values again, read back, and the "to restore" line in the log is closed.
-- [ ] Test Cases column B: `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column B").
+- [ ] Every case has its four lines in "Before you call" (`../nfb-sheet/references/before-you-call.md`).
+- [ ] Test Cases, the dialogs (column C): `tools/dialog_cells.py check` passes (`../nfb-sheet/references/requirements-and-test-cases-tabs.md`, "Column C").
 - [ ] Every result cell of the newest run column: `tools/result_cells.py check` passes.
 - [ ] The voice run was made by the automatic test caller, or the log says why not (`No test caller: <reason>`).
-- [ ] The user was not asked to call before 80%, and never had to ask for the tests.
+- [ ] The user was not asked to test by phone before 80% (the first listen is not a test), and never had to ask for the tests.
 - [ ] Every keypad case was played by a live tester on the current build, and none is a Fail.
 - [ ] Every dialog ran at least once, on phone and on web where the case asks for both.
 - [ ] The main dialogs ran by voice. A rate from text runs only is written and said as "text only", never as the agent's success rate.

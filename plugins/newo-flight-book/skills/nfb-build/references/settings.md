@@ -13,7 +13,7 @@ settings (greetings, schedule texts, the routing directory, the phone region). W
 them in the same step (§7, check B).
 ### 6.4 Functions and capabilities
 - **Booking**: set the booking mode from §4.3 and the services; disable everything that belongs to a booking system
-  the business does not have (in request mode no slot search, no patient lookup).
+  the business does not have (in request mode no slot search, no patient lookup). A restaurant: the way it books in phase 1 stands in the Requirements tab (`../../nfb-discovery/references/restaurant-booking.md`).
 - **Fields**: the profile's fields plus the user's choices, each with its level from the §4.3 table (hard = required, soft = desirable); every question the agent asks must match the field it fills
   (a field asking for "full name" while the greeting asks only for a first name produces a second question).
 - **Routing directory** (IVR): one JSON setting, `project_attributes_setting_routing_directory`; the old transfer map
@@ -21,6 +21,7 @@ them in the same step (§7, check B).
   policies, slots, destinations, schedule, rules with a catch-all last). Also set `project_attributes_setting_transfer_call_enabled`
   to `True`: a creator leaves it off when it got no transfer number, and then the platform refuses every transfer the
   directory chooses ("Call Transfer feature is not enabled"); the install report warns `routing_without_platform_transfer`.
+- **What may be sent** by text message and e-mail: a general rule that needs no question to the user; the settings hold only what differs for this business (`../../nfb-contract-forge/references/known-steps.md`, "What may be sent").
 - **No transfer**: if phase 1 has no transfer, turn the transfer tool off in settings; the template adds the "no
   transfer" rule itself (check `install_report.no_transfer_rule = true`). Do not write your own rule into prompts.
 
@@ -30,6 +31,8 @@ test call and it will not transfer, and ends the call (the `test_mode` line of `
 passes when the session shows `route_call` to the expected destination and the agent said that line. Only cases that must
 ring a phone (a real transfer test) run with `test_mode` `False`, and only while every number in the routing directory, the
 transfer settings and the connectors is a tester's; set it back to `True` right after and write both times into the notes.
+**Test mode also simulates texts and e-mails, and the agent still says "sent".** Say it before every call in which a text plays a part, and read the setting right before: an install can put it back to `True`. A case that is about the text itself (it arrives, the link opens, the cold line) runs with `False`, under the same condition and with the same way back as a real transfer test, from a real phone. How it is graded: check AV.
+
 **The test phone and e-mail are never a question.** Asking "which phone numbers and e-mails should the testers use?" stops the person building the agent: at this stage they cannot answer it. Set them by default to that person (the owner, or whoever works with you now): their mobile number for every transfer (working hours and after hours) and for lead and text alerts, their e-mail for call reports and lead notifications.
 
 _No number yet._ If you do not have their mobile number yet, ask for it with its reason: "Please send me your mobile number: during the tests I will forward calls and send text alerts to it. You can change it later."
@@ -54,4 +57,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4a: `routing-directory.md`
 - §6.10: `voice-and-languages.md`
 - §7: `checks-a-r.md`
-- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AQ: `checks-from-runs.md`
+- checks A-R, AL: `checks-a-r.md`; S-AK: `checks-s-ak.md`; AM-AV: `checks-from-runs.md`

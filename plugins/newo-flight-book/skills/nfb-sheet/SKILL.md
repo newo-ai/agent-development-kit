@@ -27,7 +27,9 @@ Rules for each case: `references/create-and-share.md`.
 | Executive Summary, Contract Design | `references/summary-and-contract-tabs.md` |
 | Working Group, Implementation Log, Agents | `references/project-tabs.md` |
 | Requirements, Test Cases, Defects, grades | `references/requirements-and-test-cases-tabs.md` |
-| Requirements (R1) and Sample Dialogs (R2) content | `../nfb-design/references/requirements-and-dialogs.md` |
+| What a tester must know before dialling: which phone, how long to wait, who they are | `references/before-you-call.md` |
+| Requirements (R1) content | `../nfb-design/references/requirements.md` |
+| Sample Dialogs (R2) content | skill `nfb-sample-dialogs`, `../nfb-sample-dialogs/references/writing-dialogs.md` |
 | Scenario blocks (R3) | `../nfb-design/references/scenario-blocks.md` |
 | Test Users | `../nfb-data/references/test-users-and-mock.md` |
 
@@ -35,8 +37,9 @@ Rules for each case: `references/create-and-share.md`.
 
 - **Create:** copy the template file with the Drive connector (`copy_file`, the new name, the user's own Drive). One call brings all tabs with their look. Copy tab by tab only when Drive is not there.
 - **Read:** only the range you need (`get_values`). Never the whole spreadsheet, and grid data only when you check a format. The one larger read is the check of each session: only the ranges and fields that `tools/book_check.py ranges` prints, saved to a file.
-- **Write values:** `update_values`, `append_values`. Their definitions are small.
-- **Format or change structure:** `update_spreadsheet`. Its definition is very large: load it only when you are about to do such a change. After a write to column B of Test Cases that is always the case: the colour is a second step (`tools/dialog_cells.py`).
+- **Write values:** `update_values`, `append_values`. Their definitions are small. **Never for the dialogs in Test Cases (column C):** they turn the user lines black.
+- **Write a dialog (Test Cases, column C):** `tools/dialog_cells.py write`, which gives text, colour and the link `Start a Web Call` (`references/call-link.md`) in one `update_spreadsheet`, then `check`.
+- **Format or change structure:** `update_spreadsheet`. Its definition is very large: load it only when you are about to do such a change. A dialog in Test Cases is always such a change.
 
 ## Always
 
@@ -55,7 +58,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
 - [ ] Every case that ran is in the Test Cases tab, with its grade and the link to its recording (`tools/result_cells.py check` passes), and every run is in the Implementation Log.
 - [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
-- [ ] Every cell of Test Cases column B written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets).
+- [ ] Every dialog of Test Cases (column C) written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets, the link `Start a Web Call` with the same dialog). So does every dialog that somebody else changed: `tools/book_check.py` names the black ones.
 - [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
 - [ ] The last Implementation Log row is not older than the user's last message.
 - [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
@@ -73,7 +76,7 @@ Fix what differs in the same turn and log the fix.
 
 - [ ] The name is `<Business Name> - Newo Flight Book [NFB]`.
 - [ ] All twelve tabs are there, in order (Executive Summary first, Implementation Log last), each with its A1 title and the standard look.
-- [ ] Test Cases column B: every `U:` line bold blue (#0000FF), read back from the sheet with `tools/dialog_cells.py check`. A wrong one is repaired with `fix`, in older sheets too.
+- [ ] Test Cases, the dialogs (column C): every `U:` line bold blue (#0000FF), read back from the sheet with `tools/dialog_cells.py check`. A wrong one is repaired with `fix`, in older sheets too.
 - [ ] The Executive Summary is filled as far as the project has got.
 - [ ] `tools/book_check.py check` finds nothing to fix (`references/bring-up-to-date.md`). Only then the `Harness version` cell gets the current number.
 - [ ] The header is filled.

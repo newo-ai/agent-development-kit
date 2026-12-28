@@ -39,7 +39,7 @@ Correct the grade and go on. Do not treat a healthy agent.
 
 ## Is it worth a fix?
 
-**THE BEST IS THE ENEMY OF THE GOOD.** Every fix can break something that works. In one project seventeen small improvements in one go solved three problems and made seven new ones.
+**THE BEST IS THE ENEMY OF THE GOOD.** Every fix can break something that works. Many small improvements in one go are the riskiest: nobody can tell which of them changed what.
 
 | | Repeats | Seen once |
 |---|---|---|

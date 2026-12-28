@@ -4,7 +4,8 @@ A must-ask item belongs in a gate first. The text helps the model do it well; it
 
 ## One step, one thing
 
-- A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away: in one project a step of 6,056 characters held eight topics, and the last ones were lost.
+- A line that must be said gets **its own step**. In the middle of a long paragraph, between two other topics, it slips away.
+- **What the caller must hear stands there as a sentence.** "Say so" or "explain that you cannot" is skipped. Before: "A cancellation: you cannot do it yourself, say so." After: "Your first answer to a cancellation is: "I can't cancel it myself, but I'll pass it to the team.""
 - At most about 1,200 characters in a step, four to six steps in a scenario.
 - A step that asks a question says what happens for each answer: yes, no, "I don't know", a correction, another topic.
 - A read-back ends the turn with its question. Nothing is said after it.
@@ -33,11 +34,28 @@ Before and after:
 > - "How many machines do you have?"
 > - "Who services them today?"
 
-The second one is what `contract_forge.py layer` writes. On a live test agent (23.12.2026, one chat) all three were asked in this order, the third was refused, and the request went out with the first two.
+The second one is what `contract_forge.py layer` writes. With it the agent asks all three in this order, and a caller who refuses the third still gets the request sent with the first two (checked in the chat).
+
+## Reactions
+
+The dialogs show how the agent reacts to the person: a congratulation, joy about a guest, regret (`../../nfb-sample-dialogs/references/warm-speech.md`). In the contract a reaction is **a moment with its condition, not a sentence to repeat**. It is the one exception to "word for word": a fixed "Happy birthday!" is said to the caller whose mother has the birthday, and a fixed "Wonderful!" to the one who cancels.
+
+| The reaction belongs to | Where it goes |
+|---|---|
+| one step (a wish to book, the result, the goodbye) | that step, in front of its question: `They want to come: show in a few words that you are glad, then ask "For how many people, and at what time?"` |
+| any moment of the call (a happy event, a complaint, pain, a loss) | once for the whole agent, in its speaking style (the setting `project_representative_agent_voice_speaking_style`), as a short list: `They mention a happy event: congratulate in a few words, once, and again in the goodbye.` Never the same line in every scenario |
+
+- The question, the commit phrase and every sentence that must be said stay word for word behind the reaction.
+- Joy about a result stands only in the step that comes after the confirmed result.
+- **A reaction never delays a tool:** the call goes out in the same turn, with its commit phrase. The list in the speaking style stays short, up to about 600 characters.
+- **New agents only.** The speaking style of an agent that already takes calls is not changed for the tone alone; the owner asks for it, and it is tested like every change.
+- **Go through the reactions of the dialogs one by one:** each has its place in the contract, or `build-notes.md` says why not. The script does not check this.
+- After the install read one scenario text and look for it; then one call with a happy event and one with a complaint. A tool that is called later or no longer, or a question that is left out: shorten the reaction, never the step.
 
 ## One rule, one place
 
-- Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule held only when all places said the same.
+- Search the step, the standing rules, the tool descriptions and their arguments, the FAQ, the business text and the agent's role for the same topic. **Two texts that disagree lose to chance.** A rule holds only when all places say the same.
+- **The FAQ and the business text hold facts, no orders to the agent.** "Collect date, name and phone" there is followed instead of the step (`known-steps.md`, part 4).
 - Do not repeat a rule of the template. Do not write a line for one case where every case reads it: it will be said in the others.
 - A new sentence needs a place in the text the model reads. After the install, find it in the scenario texts. Not there: it was written under a key or a block that is not shown.
-- Phone numbers, amounts and dates are written the way they are spoken. "800.00" was heard as eight hundred thousand.
+- Phone numbers, amounts and dates are written the way they are spoken. "800.00" can be heard as another amount.

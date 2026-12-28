@@ -1,8 +1,8 @@
 # Which agent? A new one, or one that is already there
 
-**Nothing is written to an existing agent before the user has chosen exactly that agent.** One sign-in to Knowledge Studio reaches every agent it created, also those of other sessions, and the default organization is simply the newest one. That an agent is in reach, has the same business name or is the default says nothing about what the user wants now.
+**Nothing is written to an existing agent before the user has chosen exactly that agent.** One sign-in to Knowledge Studio reaches every agent of the user, also those of other sessions and those that take real calls. That an agent is in reach or has the same business name says nothing about what the user wants now.
 
-In a real project a user asked for a new agent for an event. The session saw the agent the user had made in another session, and asked "create a new one, or reuse that one?". The user answered with a sentence about the scenario ("use the sales scenario that we already have"), then "I approve everything, just finish it". The session took this as leave to rewrite the older agent. The user stopped it; only a rejected write saved that agent.
+You ask "create a new one, or reuse that one?", and the user answers with a sentence about the scenario ("use the sales scenario that we already have") and "I approve everything, just finish it". Neither is a choice of the agent: ask again, with buttons.
 
 ## When to ask
 At the start, before any design or write, when **both** are true:
@@ -26,8 +26,11 @@ The user already said it in plain words ("a brand new one, do not touch the othe
 - **A general approval is not a choice.** "I approve everything", "just finish it", "do what you think is best" cover the assumptions about the work you showed. They never cover writing to an agent that this session did not create.
 - **No answer, or two readings:** ask once more, with the buttons, and not a third time. Still no choice, or the user is away: take the reading that changes nothing that exists, a new agent. A new account needs its own "yes" (`../../nfb-build/references/create.md`), so without it prepare the texts, write nothing on the platform, and say what you wait for.
 
+**One exception, the test copy.** The user works on an agent and it has a test copy: a fix is tried on the copy without a question, when every condition in `../../nfb-change/references/test-copy.md` is met. The live agent itself still needs the choice and the "yes".
+
 ## Before the first write of the session
-1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: without it the call goes to the newest organization, which may be the user's test caller or another agent.
+1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: Studio does not choose for you, and a wrong ID means the user's test caller or another agent.
+   **Every confirmation names the organization and its customer IDN**, for example: "I will change the greeting of Mia (<organization>, C_NE_…). OK?"
 2. Write the choice into `build-notes.md` (or `session-log.md`): `Target agent: <name>, <IDN>, created in this session | chosen by the user: "<their words>"`.
 3. An existing agent: tell the user in one line which agent you are about to change, keep the old values, and check that it does not take real calls (`../SKILL.md`, "The business's live agent is production too").
 

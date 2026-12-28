@@ -1,6 +1,6 @@
 # The sample-dialog method: checklist and lessons
 
-## 5A. The contract from sample dialogs (the method, proven on a real-estate support agent, December 2026)
+## 5A. The contract from sample dialogs (the method)
 Do this after the notes are agreed (§5) and before you change the agent's contract (§6.4). The contract is derived from conversations; you never write it first. Each step below has a tab in the project sheet, so that anyone (you, another Claude Code or Codex session, a person) can redo it from the same inputs.
 ### 5A.0 End-to-end checklist (do it in this order, each step reviewed before the next)
 1. Inputs. Read the materials and the anonymized transcripts the user sent (§2.1a), the client's requirement documents, the legacy test plan and, when the business already runs a voice agent or a call center, 30-60 anonymized conversations the customer exports or approves for you (§2.1a). When the user asks you to look at the live calls themselves, follow "Live calls" in §0.1. Never write to a production org.
@@ -9,7 +9,7 @@ Do this after the notes are agreed (§5) and before you change the agent's contr
 4. Contract layer from R2 (5A.3): fields, gates, platform tools, native tools (routing tool with routes and no_confirm, commit phrases, `_merge: true` for a core tool the account narrows), scenarios (applies_when, phases with every question written out, outcomes, exit gate), layouts and scenario_layouts. Start from what is already in the agent (§0.2): read `project_attributes_setting_cv2_industry_declaration` with `newo_request`; its fields, gates, tools, scenarios and layouts are your sample of every element. Write the account layer as one JSON object that changes only what this business needs: a key the layer sets replaces the industry's, `_merge: true` keeps the rest of an object, `null` removes a scenario or a tool. Before you change it, keep the agent's current layer value in build-notes.md, to roll back. Then reconcile the dialogs with the fields and gates and run the contract self-check (5A.3a-5A.3c); the three answers of the self-check go into build-notes.md and the Contract design tab.
 5. Apply the layer through Knowledge Studio, only when no call is in progress (no open session of the agent in `newo_request`): write the JSON into `project_attributes_setting_cv2_contract_org_layer` in one write (§0.2, "Write settings in one go"), then `reinstall_agent` (`cv2_install` through `system`/`system`). Then read back the live attributes (the report and the texts through the Newo MCP, `../../nfb-harness/references/platform-tools.md`): the install report's `ran` (`project_attributes_private_dynamic_cv2_install_report`) is newer than your write, `installed: true`, `scenario_texts.conflicts == []`, no "no such slot in the template", and one phrase of each change is in the live texts. If `ran` did not move, look in the agent's logs for "Subscriptions not found" (G5 in 5A.8) before blaming the layer.
 6. R3 scenario blocks tab (5A.4) from the first call that goes through every scenario on that build.
-7. Test cases tab (5A.5): one row per sample dialog, IDs SDU-NN / SDA-NN, the whole dialog in column B.
+7. Test cases tab (5A.5): one row per sample dialog, IDs SDU-NN / SDA-NN, the whole dialog in column C, and column B "Before you call" filled (`../../nfb-sheet/references/before-you-call.md`).
 8. Probe the test data (every address or listing ID in the dialogs answers) and run the scripted calls (5A.6), writing every grade as soon as its call ends (§5.2): the grade, the link to the recording and the reason in each graded cell, RETEST when the script, the test data or the platform failed, never a guess.
 9. For every Fail or B, read the model's context at that moment (5A.7), name the layer (core / industry / account), fix an account defect as a class in the layer and apply it again when quiet (step 5), send a core or industry defect to Newo with the session ID (§8.5), update R2/R3 in the same cells, and retest the case in the same cell. The next run column opens only for a full regression run (§8.2a).
 10. The bars (§8.3): 80% Success A + B opens the user's own calls, 95% and the keypad cases played by a live tester close step 5.4; every dialog run at least once. Send Newo the list of open core and industry defects.
@@ -28,7 +28,7 @@ Read this before you apply 5A to a new agent. Gaps first (the method as written 
 
 - C4. Start from the contract the agent already has, never from an empty file: the Support industry contract and the creator's layer (5A step 4). Change only what this business needs; keep the gates and exit gates.
 
-- G13. A step the client requires keeps its fields and a gate. A required step (for example a qualification questionnaire) has its own fields and a gate that blocks the close until it is offered or declined; contract v2 dropped it (`collects: []`, no exit gate) and a real call went unqualified.
+- G13. A step the client requires keeps its fields and a gate. A required step (for example a qualification questionnaire) has its own fields and a gate that blocks the close until it is offered or declined. `collects: []` with no exit gate leaves the step out.
 
 - G17. The reference layer is not a template for every rule. A reference layer may hold a rule that is right only for its own business (for example, never asking for the caller's phone number, while §4.3 says the agent confirms the caller-ID number); for C4, take the structure of the reference layer, not its account-specific rules, and resolve each against the new agent's R1.
 
@@ -42,7 +42,8 @@ Where the § references lead (open one only when the step needs it):
 - §5: `build-notes.md`
 - §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
 - §5A: `../SKILL.md`
-- §5A.1, §5A.2: `requirements-and-dialogs.md`
+- §5A.1: `requirements.md`
+- §5A.2: `../../nfb-sample-dialogs/references/writing-dialogs.md`
 - §5A.3, §5A.3a, §5A.3b, §5A.3c: `contract.md`
 - §5A.4: `scenario-blocks.md`
 - §5A.5: `../../nfb-test/references/cases.md`

@@ -1,6 +1,6 @@
 # Connect Knowledge Studio in Antigravity
 
-Correct on 23.12.2026: checked against Google's own pages ([MCP](https://antigravity.google/docs/mcp), [settings](https://antigravity.google/docs/settings), [marketplace](https://antigravity.google/docs/marketplace)) and a user's screens. Google changes this app often: if a screen looks different, open the MCP page again, and correct this file.
+Correct on 23.12.2026: checked against Google's own pages ([MCP](https://antigravity.google/docs/mcp), [settings](https://antigravity.google/docs/settings), [marketplace](https://antigravity.google/docs/marketplace)) and the app itself. Google changes this app often: if a screen looks different, open the MCP page again, and correct this file.
 
 **Do not explain it from memory.** Asked how to connect a server, Antigravity's agent answers "Additional Options (...) → MCP Servers". That menu is in the Antigravity **IDE**, another program. In the Antigravity **app** the user looks for it and finds nothing. A second trap: for a user who chose "Knowledge Work" at the first start, the app **hides** the list of MCP servers until one setting is changed.
 
@@ -40,7 +40,7 @@ Send it in the user's language, as it is: one action per line, with what they wi
 > 5. At the top right, switch from **Marketplace** to **Installed**.
 > 6. Scroll down to **MCP Servers**. You will see **newo-knowledge** with a red dot and a red line "Error: … Unauthorized". This is fine: it only means that you have not signed in yet.
 > 7. Click **Authenticate** next to it. Your browser opens.
-> 8. Sign in with Google. On the next page keep **New organization**, leave the ticks as they are and press **Allow**.
+> 8. Sign in with Google. On the next page keep **All my organizations, including future ones**, leave the ticks as they are and press **Allow**.
 > 9. The browser shows a code. **Copy it**, go back to Antigravity, paste it into **Enter authorization code** and click **Submit**.
 >
 > When the red line is gone, write "done" here.

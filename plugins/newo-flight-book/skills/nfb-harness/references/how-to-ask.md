@@ -24,18 +24,19 @@
 - **Do not stop between technical steps.** Never end a message with "say 'continue'". Go on by yourself; stop only for
   a business answer you need, the creation "yes" (§6.1), the "yes" for a later change, or a call the user has to make.
 - **Status in five lines at most**: what is done, what is next, what you need from the user (often "nothing").
+- **One word for one thing.** AI IVR, general and caller-specific inquiries, resolution rate: the terms of `../../nfb-plan/references/terms-and-diagrams.md`, a synonym once in brackets. Examples come from the user's own business: a bank hears about cards and charges, a dental practice about appointments and insurance.
 - **Plain words, no internals**. Write every message for a business owner: no names of settings, attributes, connectors, APIs, keys, scenarios, contracts or templates, and no list of what you changed inside. Say in three or four lines what the agent now does for them ("all transfers and reports go to you"), what comes next, and what you need from them (usually nothing). The details go into `build-notes.md`, not into the chat.
 - **Decide technical questions yourself.** When a technical step can be done two ways, take the one the NFB Harness names; when it names none, take the safe one and write the choice in `build-notes.md`. Never ask the user to make a change in the portal that you can make through `newo_request`, and never ask them to choose how a secret is handled (§0.2). A gap only Newo can close (a missing API, a template limit) is one line in `build-notes.md` under "For Newo", sent at the hand-over (§9), and one plain line to the user about what it affects; it does not stop the build.
 - **A blocked step is never a question**. When a technical step fails or your client blocks it (a permission mode, a missing right, a missing API), do not ask the user to allow it, to change a setting of their client, to install a program or a library, or to do it in the portal. Tell the user in one plain line what did not work and what it affects, log it under "For Newo" in `build-notes.md`, then continue with what does not depend on it. Keep that line free of keys, secrets, permission modes, AI model names, libraries and file formats.
-- **The goal of the build is an agent that is ready to be tested.** First the settings, the knowledge, the routing and the contract, then the Test Cases tab, then your own test run. Do not ask the user for a call before the automatic runs are at 80%: an early call to an unfinished agent confuses people (§6.1, "When to ask for the first call").
+- **The goal of the build is an agent that is ready to be tested.** First the settings, the knowledge, the routing and the contract, then the Test Cases tab, then your own test run. Do not ask the user to test by phone before the automatic runs are at 80%: an early call to an unfinished agent confuses people (§6.1, "When to ask for the first test call"). The one earlier call is the first listen (`../../nfb-test/references/run.md`, §8.4a).
 - **Choices are clickable wherever buttons are possible** (the multiple-choice question tool in Claude Code), the first question of the project included; only a client without buttons gets a numbered list.
 - Long answers can be dictated (voice input, a voice memo pasted as text). Say so before the role-play.
 - After a part with several answers, say back in one to three lines what you understood. After a single answer, do not.
 - Documents (call flows, routing tables, scripts, FAQs, help-center links) can be pasted or attached at any time. Read
   them; never ask the user to retype what a document already says.
 
-### What confused users in real projects
-| Seen | Do this |
+### When the user says this
+| The user | Do this |
 |---|---|
 | "What is Knowledge Studio?", "What does phase 1 mean?" | Explain a word where it first appears, in half a sentence: "Knowledge Studio, the Newo page where your agent is built and its knowledge is kept". |
 | A list of fields or call reasons, and the user asks "Is this from the table?" | Name the source of each list: the website, a document, or your own proposal. |
@@ -51,6 +52,9 @@
 | "Which department did I get?" after a call in test mode | Say the result of the call first, in the user's words, without being asked. |
 | "Can't we set this up here?" when sent to the portal | Do it yourself. If it fails, say with which error and that you go on without it. |
 | "No, not that agent!" | You wrote to an agent the user did not choose. Read `which-agent.md`, "You notice that you are on the wrong agent". |
+| "Which form?", "Where are the buttons?" | Your message named a form that was not there. Send it now, and always in the same turn as the words about it. |
+| "What is the difference between these levels?" | Show the four diagrams (`../../nfb-plan/references/terms-and-diagrams.md`), not a longer explanation. |
+| "Why does it ask me to allow this again?" | One line about the permission mode of their client (`your-client.md`). |
 | Twenty questions, when the user wanted to hear something today | Offer the demo at the start: ten minutes, almost no questions (`nfb-demo`). |
 | An old problem in an old message read as today's | When you name a past defect, say in the same sentence that it is fixed, and how it was checked. |
 | An error of yours or of the platform hidden in the middle of a report | Say it first, in one plain line, with what it means for the user. |
@@ -76,4 +80,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.6: `../../nfb-build/references/settings.md`
 - §9: `../../nfb-launch/references/hand-over-and-launch.md`
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `../../nfb-sheet/references/create-and-share.md`, the look `../../nfb-sheet/references/look.md`, Log, Working Group, Agents `../../nfb-sheet/references/project-tabs.md`, plan stages `plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AV: `../../nfb-build/references/checks-from-runs.md`

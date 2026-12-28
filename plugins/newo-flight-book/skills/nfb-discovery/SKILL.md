@@ -20,7 +20,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 1.2 | Take the materials, as a folder link. Read the earlier agent, if there was one: ideas, not a contract to copy. | `references/materials-and-secrets.md` |
 | 1.3 | Offer the NDA before any call data is shared. | `references/materials-and-secrets.md` |
 | 1.4 | Recommend anonymized transcripts, in a message of its own. | `references/materials-and-secrets.md` |
-| 1.5 | Ask how calls are handled today and the monthly volume. Propose the call reasons. Let the user choose the stage. Name the functions. Set the AI position. | `references/calls-and-scope.md` |
+| 1.5 | Ask how calls are handled today and the monthly volume. Propose the call reasons. **Show the four diagrams with examples of this business**, then let the user choose the stage. Name the functions. Set the AI position. | `references/calls-and-scope.md`, `../nfb-plan/references/terms-and-diagrams.md` |
+| 1.5 | **A restaurant or a bar:** look for the button "Reserve a table" on its Google Maps page, then ask which booking system it uses. | `references/restaurant-booking.md` |
 | 1.6 | Add people to the Working Group as topics come up. Never ask for the full list. | `../nfb-sheet/references/project-tabs.md` |
 
 `references/example-opening.md` shows the tone of a first dialog; open it only if the tone is not clear.

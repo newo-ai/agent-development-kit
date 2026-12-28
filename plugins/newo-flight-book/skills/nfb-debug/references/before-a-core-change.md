@@ -2,6 +2,8 @@
 
 **BEFORE YOU TOUCH THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** The core is the shared code of every agent on the Newo template (project `naf`, registry `production_mul`). It runs in every agent of every business, so a patch for one agent's symptom can break the others, and it hides the real cause.
 
+**NO COMPARISON, NO CORE CHANGE AND NO TICKET.** First look how the same step is done in the template and in other industries, and write it down (`mine-or-the-template.md`). Most defects end there, in the contract.
+
 ## The five questions, in this order
 
 Write the answers into the defect's row in the Defects tab. The first answer that settles the defect ends the list.
@@ -14,7 +16,7 @@ Write the answers into the defect's row in the Defects tab. The first answer tha
    - **the industry pack, then the base contract:** Newo changes these. Send the defect with the change you propose (`grade-and-fix.md`, §8.5).
 5. **WHY EXACTLY CAN THEY NOT?** Name each mechanism you tried or ruled out, and the reason. Without this list there is no core change.
 
-Example (23.12.2026). An agent with an empty knowledge base said "let me check that" and found nothing. The core was patched twice to answer faster. The cause was one line of the contract: it offered the search tool with nowhere to search. A condition on the tool removed the whole class, and the patches came out again.
+Example. An agent with an empty knowledge base says "let me check that" and has nothing to find. Faster code does not help: the contract offers the search tool with nowhere to search. One condition on the tool solves the whole class, without a change to the core.
 
 ## Only the core can do it
 
@@ -24,7 +26,7 @@ Example (23.12.2026). An agent with an empty knowledge base said "let me check t
 
 ## Changing the core in this account
 
-Only on the test agent of this Flight Book. Never on a production account or on the agent that answers the business's real calls (`nfb-harness`, "Rules you never break"). The ADK's rules apply in full: [the core change policy](https://github.com/newo-ai/agent-development-kit/blob/main/docs/04-naf-change-policy.md); the requests are in [the API reference, "Change a skill" and "Publish"](https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md#change-a-skill-last-resort) **(to confirm: not yet run through `newo_request`)**.
+Only on the test agent of this Flight Book, or on its staging copy (`../../nfb-change/references/test-copy.md`); step 1 with its "yes" holds there too. Never on a production account or on the agent that answers the business's real calls (`nfb-harness`, "Rules you never break"). The ADK's rules apply in full: [the core change policy](https://github.com/newo-ai/agent-development-kit/blob/main/docs/04-naf-change-policy.md); the requests are in [the API reference, "Change a skill" and "Publish"](https://github.com/newo-ai/agent-development-kit/blob/main/reference/api.md#change-a-skill-last-resort) **(to confirm: not yet run through `newo_request`)**.
 
 1. **Tell the user the price, in plain words, and get the "yes":** this agent stops getting Newo's improvements and fixes until someone moves the change by hand; a mistake in this code can break every call; you will save the present version to go back to it.
 2. **Save the way back:** the running version (`GET /api/v3/designer/customer-links?project_idn=naf`: registry, module, version), a download of its files, and an export of the project's attributes. Publishing a version replaces those attributes.
@@ -45,6 +47,7 @@ For Newo support, sent by the user (ADK skill `draft-support-request`). No keys,
 | Situation | what the caller asked, what the agent did, what it should have done |
 | Evidence | agent IDN, session ID, template version, the part of the model's context at that turn that shows the cause |
 | How often | in how many calls out of how many, in how many runs |
+| Compared with | where the same step exists already (the template, which industries), its text there, and why that solution does not fit |
 | Why not a layer above | each mechanism tried or ruled out, with the reason |
 | Who else | general (any agent) or only this business |
 | Proposed change | what the core would do, and what it could break |

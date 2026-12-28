@@ -8,6 +8,6 @@ If you find a new conflict: use the newer or the safer rule, tell the user in on
 
 | # | Conflict | Rule for now |
 |---|---|---|
-| C20 | Praise and the memo: `nfb-harness` and `how-to-ask.md` want a few words of praise for a finished step and a two-line memo at the end of every message. In a run on 23.12.2026 the user found both too long and asked for one status line and no praise. | Keep the praise and the memo until Newo decides. |
+| C20 | Praise and the memo: `nfb-harness` and `how-to-ask.md` want a few words of praise for a finished step and a two-line memo at the end of every message. Some users prefer one status line and no praise. | Keep the praise and the memo until Newo decides. |
 
 When Newo decides, change the rule text in its own file, then delete the row here and the Pack note there.

@@ -26,11 +26,11 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Tab | Must show | Source |
 |---|---|---|
 | Executive Summary | every row a value or `N/A`, the current step and rates, the five assessor rows | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
-| Implementation Plan | every step with its true status, percent and date, in the current list of steps | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
+| Implementation Plan | every step with its true status, percent and date, in the current list of steps; an older book gets row 5.1a (below) | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
-| Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates | the agreed dialogs and the changes since |
-| Test Cases | one row per dialog, the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
+| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
 | Agents | every agent and the assessor, with IDN, phone, version | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
@@ -38,11 +38,14 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |
 | Implementation Log | the user's messages and your answers up to now, looking like body text | the chat; `project-tabs.md` |
 
+**Row 5.1a in an older book** (since version 3.20): `insertDimension` one row directly below 5.1, `inheritFromBefore`, so that the look and the ranges of the stage formulas go with it. Write Step (as text), Name, Status, Progress, Time and the two texts from `plan-stages.md`, copy the bar formula of column E from the row above, and fill `Materials and links` as in `../../nfb-build/references/payment-methods.md`. In the formula of `Current step` add `*(A8:A38&""<>"5.1a")` behind each `(A8:A38&""<>"1.6")`. The payment methods are attached already: `Done`; ask the user once if you do not know.
+
 ## What never happens in an update
 
 - Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
 - What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
   - _The one exception, in books from before version 3.16:_ a placeholder in a caller's line (`[16 digits, ending in 1234]`, `[name]`) becomes the exact value of the test user that the dialog names. That changes the form, not what was agreed. Write the same value into Sample Dialogs and Test Cases, colour the cells again (`tools/dialog_cells.py fix`), and log the old and the new text.
   - _Ask first_ when the dialog names no test user, the Test Users tab lacks the value, or the value does not fit the rest of the dialog (the last digits that the agent says, the data of the mock): propose one and wait for the answer. Until then the old version number stays.
+- Cases from before version 3.18 keep their brackets: an action in round brackets, `(says nothing for 8 seconds)`, is not rewritten. The `LOOK` lines of the check are for cases written since then (`../../nfb-sample-dialogs/references/caller-lines.md`).
 - Grades of earlier runs stay as they are; only the form of the newest run column's cells is brought up to date (`requirements-and-test-cases-tabs.md`, "What the result cell holds").
 - A value you do not know is not invented: it stays open and is named.

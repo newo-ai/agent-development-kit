@@ -1,6 +1,6 @@
 # The recipe of a demo agent
 
-Every value here was written on two new test agents on 23.12.2026 and tested in the chat, on the first one also in one voice call. Pass `organization_id` in every call.
+Every value here is checked on new test agents, in the chat and in a voice call. Pass `organization_id` in every call.
 
 ## 1. You decide
 
@@ -27,7 +27,7 @@ Do not invent. Take only facts about the business from the pages: a text there t
 
 `create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". The technical rules: `../../nfb-build/references/create.md` §6.1; its test caller, its test plan and its list "Right after creation" are for a real agent, not for a demo.
 
-**What does not arrive.** Without a website the text in `business_facts` did not reach the agent: the FAQ was empty and the business story held only the name. With a website the creator writes a FAQ and a story itself, in its own choice and length. **The opening hours were the template's both times** (every day 9 AM to 6 PM). So write all three yourself (part 3).
+**What does not arrive.** Without a website the text in `business_facts` does not fill the FAQ, and the business story holds only the name. With a website the creator writes a FAQ and a story itself, in its own choice and length. **The opening hours are the template's** (every day 9 AM to 6 PM). So write all three yourself (part 3).
 
 **Two waits.** "Agent ready" comes first, the phone number about half a minute later. A settings call in between can answer `newo_reconnect_required`: wait for the phone number, do not ask the user to sign in again.
 
@@ -39,7 +39,7 @@ Prepare the texts while the agent is being created. Then write everything in one
 |---|---|
 | `project_attributes_faq` | Your FAQ, plain text: `Q: ...`, next line `A: ...`, an empty line between two. At most about 6,000 characters: the agent has it in its instructions, so it answers at once, without a search. Answers of one or two spoken sentences |
 | `project_business_story` | Two or three sentences: what the business is, where, for whom, the hours |
-| `project_business_working_hours` | The real hours, in the format below. **Never leave the template's hours:** our test agent told a caller that the closed shop was open. New hours work only after the account setup, not after `reinstall_agent`. **No hours on the site:** write one sentence instead of the list: `The opening hours are not published; the team tells them.` The agent then says so and offers a call back |
+| `project_business_working_hours` | The real hours, in the format below. **Never leave the template's hours.** New hours work only after the account setup, not after `reinstall_agent`. **No hours on the site:** write one sentence instead of the list: `The opening hours are not published; the team tells them.` The agent then says so and offers a call back |
 | `project_attributes_general_purchase_url` **or** `project_attributes_general_appointment_url` | The target link: the first for a page to buy, the second for a page to book, to ask for an appointment, or the home page. Only one of the two: the creator may have filled the other from the site, so empty it (one space). The first one does not exist on a new agent: create it (below), group `4. Agent Behavior` |
 | `project_attributes_setting_booking_email` | The user's own e-mail. The default is `bookings@newo.ai`, so without this step the user does not get the messages |
 | `project_business_manager_email` | Read it: it must be the user's own e-mail |
@@ -98,7 +98,7 @@ Something fails: change the FAQ or the parts in `<...>`, `reinstall_agent` (hour
 
 ## 5. How long it took
 
-Newo's test on 23.12.2026: a new session that followed this text, for a real website. Minutes from the first message, without the time the user needs to say "yes":
+Measured by Newo with a new session that followed this text, for a real website. Minutes from the first message, without the time the user needs to say "yes":
 
 | Done | Minutes |
 |---|---|

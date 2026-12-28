@@ -154,6 +154,9 @@ start" when there is no agent and no folder in `work/` yet.
 
 1. **Ask before every change.** Show the person what will change (old value, new value) in plain
    words and wait for a clear "yes". Reading needs no permission.
+   One exception: a fix may be tried on the agent's test copy without asking, when every condition in
+   [test-copy.md](plugins/newo-flight-book/skills/nfb-change/references/test-copy.md) is met. A change
+   of the framework code (rule 6) and every change of the live agent still need the "yes".
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
 3. **Keep the old value** of anything you change, so it can be put back. Connector settings:

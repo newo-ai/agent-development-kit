@@ -3,14 +3,23 @@
 ## 4. The phase-1 interview
 Ask only what phase 1 needs. Every question below changes one setting (§6). Skip what the website already answered:
 show it as a hypothesis instead.
+
+**A wish that changes a standard step:** recommend the standard for the first launch, with the reason and the offer to look at it again after two weeks of real calls (`standard-first.md`).
+
 ### 4.1 The business card (confirm the draft from §2.1)
-1. Name as callers should hear it; country; languages (primary first); time zone.
+1. Name as callers should hear it; country; languages (primary first; always ask the question in "Languages" below); time zone.
 2. Locations: how many; for more than one, does the caller choose a location, or is it decided by something else?
 3. Opening hours per location, holidays that matter.
 4. The user's work e-mail (the account owner). Never ask for testers' e-mails or phone numbers: the tests use the user's own (§6.6); ask for the user's mobile number only if you do not have it yet, with the reason given in §6.6.
 5. Test agent or replacing a live line? (Phase 1 is always a test agent until approval.)
 The **country** is asked once and drives the phone-number region, date formats and the default voice. Never ask it
 twice in different words, and never set it in more than one place by hand.
+
+**Languages: always ask, also when the site is in one language.** "Should the agent really speak only <language>? In which other languages do people call you, and how often?" Start from what you see: the languages of the site, the area, the staff. The answer becomes one row of the Requirements tab, with the source of each language (`languages.md`), and decides the greeting and the dialogs (`../../nfb-sample-dialogs/references/situations.md`, part 3):
+- _One language._ Write it down as decided. No dialogs in other languages.
+- _One second language that many callers speak._ Recommend to say it in the greeting, in that language: "También hablo español. (I also speak Spanish.)" The callers then know at once that they can.
+- _Many languages._ Recommend one general sentence instead of a list: "I can speak many languages." Ask which ones callers really use: these are the secondary languages. The multilingual switch stays off.
+- _A language you found only in an earlier agent._ Ask: "Your earlier agent was also set up for <language>. Do people call you in it?"
 When that country is not one where the platform issues a number at creation (the United States, Canada, the United Kingdom, Australia, the Netherlands), tell the user before creation and follow §6.8.
 ### 4.2 The agent's persona
 Propose, do not ask from zero: first name, voice (male or female; the standard voices are Alnilam and Kore), the tone
@@ -29,6 +38,8 @@ For each call reason in phase 1, depending on what the agent does with it:
    - A preferred day and time is answered by a part of the week or day ("end of the week, in the morning") as fully as by a date: never mark an exact date or hour as required for a request.
    Write the table into build-notes.md (Phase-1 details) and the Requirements tab, one row per field with its level. It becomes the template's field settings (§6.4), never text in the services or the prompt.
 4. Anything the agent must say or must not promise (prices, waiting times)?
+5. **The short booking address.** Some callers cannot get a text; then the agent says the address aloud. Is there a page with a name that is easy to say, such as the site's name and /reservations or /book? Look on the website first and show what you found. A long link with codes does not count. None: recommend one on their own site that leads to the booking page. What the agent does with it: `../../nfb-sample-dialogs/references/situations.md`, part 1.
+6. **Requests for the same day** (tonight's table, a visit today), when the team gets them as messages: who sees them in time? Offer it as an option: besides the e-mail, a text to the person on duty, marked URGENT. The business decides; before you promise it, check that the agent's base can send it (`../../nfb-harness/references/agent-anatomy.md`, "Standard functions").
 **Knowledge-based questions:**
 1. How much documentation do people answering the phone use? (clickable): up to 30 pages → the built-in knowledge base
    (AKB) / 31 pages or more → Knowledge Studio / we have a question-answering system with an API → record it, phase 2.
@@ -64,4 +75,4 @@ Where the § references lead (open one only when the step needs it):
 - §6.4, §6.6: `../../nfb-build/references/settings.md`
 - §6.7: `../../nfb-build/references/voice-and-languages.md`
 - §6.8: `../../nfb-build/references/phone-number.md`
-- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AQ: `../../nfb-build/references/checks-from-runs.md`
+- checks A-R, AL: `../../nfb-build/references/checks-a-r.md`; S-AK: `../../nfb-build/references/checks-s-ak.md`; AM-AV: `../../nfb-build/references/checks-from-runs.md`

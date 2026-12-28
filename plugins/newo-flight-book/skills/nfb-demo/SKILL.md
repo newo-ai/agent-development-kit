@@ -73,7 +73,7 @@ The same sheet from the same template, honest and short. The quickest way is one
 
 ## From the demo to the real agent
 
-When the user likes it, offer it once: "Shall we make it a real one? That takes one to two hours of your time: your scenarios, your systems, tests." On a "yes" load `nfb-discovery` and go on with the **same** agent and the same Flight Book: the steps marked `Not needed` become `Not started`; 4.1 to 5.3 go back to `In progress`, because the demo's short version does not finish them; test mode goes on again (`../nfb-build/references/settings.md`, §6.6) before you add booking, transfers or texts; `Agent type` loses the word Demo, your decisions in Requirements become questions to confirm, and the automatic test caller is created (`../nfb-test/references/ai-assessor.md`).
+When the user likes it, offer it once: "Shall we make it a real one? That takes one to two hours of your time: your scenarios, your systems, tests." On a "yes" load `nfb-discovery` and go on with the **same** agent and the same Flight Book: the steps marked `Not needed` become `Not started`; 4.1 to 5.3 go back to `In progress`, because the demo's short version does not finish them; test mode goes on again (`../nfb-build/references/settings.md`, §6.6) before you add booking, transfers or texts; `Agent type` loses the word Demo, step 5.1a comes at once (the payment methods, `../nfb-build/references/payment-methods.md`), your decisions in Requirements become questions to confirm, and the automatic test caller is created (`../nfb-test/references/ai-assessor.md`).
 
 ## Done when
 

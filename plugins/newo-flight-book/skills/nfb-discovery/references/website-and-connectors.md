@@ -6,7 +6,7 @@ As soon as you have it, start reading it **in the background** and keep talking 
 
 _Connectors:_ one at a time, never in the first message, Knowledge Studio first, and both before everything else (materials, questions, details of the plan). When one is missing, open `connectors.md`.
 
-Then study the site in depth before you ask anything else: every page that answers a question this interview will ask (§2 to §4): the business card (name, websites, the country of the headquarters, addresses, public phone numbers, opening hours, time zone, main and other languages, what the business does), the products and services with their prices, how it sells (orders, bookings, appointments, quotes), the policies callers ask about, the FAQ. Write down what you found and where. Everything the site answers is later shown to the user as a hypothesis to confirm (§0.4); you ask from zero only what the site does not say.
+Then study the site in depth before you ask anything else: every page that answers a question this interview will ask (§2 to §4): the business card (name, websites, the country of the headquarters, addresses, public phone numbers, opening hours, time zone, main and other languages, what the business does), the short address of the booking page if there is one that can be said aloud (such as /reservations), the products and services with their prices, how it sells (orders, bookings, appointments, quotes), the policies callers ask about, the FAQ. Write down what you found and where. Everything the site answers is later shown to the user as a hypothesis to confirm (§0.4); you ask from zero only what the site does not say.
 
 **The welcome message.** Right after the user sends the website, start the background crawl (§2.1) in its own subagent and, in the same turn, welcome the user. Short, warm, in the user's language, close to this:
 
@@ -23,6 +23,8 @@ Then study the site in depth before you ask anything else: every page that answe
 > **First, please connect Newo Knowledge Studio:** *(the steps for the user's own client, three or four short lines)*
 
 _Six lines, no table._ Do not show the steps of a stage (1.1, 1.2, …), their times, what is needed and what is delivered: a table of thirty rows at the start costs the user the energy you need for the connectors. The steps are in the Implementation Plan tab. If the user asks how a stage works, tell them about that stage only. This message has no memo at its end: the list already says where we are.
+
+_Two tips, one line each_, right before the request for the connector: the model and the permission mode for the user's own client (`../../nfb-harness/references/your-client.md`). Leave a tip out when the client already runs that way. In Antigravity, where the connector steps are long, send them in the message after `whoami` answered.
 
 _Then, one message each:_
 1. Knowledge Studio answers `whoami`: ask for the Google Sheets editor.

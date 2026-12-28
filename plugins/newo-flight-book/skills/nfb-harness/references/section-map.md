@@ -36,8 +36,8 @@ The reference files keep the § numbers of the source document. Use this map whe
 | 5.2 | `nfb-sheet/references/requirements-and-test-cases-tabs.md` |
 | 5A | `nfb-design/SKILL.md` |
 | 5A.0 | `nfb-design/references/method-checklist.md` |
-| 5A.1 | `nfb-design/references/requirements-and-dialogs.md` |
-| 5A.2 | `nfb-design/references/requirements-and-dialogs.md` |
+| 5A.1 | `nfb-design/references/requirements.md` |
+| 5A.2 | `nfb-sample-dialogs/references/writing-dialogs.md`; the call-back dialog and the two phone-number dialogs: `nfb-sample-dialogs/references/situations.md` |
 | 5A.2a | `nfb-data/references/test-users-and-mock.md` |
 | 5A.3 | `nfb-design/references/contract.md` |
 | 5A.3a | `nfb-design/references/contract.md` |
