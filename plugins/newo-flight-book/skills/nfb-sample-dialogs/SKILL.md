@@ -34,7 +34,7 @@ A change of a dialog later: `nfb-change` leads, and this skill holds the rules f
 
 Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
 
-**A type of agent with a template card** (`../nfb-discovery/references/template-cards.md`): show the template's main dialog with the client's words in it, and ask the same question.
+**A type of agent with a template card** (`../nfb-discovery/references/template-cards.md`): collect the business's own calls first (row 1), then show the template's main dialog with their words in it, and ask the same question.
 
 The situation is the business's, the shape comes from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
 

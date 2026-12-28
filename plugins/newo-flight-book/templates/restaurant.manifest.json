@@ -28,14 +28,20 @@
   "ask_client": [
     {
       "id": "way_to_book",
-      "question": "How guests book a table: look first, then ask (`restaurant-booking.md`)",
+      "question": "How guests book a table: look first, then ask (`restaurant-booking.md`). The button (planned), a direct connection, a link to a page, or a request to the team",
       "attribute": null,
       "scope": "template",
       "required": true,
       "default": null,
       "without_answer": "a request to the team",
-      "check": "system, link or request",
-      "show_and_confirm": false
+      "check": "one of the values",
+      "show_and_confirm": false,
+      "values": [
+        "button",
+        "direct",
+        "link",
+        "request"
+      ]
     },
     {
       "id": "large_party",
@@ -104,168 +110,42 @@
       "show_and_confirm": false
     },
     {
-      "id": "languages",
-      "question": "The main language, and a second one only when guests really use it",
+      "id": "main_language",
+      "question": "The main language",
       "attribute": null,
       "scope": "common",
       "required": true,
       "default": null,
       "without_answer": "ask first: languages are never guessed",
-      "check": "one main language; a second one with its source",
+      "check": "one language, with its source",
+      "show_and_confirm": false
+    },
+    {
+      "id": "second_language",
+      "question": "Is there a second language that guests really use? Which one?",
+      "attribute": null,
+      "scope": "common",
+      "required": false,
+      "default": "",
+      "without_answer": "no second language",
+      "check": "one language, with its source",
+      "show_and_confirm": false
+    },
+    {
+      "id": "call_back",
+      "question": "A guest calls again shortly after a call: should the agent know them, within what time, and what does it remember?",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "ask first: G-11 is written from the answer",
+      "check": "yes with a time, or no",
       "show_and_confirm": false
     }
   ],
   "dialogs": [
     {
-      "id": "RS-01",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "RS-02",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-02",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-03",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-04",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-05",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-06",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-07",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-16",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-17",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "G-18",
-      "needs": [
-        "way_to_book=link"
-      ]
-    },
-    {
-      "id": "RB-01",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-02",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-03",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-04",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-05",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-06",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-07",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-08",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-09",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-10",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-11",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-12",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
-      "id": "RB-13",
-      "needs": [
-        "way_to_book=system"
-      ]
-    },
-    {
       "id": "RS-03",
-      "needs": []
-    },
-    {
-      "id": "RS-04",
       "needs": []
     },
     {
@@ -293,7 +173,19 @@
       "needs": []
     },
     {
+      "id": "RB-13",
+      "needs": []
+    },
+    {
       "id": "RB-14",
+      "needs": []
+    },
+    {
+      "id": "G-01",
+      "needs": []
+    },
+    {
+      "id": "G-03",
       "needs": []
     },
     {
@@ -302,6 +194,10 @@
     },
     {
       "id": "G-09",
+      "needs": []
+    },
+    {
+      "id": "G-10",
       "needs": []
     },
     {
@@ -323,6 +219,156 @@
     {
       "id": "G-20",
       "needs": []
+    },
+    {
+      "id": "RS-01",
+      "needs": [
+        "way_to_book=link"
+      ]
+    },
+    {
+      "id": "RS-02",
+      "needs": [
+        "way_to_book=link"
+      ]
+    },
+    {
+      "id": "RS-11",
+      "needs": [
+        "way_to_book=request"
+      ]
+    },
+    {
+      "id": "RS-04",
+      "needs": [
+        "way_to_book=button|link|request"
+      ]
+    },
+    {
+      "id": "RB-01",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-02",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-03",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-04",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-05",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-06",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-07",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-08",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-12",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-09",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "RB-10",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "RB-11",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "G-02",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-04",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-05",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-06",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-07",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-16",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-17",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-18",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-12",
+      "needs": [
+        "second_language"
+      ]
     }
   ],
   "proven": {

@@ -57,6 +57,50 @@ class Cards(unittest.TestCase):
         self.assertIn("SV-03 is in no template file", self.problems())
         self.assertIn("'colour=red', which nobody asks", self.problems())
 
+    def test_a_choice_and_its_dialogs(self):
+        question = self.manifest["ask_client"][0]
+        question["values"] = ["short", "long"]
+        self.manifest["dialogs"] = [{"id": "SV-01", "needs": ["limit=short|long"]}, {"id": "SV-02", "needs": ["limit=short"]}]
+        self.assertEqual(self.problems(), "")
+        self.assertIn("with `limit=short or long` SV-01", cards.card(self.manifest))
+        self.manifest["dialogs"][0]["needs"] = ["limit=lnog"]
+        found = self.problems()
+        self.assertIn("'lnog' is no value of that question", found)
+        self.assertIn("limit: no dialog for the value 'long'", found)
+
+    def test_incomplete_manifests_are_reported(self):
+        self.manifest["dialogs"].append({"id": "SV-01", "needs": []})
+        self.manifest["ask_client"][0]["question"] = "This | that?"
+        found = self.problems()
+        self.assertIn("SV-01 is there twice", found)
+        self.assertIn("breaks the table", found)
+        page = "<!-- card: survey -->\n<!-- end of card -->\n"
+        del self.manifest["ask_client"][0]["required"]
+        self.assertIn("keys missing or unknown: required", self.problems(page))
+        self.manifest["ask_client"] = []
+        self.assertIn("ask_client is empty", self.problems(page))
+
+    def test_nothing_to_check_is_a_problem(self):
+        found = []
+        cards.check(self.root, found)
+        self.assertIn("page of the template cards is missing", " ".join(found))
+        self.write(cards.CARDS, "nothing")
+        cards.check(self.root, found)
+        self.assertIn("no manifest found", " ".join(found))
+        self.write(cards.PLUGIN + "/templates/survey.manifest.json", "{")
+        cards.check(self.root, found)
+        self.assertIn("is not JSON", " ".join(found))
+
+    def test_the_writer_renews_an_old_card_and_never_empties_one(self):
+        page = "<!-- card: survey -->\nold\n<!-- end of card -->\n"
+        self.problems(page)
+        self.assertEqual(cards.write(self.root), [])
+        self.assertIn("## Card: survey", (self.root / cards.CARDS).read_text(encoding="utf-8"))
+        two = page + "<!-- card: gone -->\nkept\n<!-- end of card -->\n"
+        self.write(cards.CARDS, two)
+        self.assertIn("no manifest for the card 'gone'", " ".join(cards.write(self.root)))
+        self.assertEqual((self.root / cards.CARDS).read_text(encoding="utf-8"), two)
+
     def test_ranges(self):
         self.assertEqual(cards.ranges(["IV-01", "IV-02", "IV-03", "IV-05", "G-08", "G-09"]), "IV-01 to IV-03, IV-05, G-08, G-09")
 

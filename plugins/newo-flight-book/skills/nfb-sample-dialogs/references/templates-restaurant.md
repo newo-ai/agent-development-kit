@@ -2,7 +2,7 @@
 
 For a restaurant that books through a page of its own (the agent texts the link) or by a request to the team. The agent sees no free tables unless a booking system is connected, so it never says that a table is free. Which of the two it is, and what comes later: `../../nfb-discovery/references/restaurant-booking.md`.
 
-The agent books in the system itself: `templates-restaurant-booking.md` first, then RS-03 and RS-05 to RS-09 from here.
+The agent books in the system itself: `templates-restaurant-booking.md` first, then RS-03 and RS-05 to RS-10 from here; without a direct connection RS-04 too.
 
 The usual order; the restaurant's own calls decide.
 
@@ -18,6 +18,7 @@ The usual order; the restaurant's own calls decide.
 | RS-08 | **An allergy or a diet** | no promise; the kitchen confirms |
 | RS-09 | **Something left behind** | what it is and when, then as G-01 |
 | RS-10 | **A happy occasion** | congratulate at once and in the goodbye; no gift promised (`warm-speech.md`) |
+| RS-11 | **A new table, no page and no system** | instead of RS-01 and RS-02: a request to the team, never "reserved" |
 | | From the general file | G-02 to G-07, G-17 and G-18 (texts), G-08 (a person), G-11 (calls again), G-13, G-19 and G-20 (a rough day or time, always), G-14 (another restaurant, a seller) |
 
 Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
@@ -120,3 +121,25 @@ A: Then have a wonderful birthday! Goodbye!
 ```
 
 "Do we get something for the birthday?" Only what the business facts say; else "I can't promise that, but I'll pass it on to the team."
+
+## RS-11 · A new table, as a request
+
+```
+A: Thank you for calling <restaurant>. How can I help you?
+U: Hi, I need a table for tonight.
+A: Wonderful, we'd love to have you! For how many people, and at what time?
+U: Three, at half past six.
+A: What name is it for?
+U: Nora Whitfield.
+A: Can the team reach you on the number ending in 0122?
+U: Yes.
+A: So, a table for three tonight at half past six, for Nora Whitfield. Shall I pass this on?
+U: Yes, please.
+A: I'm passing your request to the team right now.
+→ message to the team: tonight 6:30 PM, 3 people, Nora Whitfield, number from caller ID
+A: The team has your request. It is not a reservation until they confirm it. Anything else?
+U: No, thanks.
+A: Thank you for calling. Goodbye!
+```
+
+A rough day or time is passed on as it was said (`situations.md`, part 4, kind c).
