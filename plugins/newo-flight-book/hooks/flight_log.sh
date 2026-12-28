@@ -4,7 +4,8 @@
 input=$(cat)
 case "$input" in
   *nfb-*|*"Implementation Log"*) ;;
-  *) [ -d "$CLAUDE_PLUGIN_DATA/flight-log" ] || grep -qs "This project has a Newo Flight Book" AGENTS.md CLAUDE.md || exit 0 ;;
+  *) session=$(printf '%s' "$input" | grep -o '"session_id" *: *"[A-Za-z0-9_-]*"' | head -n 1 | sed 's/"$//; s/.*"//')
+     [ -f "$CLAUDE_PLUGIN_DATA/flight-log/$session.txt" ] || grep -qs "This project has a Newo Flight Book" AGENTS.md CLAUDE.md || exit 0 ;;
 esac
 for python in python3 python; do
   if command -v "$python" >/dev/null 2>&1; then

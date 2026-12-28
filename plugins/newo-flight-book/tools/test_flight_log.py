@@ -29,8 +29,9 @@ class Session(unittest.TestCase):
         self.project.mkdir()
 
     def send(self, kind, tool="", data=None, off="", **more):
-        event = dict(more, hook_event_name=kind, session_id="s-1", cwd=str(self.project), tool_name=tool, tool_input=data or {})
-        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off)
+        event = dict({"session_id": "s-1", "cwd": str(self.project), "hook_event_name": kind, "tool_name": tool, "tool_input": data or {}}, **more)
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off,
+                   NEWO_FLIGHT_BOOK_COMMANDS=str(self.root / "commands.txt"))
         done = subprocess.run(["sh", str(HOOKS / "flight_log.sh")], input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
                               stdout=subprocess.PIPE, cwd=str(self.project), env=env)
         self.assertEqual(done.returncode, 0)
@@ -46,7 +47,7 @@ class Session(unittest.TestCase):
         self.send("PostToolUse", "mcp__sheets__append_values", {"spreadsheetId": BOOK, "range": "'Implementation Log'!A:D", "values": ROW})
 
     def change(self, kind="PostToolUse"):
-        return self.send(kind, "mcp__newo-knowledge__update_attribute", {"idn": "greeting", "value": "Hello"})
+        return self.send(kind, "mcp__newo-knowledge__update_attribute", {"idn": "greeting", "value": "Hello"}, tool_response={"session_id": "s-2"})
 
     def refused(self, reply):
         return bool(reply) and reply["hookSpecificOutput"].get("permissionDecision") == "deny"
@@ -103,6 +104,18 @@ class Session(unittest.TestCase):
         self.assertIsNone(self.send("PreToolUse", "Bash", {"command": "newo diff --only attributes"}))
         self.assertTrue(self.refused(self.send("PreToolUse", "Bash", {"command": "cd work && newo push --only attributes"})))
 
+    def test_scripts_of_the_team_count_when_they_are_listed(self):
+        self.load("nfb-build")
+        self.read_log()
+        run = {"command": "python3 tools/install.py agent \\\n  --apply"}
+        self.send("PostToolUse", "Bash", run)
+        self.assertIsNone(self.send("Stop"))
+        (self.root / "commands.txt").write_text("# ours\n\n(broken\ninstall\\.py\\b[\\s\\S]*--apply\n", encoding="utf-8")
+        self.send("PostToolUse", "Bash", {"command": "python3 tools/install.py agent"})
+        self.assertIsNone(self.send("Stop"))
+        self.send("PostToolUse", "Bash", run)
+        self.assertEqual(self.send("Stop")["decision"], "block")
+
     def test_a_turn_with_a_change_does_not_end_without_a_row_after_it(self):
         self.load("nfb-build")
         self.read_log()
@@ -156,6 +169,7 @@ class Settings(unittest.TestCase):
         for tool in flight_log.CHANGES | {"newo_request"}:
             for kind in ("PreToolUse", "PostToolUse"):
                 self.assertTrue(heard(kind, "mcp__plugin_x_newo-knowledge__" + tool), tool)
+        self.assertTrue(heard("PreToolUse", "Bash") and heard("PostToolUse", "Bash"))
         for tool in flight_log.SHEET_READS | flight_log.SHEET_WRITES:
             self.assertTrue(heard("PostToolUse", "mcp__sheets__" + tool), tool)
         self.assertFalse(heard("PreToolUse", "mcp__newo-knowledge__create_agent"))

@@ -41,8 +41,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/flight_log.sh\"",
-            "timeout": 10,
-            "if": "Bash(newo *)"
+            "timeout": 10
           }
         ]
       }
@@ -74,8 +73,7 @@
           {
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/flight_log.sh\"",
-            "timeout": 10,
-            "if": "Bash(newo *)"
+            "timeout": 10
           }
         ]
       }

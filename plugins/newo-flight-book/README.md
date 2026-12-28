@@ -95,7 +95,9 @@ In every other project it says nothing. It keeps one file for each session in th
 and the IDs of the opened sheets, no messages and no values, for 14 days. Switch it off with the environment variable
 `NEWO_FLIGHT_BOOK_HOOKS=off`. It needs `sh` and Python 3.8; on Windows through Git Bash **(to confirm)**. Proven in a running Claude Code: the line at each
 message; the refusal and the stop are proven by the tests of the script only **(to confirm)**. It sees changes made
-through the connectors and with `newo push`, not those of a script or an edit by hand. Codex, Antigravity and a copied folder
+through the connectors and with `newo push`. Scripts of your own that change an agent: list them in
+`~/.newo/flight-log-commands.txt`, one regular expression for the command in each line, for example
+`install\.py\b.*--apply`. An edit by hand and a script that is not listed stay unseen. Codex, Antigravity and a copied folder
 have no hook: there the line in the project's `AGENTS.md` and `tools/book_check.py` do the work.
 
 ## Change the harness

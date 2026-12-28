@@ -10,8 +10,10 @@ folder has the MARK line). Any error: no answer, the work goes on. Off: NEWO_FLI
 
 It keeps one small file for each session in the plugin's data folder: names of events and the IDs of the opened sheets,
 never a message, a value or a setting. Files older than 14 days are removed.
-It sees only what the coding agent does through its connectors and `newo push`. A script that writes to the account by
-itself, and an edit by hand, are invisible here: tools/book_check.py --report finds an install without a log row.
+It sees what the coding agent does through its connectors and with `newo push`. A team with scripts of its own that change
+an agent lists them in ~/.newo/flight-log-commands.txt (another place: NEWO_FLIGHT_BOOK_COMMANDS), one regular expression
+for the command in each line. Any other script, and an edit by hand, are invisible here: tools/book_check.py --report finds
+an install without a log row.
 Standard library only. Python 3.8 or newer.
 """
 import json
@@ -36,12 +38,30 @@ SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spr
 STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
 
 
+def own_commands():
+    """The patterns of the team's own scripts; a line that is empty, a comment or no regular expression is left out."""
+    path = os.environ.get("NEWO_FLIGHT_BOOK_COMMANDS") or os.path.expanduser("~/.newo/flight-log-commands.txt")
+    try:
+        lines = pathlib.Path(path).read_text(encoding="utf-8").split("\n")
+    except OSError:
+        return []
+    found = []
+    for line in lines:
+        if line.strip() and not line.startswith("#"):
+            try:
+                found.append(re.compile(line.strip()))
+            except re.error:
+                pass
+    return found
+
+
 def is_change(tool, data):
     if tool == "newo_request":
         method = str(data.get("method", "GET")).upper()
         return method in ("PUT", "PATCH") or (method == "POST" and not NOT_A_CHANGE.search(str(data.get("path", ""))))
     if tool == "Bash":
-        return re.search(r"\bnewo (?:push|update-attribute|create-attribute)\b", str(data.get("command", ""))) is not None
+        command = str(data.get("command", ""))
+        return any(p.search(command) for p in [re.compile(r"\bnewo (?:push|update-attribute|create-attribute)\b")] + own_commands())
     return tool in CHANGES
 
 
