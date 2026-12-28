@@ -241,7 +241,8 @@ used by the Newo CLI):
 
 1. `GET /api/v1/integrations` (checked), find the integration with `idn` `sandbox`.
 2. `GET /api/v1/integrations/{integration_id}/connectors` (checked), take a connector whose
-   `status` is `running`. Most agents have `test_agent_sandbox` or `convo_agent_sandbox`.
+   `status` is `running`. Take `convo_agent_sandbox` when the agent has it; on agents of the newest
+   template `test_agent_sandbox` gives no answer (checked 2026-12-23). Older agents may have only the latter.
 3. `POST /api/v1/customer/personas` with `{"name": "setup-test-<random>", "title": "setup-test-<random>"}`
    returns the new persona `id`.
 4. `POST /api/v1/customer/personas/{persona_id}/actors` with

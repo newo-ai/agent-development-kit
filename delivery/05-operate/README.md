@@ -15,6 +15,16 @@ right level, and do not come back.
 Review every call of the first nights ([go-live, stage 2](../../docs/telephony/go-live.md#stage-2-review-two-or-three-nights)),
 then weekly, and again after every change of mode.
 
+Skills that run it through the Newo Customer MCP ([skills/](../../skills/README.md)):
+- [agent-session-audit](../../skills/agent-session-audit/SKILL.md): the week's numbers for each
+  agent (conversations, leads, units used, conversations with a missed step);
+- [review-agent](../../skills/review-agent/SKILL.md): one agent's missed steps grouped by reason,
+  with the dialogue and logs behind the top reasons;
+- [fix-issue](../../skills/fix-issue/SKILL.md): one fix at a time, after a "yes", then a check of
+  new conversations.
+
+They cover steps 1 to 3 below for a normal week. In the first nights, read every call yourself.
+
 1. **Read the conversations** of the period: the playbook
    [review conversations](../../playbooks/review-conversations.md), with the details in
    [conversation-debug.md](../../docs/debugging/conversation-debug.md). Skip test conversations.
@@ -51,12 +61,17 @@ a change in behavior, or after a release you know about:
 - run the scripted tests;
 - run the health check ([docs/07-health-check.md](../../docs/07-health-check.md)).
 
-## What is not available yet
+## Where the numbers are
 
-Health scores for agents are **(planned)**. Performance metrics are available already: the
-Report page (the dashboard) in the Newo customer portal shows, over a chosen date range,
-sessions, leads, revenue, opportunity value, and breakdowns by channel and type. The review
-above is still the measure for quality: calls reviewed, issues found, issues that came back.
+- **Through the Newo MCP:** conversations with their channel, duration, result and summary, leads,
+  and units used. [agent-session-audit](../../skills/agent-session-audit/SKILL.md) counts them.
+- **Conversations page** in the Newo customer portal: **Auto assessment**, the platform's own verdict
+  on each conversation (success or failure). It is a filter, and a field in the conversation's details.
+- **Dashboard page** in the portal: over a chosen period, sessions, units, leads, revenue,
+  opportunity value, and breakdowns by channel and type.
+
+The review above is still the measure for quality: calls reviewed, issues found, issues that came
+back.
 
 ## Share what you learned
 

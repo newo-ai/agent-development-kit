@@ -114,3 +114,17 @@ to connector events in the flow designer to see and react to it.
 - It needs the carrier's documents for that country.
 
 Prefer forwarding or SIP.
+
+If porting is agreed:
+1. Open an **operations request** (Request: porting) with the account `idn`, the number, the
+   current carrier and the wanted date: [support](../support/README.md#operations-request).
+2. Prepare from the business, through the secure way Newo support gives you (never in a chat):
+   the account holder's name and address exactly as the carrier has them, the carrier account
+   number and PIN, and a recent bill. Newo says which documents and signed forms the country
+   needs (to confirm).
+3. Keep the business's line and its service active until the port is done. Cancelling it first
+   can lose the number.
+4. Until the port date, forward the number to the AI phone number ([A](#a-call-forwarding)), so
+   callers reach the agent all along.
+5. On the port date, call the number from another phone: the agent answers. Then remove the old
+   forwarding. Lead time and the cut-over time are set by the carriers (to confirm).

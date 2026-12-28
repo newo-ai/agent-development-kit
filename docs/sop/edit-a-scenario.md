@@ -3,8 +3,8 @@
 A scenario is what the agent does for one kind of request: booking, an order, a complaint. Your
 assistant can change a card with `newo workflow` (Newo CLI 5.7.0+,
 [docs/05](../05-scenarios.md#edit-a-scenario-through-the-cli)). Use these steps in the Newo
-**Workflow Builder** when it can't: an older CLI or none, a Cowork task, or you prefer the
-Builder. Your assistant tells you what to change, and it tests the result.
+**Workflow Builder** when it can't: an older CLI or none, a CLI sign-in that can't finish, or you
+prefer the Builder. Your assistant tells you what to change, and it tests the result.
 
 Steps marked **(to confirm)** have not been checked click by click yet. If the screen looks
 different, tell your assistant what you see.

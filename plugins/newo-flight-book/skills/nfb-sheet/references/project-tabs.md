@@ -1,0 +1,34 @@
+# Working Group, Implementation Log and Agents tabs
+
+**The Working Group tab (step 1.6).** Two sections, each a table `# | Role | Name | Title | Phone | E-mail | Responsible for (ask them about) | Notes`. Customer side: 1 Project Manager (always reachable; coordinates the work and approves each stage); 2 Business Owner (the task, the KPIs and success criteria, how the agent must and must not act); 3 Finance (the budget); 4 Legal (contracts, the NDA, disclaimers, privacy, call recording consent); 5 IT Security (information security, data residency, data handling); 6 IT Administrator (API access and keys, the back ends); 7 Telephony (call forwarding, SIP, the current IVR, the CCaaS platform); 8 UAT Tester (user acceptance testing).
+
+_Newo side._ Newo side: 1 Project Manager; 2 Forward Deployed Engineer (FDE) / Solution Architect; 3 Account Manager (the contract, subscriptions, billing); 4 Human Testers. One person may hold several roles: write the same name in each of their rows.
+
+_How to collect._ Collect it gradually, never as a list up front: when a topic comes up (the budget, the contract, data residency, API keys, forwarding, acceptance tests), ask who on their side owns it and add that person to the role's row. The progress of step 1.6 is the share of roles filled; the sheet computes it.
+
+**The Implementation Log tab.** Several people may work on one Flight Book, each with their own coding agent (for example a Newo engineer with Claude Code and a partner with Codex). So that every person and every agent knows the whole history of the implementation, who said what and when, log every turn in the Implementation Log tab: one row for each user message and one row for each of your replies, appended at the bottom in the same turn, never edited or deleted afterwards.
+
+_Layout._ Two frozen rows (the title, then the column header) and four columns: `Time (UTC)` (YYYY-MM-DD HH:MM), `User e-mail` (the person; on your own rows, the e-mail of the person you work for, from `whoami` of the Knowledge Studio connector or asked once), `Actor` (`User`, `Claude Code`, `Codex` or the name of the other agent) and `Message` (the message itself; a long one as a summary of up to three lines, in the language it was written in).
+
+_Adding a row._ Append under the last entry. A row that Google Sheets inserts takes the look and the height of the row **above** it, so the first entry put straight under the header comes out oxblood with white bold text, and every later row copies it. Therefore:
+- write the first entry **over** the placeholder row (row 3), never above it, and never delete row 3;
+- log rows look like body text: white, #1C0809, not bold, 9 pt, wrapped, top aligned, height fitted to the text;
+- the template's tab has a conditional format that keeps this look (`=ROW()>2` on the whole of A:D). When you find a log whose rows look like the header, or a sheet without that rule, repair it in one `update_spreadsheet` call: add the rule (background white, text #1C0809, `bold` false), then `autoResizeDimensions` on the rows from row 3 down. Never retype the entries.
+
+The same holds for every tab where you add rows: keep the first body row, and add under it.
+
+_At session start._ Before your first message in a session, read the log to the end: what others have already said and decided is part of your context, and you never ask the user again for something already in the log.
+
+_Never in the log._ Never write keys, passwords, tokens or other secrets, or callers' personal or health data, into the log; write "[secret given]" or "[personal data omitted]" in their place.
+
+_When._ The user's message is logged as the **first** action of your turn and your reply as the last. A log that is filled "at the end" is forgotten when the work is long.
+
+**The Agents tab.** An inventory of every agent (IDN) that ever took part in the project, between Test Users and Defects, with no tab colour (it is opened rarely).
+
+_Columns._ Columns: `IDN | Name in the Newo platform | Agent | Role | Version | Phone | Status | Created by | Notes`. Version says what the agent runs and its exact version: the framework (MUL, LeanNAF, NAF or another, so a reader sees at once whether it is MUL) and the version of the module it runs, for example `MUL 2.1.10 (production_mul/naf)`, `LeanNAF 1.0.17`, `NAF 4.18 (not MUL)`, `assessor_caller 1.0.3`. Read it from the agent's projects (the registry, module and version each project runs, `GET /api/v1/designer/projects`), never from memory, and update it in the same turn as an upgrade or a rollback. Role is what the agent does in this project: Tested agent (the agent this Flight Book builds), Assessor (the user's test caller, §8.2b), Source (an existing agent or account the work copies from), Reference (an agent kept for comparison), or another role in a few words. Status is one of Production (live callers), Bench (the test agent of this Flight Book), Frozen (kept for reference, no deploys), Demo, Retired.
+
+_When to update._ Add or change the row in the same turn an agent is created, used, put live, frozen or retired, so anyone can see which IDN is which without searching the chat. Every agent that took part gets a row, the assessor included; an assessor shared by several of the user's agents has a row in each of their Flight Books. The assessor's name, IDN, phone and status also stand in its fields on the Executive Summary (`summary-and-contract-tabs.md`): change both in the same turn.
+
+---
+Where the § references lead (open one only when the step needs it):
+- §8.2b: `../../nfb-test/references/ai-assessor.md`

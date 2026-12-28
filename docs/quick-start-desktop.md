@@ -19,8 +19,11 @@ different, tell your assistant what you see.
 1. **Download the kit.** Open https://github.com/newo-ai/agent-development-kit, click the green
    **Code** button, then **Download ZIP**. Unzip it and move the folder
    (`agent-development-kit-main`) to a place you will find again, for example **Documents**.
-2. **Open it in Claude.** In the Claude desktop app, open the **Code** tab and choose the
-   `agent-development-kit-main` folder **(to confirm)**.
+2. **Open it in Claude.** In the Claude desktop app, open the **Code** tab, choose **Local** (on
+   this computer), and choose the `agent-development-kit-main` folder **(to confirm)**. A session
+   that runs on this computer lets the Newo CLI sign in through your browser; in a session that
+   runs elsewhere (a virtual machine or the cloud), the sign-in needs an extra step: you copy an
+   address from the browser into the chat.
 3. **Connect the Newo MCP.** Follow the [SOP: connect the Newo MCP](sop/connect-newo-mcp.md).
    You do this once. Whether the **Code** tab uses a connector added in a normal chat is
    **(to confirm)**: if step 5 finds no businesses, tell your assistant.
@@ -34,6 +37,8 @@ different, tell your assistant what you see.
 5. **Check the account.** Ask your assistant "List my Newo businesses". It names your business.
    If not, see
    [SOP: connect the Newo MCP, "Check it worked"](sop/connect-newo-mcp.md#check-it-worked).
+   The assistant also checks this itself at the start of each session
+   ([setup check 0](setup-check.md#0-newo-mcp-connected)).
 
 **The CLI only when your assistant asks** (a few tasks need the Newo CLI). You sign in with your
 Newo account, no key: [SOP: sign in to the CLI](sop/sign-in-cli.md). The assistant installs the

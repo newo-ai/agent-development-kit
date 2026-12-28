@@ -1,6 +1,6 @@
 ---
 name: gather-requirements
-description: Turn discovery call notes, a call transcript, the business's website and the agent's current settings into a filled requirements.md with open questions and risks. Use when a partner starts a new agent, says "start discovery", "we had a call with the customer", "fill in the requirements", or pastes call notes.
+description: Turn discovery call notes, a call transcript, the business's website and the agent's current settings into a filled requirements.md with open questions and risks. Use when a partner delivers without the Flight Book and says "start discovery", "we had a call with the customer", "fill in the requirements", or pastes call notes.
 ---
 
 # Gather requirements

@@ -32,7 +32,15 @@ For a period the owner names:
    `datetime` and split them into conversations where two messages are more than two minutes
    apart. `is_agent: true` is the agent; the text is `payload.text`.
 
-## 2. Judge each conversation
+## 2. Read the caller's lines first
+
+Before you judge the agent, read a few of the caller's lines. Are they in the language the caller
+spoke? If they are phonetic nonsense, or in a language nobody used, the speech recognizer is set
+wrong, and the names, dates, fields and report of that call are built on it. Stop judging the agent:
+fix the recognizer ([docs/08, section 8](../docs/08-connector-settings.md#8-which-language-the-recognizer-listens-for))
+and review calls made after that. The agent can still speak the right language on such a call.
+
+## 3. Judge each conversation
 
 For each conversation, write down:
 
@@ -51,7 +59,7 @@ caller, so also read `levels=error` for the minutes of the call without the acto
 Errors in the agent's own logic (not caused by a setting) are for Newo support: collect the
 time, the error message and the skill name, and give them to the owner to forward.
 
-## 3. Report to the owner
+## 4. Report to the owner
 
 Keep it short:
 

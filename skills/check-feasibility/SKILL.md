@@ -23,6 +23,8 @@ Stage: [01-discover](../../delivery/01-discover/README.md), step 5. Produces
    2. knowledge: [docs/06-knowledge.md](../../docs/06-knowledge.md);
    3. a tool or integration: [docs/integrations/](../../docs/integrations/README.md);
    4. a scenario change: [docs/05-scenarios.md](../../docs/05-scenarios.md).
+   Dental practice: what settings and cards cover in
+   [industries/dental.md](../../industries/dental.md).
    Write the step and the setting or document involved.
 2. **Mark the confidence.** `verified` (you read the setting or ran the request), `documented`
    (this repository says so), or `assumption`.

@@ -66,7 +66,9 @@ The booking settings (`project_attributes_setting_booking_...`) let the agent ch
 and create bookings through an outside system's HTTP API: enabled switch, type, URLs, HTTP
 method, headers, request and validation schemas, confirmation phrases, email and SMS
 notifications. Industry pages describe ready-made options, for example restaurant reservation
-systems in [industries/restaurant.md](../reference/attributes/industries/restaurant.md).
+systems in [industries/restaurant.md](../industries/restaurant.md#which-integration-fits) and their
+settings in the
+[restaurant attribute reference](../reference/attributes/industries/restaurant.md).
 
 Read the related descriptions in
 [4-agent-behavior-advanced.md](../reference/attributes/4-agent-behavior-advanced.md) first.
@@ -96,7 +98,8 @@ cleanup status.
 | `project_attributes_setting_session_ended_sms_enabled`, `..._content` | one promotional text after the conversation |
 
 Text messages to callers can be subject to consent and anti-spam rules in the business's
-country (for example, in the US, A2P 10DLC registration and opt-out handling). Make sure the
+country (for example, in the US,
+[A2P 10DLC registration](../docs/telephony/us-texting.md) and opt-out handling). Make sure the
 owner knows before turning them on.
 
 ## Incoming events and custom webhooks

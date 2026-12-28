@@ -15,6 +15,7 @@ agent-development-kit/
 ├── reference/       # exact API and attribute formats; the largest part — has its own AGENTS.md
 ├── playbooks/       # one-task procedures for the assistant (finish setup, night launch, ...)
 ├── delivery/        # partner delivery process: 01-discover ... 05-operate, with templates
+├── plugins/         # newo-flight-book (the Flight Book harness, for a new agent), newo-knowledge
 ├── skills/          # SKILL.md procedures per delivery task (discover, launch); see skills/README.md
 ├── industries/      # industry setup pages (restaurant, dental, home services, ...)
 ├── test-library/    # standard and edge-case test cases per industry, formats in schema/
@@ -25,21 +26,63 @@ agent-development-kit/
 
 ## 2. Find your path
 
+### A new agent: a real agent or a quick demo
+
+**When:** the person wants a new agent, in any words and with any amount of detail: "I want to create an
+agent", "build an agent for my customer", a full list of requirements in the first message, or "where do I
+start" when there is no agent and no folder in `work/` yet.
+
+1. **Do nothing else first.** Do not read other pages, load tools, call the platform, or run the
+   start-of-session checks of section 4. A look at the folder names in `work/` is enough.
+2. **Offer it in your first reply,** in the person's language, with the multiple-choice tool if you have one,
+   otherwise as a numbered list. If they gave requirements, show in one line that you understood them.
+   Then the choices, with no recommendation between the first two:
+   - **A real agent, step by step:** with the Flight Book, one Google Sheet with the plan, the dialogs and the
+     tests. It can take real calls. One to two hours of joint work until the first tested version (an estimate).
+   - **A quick demo, about 10 minutes:** you decide everything from the website. Not for real callers yet; it can
+     become the real agent later.
+   - **I already have an agent** (only when they asked where to start): use the list below.
+3. **On one of the first two:** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow
+   it; for the demo it goes on with `nfb-demo`. This is the harness's own question "a demo or a real agent?": it is
+   answered now, never ask it again. It does not answer "a new one, or continue with <name>?" (section 4): when an
+   agent of the same business, partner or project is in reach, that question comes next, before any write. Open the
+   skill as a file when it is not in your list; the other `nfb-*` skills are in the folders next to it.
+   What the person already told you counts as answered: do not ask for it again. From here the harness
+   decides what to read, which tools to load and when; it replaces the start-of-session checks of
+   section 4 and the **Next:** options of rule 13. The safety rules of section 3 still apply.
+
+**Do not offer it** when:
+- you have no folder on the person's own computer (a chat, a browser or cloud session): the Flight Book does not run
+  there. Use the quick way ([docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent)),
+  and say in one line that the Flight Book needs a desktop coding assistant;
+- the project already has a Flight Book or `work/<business name>/session-log.md`: go straight to `nfb-harness`;
+- the person already said "a demo" or "something simple for an event": go straight to `nfb-harness`, then `nfb-demo`;
+- the person named another way (an agent without the Flight Book, a delivery skill, an SOW) or already chose one:
+  go that way. After a "no", do not come back to it.
+
+### Everything else
+
 1. Identify **who** you work for: a business owner (usually not technical), a partner or agency
    (technical, often many agents), or a developer.
 2. Identify **what** they want. Typical requests and where to read:
-   - "I'm stuck", "what now", "I don't know what to do", a step failed twice the same way:
+   - "I'm stuck", "what now", "I don't know what to do" in work that has started, a step failed twice the same way:
      [get-unstuck](skills/get-unstuck/SKILL.md).
    - "Contact Newo", "open a ticket", anything only Newo can do (a number, porting, SIP
      allowlisting, a platform bug): [draft-support-request](skills/draft-support-request/SKILL.md).
    - "Connect Housecall Pro / Dentrix / Square / GoHighLevel / ...", any named system with a Newo
      integration: [connect-integration](skills/connect-integration/SKILL.md), vendor pages in
      [docs/integrations/vendors/](docs/integrations/vendors/README.md).
-   - "Deliver an agent for my customer", "what do we do first":
-     [delivery/](delivery/README.md), the stages from requirements to production.
+   - Deliver an agent for a customer without the Flight Book (they declined it, or already have delivery
+     files): [delivery/](delivery/README.md), the stages from requirements to production.
+   - A new agent: the offer above. "Build a new agent end to end", "create the Flight Book", a project that already
+     has one: straight to the NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill
+     `nfb-harness`). It leads for a whole new agent; the delivery skills below lead for one task on an existing
+     agent. The safety rules of this file apply in both.
+   - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
+     [nfb-demo](plugins/newo-flight-book/skills/nfb-demo/SKILL.md) (its rules are in `nfb-harness`, loaded first).
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name
      the skill:
-     - "Here are my call notes", "start a new agent", "start discovery":
+     - "Here are my call notes", "start discovery":
        [gather-requirements](skills/gather-requirements/SKILL.md) (01).
      - "Write the acceptance criteria", "what will we test":
        [write-acceptance-criteria](skills/write-acceptance-criteria/SKILL.md) (01).
@@ -64,6 +107,12 @@ agent-development-kit/
      - "Go live", "forward the calls", "is it ready to go live":
        [prepare-go-live](skills/prepare-go-live/SKILL.md) (04).
      - "Get sign-off", "hand it over": [collect-signoff](skills/collect-signoff/SKILL.md) (04).
+     - "How are my agents doing", "weekly numbers", "how many leads this week":
+       [agent-session-audit](skills/agent-session-audit/SKILL.md) (05).
+     - "Why are calls failing", "review this agent":
+       [review-agent](skills/review-agent/SKILL.md) (05).
+     - "Fix this" on a live agent, one problem from its calls:
+       [fix-issue](skills/fix-issue/SKILL.md) (05).
      - "Email the customer", "update the customer":
        [draft-customer-comms](skills/draft-customer-comms/SKILL.md) (any).
      - "Make a Word file": [export-docx](skills/export-docx/SKILL.md) (any).
@@ -71,9 +120,11 @@ agent-development-kit/
        [github-workflow](skills/github-workflow/SKILL.md) (any).
    - Working with a non-technical owner in a chat: [docs/assistant-guide.md](docs/assistant-guide.md)
      (how to talk to the owner, how to create an agent, rules, how to call the API).
-   - "Create an agent": [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
+   - "Create an agent", after they chose the quick way: [docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent).
    - "Set up hours, greeting, prices", "finish the setup": [playbooks/finish-configuration.md](playbooks/finish-configuration.md),
      [docs/03](docs/03-configure-and-customize.md), then the [industry page](industries/README.md).
+   - "Book tables", "take orders for a restaurant":
+     [industries/restaurant.md](industries/restaurant.md).
    - What a setting means, its format, examples: [reference/attributes/index.md](reference/attributes/index.md).
    - The exact API request: [reference/api.md](reference/api.md) (Flow Designer V2) or
      [reference/api-v1.md](reference/api-v1.md) (old designer).
@@ -81,10 +132,15 @@ agent-development-kit/
      rings": [playbooks/night-launch.md](playbooks/night-launch.md),
      [docs/telephony/go-live.md](docs/telephony/go-live.md).
      Forward FROM the business number TO the AI phone number (`project_representative_agent_voice_phone_number`).
+   - "Call customers", "outbound", "appointment reminders":
+     [playbooks/outbound-agent.md](playbooks/outbound-agent.md).
    - "Keep my phone number", "SIP": [playbooks/connect-phone-line.md](playbooks/connect-phone-line.md),
      [docs/telephony](docs/telephony/README.md).
    - "I need a number in Germany / Armenia / ...": [playbooks/get-phone-number.md](playbooks/get-phone-number.md),
      [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md).
+   - "Change the agent's number": [docs/telephony/phone-numbers.md](docs/telephony/phone-numbers.md#change-an-agents-number).
+     The portal releases the old number at once.
+   - "The text didn't arrive", "can it text in the US": [docs/telephony/us-texting.md](docs/telephony/us-texting.md).
    - "Connect my CRM / booking system / patient management system": [playbooks/connect-external-systems.md](playbooks/connect-external-systems.md),
      [docs/integrations](docs/integrations/README.md).
    - "How did the calls go?": [playbooks/review-conversations.md](playbooks/review-conversations.md).
@@ -105,6 +161,9 @@ agent-development-kit/
 
 1. **Ask before every change.** Show the person what will change (old value, new value) in plain
    words and wait for a clear "yes". Reading needs no permission.
+   One exception: a fix may be tried on the agent's test copy without asking, when every condition in
+   [test-copy.md](plugins/newo-flight-book/skills/nfb-change/references/test-copy.md) is met. A change
+   of the framework code (rule 6) and every change of the live agent still need the "yes".
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If
    something must go, the person asks Newo support.
 3. **Keep the old value** of anything you change, so it can be put back. Connector settings:
@@ -114,7 +173,10 @@ agent-development-kit/
    that is in `.gitignore`. Never print them, never put them in a URL, a commit or an issue.
    Do not print `.env` (`cat .env`, `env`, `printenv`), and never pass `--show-secrets` to the
    CLI: it masks secrets on its own. If a key was printed anyway, say so at once and ask the
-   person to replace it.
+   person to replace it. One exception: the `http://127.0.0.1:` address from the browser bar
+   after a CLI sign-in ([setup check 2](docs/setup-check.md#2-signed-in)) may be pasted. Its code
+   is single-use, tied to that login by `state`, and useless without the PKCE verifier that only
+   the waiting `newo login` holds.
 5. **Callers' data is private.** Transcripts and logs contain names, phone numbers and sometimes
    health data. Use only what the task needs, keep it on the person's machine or in Newo, and
    never paste it into an issue, a pull request or this repository. Health data (PHI) needs
@@ -169,16 +231,31 @@ agent-development-kit/
       3 or 4 numbered options for the stage the person is in
       ([delivery/README.md, "Next options"](delivery/README.md#next-options)). Not in
       [get-unstuck](skills/get-unstuck/SKILL.md): it gives one next step.
+14. **Be short.** Up to five lines by default: the result, one question or next step. No praise, no retelling
+    of what the person said, no report on what you read or checked, no background they did not ask for. The
+    lines of rule 13 stay. Put long material in a file and link it. Never shorten what the person must approve (rules 1 and 13), a
+    failure, a risk, or an answer they asked to have in detail. In a Flight Book project the message
+    rules of `nfb-harness` apply instead.
 
 ## 4. How you reach the platform
 
+- **Before the offer of section 2 is answered, and in a Flight Book project or a demo:** skip the two
+  start-of-session checks below; section 2 and `nfb-harness` say what to check and when. The person chose
+  another way: run them then.
+- **At the start of a session, tools first:** check that the Newo MCP tools are here (a tool whose
+  name ends in `get_customers`). Not here: guide the person to connect it
+  ([setup check 0](docs/setup-check.md#0-newo-mcp-connected)); don't ask for an API key. They can't
+  (their organization blocks it, or a work ChatGPT account): use the CLI
+  ([docs/02](docs/02-access-and-tools.md#which-path), rule 11). A task that docs/02 sends to the
+  CLI, or a step that stalls on the MCP, goes to the CLI as usual; run setup checks 1-3 before it.
+  A read-only question never waits: say what is missing and what it limits.
 - **Setup:** follow [README.md, "Set up"](README.md#set-up) and the
   [setup check](docs/setup-check.md). The Newo Customer MCP by default, the CLI only for what the
   MCP can't do ([docs/02, "Which path"](docs/02-access-and-tools.md#which-path)). For the CLI, the
   person signs in with `newo login`, and each agent has one folder in `work/`, with
   `newo customer switch <idn>` run there. A key in `.env` or in the shell overrides the login:
   flag a leftover one. Don't ask the person to pick a tool.
-- **Once per session,** at the start and never in the middle of a change, check for updates.
+- **Then, once per session,** at the start and never in the middle of a change, check for updates.
   The CLI, only when it is in use: `newo --version` against `npm view newo version`.
   The ADK: in a git clone, `git fetch` and compare with `origin/main`; from a ZIP, compare the
   local `VERSION` file with
@@ -196,6 +273,12 @@ agent-development-kit/
   change name the customer and its IDN from `get_customers` and get a "yes" once per session
   **(to confirm)**. The named agent is not in the list: never guess another account; follow
   [get-unstuck](skills/get-unstuck/SKILL.md) ("not in their list").
+- **A new agent, or an existing one?** The person asks for a new agent, and an agent of the same business, partner or
+  project is already in reach: ask "Create a new one, or continue with <name>, <phone>?" and change nothing before a
+  clear answer. Not an answer: words about something else ("use the scenario we already have"), or a general approval
+  ("I approve everything, just finish it"). An agent that this session did not create is changed only after the person
+  named it, or it passed the account check above. One sign-in can reach many agents: name the account
+  in every call, never rely on a default.
 - **A folder set up by `newo init`** holds this repository as a read-only copy in `adk/`, next to
   the CLI's own `AGENTS.md` and skills; it replaces the `work/` layout. Don't edit `adk/`: propose
   a change with an issue (below).
@@ -209,7 +292,7 @@ agent-development-kit/
 Commands (details in [docs/02-access-and-tools.md](docs/02-access-and-tools.md)):
 
 ```bash
-npm i -g newo                 # Newo CLI 5.4.1+ (auth status and customer switch came in 5.4.1)
+npm i -g newo                 # Newo CLI 5.7.0+ (scenario editing needs 5.7.0)
 newo login                    # the person signs in in the browser; no key
 newo auth status              # signed in? exit 0 yes, 1 run newo login
 newo customer switch <idn>    # this folder's account; in work/<agent>, never newo init there

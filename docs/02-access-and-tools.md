@@ -42,8 +42,10 @@ tool is missing, say so and use the CLI for that task.
 **Sign-in.** The person signs in to the CLI with their Newo account in the browser; no API key
 (the person's steps: [SOP: sign in to the CLI](sop/sign-in-cli.md)):
 - `newo login` opens the browser and keeps the session on this computer. EU accounts
-  (app.eu.newo.ai): `NEWO_BASE_URL=https://app.eu.newo.ai newo login`, and the same
-  `NEWO_BASE_URL` line in the folder's `.env` (from the CLI's `newo-setup` skill, 5.4.1).
+  (app.eu.newo.ai): `newo login eu`. Later commands use the EU platform on their own: the
+  folder's `.env` needs no `NEWO_BASE_URL` (one set there or in the shell still wins). If the
+  browser shows "127.0.0.1 refused to connect" after the sign-in, the assistant's shell runs in
+  a sandbox or a virtual machine: [setup check, check 2](setup-check.md#2-signed-in).
 - `newo auth status` says, offline, whether the person is signed in: exit 0 yes, exit 1 run
   `newo login` first.
 - `newo customer switch <idn>`, run in the agent's folder, checks that the sign-in can open the
@@ -72,11 +74,11 @@ Then run the [setup check](setup-check.md).
 - Connector settings: [08-connector-settings.md](08-connector-settings.md). The CLI's `newo push`
   does not change them.
 
-**The CLI.** `npm i -g newo`, version 5.4.1 or later (needs Node.js 22.12 or later). Do not run
-`newo init` inside `work/`: it writes its own assistant instructions and skills there, which
-compete with the ADK's. Create the agent's folder and run `newo customer switch <idn>` there; the
-root `.gitignore` already ignores `work/` and `.env`. The CLI reads the `.env` of the folder you
-run it in, so run every command there.
+**The CLI.** `npm i -g newo`, version 5.7.0 or later (scenario editing needs 5.7.0; Node.js
+22.12 or later). Do not run `newo init` inside `work/`: it writes its own assistant instructions
+and skills there, which compete with the ADK's. Create the agent's folder and run
+`newo customer switch <idn>` there; the root `.gitignore` already ignores `work/` and `.env`. The
+CLI reads the `.env` of the folder you run it in, so run every command there.
 Useful commands:
 - `newo profile` — which account this folder opens; run it before every change.
 - `newo pull` / `newo push` — download / upload the projects and the customer attributes (the
@@ -151,8 +153,40 @@ MCP server without sign-in that gives them tools.
   - autotests;
   - versions and publishing.
 
-  Access is granted inside Studio. The exact steps change while the feature is rolling out: follow
-  the instructions Studio shows, or ask Newo support.
+  It also creates Studio organizations and Newo voice agents (`create_organization`,
+  `create_agent`). You sign in with Google (OAuth) once and press Allow on Studio's consent
+  screen; no key. By default each `create_agent` call creates a new Studio organization for that
+  business, with no Studio login (up to 10 organizations per person per 24 hours). Verified on
+  2026-12-18.
+  For the organization's own Newo agent it adds `newo_request` (any v1 or v3 API request for that
+  agent: settings, connectors, sessions, logs, project versions) and `reinstall_agent` (reinstalls
+  the agent template). Studio keeps the agent's key; the assistant never sees it. Without the
+  "Full Newo access" right it can read only a short list of non-secret data (account, projects,
+  versions, agents, knowledge topics); every other read and every change needs that right. On the
+  consent screen it is already ticked for "New organization" (you can untick it). For an existing
+  organization it starts unticked, and only the organization's owner can tick it. No DELETE. Paths and
+  bodies are in the [API reference](../reference/api.md). Released 2026-12-18; not yet used on a
+  live agent.
+- **Add it in the Claude desktop app:** Plugins → **newo-knowledge** (your organization's library)
+  → Install. No command line is needed.
+- **Add it to Claude Code (plugin):** this repository is also a plugin marketplace. Run:
+
+  ```text
+  /plugin marketplace add newo-ai/agent-development-kit
+  /plugin install newo-knowledge@newo
+  ```
+
+  Then open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
+  skill with the working rules ([plugins/newo-knowledge](../plugins/newo-knowledge/README.md)).
+- **Add it without the plugin:** in Claude Code,
+  `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
+  in Claude in the browser, Settings → Connectors → **Add custom connector** with the same address
+  (your organization's admin may need to allow custom connectors).
+  In the desktop app, `claude mcp add` can fail with "command not found: claude" even when the CLI
+  is installed: the app's shell does not load the PATH from `~/.zshrc`. Run it in a separate
+  Terminal window. Add the server once, not also in a project `.mcp.json`.
+- **New session after adding it:** a session loads its connectors when it starts. After adding the
+  connector, start a new session, then sign in under `/mcp`.
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).

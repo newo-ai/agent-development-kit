@@ -29,6 +29,10 @@ Read what is there. Ask only what you cannot read.
 - **The connection:** can you reach the account? On the MCP path, list the customers
   (`get_customers`). On the CLI path, run the [setup check](../../docs/setup-check.md).
 
+- **Nothing has started:** no agent and no folder in `work/`, and the person asks where to start. This is a
+  new agent, not a blocked one: make the offer in [AGENTS.md, section 2](../../AGENTS.md#2-find-your-path)
+  and stop here.
+
 ## 2. Pick the one next step
 
 Go down the table and take the first line that fits. The rows are in order, most specific
@@ -37,8 +41,9 @@ first, so a step that failed twice never comes back to "retry once".
 | The situation | The next step |
 |---|---|
 | The same step failed twice the same way | Stop retrying. First rule out the person's side: no permission in Builder, the wrong account, a wrong or old sign-in. If one of these is the cause, give that fix as the step. Otherwise go to [draft-support-request](../draft-support-request/SKILL.md) |
-| You cannot reach the account at all | Connect the Newo MCP: [SOP](../../docs/sop/connect-newo-mcp.md) |
+| No Newo tools in this chat, or you cannot reach the account at all | [Setup check 0](../../docs/setup-check.md#0-newo-mcp-connected): connect the Newo MCP for this app. If the person can't connect it, the CLI |
 | A task needs the CLI and the person is not signed in (`newo auth status` exits 1) | `newo login`, then `newo customer switch <idn>` in the agent's folder: [SOP: sign in to the CLI](../../docs/sop/sign-in-cli.md) |
+| After the CLI sign-in the browser shows "127.0.0.1 refused to connect" | The shell runs in a sandbox, a VM or the cloud. Finish it once with the pasted address ([setup check 2](../../docs/setup-check.md#2-signed-in)). If that fails again: the Newo MCP for MCP work, and the **Code** tab with **Local** or Claude Code for CLI tasks |
 | The agent the person named is not in their list (`get_customers`) | First ask whether they are signed in as a different Newo user (another email); if so, they sign in with the right one. Otherwise their Newo user is most likely not on that agent's team. The account owner can add them; otherwise Newo can, through [draft-support-request](../draft-support-request/SKILL.md) (Operations request, `Request: other`, for access or a role on the account). On the CLI path the same shows as a refused `newo login` or `newo customer switch <idn>` ([setup check, check 3](../../docs/setup-check.md#3-the-right-account)). On the CLI, `newo customers` (5.6.1 or later) lists the accounts their sign-in can reach. The browser login is also refused for viewers and contractors and on an account with a signed BAA: those use an API key ([SOP: sign in to the CLI](../../docs/sop/sign-in-cli.md#if-the-browser-login-is-refused)). Meanwhile, list the agents they can open, in case they meant one of those. Never guess another account. Go on once they are added |
 | A command or tool fails for the first time | Read the error, then the [setup check](../../docs/setup-check.md) or the [debugging pages](../../docs/debugging/README.md). Retry once with the fix |
 | Only Newo can do it (a phone number, porting, SIP allowlisting, a platform bug) | [draft-support-request](../draft-support-request/SKILL.md) |

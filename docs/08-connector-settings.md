@@ -85,6 +85,8 @@ body, the phone number included. So:
   use it at once.
 - **API:** always send the full list read in step 2, with your values changed. Never a partial
   body. The CLI does not write connector settings ([docs/02](02-access-and-tools.md)).
+  If the answer is `400` with `idns - ... not found`, the platform no longer accepts the settings
+  it names: leave out exactly those and send the rest again (seen 2026-08-21).
 - **Secrets:** when you read connector settings, never print a secret's value in the chat:
   `client_secret`, `sip_password`, and any setting whose name contains `api_key`, `auth_header`,
   `token`, `password`, `secret` or `key` (the list in
@@ -142,9 +144,18 @@ NAF can later put the old value back. Change the agent setting instead:
 Settings that are **not** in these tables, for example `grok_v2v_model`, `genai_v2v_model` and
 `v2v_mode_user_stt`, are not copied from agent settings. Set them on the connector (section 3).
 
+**Exception: `genai_v2v_model` with native voice tools.** NAF switches the model only between its
+two Gemini Live defaults, following
+[`project_attributes_private_feature_flag_v2v_native_tools`](../reference/attributes/8-system.md#project_attributes_private_feature_flag_v2v_native_tools):
+when native mode is applied, `gemini-live-2.5-flash-native-audio` becomes `gemini-3.8-live`; when it
+is switched off, the other way round. Any other model is kept. So to choose a model, set any other
+allowed model on the connector. Keeping `gemini-live-2.5-flash-native-audio` with the flag on is not
+possible. Read the flag before you change the model.
+
 Two more things can change a connector setting:
 - **Defaults on creation.** When NAF creates a voice connector, it writes its defaults (for example
-  `v2v_mode_user_stt` = `elevenlabs`). Existing connectors are not touched.
+  `genai_v2v_temperature`; before NAF 5.0 also `v2v_mode_user_stt` = `elevenlabs`). Existing
+  connectors are not touched.
 - **One-time migrations.** A NAF update can change a value once. Example: NAF 4.7.1 replaced
   `v2v_mode_user_stt` = `None` with `elevenlabs` on every account. Later publishes do not repeat it.
   The reason was the voice model of that time: Gemini 2.5 native audio recognized callers poorly,
@@ -175,7 +186,7 @@ the voice model itself (`None`, native recognition) or a separate service (`elev
 |---|---|
 | Grok (`grok_v2v_model`, for example `grok-voice-think-fast-3.0`) | **`None`** (native) |
 | Gemini 3.8 (`genai_v2v_model` = `gemini-3.8-live` or newer) | **`None`** (native) |
-| Gemini 2.5 native audio and older Gemini models | `elevenlabs` (the NAF default) |
+| Gemini 2.5 native audio and older Gemini models | `elevenlabs` (the NAF default before 5.0) |
 
 Why: native recognition in Gemini 2.5 native audio was poor, which is why NAF 4.7.1 moved every
 agent to ElevenLabs. Grok and Gemini 3.8 recognize speech well natively, and the native path is
@@ -183,6 +194,69 @@ recommended for them (source: the Newo voice team, 2026-11-12).
 
 When you switch an agent to Grok or Gemini 3.8, also set `None` on both voice connectors, and
 make a test call in the agent's main language (see section 4).
+
+## 8. Which language the recognizer listens for
+
+A separate recognizer (section 7) also has a **language**, and it starts on automatic detection:
+
+| Recognizer (`v2v_mode_user_stt`) | Language setting | Usual starting value |
+|---|---|---|
+| `elevenlabs` | `elevenlabs_stt_language_code` | `auto` |
+| `google` | `google_stt_language_codes` | `auto` |
+| `deepgram` | `deepgram_stt_language` | `multi` |
+
+**Who can have this problem.** Agents created on NAF 5.0 (November 2026) or later start without a
+separate recognizer (`v2v_mode_user_stt` = `None`). Older agents often still have `elevenlabs`: the
+move to Gemini 3.8 changes the model, not the recognizer. Section 7 recommends `None` for Gemini 3.8
+and Grok, so for those that is the first fix.
+
+Read the live value; accounts differ. On a phone line, detection can lock onto the wrong language
+and write the whole call down phonetically in it. Seen on 2026-11-16 on a German agent with
+`elevenlabs` on `auto`: the caller's German came back in Cyrillic letters, and some turns as Dutch
+or English.
+
+How it looks:
+- the agent still **speaks** correctly, because in voice-to-voice the model hears the audio itself;
+- everything that works on the **text** goes wrong: names, dates, collected fields, the report, the
+  summary. The owner says "the agent invents things";
+- the agent can switch to a language the caller never used, when the wrong text looks like one of
+  its secondary languages.
+
+`asrRecognition` in the session data does not measure this. It is a share used for reporting
+([`project_attributes_setting_asr_recognition`](../reference/attributes/5-reports-advanced.md#project_attributes_setting_asr_recognition)),
+and it is 100 on every call outside working hours. Read the caller's lines instead.
+
+**What to do** when the agent keeps a separate recognizer and callers mostly speak one language that
+is not English: set that language on both voice connectors. Take the format of the value from section 1, write it as in section 3, and make a
+test call. If callers use several languages, a fixed language breaks the others: keep detection, and
+keep the agent's secondary languages to those the business really serves. With
+`v2v_mode_user_stt` = `None` there is no separate recognizer, and these settings do nothing.
+
+## 9. The prompt on the connector is not proof
+
+`genai_v2v_initial_system_instruction` (and its `grok_` and `openai_` twins) is a copy that NAF
+writes during a full setup. Whether the agent uses newer text depends on native voice tools.
+
+**Are they really on?** Read `project_attributes_private_dynamic_v2v_native_migration_status`: `ok` or
+`warning:...` means on; `skipped:...`, `disabled` or no such setting (NAF before 5.0) means off;
+`failed:...` means that the last accepted mode stays. The flag
+[`project_attributes_private_feature_flag_v2v_native_tools`](../reference/attributes/8-system.md#project_attributes_private_feature_flag_v2v_native_tools)
+only asks for them (since NAF 5.0 it is on by default for most accounts), so it is not proof.
+
+| Native voice tools | A new speaking style or additional global instruction is used |
+|---|---|
+| off | from the **next conversation**, without a publish. The copy on the connector stays old |
+| on | only after a **full NAF setup** ([docs/03, step 4](03-configure-and-customize.md#accent-and-voice)) |
+
+So an old copy on the connector does not show that a change failed, and a saved setting does not show
+that it works. Look in the logs of a call:
+[Prove a change is live](../playbooks/improve-and-fix.md#prove-a-change-is-live).
+
+Source: one live account without native tools (2026-11-16), and the NAF skills
+`prompt_get_header_main_instruction`, `prompt_get_cached_base`, `PrepareV2VNativeToolsSkill` and
+`emit_project_init_finish` (read 2026-12-23). The row "on" was read in the code, not tested on a call.
+Agents built with the Flight Book run another version of the framework (MUL); there it may differ
+**(to confirm)**, so go by the logs.
 
 If something here is wrong or a request behaves differently, trust the platform, tell the person,
 and propose a correction ([CONTRIBUTING.md](../CONTRIBUTING.md)).

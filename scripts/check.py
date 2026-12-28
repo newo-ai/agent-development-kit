@@ -11,6 +11,8 @@ import sys
 import unicodedata
 from pathlib import Path
 
+import template_cards
+
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", "node_modules", "work", "exports", "newo_customers"}
 # Files that hold credentials and must never be tracked, whatever they contain.
@@ -154,7 +156,8 @@ def yaml_scalar(raw):
 
 
 def check_skills(problems):
-    for skill in sorted((ROOT / "skills").glob("*/SKILL.md")):
+    skills = list((ROOT / "skills").glob("*/SKILL.md")) + list((ROOT / "plugins").glob("*/skills/*/SKILL.md"))
+    for skill in sorted(skills):
         where = skill.relative_to(ROOT)
         text = skill.read_text(encoding="utf-8")
         m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
@@ -245,6 +248,7 @@ def main():
     check_skills(problems)
     check_public(problems)
     check_test_library(problems)
+    template_cards.check(ROOT, problems)
     for p in problems:
         print(p)
     print(f"{len(problems)} problem(s)" if problems else "All checks passed")

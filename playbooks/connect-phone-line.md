@@ -58,7 +58,8 @@ Test:
 ## 3. Way B: the agent as a SIP extension
 
 Newo connects to the business phone system by **SIP registration** (username and password of an
-extension), not by IP trunking.
+extension). IP-only trunks without registration are possible in some cases:
+[connect-existing-number.md, "B"](../docs/telephony/connect-existing-number.md#b-sip-registration).
 
 On the business phone system (owner or their IT, or you with their admin access):
 1. Create an extension (SIP user) for the agent.
@@ -84,6 +85,9 @@ transfer to a person. If the agent does not receive calls, the registration may 
 support can check it. There is no public API route that reads registration status, but the
 agent's flow is told: Newo sends a `registration_changed` connector event with the arguments
 `status` (`registered` or `failed`) and `provider`.
+
+Moving the number itself to Newo (porting) is rare and a request to Newo:
+[connect-existing-number.md, "C"](../docs/telephony/connect-existing-number.md#c-moving-the-number-to-newo-porting).
 
 ## 4. After it works
 
