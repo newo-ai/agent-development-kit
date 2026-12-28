@@ -24,22 +24,20 @@ A: I'm sorry to hear that, let's get it looked at. What is the address?
 U: 12 Example Street, Springfield.
 A: 12 Example Street, Springfield. When would a visit suit you?
 U: Some time this week, rather in the afternoon.
-A: Wednesday or Thursday afternoon?
-U: Both are fine.
-A: And your name, please?
+A: This week, in the afternoon. And your name, please?
 U: Ethan Brooks.
 A: Can the team reach you on the number ending in 0141?
 U: Yes.
-A: So, a dishwasher that doesn't drain, 12 Example Street, Wednesday or Thursday afternoon, for Ethan Brooks. Shall I pass this on?
+A: So, a dishwasher that doesn't drain, 12 Example Street, this week in the afternoon, for Ethan Brooks. Shall I pass this on?
 U: Yes.
 A: I'm passing your request to the team right now.
-→ message to the team: dishwasher does not drain, 12 Example Street in Springfield, Wed or Thu afternoon, Ethan Brooks, number from caller ID
+→ message to the team: dishwasher does not drain, 12 Example Street in Springfield, this week in the afternoon, Ethan Brooks, number from caller ID
 A: The team has your request and confirms the time with you. Anything else?
 U: No, thank you.
 A: Thank you for calling, I hope it runs again soon. Goodbye!
 ```
 
-The day is wanted, not required: a caller who does not know gets the visit all the same.
+The team arranges the visit, so "this week, in the afternoon" is complete (`situations.md`, part 4). The day is wanted, not required: a caller who does not know gets the visit all the same.
 
 ## H-02 · It is urgent
 

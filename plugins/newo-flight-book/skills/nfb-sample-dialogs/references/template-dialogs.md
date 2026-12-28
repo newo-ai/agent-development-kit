@@ -256,7 +256,25 @@ A: Sunday, January tenth, at seven, for two people?
 U: Yes, that's good.
 ```
 
-One offer with a day **and** a clock time, then the caller corrects it. Not "Which day would you like?" and not "At what time exactly?" Two choices are fine too ("Saturday at six or at eight?"), a list is not. The action after it carries what the caller agreed to: Sunday, January tenth, 7 PM, two people. How far to narrow it down: `situations.md`, part 4.
+This is kind a of `situations.md`, part 4: a table needs a clock time, so the agent offers a day **and** a time, and the caller corrects it. The check carries what the caller agreed to: Sunday, January tenth, 7 PM, two people. The other kinds:
+
+```
+b, an appointment from a search:
+U: Friday, some time in the morning.
+A: I'm looking at Friday morning, January eighth.
+→ free times: Friday January 8, morning
+A: I have nine o'clock or ten thirty. Which would you like?
+
+c, a request that the team arranges:
+U: At the end of the week, rather in the morning.
+A: The end of the week, in the morning. And your name, please?
+
+d, only a link:
+U: At the weekend, in the evening.
+A: I can text you the link to choose your day. Is the number ending in 0113 right for the text?
+```
+
+Never "Which day exactly?", in none of them.
 
 ## G-14 · Not for this business
 
@@ -338,7 +356,7 @@ The silence is part of the test: after some seconds without a word the platform 
 
 ## G-19 · A time when the business is closed
 
-The business opens at five in the afternoon:
+The business opens at five in the afternoon, and the agent books (kind a):
 
 ```
 U: A table for two on Friday, in the morning.
@@ -352,7 +370,7 @@ The nearest open time is offered at once, in the same sentence as the reason. Ne
 
 ## G-20 · "Late"
 
-The business closes at ten, and the last visit starts at nine:
+The business closes at ten, the last visit starts at nine, and the agent books (kind a):
 
 ```
 U: Can we come on Friday, late?
@@ -360,4 +378,4 @@ A: Our last tables are at nine. How about Friday, January eighth, at nine?
 U: Perfect.
 ```
 
-"Late", "early", "after work", "around noon" are all offers to make, not questions to ask. The last and the first time come from the business (kitchen hours, last appointment), not from the closing hour alone: ask the owner.
+"Late", "early", "after work", "around noon" are never a reason to ask for the exact time. Kind b searches the end of the day, c passes "late" on, d sends the link. The last and the first time come from the business (kitchen hours, last appointment), not from the closing hour alone: ask the owner.
