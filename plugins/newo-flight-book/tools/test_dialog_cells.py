@@ -161,11 +161,47 @@ class CallLink(unittest.TestCase):
         self.assertIn("Welcome.", text)
         self.assertTrue(runs[0]["format"]["link"]["uri"].endswith("&lines=A%3A%20%28greeting%29%0AU%3A%20Hi"))
         self.assertEqual(run("check", answer((text, runs)))[0], 0)
+        text, runs = self.written("U: [is silent]\nA: " + "Welcome. " * 30 + "\nU: Hi")
+        self.assertIn("silent%5D%0AA%3A%20%28greeting%29%0A", dc.link_of(runs))
 
     def test_a_dialog_too_long_for_an_address_stays_in_the_cell(self):
         text, runs = self.written("A: Hi\nU: " + "да " * 900)
         self.assertNotIn("&lines=", runs[0]["format"]["link"]["uri"])
         self.assertEqual(run("check", answer((text, runs)))[0], 0)
+
+    ROLE = {"name": "Maya Carter", "org": "Olive Bistro, a restaurant", "situation": "You are a guest. You have no booking yet.", "goal": "Book a table & a chair"}
+
+    def test_who_the_person_plays_stands_behind_the_hash_with_the_dialog(self):
+        text, runs = self.written(**self.ROLE)
+        before, behind = dc.link_of(runs).split("#")
+        self.assertNotIn("lines", before)
+        self.assertNotIn("Maya", before)
+        self.assertTrue(behind.startswith("name=Maya%20Carter&org=Olive%20Bistro%2C%20a%20restaurant&situation=You%20are%20a%20guest."), behind)
+        self.assertEqual(dc.link_parts(dc.link_of(runs))["goal"], "Book a table & a chair")
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+        code, out = run("check", answer((text.replace("two", "six"), runs)))
+        self.assertIn("holds another dialog", out)
+
+    def test_a_new_dialog_keeps_the_rest_of_the_link(self):
+        text, runs = self.written(**self.ROLE)
+        with tempfile.TemporaryDirectory() as folder:
+            file = pathlib.Path(folder) / "old.json"
+            file.write_text(json.dumps(answer((text, runs), column=2)), encoding="utf-8")
+            code, out = run("write", {"sheetId": 7, "agent": "C_NE_EXAMPLE", "cells": {"C9": {"text": "A: New.\nU: Hi"}}}, str(file))
+        old, new = dc.link_parts(dc.link_of(runs)), dc.link_parts(dc.link_of(json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]["textFormatRuns"]))
+        self.assertEqual(new, {**old, "lines": "A: New.\nU: Hi"})
+
+    def test_behind_the_hash_a_long_dialog_fits(self):
+        text, runs = self.written("A: Hi\nU: " + "да " * 2000, **self.ROLE)
+        self.assertIn("&lines=", dc.link_of(runs))
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+        self.assertNotIn("&lines=", dc.link_of(self.written("A: Hi\nU: " + "da " * 4100, **self.ROLE)[1]))
+
+    def test_half_a_role_is_refused(self):
+        for wrong, said in (({"goal": ""}, "needs goal"), ({"org": ""}, "needs org"), ({"situation": "A guest."}, "You are ..."), ({"goal": "x" * 301}, "longer than 300")):
+            with self.subTest(said):
+                new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **self.ROLE, **wrong}}}
+                self.assertIn(said, run("write", new)[0])
 
     def test_what_is_wrong_is_named(self):
         text, runs = self.written()

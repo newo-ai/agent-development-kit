@@ -24,8 +24,15 @@ dialog. It opens a page where a person plays the case with a microphone. Give th
    {"sheetId": 575752966, "agent": "C_NE_...", "zone": "America/New_York", "cells": {"C9":
       {"case": "SDU-01", "phone": "16505550101", "date": "2026-12-28", "time": "19:00", "text": "A: ...\\nU: ..."}}}
 "phone" is the fictional number of the test user; "date" and "time" only together, and only when the case needs them.
+The page also shows who the person plays, when the case has all three of these and the file one "org":
+   "org": "Olive Bistro, a restaurant"          whom they call, next to "agent"
+   "name": "Maya Carter"                        the test user, in the case
+   "situation": "You are a guest of the restaurant. You have no reservation yet."
+   "goal": "Book a table for four next Tuesday at 7 PM, on the patio."
+These words and the dialog then stand behind "#" in the address: they never reach a server, and a long dialog fits.
 Cells that already hold their dialog: leave "text" out and give the read answer of step 2 as a second file:
    python3 dialog_cells.py write new.json read.json
+A cell that has a link already keeps its case, number, day and role: give only what changes, {"C9": {"text": "..."}}.
 The link carries a copy of the dialog, so write it again after every change; "check" finds an old copy.
 
 Standard library only. Python 3.8 or newer.
@@ -43,6 +50,7 @@ CALL = "Start a Web Call"
 GREEN = {"bold": True, "fontSize": 12, "foregroundColorStyle": {"rgbColor": {"red": 0.094, "green": 0.502, "blue": 0.22}}}
 PAGE = "https://app.knowledge.newo.ai/test-call"
 GREETING = 100  # a longer greeting stands in the link as "A: (greeting)"
+MOST = {"name": 80, "org": 120, "situation": 600, "goal": 300, "lines": 12000}  # characters that the page shows
 LONGEST = 12000  # of the address as the sign-in page gets it (encoded twice); the server refuses about 16,000
 
 
@@ -69,8 +77,10 @@ def split_call(text):
     return (True, rest.lstrip("\n")) if first.strip() == CALL else (False, text)
 
 
-def call_link(agent, case, phone, dialog, date="", time="", zone=""):
-    """The address of the page that plays this case. Without the dialog when it would be too long to open."""
+def call_link(agent, case, phone, dialog, date="", time="", zone="", role=None):
+    """The address of the page that plays this case. role: name, org, situation and goal, for a link that shows them.
+    Without the dialog when it would be too long to open."""
+    role = {k: " ".join(str((role or {}).get(k) or "").replace("+", " ").split()) for k in ("name", "org", "situation", "goal")}
     phone = re.sub(r"[ ()+-]", "", str(phone))
     for right, what in ((re.fullmatch(r"[A-Z]{1,4}(_[A-Za-z0-9]{2,40}){1,3}", agent), "agent (its IDN)"), (case, "case (its ID)"),
                         (re.fullmatch(r"[1-9]\d{7,14}", phone), "phone (digits with the country code)"),
@@ -79,18 +89,37 @@ def call_link(agent, case, phone, dialog, date="", time="", zone=""):
                         (not time or re.fullmatch(r"\d\d:\d\d", time), "time as HH:MM"), (not date or zone, "zone")):
         if not right:
             raise ValueError(f"the link needs {what}")
+    if any(role.values()):
+        for k, words in role.items():
+            if not words:
+                raise ValueError(f"the link needs {k}: name, org, situation and goal stand together")
+            if len(words) > MOST[k]:
+                raise ValueError(f"{k} is longer than {MOST[k]} characters")
+        if not role["situation"].startswith("You are "):
+            raise ValueError('situation starts with "You are ..."')
     parts = [("agent", agent), ("case", case), ("phone", phone)]
     parts += [("date", date), ("time", time), ("zone", zone)] if date else []
     link = PAGE + "?" + "&".join(f"{k}={quote(v, safe='')}" for k, v in parts)
-    whole = link + "&lines=" + quote("\n".join(spoken(dialog)), safe="")
+    lines = "\n".join(spoken(dialog))
+    if any(role.values()):
+        role.update({"lines": lines} if len(lines) <= MOST["lines"] else {})
+        return link + "#" + "&".join(f"{k}={quote(v, safe='')}" for k, v in role.items())
+    whole = link + "&lines=" + quote(lines, safe="")
     return whole if len(quote(whole, safe="")) <= LONGEST else link
+
+
+def link_parts(link):
+    """{"agent": ..., "lines": ...}: what stands before and behind the "#"."""
+    address = urlsplit(link)
+    return {k: v[0] for part in (address.query, address.fragment) for k, v in parse_qs(part).items()}
 
 
 def spoken(dialog):
     """The dialog as the link carries it: no empty lines, no "+" (an address reads it as a space), no long greeting."""
     lines = [" ".join(line.replace("+", " ").split()) for line in dialog.split("\n") if line.strip()]
-    if lines and AGENT.match(lines[0]) and len(lines[0]) > GREETING:
-        lines[0] = "A: (greeting)"
+    first = next((i for i, line in enumerate(lines) if AGENT.match(line)), None)  # the caller may stand first: "U: [is silent]"
+    if first is not None and len(lines[first]) > GREETING:
+        lines[first] = "A: (greeting)"
     return lines
 
 
@@ -110,19 +139,17 @@ def call_problems(text, runs, case=""):
     link = look.get("link", {}).get("uri", "")
     if not link.startswith(PAGE + "?"):
         return found + [f'"{CALL}" has no link to the call page']
-    said = {k: v[0] for k, v in parse_qs(urlsplit(link).query).items()}
+    said = link_parts(link)
     if case and said.get("case") != case:
         found.append(f"the link is for case {said.get('case')}")
     try:
-        right = parse_qs(urlsplit(call_link(said.get("agent", ""), said.get("case", ""), said.get("phone", ""), dialog, said.get(
-            "date", ""), said.get("time", ""), said.get("zone", ""))).query).get("lines", [""])[0]
+        right = link_parts(call_link(said.get("agent", ""), said.get("case", ""), said.get("phone", ""), dialog, said.get(
+            "date", ""), said.get("time", ""), said.get("zone", ""), said)).get("lines", "")
     except ValueError as error:
         return found + [str(error)]
-    # A person may have shortened another greeting: the first line counts only when both have it.
+    # A person may have shortened another greeting: such a line fits every line of the agent.
     old, new = spoken(said.get("lines", "")), spoken(right)
-    if "A: (greeting)" in (old[:1] + new[:1]):
-        old, new = old[1:], new[1:]
-    if old != new:
+    if len(old) != len(new) or any(a != b and not ("A: (greeting)" in (a, b) and AGENT.match(a) and AGENT.match(b)) for a, b in zip(old, new)):
         found.append("the link holds another dialog than the cell: write the cell again")
     return found
 
@@ -196,21 +223,23 @@ def link_of(runs):
 def write_requests(new, read=None):
     """The requests that write each dialog with its colour. new: {"sheetId": 7, "cells": {"C9": text}}; a cell with the
     link "Start a Web Call" is an object (see the top of this file), and read may give its dialog."""
-    there = {(sheet, name(r, c)): text for _, sheet, r, c, text, _ in dialog_cells(read)} if read else {}
+    there = {(sheet, name(r, c)): (text, link_parts(link_of(runs))) for _, sheet, r, c, text, runs in dialog_cells(read)} if read else {}
     requests = []
     for cell, text in new["cells"].items():
         link = ""
         if isinstance(text, dict):
-            case, text = text, text.get("text") or there.get((new["sheetId"], cell), "")
+            old, parts = there.get((new["sheetId"], cell), ("", {}))
+            case, text = {**{k: v for k, v in parts.items() if k not in ("agent", "lines")}, **text}, text.get("text") or old
             if not text:
                 sys.exit(f"{cell}: no dialog. Give \"text\", or the read answer of the cells as a second file.")
             dialog = split_call(text)[1]
             try:
                 link = call_link(new.get("agent", ""), case.get("case", ""), case.get("phone", ""), dialog, case.get("date", ""),
-                                 case.get("time", ""), case.get("zone") or new.get("zone", ""))
+                                 case.get("time", ""), case.get("zone") or new.get("zone", ""),
+                                 {**case, "org": case.get("org") or new.get("org")} if any(map(case.get, ("name", "situation", "goal"))) else None)
             except ValueError as error:
                 sys.exit(f"{cell}: {error}")
-            if "&lines=" not in link:
+            if "lines" not in link_parts(link):
                 print(f"{cell}: the dialog is too long for the link; the page shows none, the tester reads the cell", file=sys.stderr)
             text = f"{CALL}\n\n{dialog}"
         elif split_call(text)[0]:

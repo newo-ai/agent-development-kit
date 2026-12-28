@@ -22,9 +22,18 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 | `case` | the ID in column A |
 | `phone` | the number of the case's test user (Test Users tab), with the country code. The agent sees it as the caller's number |
 | `date`, `time`, `zone` | only when the case depends on the day or the hour, date and time together |
+| `org` **(planned)** | whom the person calls, in words: "Olive Bistro, a restaurant". Once for the whole file, up to 120 characters |
+| `name` **(planned)** | the name of the test user, up to 80 characters |
+| `situation` **(planned)** | who the person plays and what has happened so far, 1 to 3 sentences that start with "You are ...": "You are a guest of the restaurant. You have no reservation yet." Up to 600 characters |
+| `goal` **(planned)** | what the person wants from this call: "Book a table for four next Tuesday at 7 PM, on the patio." Up to 300 characters |
+
+The last four stand together or not at all. The page shows them as cards above the dialog: who you are, whom you call, when you call. **Do not use them before the page can show them:** with them the dialog moves behind a `#` in the address, and the page of today would show no dialog. Links without them go on working.
+
+- **The same facts as in column B and in the dialog.** `You are` and `Goal` of "Before you call" say it in a few words, `situation` and `goal` in whole sentences. A person who reads "a table for four" and then the line "for two, please" does not know what to say.
+- **Say what the person knows, not what the agent should do.** `situation` may name an earlier call or a booking; the right answer of the agent stays in Expected behaviour.
 
 - **The link carries a copy of the dialog.** It does not follow the cell: after every change of a dialog write the cell again with its link. `check` and `tools/book_check.py` name a link with an old dialog, another case or another agent.
-- A greeting longer than 100 characters stands in the link as `A: (greeting)`. A dialog that is too long for an address is left out of the link; the tester reads it in the cell.
+- A greeting longer than 100 characters stands in the link as `A: (greeting)`. A dialog that is too long for an address is left out of the link; the tester reads it in the cell (behind the `#` there is room for 12,000 characters).
 - **Only invented data.** An address is kept in browser histories and logs. A dialog with a real person's name, number or card gets no link and does not belong in the book either.
 
 ## What it can test
