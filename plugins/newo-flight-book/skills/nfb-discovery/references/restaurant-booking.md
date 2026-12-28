@@ -29,7 +29,7 @@ Several restaurants: ask for each one, they often differ. Write the answer into 
 ## 4. How phase 2 opens
 > "Do you want the agent to work directly in your booking system? Then it can also find, move and cancel reservations."
 
-Only after a "yes" ask for access. The owner asks the vendor two things: does our plan include a connection for a partner, and who switches it on? Plans and steps change: read the vendor's current page before you name a plan, and never promise the connection before the vendor has confirmed it. Keys are entered by the owner in the settings, never in the chat.
+Only after a "yes" ask for access. The owner asks the vendor two things: does our plan include a connection for a partner, and who switches it on? With OpenTable ask which plan the restaurant has: to our knowledge the direct connection needs Core or Pro **(to confirm with OpenTable)**. Plans and steps change: read the vendor's current page before you name a plan, and never promise the connection before the vendor has confirmed it. Keys are entered by the owner in the settings, never in the chat.
 
 ## 5. Testing
 **No real test booking without the owner's "yes" for that one booking**, with the day, the time and the name; cancel it right after the test and tell the owner. A real table held by a test is lost to a guest.
