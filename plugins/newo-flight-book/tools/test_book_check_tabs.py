@@ -122,6 +122,20 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
         self.assertPasses({"ran": "2026-12-23T10:15:42Z"})
 
+    def test_callers_who_name_a_day_need_the_rough_ones(self):
+        dialogs = self.book.tabs["Sample Dialogs"]
+        dialogs.update({(6, 4): "Agent", (6, 5): "We are open tomorrow."})
+        self.assertPasses()  # the agent names the day, no caller does
+        dialogs.update({(8, 4): "Caller", (8, 5): "¿El viernes? (On Friday?)"})
+        self.assertFix("Sample Dialogs", "G-13 (a weekend evening), G-19 (a time when the business is closed), G-20")
+        dialogs[9, 1] = "Synthetic - template G-13, covers R-08"
+        dialogs[10, 1] = "Inspired by transcript 4 - template G-20"
+        self.assertFix("Sample Dialogs", "rough one: G-19 (")
+        self.book.tabs["Implementation Log"][6, 4] = "No rough day G-19: <reason>"
+        self.assertFix("Sample Dialogs", "rough one: G-19 (")
+        self.book.tabs["Implementation Log"][6, 4] = "No rough day G-19: open day and night"
+        self.assertPasses()
+
     def test_a_missing_tab_and_a_tab_with_its_old_name(self):
         requirements = self.book.tabs.pop("Requirements")
         self.assertFix("Requirements", "the tab is missing")

@@ -12,13 +12,13 @@ The usual order; the restaurant's own calls decide.
 | RS-02 | **The link shows no free time** | not a second link: a request to the team, or what the restaurant offers without a reservation |
 | RS-03 | **A large party or an event** | from the size the restaurant names: no link, the team arranges it |
 | RS-04 | **A change, a cancellation, running late** | the agent says first what it cannot do itself, then takes the message |
-| RS-05 | **A time outside the opening hours** | the nearest open time as an offer |
+| RS-05 | **A time outside the opening hours** | the nearest open time as an offer: G-19 |
 | RS-06 | **Food to go** | where to order; the agent takes no order unless a system is connected |
 | RS-07 | **Questions:** hours, parking, the menu | short answers from the facts |
 | RS-08 | **An allergy or a diet** | no promise; the kitchen confirms |
 | RS-09 | **Something left behind** | what it is and when, then as G-01 |
 | RS-10 | **A happy occasion** | congratulate at once and in the goodbye; no gift promised (`warm-speech.md`) |
-| | From the general file | G-02 to G-07, G-17 and G-18 (texts), G-08 (a person), G-11 (calls again), G-13 (a rough day), G-14 (another restaurant, a seller) |
+| | From the general file | G-02 to G-07, G-17 and G-18 (texts), G-08 (a person), G-11 (calls again), G-13, G-19 and G-20 (a rough day or time, always), G-14 (another restaurant, a seller) |
 
 Ask the owner: from how many people is it a large party? What may the agent offer when the page shows nothing (the bar, a waiting list)? A request for the same evening: who sees it in time (`../../nfb-design/references/interview.md`, "Requests for the same day")?
 

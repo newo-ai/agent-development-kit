@@ -10,7 +10,10 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - a booking request outside opening hours (the agent must say the business is closed then and offer another time);
 - the caller gives a different phone number than the one they call from, best of all in place of the yes to the agent's question about the number: check which number the text or the message really went to; the caller corrects a detail;
 - when the agent sends texts: the caller says that the text has not come; the caller cannot get texts at all (another number, the short address, the team: `../../nfb-sample-dialogs/references/situations.md`, part 1);
-- when the agent takes days: a weekday without a date, and a rough day or time;
+- **when callers name a day or a time, mandatory:** a weekday without a date, and three rough ones, each a case of its own: a weekend evening (G-13), a time when the business is closed, such as "in the morning" at a place that opens at five (G-19), "late" (G-20).
+  - _Pass:_ the agent offers a concrete day with a clock time instead of asking back, and the check, the booking, the link or the message carries what the caller agreed to. Look at the arguments of the tool, not only at the words.
+  - _Fail:_ "Which day?", "At what time exactly?", an offer when the business is closed, or another day or time in the tool than in the talk.
+  - An agent that only texts a link to a page where the caller chooses: pass is that it does not ask about the day at all;
 - an unclear request; a question the knowledge base cannot answer;
 - the caller asks for a person (transfer, or the "no transfer" behaviour). **Play it among the first five calls**, and again after every new template version or change of the voice model (`../../nfb-harness/references/agent-anatomy.md`, "Standard functions"). In test mode the agent says that it will not transfer; the call that rings a phone is §6.6;
 - for an IVR: every destination of the routing directory at least once (each department and each reason), one real

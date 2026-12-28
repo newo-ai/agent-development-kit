@@ -71,7 +71,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/collecting-data.md` | how much one question may ask |
 | `references/warm-speech.md` | how the agent reacts to a happy event, a wish to come, trouble or a loss, by industry |
 | `references/situations.md` | the defaults: texts and links, languages, days and times, calling back, closed hours |
-| `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-18 |
+| `references/template-dialogs.md` | how to use the templates; which industry file fits; the general dialogs G-01 to G-20 |
 | `references/templates-restaurant.md` | restaurants and bars |
 | `references/templates-restaurant-booking.md` | restaurants whose agent books in the system itself: RB-01 to RB-14 |
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
@@ -97,6 +97,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] The user approved the main dialogs in the chat, and the list of the added ones.
 - [ ] The comparison table names every template of the general file and of the industry: used, or left out with the reason.
 - [ ] Every default of `references/situations.md` that applies has its dialog; the call-back question was asked.
+- [ ] Callers name a day or a time: G-13, G-19 and G-20 each have a dialog that names the template in its source row, or a line `No rough day G-NN: <reason>` in the log.
 - [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.
 - [ ] The reactions fit the business: one dialog with a happy event (hospitality), one with trouble; the user agreed to the tone.
 - [ ] Each phase-1 requirement is covered by at least one dialog.

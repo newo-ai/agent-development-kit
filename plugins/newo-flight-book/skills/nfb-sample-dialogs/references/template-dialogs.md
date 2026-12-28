@@ -42,12 +42,14 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-10 | The caller changes their mind | the agent takes several details |
 | G-11 | The call drops, the caller calls again | always, after the owner's answer (`situations.md`, part 5) |
 | G-12 | A second language right after the greeting | the agent has a second language |
-| G-13 | A rough day | the agent takes days or times |
+| G-13 | A rough day: "at the weekend, in the evening" | **always when callers name a day or a time** |
 | G-14 | Not for this business: a wrong number, a sales call | the business gets such calls |
 | G-15 | "Is it ready?", "Where is it?" | customers wait for something, and the agent cannot see it |
 | G-16 | The page shows nothing that suits | the agent sends links to a booking page |
 | G-17 | A link by text, cold line: it comes in about three minutes | the agent sends texts |
 | G-18 | The agent stays on the line while the caller fills in the form | the agent sends links to a page with a form |
+| G-19 | A time when the business is closed: "in the morning" | **always when callers name a day or a time** |
+| G-20 | "Late" | **always when callers name a day or a time** |
 
 Add from your own knowledge of the business: an emergency (`templates-clinic.md`, C-05; `templates-home-services.md`, H-02), an unhappy caller, silence, an interruption.
 
@@ -248,14 +250,14 @@ Then the main dialog of this agent to its end, every line in the caller's langua
 ## G-13 · A rough day
 
 ```
-U: I'd like to come at the weekend, in the evening.
-A: Saturday, January ninth, or Sunday, January tenth?
-U: Saturday.
-A: At six or at eight?
-U: Eight is good.
+U: I'd like to come at the weekend, in the evening, two of us.
+A: How about Saturday, January ninth, at seven?
+U: Rather Sunday.
+A: Sunday, January tenth, at seven, for two people?
+U: Yes, that's good.
 ```
 
-Offer only days and hours when the business is open. How far to narrow it down: `situations.md`, part 4. Never "Which date exactly?"
+One offer with a day **and** a clock time, then the caller corrects it. Not "Which day would you like?" and not "At what time exactly?" Two choices are fine too ("Saturday at six or at eight?"), a list is not. The action after it carries what the caller agreed to: Sunday, January tenth, 7 PM, two people. How far to narrow it down: `situations.md`, part 4.
 
 ## G-14 · Not for this business
 
@@ -334,3 +336,29 @@ A: Thank you for calling. Goodbye!
 ```
 
 The silence is part of the test: after some seconds without a word the platform asks whether the caller is still there, and after several such questions it can end the call. Listen to this dialog in a voice call before you promise it.
+
+## G-19 · A time when the business is closed
+
+The business opens at five in the afternoon:
+
+```
+U: A table for two on Friday, in the morning.
+A: We open at five on Fridays. How about Friday, January eighth, at five?
+U: Then at six.
+A: Friday, January eighth, at six, for two people?
+U: Yes.
+```
+
+The nearest open time is offered at once, in the same sentence as the reason. Never "What time would you like instead?", and never "nothing is free": that sounds as if the business were full.
+
+## G-20 · "Late"
+
+The business closes at ten, and the last visit starts at nine:
+
+```
+U: Can we come on Friday, late?
+A: Our last tables are at nine. How about Friday, January eighth, at nine?
+U: Perfect.
+```
+
+"Late", "early", "after work", "around noon" are all offers to make, not questions to ask. The last and the first time come from the business (kitchen hours, last appointment), not from the closing hour alone: ask the owner.

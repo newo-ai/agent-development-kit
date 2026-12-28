@@ -104,7 +104,7 @@ One general rule says what an agent may send by text message and by e-mail, cont
 
 The rule, to copy:
 
-> A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): offer one or two real choices from the calendar and the opening hours. They cannot say it more exactly: go on with what they said.
+> A DAY THEY NAME IS COMPLETE: take its date from your calendar (a weekday alone is the next such day), say weekday and date once when you say the details back, never ask for the date. A ROUGH DAY OR TIME (at the weekend, the end of the week, in the evening): do not ask back; offer a day with a clock time, or two, from the calendar and the opening hours. A CLOSED TIME: say when it opens and offer the nearest open time in the same sentence. They cannot say it more exactly: go on with what they said.
 
 The agent only texts a link to a page where the caller chooses the day: leave out the second sentence (`../../nfb-sample-dialogs/references/situations.md`, part 4).
 

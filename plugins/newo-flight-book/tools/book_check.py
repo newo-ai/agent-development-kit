@@ -21,6 +21,7 @@ import pathlib
 import re
 import sys
 
+from contract_forge import DAY
 from dialog_cells import CALL, USER, call_problems, lines_of, link_of, name as cell_name, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
@@ -72,6 +73,8 @@ UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read b
 
 PAYMENT = "5.1a"  # a letter, so that the steps behind it keep their numbers
 PAY_LINKS = (("the agent's account", re.compile(r"https://portal\S*/customer/C_\w+")), ("Knowledge Studio", re.compile(r"https://\S*knowledge\S*/o/C_\w+")))
+# The dialogs every agent needs whose callers name a day or a time (nfb-sample-dialogs/references/situations.md, part 4).
+ROUGH = {"G-13": "a weekend evening", "G-19": "a time when the business is closed", "G-20": "\"late\""}
 BEFORE = ("Line", "Wait", "You are", "Goal")  # what "Before you call" says in every case; "First" only when it is needed
 
 
@@ -100,6 +103,16 @@ def unwarmed(cells):
     said = {r: t for (r, c), (t, _) in cells.items() if before and c == before and r > 8}
     return ["%s%d" % (chr(64 + before), r) for r, t in sorted(said.items())
             if re.search(r"receive texts", t) and "no text will come" not in t and not re.search(r"\d hours?\b", t)]
+
+
+def unasked(dialogs, log):
+    """Rough days and times without a sample dialog, although a caller names a day: ['G-19 (...)', ...]"""
+    callers = [t for (r, c), (t, _) in dialogs.items() if c == 5 and re.match(r"(caller|user|customer)\b", dialogs.get((r, 4), ("",))[0], re.I)]
+    if not any(map(DAY.search, callers)):
+        return []
+    named = {i for t, _ in dialogs.values() for i in re.findall(r"\bG-\d\d\b", t)}
+    excused = {i for t, _ in log.values() for i in re.findall(r"\bNo rough day (G-\d\d):\s*[^\s<]", t, re.I)}
+    return ["%s (%s)" % (i, what) for i, what in ROUGH.items() if i not in named | excused]
 
 
 def black(sheets, dialog):
@@ -406,6 +419,10 @@ def check(sheets, report):
             look = ["%s (%s)" % found for found in unplayable(tab, body, text)]
             if look:
                 looks.append("%s: %s%s" % (tab, "; ".join(look[:8]), "; and %d more" % (len(look) - 8) if len(look) > 8 else ""))
+        if tab == "Sample Dialogs" and due[tab] and not demo:
+            rough = unasked(cells, grids.get("Implementation Log", {}))
+            if rough:
+                wrong.append("callers name a day, and no dialog names the template of a rough one: %s; add the dialog and its test case, or log 'No rough day G-NN: <reason>' (nfb-sample-dialogs/references/situations.md, part 4)" % ", ".join(rough))
         if tab == "Test Users" and due[tab]:
             missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8}, dialog)
             if missing:
