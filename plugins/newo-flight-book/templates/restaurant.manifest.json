@@ -1,0 +1,380 @@
+{
+  "template": "restaurant",
+  "version": "1.0",
+  "status": "planned",
+  "title": "Restaurant",
+  "use_when": [
+    "The business is a restaurant, a bar or a café.",
+    "The calls are about tables, large parties, hours and the menu."
+  ],
+  "not_for": [
+    "Orders of food by phone as the main call."
+  ],
+  "can": [
+    "Takes the way to a table that this restaurant has: the agent books itself, a link, or a request to the team.",
+    "Passes a large party to the team.",
+    "Answers questions from the facts.",
+    "Understands \"at the weekend\" and \"late\" without asking for the exact day."
+  ],
+  "cannot": [
+    "Promise a table that no system confirmed.",
+    "Take food orders.",
+    "Promise anything about allergies."
+  ],
+  "languages": [
+    "the main language of the restaurant",
+    "one second language that guests really use"
+  ],
+  "ask_client": [
+    {
+      "id": "way_to_book",
+      "question": "How guests book a table: look first, then ask (`restaurant-booking.md`). The button (planned), a direct connection, a link to a page, or a request to the team",
+      "attribute": null,
+      "scope": "template",
+      "required": true,
+      "default": null,
+      "without_answer": "a request to the team",
+      "check": "one of the values",
+      "show_and_confirm": false,
+      "values": [
+        "button",
+        "direct",
+        "link",
+        "request"
+      ]
+    },
+    {
+      "id": "large_party",
+      "question": "From how many people the team takes over",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "to be decided",
+      "without_answer": "the standard number **(planned: not decided yet)**",
+      "check": "a whole number",
+      "show_and_confirm": false
+    },
+    {
+      "id": "requests_to",
+      "question": "Where requests go, and who sees one for the same evening in time",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "no agent",
+      "check": "one address, one person on duty",
+      "show_and_confirm": false
+    },
+    {
+      "id": "hours",
+      "question": "The opening hours, the last time for a table, and the days without service",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "what the website shows, once the owner said \"yes\" to it",
+      "check": "every weekday has hours or is closed",
+      "show_and_confirm": true
+    },
+    {
+      "id": "no_table",
+      "question": "What to offer when no table is free",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "",
+      "without_answer": "a request to the team",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "agent_name",
+      "question": "The name of the agent",
+      "attribute": null,
+      "scope": "common",
+      "required": false,
+      "default": "standard",
+      "without_answer": "the standard name",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "voice",
+      "question": "The voice",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "standard",
+      "without_answer": "the standard voice",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "main_language",
+      "question": "The main language",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "ask first: languages are never guessed",
+      "check": "one language, with its source",
+      "show_and_confirm": false
+    },
+    {
+      "id": "second_language",
+      "question": "Is there a second language that guests really use? Which one?",
+      "attribute": null,
+      "scope": "common",
+      "required": false,
+      "default": "",
+      "without_answer": "no second language",
+      "check": "one language, with its source",
+      "show_and_confirm": false
+    },
+    {
+      "id": "call_back",
+      "question": "A guest calls again shortly after a call: should the agent know them, within what time, and what does it remember?",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "ask first: G-11 is written from the answer",
+      "check": "yes with a time, or no",
+      "show_and_confirm": false
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "RS-03",
+      "needs": []
+    },
+    {
+      "id": "RS-05",
+      "needs": []
+    },
+    {
+      "id": "RS-06",
+      "needs": []
+    },
+    {
+      "id": "RS-07",
+      "needs": []
+    },
+    {
+      "id": "RS-08",
+      "needs": []
+    },
+    {
+      "id": "RS-09",
+      "needs": []
+    },
+    {
+      "id": "RS-10",
+      "needs": []
+    },
+    {
+      "id": "RB-13",
+      "needs": []
+    },
+    {
+      "id": "RB-14",
+      "needs": []
+    },
+    {
+      "id": "G-01",
+      "needs": []
+    },
+    {
+      "id": "G-03",
+      "needs": []
+    },
+    {
+      "id": "G-08",
+      "needs": []
+    },
+    {
+      "id": "G-09",
+      "needs": []
+    },
+    {
+      "id": "G-10",
+      "needs": []
+    },
+    {
+      "id": "G-11",
+      "needs": []
+    },
+    {
+      "id": "G-13",
+      "needs": []
+    },
+    {
+      "id": "G-14",
+      "needs": []
+    },
+    {
+      "id": "G-19",
+      "needs": []
+    },
+    {
+      "id": "G-20",
+      "needs": []
+    },
+    {
+      "id": "RS-01",
+      "needs": [
+        "way_to_book=link"
+      ]
+    },
+    {
+      "id": "RS-02",
+      "needs": [
+        "way_to_book=link"
+      ]
+    },
+    {
+      "id": "RS-11",
+      "needs": [
+        "way_to_book=request"
+      ]
+    },
+    {
+      "id": "RS-04",
+      "needs": [
+        "way_to_book=button|link|request"
+      ]
+    },
+    {
+      "id": "RB-01",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-02",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-03",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-04",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-05",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-06",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-07",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-08",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-12",
+      "needs": [
+        "way_to_book=button|direct"
+      ]
+    },
+    {
+      "id": "RB-09",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "RB-10",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "RB-11",
+      "needs": [
+        "way_to_book=direct"
+      ]
+    },
+    {
+      "id": "G-02",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-04",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-05",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-06",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-07",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-16",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-17",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-18",
+      "needs": [
+        "way_to_book=button|direct|link"
+      ]
+    },
+    {
+      "id": "G-12",
+      "needs": [
+        "second_language"
+      ]
+    }
+  ],
+  "proven": {
+    "runs": 0,
+    "calls": 0,
+    "fail_percent": null,
+    "date": null
+  }
+}

@@ -20,6 +20,8 @@ Work like an experienced architect: understand all dialogs first, then build the
 | A requirement changed | `references/two-sides.md` first: does a dialog change with it? Then as above |
 | A test showed that the contract is wrong (`nfb-debug`) | The rows of the broken part, then 10 to 12 |
 
+**The installed contract is a template with a card (planned)** (`../nfb-discovery/references/template-cards.md`), and every dialog is that template's: nothing is added, and the layer stays empty. Do rows 1, 1a and 1b, decide the plan (each field has the level `template`), leave out rows 2 to 11, and do row 12 in full. A dialog that differs: rows 2 to 11 for that dialog. Similar dialogs on another template, such as the plain support template, are not this case: the whole order below.
+
 Ask each time, in this order: can something be **removed**? Can something existing carry it? Only then: what is added? **"Nothing changes in the contract" is a good result:** write it in `build-notes.md` with the reason and stop. Never add a field, gate, tool or scenario "to be safe".
 
 ## The order

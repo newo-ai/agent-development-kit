@@ -1,0 +1,204 @@
+{
+  "template": "interview",
+  "version": "1.0",
+  "status": "planned",
+  "title": "Structured interview",
+  "use_when": [
+    "The agent asks a fixed list of questions in a fixed order.",
+    "People, not the agent, judge the answers.",
+    "The whole interview is in English."
+  ],
+  "not_for": [
+    "Another language than English.",
+    "A talk whose next question depends on the answer."
+  ],
+  "can": [
+    "Says that it is an AI and that the call is recorded.",
+    "Asks each question word for word, and repeats it when asked.",
+    "Waits through pauses.",
+    "Accepts \"I don't know\" and \"skip\".",
+    "Stops at the first wish to stop.",
+    "Keeps a time limit, and lets the person finish the answer."
+  ],
+  "cannot": [
+    "Give a score or an opinion.",
+    "Answer questions about fees or dates.",
+    "Take messages or transfer.",
+    "Go on after a dropped call where it stopped, or keep the answers of that call."
+  ],
+  "languages": [
+    "English"
+  ],
+  "ask_client": [
+    {
+      "id": "questions",
+      "question": "The list of questions, in the order and the exact words",
+      "attribute": null,
+      "scope": "template",
+      "required": true,
+      "default": null,
+      "without_answer": "no agent",
+      "check": "a list with at least one question",
+      "show_and_confirm": false
+    },
+    {
+      "id": "business_name",
+      "question": "The name of the school or company, as people should hear it",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "no agent",
+      "check": "not empty",
+      "show_and_confirm": false
+    },
+    {
+      "id": "result_to",
+      "question": "Where the answers go: which e-mail address",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "no agent",
+      "check": "one e-mail address",
+      "show_and_confirm": false
+    },
+    {
+      "id": "greeting",
+      "question": "The greeting: who speaks, that it is an AI, that the call is recorded, \"Are you ready to begin?\"",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "made from the name; without the \"yes\" no real person is interviewed",
+      "check": "names the AI and the recording, ends with the question",
+      "show_and_confirm": true
+    },
+    {
+      "id": "closing",
+      "question": "What happens after the interview, and by which way? The closing says it only when the owner confirms it",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "neutral",
+      "without_answer": "the neutral closing, which promises nothing",
+      "check": "promises only what the owner confirmed",
+      "show_and_confirm": true
+    },
+    {
+      "id": "time_limit",
+      "question": "Is there a time limit?",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "",
+      "without_answer": "no limit",
+      "check": "minutes, a whole number",
+      "show_and_confirm": false
+    },
+    {
+      "id": "follow_ups",
+      "question": "May the agent ask one question more about an answer? About which questions, and how many in the whole interview?",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "",
+      "without_answer": "no further questions",
+      "check": "which questions, and a number",
+      "show_and_confirm": false
+    },
+    {
+      "id": "agent_name",
+      "question": "The interviewer's name",
+      "attribute": null,
+      "scope": "common",
+      "required": false,
+      "default": "",
+      "without_answer": "no name: \"an AI interviewer\"",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "voice",
+      "question": "The voice",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "standard",
+      "without_answer": "the standard voice",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "time_zone",
+      "question": "The time zone",
+      "attribute": null,
+      "scope": "common",
+      "required": false,
+      "default": "standard",
+      "without_answer": "the one of the business address",
+      "check": "",
+      "show_and_confirm": false
+    }
+  ],
+  "dialogs": [
+    {
+      "id": "IV-01",
+      "needs": []
+    },
+    {
+      "id": "IV-02",
+      "needs": []
+    },
+    {
+      "id": "IV-03",
+      "needs": []
+    },
+    {
+      "id": "IV-04",
+      "needs": []
+    },
+    {
+      "id": "IV-05",
+      "needs": []
+    },
+    {
+      "id": "IV-06",
+      "needs": []
+    },
+    {
+      "id": "IV-07",
+      "needs": []
+    },
+    {
+      "id": "IV-08",
+      "needs": []
+    },
+    {
+      "id": "IV-09",
+      "needs": []
+    },
+    {
+      "id": "IV-10",
+      "needs": [
+        "time_limit"
+      ]
+    },
+    {
+      "id": "IV-11",
+      "needs": []
+    },
+    {
+      "id": "IV-12",
+      "needs": [
+        "follow_ups"
+      ]
+    }
+  ],
+  "proven": {
+    "runs": 0,
+    "calls": 0,
+    "fail_percent": null,
+    "date": null
+  }
+}
