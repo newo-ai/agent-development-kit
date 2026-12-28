@@ -3,6 +3,7 @@
 import copy
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
@@ -594,6 +595,18 @@ class Days(unittest.TestCase):
         self.contract["layouts"]["usual"]["blocks"].insert(2, "calendar")
         self.contract["scenarios"]["care"]["phases"][0]["step"] = self.RULE
         self.assertEqual(self.found(self.ON), [])
+
+    def test_the_settings_file_may_be_the_answer_of_one_read(self):
+        def load(data):
+            with tempfile.TemporaryDirectory() as folder:
+                file = pathlib.Path(folder) / "settings.json"
+                file.write_text(json.dumps(data), encoding="utf-8")
+                return forge.setting(forge.load_settings(str(file)), forge.CALENDAR)
+        one = {"idn": forge.CALENDAR, "value": "True"}
+        for data in (one, [one], {"data": one}, [{"type": "text", "text": json.dumps(one)}], self.ON, "True"):
+            self.assertEqual(load(data), "True", data)
+        self.assertIsNone(load({"idn": "project_attributes_setting_test_mode", "value": "True"}))
+        self.assertIsNone(forge.load_settings(None))
 
     def test_the_layout_of_the_scenario_wins_and_a_tool_can_bring_the_block(self):
         self.contract["scenarios"]["care"]["phases"][0]["step"] = self.RULE

@@ -305,6 +305,24 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
         self.assertIn("the last grade is Fail in SDU-01\n", self.book.check()[2])
 
+    def test_a_case_split_by_channel_counts_for_each_channel(self):
+        cases = self.book.tabs["Test Cases"]
+        self.book.tabs["Implementation Plan"].update({(13, 1): "5.4", (13, 3): "Done"})
+        for ids in (("SDA-02(p)", "SDA-02(w)"), ("SDA-02", "SDA-02")):  # split, and one ID written twice
+            for first, second in (("Fail", "Success B"), ("Success B", "Fail")):
+                self.grades({7: "Success B"}, {7: first}, {7: second})
+                cases.update({(10, 1): ids[0], (11, 1): ids[1]})
+                self.assertFix("Implementation Plan", "5.4 is Done while the last grade is Fail in 1 of 3 cases")
+
+    def test_the_analysis_is_not_done_without_a_grade_in_every_case(self):
+        self.book.tabs["Implementation Plan"].update({(13, 1): "5.4", (13, 3): "Done"})
+        self.grades({7: "RETEST"}, {7: "RETEST"}, {7: "Success B"})
+        self.assertFix("Implementation Plan", "5.4 is Done while 2 of 3 cases have no grade (SDU-01, SDA-02)")
+        self.grades({7: "Success B"}, {7: "NOT RUN"}, {7: "Success B"})
+        self.assertFix("Implementation Plan", "5.4 is Done while 1 of 3 cases has no grade (SDA-02)")
+        self.grades({7: "Success B"}, {}, {7: "Success B"})
+        self.assertFix("Implementation Plan", "5.4 is Done while 1 of 3 cases has no grade (SDA-02)")
+
     def test_what_to_do_before_the_call(self):
         cases = self.book.tabs["Test Cases"]
         cases[10, 2] = "Line: any phone\nWait:\nYou are: Sam Lee (TU-01)\nGoal: move a booking"
@@ -336,6 +354,16 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", 'C11 (no "Start a Web Call", other cases have it)')
         linked(11, "SDU-01", "C_NE_XXXXXXXX")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
+
+    def test_the_call_link_takes_the_whole_case_id(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
+        for row, case, linked in ((9, "SDU-01", "SDU-01"), (10, "SDA-02 (out)", "SDA-02(out)"), (11, "SDU-03(p)", "SDU-03(p)")):
+            cases[row, 1], cases[row, 3] = case, "Start a Web Call\n\n" + dialog
+            self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, linked, "16505550101", dialog, role))
+        self.assertPasses()
+        cases[11, 1] = "SDU-03(w)"
+        self.assertFix("Test Cases", "C11 (the link is for case SDU-03(p))")
 
     def test_a_book_without_the_column_gets_it(self):
         cases = self.book.tabs["Test Cases"]

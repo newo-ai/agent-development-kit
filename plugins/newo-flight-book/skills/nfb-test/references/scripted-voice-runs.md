@@ -18,7 +18,7 @@
 - G9. Session timeout before a scripted run: 60 s for the run, the old value after it (`run.md`, §8.2, "Session timeouts"). Write it when no call is open. With 300 s (the default of older template versions), the next case from the same caller is a reconnect, and open sessions hit `active-call-by-number-limit`. The 90 s wait in 5A.6 is safe only with 60 s.
   - _One call at a time._ A number may take only one call at a time. Gap between cases (Newo, 22.12.2026): 90 s after the previous call ends, with the target's timeout at 60 s; the caller's runner stops its own session at once.
   - _Target state._ For every agent: a voice session that ends with a normal goodbye cuts every call timer and closes within a few seconds (10-15 s at most); a call dropped without a goodbye closes after 60-90 s; no timer or technical event after the end of the conversation (persona reset, silence controller, notification timer) may open a new session.
-  - _For a run._ Every test run sets the target's unfinished timeouts to 60 s before the first case and restores them at the end (`run.md`, §8.2).
+  - _For a run._ Every test run sets the timeouts that `run.md`, §8.2 names to 60 s before the first case and restores them at the end. On the current template a call closes after 60 s by itself: leave that setting.
   - Runner note: after the caller hangs up, the target may open a 3-s session 'Persona attributes have been reset' for the same number; match a case to the oldest target session since the case started, not the newest.
 
 - G10. Callers checked before each run. Each caller org closes its session about 1 s after hang-up, and one probe call shows each caller really reaches the target; a caller whose `make_call` succeeds but no conversation starts is dropped.

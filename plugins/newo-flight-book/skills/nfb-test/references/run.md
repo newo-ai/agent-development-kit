@@ -1,7 +1,7 @@
 # Run, playbook and the bar
 
 ### Before the run: say it, start it
-**No run without the line `Check AU: OK` in the Implementation Log** (`../../nfb-build/references/clean-account.md`). It is missing: do the check now, it needs no question.
+**No run without the line `Check AU: OK` in the Implementation Log** (`../../nfb-build/references/clean-account.md`). It is missing: do the check now, without asking whether you may. Rows 1, 5 and 8 can need an answer from the user: ask for all of it in one message.
 
 **On a test agent, inside the free units, the run needs no permission.** A test agent is the agent this project builds, as long as all of this is true; read it, do not assume it: `project_attributes_setting_test_mode` is `True`, no real number or address of the business is in it (check N), and no real caller reaches it (the business line is not forwarded to it, not even for a trial launch). One of them is not true, or you cannot tell: ask before the run. A demo agent has its own four checks and runs without test mode (`nfb-demo`). An agent that takes real calls: the live-agent rule (§0.1).
 
@@ -41,7 +41,7 @@ Scripted voice runs follow §5A.6 (whole seconds, a 4 s pause before each caller
 1. Get the agent's number: `get_connectors`, connector `newo_voice`, setting `agent_phone_number`; write it into the
    notes and the run header.
 2. Write the run header into the sheet when the run starts (start date-time, IDN, phone, build, tester; in an assessor run also its IDN and the line).
-3. Run the cases in this order. **Run 1 (column G)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the automatic test caller, the AI assessor (§8.2b). The user's own calls (§8.4) and a web call replace it only when it cannot run or the user refused it. Follow column B; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line. **Cases in which the caller presses keys are not played by the assessor:** write `NOT RUN` with its fixed reason into their cells (`ai-assessor.md`, "The assessor cannot press keys") and put them on the list for a live tester (§8.4).
+3. Run the cases in this order. **Run 1 (column G)**: the text run, done by you through the sandbox chat connector, each case graded per §5.2, until its Fail rate is below 15% (§8.2a). **Then the voice run** (the next column, all cases): the automatic test caller, the AI assessor (§8.2b). The user's own calls (§8.4) and a web call replace it only when it cannot run or the user refused it. Follow columns B and C; you read each session and grade it. Read the assessor's fields on the Executive Summary first; the direction in each case ID decides who dials whom and on which line. **Cases in which the caller presses keys are not played by the assessor:** write `NOT RUN` with its fixed reason into their cells (`ai-assessor.md`, "The assessor cannot press keys") and put them on the list for a live tester (§8.4).
 4. After each call: read it (`list_sessions`, `get_session`, logs), grade it (Success A / Success B / Fail, §5.2)
    against the failure criteria (column E) and the grades of §5.2, write the cell at once (one by one, never batched).
 
@@ -77,7 +77,7 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 ### 8.4 The user's own calls
 **From 80%, offer them yourself, and do not stop the automatic runs for them.** One case per message, with the number, what to say and a link to its row. In this order:
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
-2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write `Success B` for the same call on top in the same cell with the reason "accepted by the user" (`tools/result_cells.py add … --regrade`), and correct the failure criteria (column D) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.
+2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write `Success B` for the same call on top in the same cell with the reason "accepted by the user" (`tools/result_cells.py add … --regrade`), and correct the failure criteria (column E) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.
 3. **The keypad cases**, which the automatic caller cannot play (`NOT RUN` in their cells): a live tester types the digits that stand in the dialog. Without these calls step 5.4 does not close (§8.3). The new result goes on top in the same cell.
 4. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 

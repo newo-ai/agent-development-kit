@@ -39,7 +39,9 @@ CODES = {
     "swahili": "sw", "swedish": "sv", "tagalog": "fil tl", "tamil": "ta", "telugu": "te", "thai": "th", "turkish": "tr",
     "ukrainian": "uk", "urdu": "ur", "uzbek": "uz", "vietnamese": "vi"}
 ROW = re.compile(r"^\s*Languages:\s*primary\s+(?P<primary>[^;,]+);\s*secondary\s+(?P<secondary>[^;]+);\s*multilingual\s+(?P<multi>yes|no)\b", re.I)
-OLD_TEXT = re.compile(r"\b(prompts?|old (agent|bot|texts?|instructions?)|(source|previous|existing) agent)\b", re.I)
+OLD_TEXT = re.compile(r"\b(prompts?|(old|earlier|former|previous|source|existing) (agent|bot|assistant|texts?|instructions?|settings?))\b", re.I)
+SOMEBODY = re.compile(r"\b(confirmed|calls?|owner)\b(?!['’]s)", re.I)  # "the owner's old agent" is still an old text
+NOT_YET = re.compile(r"\bunconfirmed\b|(\b(not|never)|n['’]t)( yet| been)* confirm|\bto be confirmed\b", re.I)
 RULE = "nfb-design/references/languages.md"
 
 
@@ -93,7 +95,7 @@ def agreed(data, red):
 
 def source_of(source, language):
     """What the Source cell says about one language: 'Spanish: the owner, interview' up to the next language or line."""
-    match = re.search(r"\b%s\b\s*:\s*(.+?)(?=(?:[.;\n]\s*[A-Z]\w+\s*:)|\n|$)" % re.escape(language), source, re.I | re.S)
+    match = re.search(r"\b%s\b[ \t]*:[ \t]*(.*?)(?=(?:[.;\n]\s*[A-Z]\w+\s*:)|\n|$)" % re.escape(language), source, re.I | re.S)
     return match.group(1).strip(" .;") if match else ""
 
 
@@ -105,7 +107,7 @@ def check_sources(want, red):
         source = source_of(want["source"], name)
         if not source:
             red("%s: %s (%s) has no source. Write \"%s: <who asked for it, where, when>\" into Source, or take it out" % (want["id"], name, what, name))
-        elif OLD_TEXT.search(source) and not re.search(r"\b(confirmed|calls?|owner)\b", source, re.I):
+        elif OLD_TEXT.search(source) and (NOT_YET.search(source) or not SOMEBODY.search(source)):
             red("%s: %s comes only from old texts (\"%s\"). That is a question to the owner, not a requirement" % (want["id"], name, source[:80]))
 
 
@@ -131,6 +133,12 @@ def check_account(want, settings, red):
     have = setting(settings, ACCOUNT + "primary_language")
     if str(have or "").strip().lower() != want["primary"].lower():
         red("the account's primary language is %s, agreed is %s" % (have or "empty", want["primary"]))
+    unread = [ACCOUNT + key for key in ("secondary_languages", "multilingual")
+              if ACCOUNT + key not in json.dumps(settings) or setting(settings, ACCOUNT + key) == "***"]
+    for name in unread:
+        red("%s was not read (it is missing in the file or shows ***): read it, then compare" % name)
+    if unread:
+        return
     have = names(setting(settings, ACCOUNT + "secondary_languages"))
     if sorted(low(have)) != sorted(low(want["secondary"])):
         red("the account's secondary languages are %s, agreed are %s" % (said(have), said(want["secondary"])))

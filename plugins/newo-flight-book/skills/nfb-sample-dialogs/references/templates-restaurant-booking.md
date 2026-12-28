@@ -98,7 +98,7 @@ U: The later one.
 
 ```
 A: A table for four on Friday, January eighth, at seven, for Henry Collins. Did I get everything right?
-U: (12 seconds of silence)
+U: [says nothing for 12 s]
 A: Is everything right, so that I can book it?
 U: Sorry, we'll be five.
 A: Five people, then - one moment, I'm checking the open tables now.
@@ -177,8 +177,14 @@ Nothing found then: "I can't find it with these details", and the message to the
 U: We have a table at eight and we're running late.
 A: Thanks for telling us. How late will you be?
 U: About fifteen minutes.
+A: What name is the table under?
+U: Emma Brooks.
+A: Can the team reach you on the number ending in 0125?
+U: Yes.
+A: So the table for Emma Brooks, tonight at eight, comes about fifteen minutes late. Shall I pass this on?
+U: Yes.
 A: I'm letting the team know right now.
-→ note on the reservation, or a message to the team: about 15 minutes late
+→ note on the reservation, or a message to the team: tonight 8 PM, Emma Brooks, about 15 minutes late, number from caller ID
 A: The team knows. I can't promise that the table is held. Anything else?
 ```
 

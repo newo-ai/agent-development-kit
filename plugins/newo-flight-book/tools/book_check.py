@@ -22,7 +22,7 @@ import re
 import sys
 
 from contract_forge import DAY
-from dialog_cells import CALL, USER, call_problems, lines_of, link_of, name as cell_name, split_call, wrong_lines
+from dialog_cells import CALL, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
@@ -59,6 +59,7 @@ COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
+CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out)
 BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A: the template shows it for a step that is not needed
 PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
 BY_DIGIT = re.compile(r"\d\s*(?:…|\.\.\.)(?=.*\w)|(?:…|\.\.\.)\s*\d")  # "5412… 8891"
@@ -144,8 +145,10 @@ def misdialled(sheets, dialog):
             bare.append(cell)
             continue
         linked = True
-        case = re.match(r"[A-Z]+-\d+[a-z]?", str(values.get((r, 1), {}).get("formattedValue", "")))
-        why = call_problems(said, runs, case.group(0) if case else "")
+        case = CASE.match(str(values.get((r, 1), {}).get("formattedValue", "")))
+        names = [case.group(0).replace(" ", ""), case.group(0).partition("(")[0].strip()] if case else []  # with or without what is in brackets
+        linked_to = link_parts(link_of(runs)).get("case")
+        why = call_problems(said, runs, linked_to if linked_to in names else "".join(names[:1]))
         called = re.search(r"[?&]agent=(\w+)", link_of(runs))
         if called and agents and called.group(1) not in agents:
             why.append("the link calls an agent that row 2 does not name")
@@ -310,15 +313,17 @@ def typed_over(tab, cells, header, formulas):
 
 
 def last_grades(cells):
-    """{case ID: its latest grade, 'Fail', 'Success A', ...; None when it has results without a grade; '' when nobody ran it}"""
+    """{case ID: its latest grade, 'Fail', 'Success A', ...; None when it has results without a grade; '' when nobody ran it}
+    Each row counts: SDA-12(p) and SDA-12(w) are two cases, and an ID written twice gets its row."""
     found, first = {}, case_columns(cells)[2]
     for (r, c), (t, _) in sorted(cells.items()):
-        name = NUMBERED["Test Cases"].match(t) if c == 1 and r > 8 else None
+        name = CASE.match(t) if c == 1 and r > 8 else None
         if name:
             runs = [cells[r, run][0] for run in range(max(at[1] for at in cells), first - 1, -1) if cells.get((r, run), ("",))[0]]
             # the newest run column first, in a cell the newest result first; RETEST and NOT RUN are no grades
             graded = (re.match(r"Fail|Success(?: [AB])?", one[0].strip()) for run in runs for one in results(run))
-            found[name.group(1)] = next((g.group(0) for g in graded if g), None if runs else "")
+            case = re.sub(r" |\(out\)", "", name.group(0))
+            found[case if case not in found else "%s in row %d" % (case, r)] = next((g.group(0) for g in graded if g), None if runs else "")
     return found
 
 
@@ -336,6 +341,9 @@ def contradictions(steps, agent, last):
     fails, graded = [case for case, grade in last.items() if grade == "Fail"], [grade for grade in last.values() if grade]
     if steps.get("5.4") == "Done" and len(fails) * 20 > len(graded):  # 5.4 is Done at 95%
         found.append("5.4 is Done while the last grade is Fail in %d of %d cases (%s), more than 5%%" % (len(fails), len(graded), some(fails)))
+    open_cases = [case for case, grade in last.items() if not grade]
+    if steps.get("5.4") == "Done" and open_cases:  # run.md, §8.3: every case has run, the keypad cases by a live tester
+        found.append("5.4 is Done while %d of %d cases %s no grade (%s)" % (len(open_cases), len(last), "has" if len(open_cases) == 1 else "have", some(open_cases)))
     return found
 
 

@@ -45,7 +45,9 @@ A: Do you see a free table for three tonight at half past six?
 U: No, it says there is nothing free tonight.
 A: I'm sorry. I can pass your request to the team, or <what the restaurant offers without a reservation>. Which would you prefer?
 U: Pass it on, please. My name is Nora Whitfield.
-A: So, tonight at half past six, for three people, Nora Whitfield, on the number ending in 0122. Is that right?
+A: Can the team reach you on the number ending in 0122?
+U: Yes.
+A: So, tonight at half past six, for three people, for Nora Whitfield. Shall I pass this on?
 U: Yes.
 A: I'm passing your request to the team right now.
 → message to the team: tonight 6:30 PM, 3 people, Nora Whitfield, number from caller ID

@@ -58,12 +58,10 @@ A: One moment, I'm looking up your appointment.
 → find the appointment: Liam Foster, number from caller ID
 A: I see Tuesday, January fifth, at two. Which day would suit you instead?
 U: Later that week, in the afternoon.
-A: Wednesday or Thursday?
-U: Thursday.
-A: I'm looking at Thursday afternoon.
-→ free times: Thursday January 7, afternoon
-A: I have two o'clock or three thirty. Which would you like?
-U: Three thirty.
+A: I'm looking at the afternoons from Wednesday to Friday.
+→ free times: Wednesday January 6 to Friday January 8, afternoon
+A: I have Wednesday at two o'clock or Thursday at three thirty. Which would you like?
+U: Thursday at three thirty.
 A: So I move it from Tuesday at two to Thursday, January seventh, at three thirty. Is that right?
 U: Yes.
 A: I'm changing your appointment right now.
