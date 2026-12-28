@@ -33,7 +33,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - Do not make the user wait for the crawl.
 - Do not name connectors in the message that asks for the website, or two connectors in one message. If the user opens with the website, your first message is the welcome message.
 - Do not load the user with details at the start: six stages, one connector, nothing more.
-- A new connector works only in a new session. Save the state first (`nfb-harness`, "Every turn"), then ask the user to start a new session in this folder.
+- After you add a connector, the user quits the coding program completely and opens it again; only then it is in the list and can be signed in. Save the state first (`nfb-harness`, "Every turn"). The steps for each program: `references/connectors.md`, "Restart the app after adding a server".
 - Do not read transcripts before the NDA is signed or declined, or when they are not anonymized.
 - The user often gives details of later stages at once (an API, a transfer number, the data to collect). Write them in the session log and go on with step 1.1. Do not open the files of stages 2 to 5 for them.
 - Do not plan the integration now. Record only system names and whether they have an API.

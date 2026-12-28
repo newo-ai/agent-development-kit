@@ -22,6 +22,7 @@ Do this before you send the steps, so that the user only has to sign in. The fil
 - Read the file back: valid JSON, the other servers still there, `newo-knowledge` only once, and not also in the project's `.agents/mcp_config.json`.
 - Installing the plugin `newo-knowledge` does not add the server here: Antigravity ignores the plugin's `.mcp.json`.
 - The user says no, or you may not write the file: the user adds the server by hand (section 3).
+- **Then the restart, before the steps of section 2** (why: `connectors.md`, "Restart the app after adding a server"). Write `session-log.md`, and send only this: "I have added Newo Knowledge Studio. Please quit Antigravity completely (Cmd+Q on a Mac; closing the window is not enough), open it again with the same project folder, and write: Continue <business>." The sign-in steps come after the restart.
 
 ## 2. The user's part: the message
 
@@ -40,12 +41,12 @@ Send it in the user's language, as it is: one action per line, with what they wi
 > 5. At the top right, switch from **Marketplace** to **Installed**.
 > 6. Scroll down to **MCP Servers**. You will see **newo-knowledge** with a red dot and a red line "Error: … Unauthorized". This is fine: it only means that you have not signed in yet.
 > 7. Click **Authenticate** next to it. Your browser opens.
-> 8. Sign in with Google. On the next page keep **All my organizations, including future ones**, leave the ticks as they are and press **Allow**.
+> 8. Sign in with Google. On the next page keep **All my organizations, including future ones**, leave the ticks as they are and press **Allow** once. If the page shows an error, do not press Back: tell me.
 > 9. The browser shows a code. **Copy it**, go back to Antigravity, paste it into **Enter authorization code** and click **Submit**.
 >
 > When the red line is gone, write "done" here.
 
-Then call `whoami`. If the tools are not there: ask for **⋮ → Restart** next to `newo-knowledge`; if that does not help, for a new conversation in the same project folder with the words "Continue <business>" (write `session-log.md` first). Google's pages do not say whether a new conversation is needed *(to confirm)*, so do not ask for one in advance.
+Then call `whoami`. If the tools are not there: ask the user to quit Antigravity completely once more, open it again in the same project folder and write "Continue <business>" (write `session-log.md` first). The browser shows `{"error":"invalid_request"}` in place of the code: `connectors.md`, the paragraph with this error.
 
 ## 3. When something is different
 
@@ -55,7 +56,7 @@ Give the user only the row that fits, not the table.
 |---|---|
 | There is no **MCP Servers** under Installed, only Plugins | The layout is still Knowledge Work: steps 1 to 3. The change works at once, without a restart. |
 | "No plugins found for newo-knowledge" and a button "Search … in the Marketplace" | They used the search field. Knowledge Studio is not in the Marketplace: do not press the button. The server is lower on the same page, under **MCP Servers**. |
-| "MCP Servers" is there, but without `newo-knowledge` | Your entry is not in the file, or the JSON is broken: check section 1 yourself. |
+| "MCP Servers" is there, but without `newo-knowledge` | The app was not quit after the server was added: quit it completely and open it again. Still missing: your entry is not in the file, or the JSON is broken; check section 1 yourself. |
 | Red "Unauthorized" | Not signed in yet: step 7. |
 | Another red error | Look for `httpUrl` or `sseUrl` in the file, change it to `serverUrl`, then **⋮ → Restart**. |
 | The browser said Allow was given, but the red line stays | The code was not pasted: step 9. If the field is gone, press **Authenticate** again. |

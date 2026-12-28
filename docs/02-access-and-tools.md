@@ -176,7 +176,7 @@ MCP server without sign-in that gives them tools.
   /plugin install newo-knowledge@newo
   ```
 
-  Then open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
+  Then restart Claude Code, open `/mcp`, choose `newo-knowledge` and sign in. The plugin adds the connector and a short
   skill with the working rules ([plugins/newo-knowledge](../plugins/newo-knowledge/README.md)).
 - **Add it without the plugin:** in Claude Code,
   `claude mcp add --transport http --scope user newo-knowledge https://app.knowledge.newo.ai/mcp`;
@@ -185,8 +185,11 @@ MCP server without sign-in that gives them tools.
   In the desktop app, `claude mcp add` can fail with "command not found: claude" even when the CLI
   is installed: the app's shell does not load the PATH from `~/.zshrc`. Run it in a separate
   Terminal window. Add the server once, not also in a project `.mcp.json`.
-- **New session after adding it:** a session loads its connectors when it starts. After adding the
-  connector, start a new session, then sign in under `/mcp`.
+- **Restart the app after adding it:** a program reads its list of connectors when it starts. After
+  adding the connector, quit the program completely (Mac: Cmd+Q; closing the window is not enough)
+  and open it again; the connector is then in the list, and you sign in (Claude: `/mcp`). This holds
+  for the Claude desktop app, Claude Code, Codex, Antigravity and others: details in the
+  [plugin's README](../plugins/newo-knowledge/README.md#sign-in).
 - **Debugging with it:** the search-debug loop and the tool names are in
   [debugging/search-debug.md](debugging/search-debug.md#4-the-same-loop-through-the-knowledge-studio-mcp-server);
   Studio problems in [debugging/studio-troubleshooting.md](debugging/studio-troubleshooting.md).
