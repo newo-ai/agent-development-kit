@@ -1,6 +1,8 @@
 # A clean account: nothing of an earlier agent stays
 
-**Only three things of the old account stay: its ID (IDN), its phone number and its keys.** Everything else is taken anew: the account's name on the platform, the website, the settings, the connectors with their settings, the webhooks, the projects, the knowledge, the callers it remembers.
+**Only three things of the old account stay: its ID (IDN), its phone number and its keys.** Everything else is taken anew: the account's name on the platform, the website, the settings, the connectors with their settings, the webhooks, the projects, the knowledge, what it remembers about the testers.
+
+**One thing is not removed: the records of people who called or wrote before.** They stay on the account, so a person from that time who calls again may be greeted by an old name or an old booking. Tell the user, with the number of records, before they agree. The user does not want that: a new account.
 
 Settings are a part of the agent, like the contract. An agent that is put on an account with a past brings **all** its settings with it, and everything of the agent before it goes. One forgotten value is enough: the agent links to another website, opens at other hours, or speaks of another business.
 
@@ -15,7 +17,7 @@ All five are true, or you do not empty anything:
 4. **The way back is saved:** all settings, both voice connectors without their keys, the other connectors and the webhooks without their secrets, the contract layer, the list of projects and versions, the knowledge topics.
 5. **It runs the template and the industry pack that the new agent needs** (`create.md`, §6.2). It does not: a new account, no conversion.
 
-Then one question, with the number of values: "I will empty <name>, <organization>, <IDN>, and set it up as <new agent>. 212 old settings go. Only its ID, its phone number and its keys stay. The old values are saved. OK?" This "yes" covers the emptying and the new setup, once. Deleting is not covered: a project is removed by the user in the Builder, and a connector or a topic that can only be deleted goes to Newo support, sent by the user.
+Then one question, with the number of values: "I will empty <name>, <organization>, <IDN>, and set it up as <new agent>. 212 old settings go. Only its ID, its phone number and its keys stay, and the records of <n> earlier callers. The old values are saved. OK?" This "yes" covers the emptying and the new setup, once. Deleting is not covered: a project is removed by the user in the Builder, and a connector or a topic that can only be deleted goes to Newo support, sent by the user.
 
 An agent that stays and only changes is **not** emptied: `../../nfb-change/SKILL.md`.
 
