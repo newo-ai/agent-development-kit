@@ -43,7 +43,7 @@ def card(m):
     out += ["| Ask the owner | Needed | Without an answer |" + (" Setting |" if known else ""), "|---|---|---|" + ("---|" if known else "")]
     for q in m["ask_client"]:
         needed = ("yes" if q["required"] else "no") + (", show it and get the \"yes\"" if q["show_and_confirm"] else "")
-        out.append("| %s | %s | %s |" % (q["question"], needed, q["without_answer"]) + (" `%s` |" % q["attribute"] if known else ""))
+        out.append("| %s | %s | %s |" % (q["question"], needed, q["without_answer"]) + (" %s |" % ", ".join("`%s`" % a for a in q["attribute"]) if known else ""))
     groups = {}
     for d in m["dialogs"]:
         groups.setdefault(tuple(d["needs"]), []).append(d["id"])
@@ -71,8 +71,11 @@ def wrong(m, name, dialogs):
             found.append("%s: not required, so it needs a default" % q["id"])
         if not q["without_answer"]:
             found.append("%s: says not what happens without an answer" % q["id"])
-        if (q["attribute"] is None) != (m["status"] == "planned"):
+        named = q["attribute"]
+        if m["status"] == "planned" and named is not None:
             found.append("%s: a setting is named from status trial on, not before" % q["id"])
+        if m["status"] != "planned" and not (isinstance(named, list) and named and all(isinstance(a, str) and a for a in named)):
+            found.append("%s: from status trial on it names its settings, as a list" % q["id"])
     for d in m["dialogs"]:
         if not re.search(r"^\| %s \|" % re.escape(d["id"]), dialogs, re.M):
             found.append("dialog %s is in no template file" % d["id"])

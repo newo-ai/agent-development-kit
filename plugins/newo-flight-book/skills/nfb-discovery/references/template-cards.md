@@ -63,7 +63,9 @@ Each card below is made from `templates/<name>.manifest.json` in the plugin fold
 | What happens after the interview, and by which way? The closing says it only when the owner confirms it | no, show it and get the "yes" | the neutral closing, which promises nothing |
 | Is there a time limit? | no | no limit |
 | May the agent ask one question more about an answer? About which questions, and how many in the whole interview? | no | no further questions |
-| The voice, the interviewer's name, the time zone | no | the standard |
+| The interviewer's name | no | no name: "an AI interviewer" |
+| The voice | no | the standard voice |
+| The time zone | no | the one of the business address |
 
 **The dialogs:** always IV-01 to IV-09, IV-11; with `follow_ups` IV-12; with `time_limit` IV-10.
 
@@ -113,11 +115,13 @@ Say to the owner: "The questions are read out as you write them. Please read the
 | Ask the owner | Needed | Without an answer |
 |---|---|---|
 | How guests book a table: look first, then ask (`restaurant-booking.md`) | yes | a request to the team |
-| From how many people the team takes over | yes | no agent |
+| From how many people the team takes over | no | the standard number **(planned: not decided yet)** |
 | Where requests go, and who sees one for the same evening in time | yes | no agent |
 | The opening hours, the last time for a table, and the days without service | yes, show it and get the "yes" | what the website shows, once the owner said "yes" to it |
 | What to offer when no table is free | no | a request to the team |
-| The name of the agent, the voice, a second language that guests really use | no | the standard, one language |
+| The name of the agent | no | the standard name |
+| The voice | no | the standard voice |
+| The main language, and a second one only when guests really use it | yes | ask first: languages are never guessed |
 
 **The dialogs:** always RS-03 to RS-10, RB-14, G-08, G-09, G-11, G-13, G-14, G-19, G-20; with `way_to_book=link` RS-01, RS-02, G-02 to G-07, G-16 to G-18; with `way_to_book=system` RB-01 to RB-13.
 

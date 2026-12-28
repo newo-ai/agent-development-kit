@@ -44,10 +44,15 @@ class Cards(unittest.TestCase):
         self.assertIn("needs a default", self.problems())
         question.update(required=True, default="5")
         self.assertIn("its default is null", self.problems())
-        question.update(default=None, attribute="some_setting")
+        question.update(default=None, attribute=["some_setting"])
         self.assertIn("from status trial on", self.problems())
         self.manifest["status"] = "trial"
         self.assertEqual(self.problems(), "")
+        self.assertIn("| none | `some_setting` |", cards.card(self.manifest))
+        question["attribute"] = "some_setting"
+        self.write(cards.PLUGIN + "/templates/survey.manifest.json", json.dumps(self.manifest))
+        self.assertIn("as a list", self.problems("<!-- card: survey -->\n<!-- end of card -->\n"))
+        question["attribute"] = ["some_setting"]
         self.manifest["dialogs"] = [{"id": "SV-03", "needs": ["colour=red"]}]
         self.assertIn("SV-03 is in no template file", self.problems())
         self.assertIn("'colour=red', which nobody asks", self.problems())

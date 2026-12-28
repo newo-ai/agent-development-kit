@@ -42,9 +42,9 @@
       "question": "From how many people the team takes over",
       "attribute": null,
       "scope": "template",
-      "required": true,
-      "default": null,
-      "without_answer": "no agent",
+      "required": false,
+      "default": "to be decided",
+      "without_answer": "the standard number **(planned: not decided yet)**",
       "check": "a whole number",
       "show_and_confirm": false
     },
@@ -82,14 +82,36 @@
       "show_and_confirm": false
     },
     {
-      "id": "voice_and_name",
-      "question": "The name of the agent, the voice, a second language that guests really use",
+      "id": "agent_name",
+      "question": "The name of the agent",
       "attribute": null,
       "scope": "common",
       "required": false,
       "default": "standard",
-      "without_answer": "the standard, one language",
+      "without_answer": "the standard name",
       "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "voice",
+      "question": "The voice",
+      "attribute": null,
+      "scope": "template",
+      "required": false,
+      "default": "standard",
+      "without_answer": "the standard voice",
+      "check": "",
+      "show_and_confirm": false
+    },
+    {
+      "id": "languages",
+      "question": "The main language, and a second one only when guests really use it",
+      "attribute": null,
+      "scope": "common",
+      "required": true,
+      "default": null,
+      "without_answer": "ask first: languages are never guessed",
+      "check": "one main language; a second one with its source",
       "show_and_confirm": false
     }
   ],
