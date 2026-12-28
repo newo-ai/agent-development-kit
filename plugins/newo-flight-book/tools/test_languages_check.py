@@ -80,9 +80,18 @@ class Languages(unittest.TestCase):
         self.assertRed("comes only from old texts", need=requirements(source="English: the website. Spanish: the old agent's prompt"))
         self.assertGreen(need=requirements(source="English: the website. Spanish: old prompt, confirmed by the owner 2026-12-27"))
         self.assertGreen(need=requirements(source="Spanish: 9 of 120 calls to the old agent"))
+        for old in ("the texts of an earlier agent", "the earlier agent's settings", "the owner's old agent prompt", "the old prompt, not confirmed",
+                    "old prompt, the owner has not confirmed it", "old prompt, to be confirmed by the owner"):
+            self.assertRed("comes only from old texts", need=requirements(source="English: the website. Spanish: " + old))
+        self.assertGreen(need=requirements(source="Spanish: the earlier agent's texts, confirmed by the owner 2026-12-27"))
 
     def test_a_language_without_a_source(self):
         self.assertRed("Spanish (a second language) has no source", need=requirements(source="the website"))
+
+    def test_an_empty_source_does_not_take_the_next_one(self):
+        need = "Languages: primary English; secondary Spanish, French; multilingual no"
+        for source in ("Spanish:\nFrench: the owner, 2026-12-27", "Spanish: ; French: the owner, 2026-12-27", "Spanish: . French: the owner, 2026-12-27"):
+            self.assertRed("Spanish (a second language) has no source", need=requirements(need, source))
 
     def test_an_open_row(self):
         self.assertRed("the languages are OPEN, not Agreed", need=requirements(status="OPEN"))
@@ -108,6 +117,14 @@ class Languages(unittest.TestCase):
     def test_the_account(self):
         self.assertRed("the account's secondary languages are none, agreed are Spanish", settings=account(secondary="[]"))
         self.assertRed("the account's primary language is empty, agreed is English", settings=account(primary=""))
+
+    def test_a_setting_that_nobody_read(self):
+        for key in ("multilingual", "secondary_languages"):
+            unread = account()
+            del unread["project_representative_agent_" + key]
+            self.assertRed("project_representative_agent_%s was not read" % key, settings=unread)
+            self.assertRed("project_representative_agent_%s was not read" % key, settings={**account(), "project_representative_agent_" + key: "***"})
+        self.assertGreen(settings=[{"idn": k, "value": v} for k, v in account().items()])
 
     def test_the_connectors(self):
         self.assertRed("newo_voice_connector listens for none", connectors=voice(""))

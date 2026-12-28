@@ -105,6 +105,16 @@ def unwrap(data, path):
     return data
 
 
+def load_settings(path):
+    """Settings by name. The answer to a read of one setting comes out of load() as its bare value: it gets its name back."""
+    data = load(path)
+    if not path or isinstance(data, (dict, list)):
+        return data
+    with open(path, encoding="utf-8-sig") as handle:
+        name = re.search(r'\bidn\W+(\w+)', handle.read())
+    return {name.group(1) if name else CALENDAR: data}
+
+
 def load_object(path, what, *keys):
     """An object with at least one of the keys. Anything else would be compared with nothing and look fine."""
     data = load(path)
@@ -1138,7 +1148,7 @@ def main():
                 parser.error("--dialogs is needed")
             found = check(plan, contract, dialogs, load_object(args.texts, "the scenario texts", *contract.scenarios, *(
                 str(s["canvas_idn"]) for s in contract.scenarios.values() if s.get("canvas_idn"))),
-                          load_object(args.report, "an install report", "installed"), live, load(args.settings))
+                          load_object(args.report, "an install report", "installed"), live, load_settings(args.settings))
             absent = [n for n in ("texts", "report", "layer") if not getattr(args, n)]
             unread = not args.settings and days_in(dialogs, plan, contract)  # check says it in a line of its own
             if absent:

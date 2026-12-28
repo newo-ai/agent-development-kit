@@ -1,15 +1,16 @@
 # The column "Before you call"
 
-Column B of Test Cases, left of the dialog. **A live tester reads this cell, then the dialog, and can dial without asking anybody.** It answers four questions: from what do I call, how long do I wait, who am I, why do I call.
+Column B of Test Cases, left of the dialog. **A live tester reads this cell, then the dialog, and can dial without asking anybody.** It answers these questions: from what do I call, how long do I wait, who am I and what do I know about myself, why do I call.
 
 ## The form
 
-Four lines in every case, a fifth only when it is needed. One short line each, in English, always in this order:
+`Line`, `Wait`, `You are` and `Goal` stand in every case, `You know` and `First` when they are needed. One short line each, in English, always in this order:
 
 ```text
 Line: mobile phone that can receive texts
 Wait: 2 min after your last call
 You are: Jordan Ellis (TU-02), a guest who has been here before
+You know: your e-mail is jordan.ellis@example.com, your birthday is March 4, 1988
 Goal: book a table for four on Saturday evening
 First: the agent had a call in the last 2 hours; if not, make one short call and wait 3 min
 ```
@@ -19,6 +20,7 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 | **Line** | the least that the case needs, from the table below |
 | **Wait** | the time after the tester's **last call to this agent from the same number**; or the exception ("no: call back within 1 min") |
 | **You are** | name and ID of the test user (Test Users tab), and in a few words who they are to the business. No test user in the case: "a new customer, no name needed" |
+| **You know** | every fact that the agent may ask this caller for: e-mail, state, date of birth, address, the last visit, a second phone number. Take them from the Test Users tab and go through the questions that the agent can ask in this scenario, not only those in the dialog: a live agent may ask in another order. Only invented data. Leave the line out when the agent asks for nothing but the name |
 | **Goal** | what the caller wants from this call, one thing. Never what the agent should do: that stands in Expected behaviour, and a caller who knows it helps the agent to pass |
 | **First** | only what must be true or at hand before dialling: a time window, an earlier case ("play SDU-04 first"), the value to read out, "the agent must not know you: ask for a reset" |
 
@@ -75,8 +77,8 @@ For every case in which the agent **sends a text**. The first text after a long 
 
 ## Who fills it, who uses it
 
-- You write it together with the case, and again when the dialog, the test user or the setting changes. `tools/book_check.py` names every case where one of the four lines is missing, and every case with a text that does not say warm or cold.
-- **The automatic test caller:** `You are`, `Goal` and `First` go into its `brief`, with the dialog. `Line` decides `transport`: `phone` when the case needs a real number or a text, else `webrtc`. It keeps the pause itself.
+- You write it together with the case, and again when the dialog, the test user or the setting changes. `tools/book_check.py` names every case where one of the four lines that always stand is missing (it cannot know whether `You know` is needed: check that yourself), and every case with a text that does not say warm or cold.
+- **The automatic test caller:** `You are` (without the ID of the test user), `You know` and `Goal` go into its `brief`, with the dialog, and from `First` only a value that the caller says. **Every other condition in `First` is yours:** meet it before the run starts (the earlier case, the warm line, the reset), and never write it into the brief: a caller who reads "ask for a reset" says so to the agent. `Line` decides `transport`: `phone` when the case needs a real number or a text, else `webrtc`. It keeps the pause itself.
 - **The rule for all cases** stands once in A4, so that the cells stay short: `Before you call: from the same number wait as long as column B says; another number needs no wait. If the agent goes on with your last call, hang up, wait and call again.` When the agent sends texts, also: `Warm line = the agent had a call in the last 2 hours: the text comes at once and the agent helps you with the link. Cold line = no call for 2 hours: the text comes in about three minutes, and the agent says so.`
 - What the agent has to be set to for a case (a time window, a search that answers nothing) and how to undo it is your work, not the tester's: it stays at the start of Expected behaviour (`Condition: ...`).
 

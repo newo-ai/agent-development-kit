@@ -12,7 +12,7 @@ Read it, do not assume it. One point is not true, or you cannot read it: ask.
 5. **The test costs nothing extra:** the calls fit into the free units (`../../nfb-test/references/free-units.md`).
 
 ## What it covers
-Everything on the copy that leads to a good result: a contract fix, a setting, a connector setting, a knowledge article, another version of the template, and **a change of the core's code too**. For the code the five questions of `../../nfb-debug/references/before-a-core-change.md` still come first: they are about the right layer, not about permission. **Not covered, these keep their own "yes":** a new account for a copy that does not exist yet, deleting anything, a message or a booking that reaches a real person or a real system, and **every change of the live agent**.
+Everything on the copy that leads to a good result: a contract fix, a setting, a connector setting, a knowledge article, and another version of the template. **Not covered, these keep their own "yes":** **a change of the core's code** (`../../nfb-debug/references/before-a-core-change.md`: first its five questions, then the price and the "yes"), a new account for a copy that does not exist yet, deleting anything, a message or a booking that reaches a real person or a real system, and **every change of the live agent**.
 
 ## Steps
 1. **Save the way back:** every setting you will change, the contract layer, and the version the copy runs, for a code change also a download of its files (`GET /api/v3/designer/customer-links?project_idn=naf`).
@@ -20,7 +20,7 @@ Everything on the copy that leads to a good result: a contract fix, a setting, a
 3. **Reproduce the defect on the old build first.** The copy must run what the live agent runs. The defect does not show: say so, and do not call the fix proven.
 4. **Install the fix** when no conversation is open, and read it back.
 5. **Make the same calls again**, the same words and the same channel, plus one ordinary call. A defect that came only sometimes needs three good calls in a row.
-6. **Put everything back** after the last conversation has closed, and read it back. The fix stays on the copy only when the user wants it to.
+6. **Take the fix out again** (contract, settings, version) after the last conversation has closed, and read it back. It stays on the copy only when the user wants it to. **What made the copy harmless in step 2 stays in any case:** test mode on, and the tester's or fictional numbers and addresses. Never put the real ones back.
 7. **Report in numbers, then ask about the live agent:** "On the test copy: before the fix 3 of 3 calls failed, after it 0 of 3. May I install it on <name>, <organization>, <IDN>, which takes real calls? The way back is saved." Add what you could not test.
 
 ## There is no copy
