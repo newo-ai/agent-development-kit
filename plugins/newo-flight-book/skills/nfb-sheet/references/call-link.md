@@ -23,13 +23,14 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 | `phone` | the number of the case's test user (Test Users tab), with the country code. The agent sees it as the caller's number |
 | `org` | whom the person calls, in words: "Olive Bistro, a restaurant". Once for the whole file, up to 120 characters |
 | `name` | the name of the test user, up to 80 characters |
-| `situation` | who the person plays and what has happened so far, 1 to 3 sentences that start with "You are ...": "You are a guest of the restaurant. You have no reservation yet." Up to 600 characters |
+| `situation` | who the person plays and what has happened so far, 1 to 3 sentences that start with "You are ...": "You are a guest of the restaurant. You have no reservation yet." Then every fact of `You know`: "Your e-mail is jordan.ellis@example.com." Up to 600 characters |
 | `goal` | what the person wants from this call: "Book a table for four next Tuesday at 7 PM, on the patio." Up to 300 characters |
 | `date`, `time`, `zone` | only when the case depends on the day or the hour, date and time together ("Another day or hour", below) |
 
 All but the last row stand in every link; the tool writes none without them. A link of an older book that has only the agent, the case and the number still opens, but does not say who the person plays: `check` names it, and it is written again.
 
 - **The same facts as in column B and in the dialog.** `You are` and `Goal` of "Before you call" say it in a few words, `situation` and `goal` in whole sentences. A person who reads "a table for four" and then the line "for two, please" does not know what to say.
+- **The page shows only what the link carries.** The tester does not open the Test Users tab: a fact that the agent asks for and that stands neither in column B nor in `situation` stops the call. When a test user changes, write column B and the link again.
 - **Say what the person knows, not what the agent should do.** `situation` may name an earlier call or a booking; the right answer of the agent stays in Expected behaviour.
 - **The link carries a copy of the dialog.** It does not follow the cell: after every change of a dialog write the cell again with its link. `check` and `tools/book_check.py` name a link with an old dialog, another case or another agent.
 - A greeting longer than 100 characters stands in the link as `A: (greeting)`. A dialog of more than 12,000 characters is left out of the link; the tester reads it in the cell.
