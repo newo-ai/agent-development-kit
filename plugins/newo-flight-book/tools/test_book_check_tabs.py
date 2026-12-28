@@ -53,6 +53,7 @@ class Book:
         cases.update({(2, 7): IDN, (9, 7): "Success A\n" + TAPE})
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
+        self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
         contract = self.tabs["Contract Design"]
         contract[2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-23 10:15 UTC"
         for r, prefix in enumerate(book_check.SECTIONS.values(), 6):
@@ -194,6 +195,22 @@ class Tabs(unittest.TestCase):
         self.assertFix("Contract Design", "older than the installed contract", {"ran": "2026-12-24T08:00:00Z"})
         del self.book.tabs["Contract Design"][9, 1]
         self.assertFix("Contract Design", "sections without a row: 4 · Gates")
+
+    def test_an_install_without_a_log_row(self):
+        installed = {"ran": "2026-12-24T09:30:00Z"}
+        self.book.tabs["Contract Design"][2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-24 09:30 UTC"
+        self.assertFix("Implementation Log", "no row since the last install (installed 2026-12-24 09:30 UTC, last row 2026-12-24 09:00)", installed)
+        self.book.tabs["Implementation Log"][6, 1] = "2026-12-24 09:41"
+        self.assertPasses(installed)
+
+    def test_an_agent_that_the_plan_does_not_name_does_not_hide_an_empty_contract_tab(self):
+        self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"
+        self.book.tabs["Agents"].update({(5, 1): IDN, (5, 4): "Source"})
+        self.assertPasses()
+        self.book.tabs["Agents"][5, 4] = "Tested agent"
+        self.assertFix("Implementation Plan", "row 2 does not name the agent " + IDN)
+        self.book.tabs["Contract Design"] = {k: v for k, v in self.book.tabs["Contract Design"].items() if k[0] < 5}
+        self.assertIn("FIX", self.book.check()[1]["Contract Design"])
 
     def test_a_contract_tab_that_was_not_read_from_the_agent(self):
         for line in ("Derived from the sample dialogs, the read-back is still to come", "Read back from the contract installed on the agent"):

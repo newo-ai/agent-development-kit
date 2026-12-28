@@ -53,7 +53,8 @@ start" when there is no agent and no folder in `work/` yet.
 - you have no folder on the person's own computer (a chat, a browser or cloud session): the Flight Book does not run
   there. Use the quick way ([docs/assistant-guide.md, "Create the agent"](docs/assistant-guide.md#create-the-agent)),
   and say in one line that the Flight Book needs a desktop coding assistant;
-- the project already has a Flight Book or `work/<business name>/session-log.md`: go straight to `nfb-harness`;
+- the project already has a Flight Book or `work/<business name>/session-log.md`, or the agent's setting
+  `project_attributes_agent_flight_book_url` holds a link: go straight to `nfb-harness`, for a small change too;
 - the person already said "a demo" or "something simple for an event": go straight to `nfb-harness`, then `nfb-demo`;
 - the person named another way (an agent without the Flight Book, a delivery skill, an SOW) or already chose one:
   go that way. After a "no", do not come back to it.

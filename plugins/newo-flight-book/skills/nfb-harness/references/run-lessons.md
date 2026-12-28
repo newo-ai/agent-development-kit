@@ -49,6 +49,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | Bringing an older book up to date: its content too | `nfb-sheet/references/bring-up-to-date.md`; `tools/book_check.py`, `tools/contract_tab.py` |
 | From the dialogs to the contract, and the check after the install | skill `nfb-contract-forge`; `tools/contract_forge.py`; check AP |
 | An action done twice in one call | `nfb-contract-forge/references/repeating-actions.md`; check AQ |
+| The log: read before the first change, written in the same turn, and what checks it | `nfb-sheet/references/project-tabs.md`; `hooks/`; `tools/book_check.py` |
 | Settings after an install; the live layer is the one to edit | `nfb-build/references/apply-rules.md`, G17, G18 |
 | An account that had another agent before | `nfb-build/references/clean-account.md`; check AU |
 | Was the text really sent? | check AV |

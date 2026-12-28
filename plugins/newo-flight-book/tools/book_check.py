@@ -7,7 +7,8 @@
    long answer to a file by itself: use that file).
 4. python3 book_check.py check text.json look.json [--report report.json]
    report.json: the agent's attribute project_attributes_private_dynamic_cv2_install_report. With it the
-   check also finds a Contract Design that is older than the installed contract.
+   check also finds a Contract Design that is older than the installed contract, and an install after which nobody
+   wrote a row in the Implementation Log.
 A demo agent (Executive Summary, "Agent type" starts with "Demo") needs only the demo's tabs
 (skill nfb-demo) and no automatic test caller.
 
@@ -57,6 +58,7 @@ HIDES = re.compile(r"(?:[\[(]\s*(?:gives|says|types|enters|dictates|spells|speak
                    r"[^\[\]()\n]*\b(?:number|digits|name|date|birth|address|e-?mail|code|ssn|card)\b[^\[\]()\n]*[\])]", re.I)
 COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.I)  # digits that are not the value
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
+LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
 CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out)
@@ -366,7 +368,9 @@ def check(sheets, report):
     steps = {t[0]: text("Implementation Plan", r, 3) for (r, c), t in plan.items() if c == 1 and re.match(r"\d\.\d[a-z]?$", t[0])}
     # In progress is not enough: a requirement or a dialog may just have been started.
     done = lambda step: steps.get(step) == "Done"
-    agent = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
+    named = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
+    built = [t[0] for (r, c), t in grids.get("Agents", {}).items() if c == 1 and IDN.match(t[0]) and re.match("tested agent", text("Agents", r, 4), re.I)]
+    agent = named or bool(built)  # a plan that does not name the agent must not hide an empty Contract Design
     _, dialog, runs_from = case_columns(grids.get("Test Cases", {}))
     grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c >= runs_from and re.match(r"(Fail|Success)", t[0])]
     last = last_grades(grids.get("Test Cases", {}))
@@ -481,7 +485,14 @@ def check(sheets, report):
             refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
             if status not in ("ready", "creating") and not refused:
                 wrong.append("no automatic test caller (Assessor status is '%s'): take the one the user has, or ask for the 'yes' and create it, or log 'No test caller: <reason>'" % (status or "empty"))
+        if tab == "Implementation Log" and report and not demo:
+            ran = str(report.get("ran", ""))[:16].replace("T", " ")
+            rows = max((m.group(0) for (r, c), t in body.items() if c == 1 for m in [LOGGED.match(t)] if m), default="")
+            if LOGGED.match(ran) and rows < ran:
+                wrong.append("no row since the last install (installed %s UTC, last row %s): find out who installed it and what changed, and write the row" % (ran, rows or "without a time"))
         if tab == "Implementation Plan":
+            if built and not named:
+                wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
             against = contradictions(steps, agent, last)
             if against:
                 wrong.append("the plan contradicts itself: %s; set the true status" % ", ".join(against))

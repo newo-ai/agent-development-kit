@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into fourteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.22.0 (28.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.23.0 (28.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -73,6 +73,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `nfb-harness/references/section-map.md` | which file holds each § |
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
+| `hooks/` | Claude Code only: the Implementation Log is read before the first change and written in the same turn (below); tests in `tools/test_flight_log.py` |
 | `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and TO-BE 1 to 3, and where the AI stands; tests in `tools/test_call_diagrams.py` |
 | `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue, writes the link `Start a Web Call` above them and checks both (and the English translation) |
 | `tools/result_cells.py` | writes a result into the Test Cases tab (grade, clickable link to the recording, reason, session ID in the note), checks the form of the cells and makes dead links clickable |
@@ -82,6 +83,20 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |
+
+### The log hook
+
+`hooks/hooks.json` starts a small script (standard Python, no network) in Claude Code. In a session that works with a Flight Book it
+- adds one line to each message: read the log, write the log;
+- refuses the first change of the agent, once, while the log was not read in this session;
+- does not let a turn end, once, when the agent or the book was changed and the log has no row after it.
+
+In every other project it says nothing. It keeps one file for each session in the plugin's data folder, with the names of the events
+and the IDs of the opened sheets, no messages and no values, for 14 days. Switch it off with the environment variable
+`NEWO_FLIGHT_BOOK_HOOKS=off`. It needs `sh` and Python 3.8; on Windows through Git Bash **(to confirm)**. Proven in a running Claude Code: the line at each
+message; the refusal and the stop are proven by the tests of the script only **(to confirm)**. It sees changes made
+through the connectors and with `newo push`, not those of a script or an edit by hand. Codex, Antigravity and a copied folder
+have no hook: there the line in the project's `AGENTS.md` and `tools/book_check.py` do the work.
 
 ## Change the harness
 

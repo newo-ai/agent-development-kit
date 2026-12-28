@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Claude Code hook: the Implementation Log is read before the first change and written in the same turn.
+
+It reads one hook event from stdin and may answer with JSON on stdout:
+- UserPromptSubmit: one line that reminds of the log;
+- PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
+- Stop: the turn does not end, once, when something was changed and the log has no row after it.
+It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
+folder has the MARK line). Any error: no answer, the work goes on. Off: NEWO_FLIGHT_BOOK_HOOKS=off.
+
+It keeps one small file for each session in the plugin's data folder: names of events and the IDs of the opened sheets,
+never a message, a value or a setting. Files older than 14 days are removed.
+It sees only what the coding agent does through its connectors and `newo push`. A script that writes to the account by
+itself, and an edit by hand, are invisible here: tools/book_check.py --report finds an install without a log row.
+Standard library only. Python 3.8 or newer.
+"""
+import json
+import os
+import pathlib
+import re
+import sys
+import tempfile
+import time
+
+MARK = "This project has a Newo Flight Book"
+LOG = "Implementation Log"
+RULES = "nfb-sheet/references/project-tabs.md"
+CHANGES = {  # tools that change an agent, by their last name: the name of the connector differs from client to client
+    "update_attribute", "update_attributes", "update_connector_settings", "reinstall_agent", "set_customer_attribute_value",
+    "create_customer_attribute", "delete_customer_attribute", "create_connector", "update_connector", "delete_connector",
+    "activate_project_version", "activate_registry_module", "write_project_version_files", "publish_project_version",
+    "publish_version", "publish_test", "publish_to_staging", "promote_to_production", "rollback"}
+NOT_A_CHANGE = re.compile(r"/(?:events?|analytics|chat|sessions?|logs?|search)\b", re.I)  # a POST that tests or reads
+SHEET_READS = {"get_values", "get_spreadsheet"}
+SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spreadsheet", "batch_clear_values"}
+STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
+
+
+def is_change(tool, data):
+    if tool == "newo_request":
+        method = str(data.get("method", "GET")).upper()
+        return method in ("PUT", "PATCH") or (method == "POST" and not NOT_A_CHANGE.search(str(data.get("path", ""))))
+    if tool == "Bash":
+        return re.search(r"\bnewo (?:push|update-attribute|create-attribute)\b", str(data.get("command", ""))) is not None
+    return tool in CHANGES
+
+
+def after_tool(tool, data):
+    """What a finished tool call adds to the session's file: ['read', 'book <id>'], ..."""
+    if tool == "Skill":
+        name = str(data.get("skill", "")).split(":")[-1]
+        return ["skill " + name] if name.startswith("nfb-") else []
+    if is_change(tool, data):
+        return ["change"]
+    book, sent = data.get("spreadsheetId") or data.get("spreadsheet_id"), json.dumps(data, ensure_ascii=False)
+    if tool in SHEET_READS and LOG in sent:
+        return ["read", "book %s" % book]
+    if tool in SHEET_WRITES and tool != "batch_clear_values" and STAMP.search(sent) and (LOG in sent or tool == "update_spreadsheet"):
+        return ["row", "book %s" % book]
+    return ["sheet %s" % book] if tool in SHEET_WRITES and book else []
+
+
+def last(events, name):
+    return max((i for i, event in enumerate(events) if event == name), default=-1)
+
+
+def works_with_a_book(events, folder):
+    if any(e.startswith("book ") or (e.startswith("skill ") and e not in ("skill nfb-harness", "skill nfb-demo")) for e in events):
+        return True
+    for name in ("AGENTS.md", "CLAUDE.md"):
+        try:
+            if MARK in (pathlib.Path(folder) / name).read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def unlogged(events):
+    """What was changed and is not in the log: 'the agent', 'the Flight Book' or ''."""
+    books = {e[5:] for e in events if e.startswith("book ")}
+    if last(events, "change") > max(last(events, "row"), last(events, "asked")):
+        return "the agent"
+    turn = events[last(events, "turn") + 1:]
+    wrote = any(e.startswith("sheet ") and e[6:] in books for e in turn)
+    return "the Flight Book" if wrote and "row" not in turn and "asked" not in turn else ""
+
+
+def answer(event, events, folder):
+    """(the reply for Claude Code or None, what to remember)"""
+    kind, tool, data = event.get("hook_event_name"), str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
+    if kind == "PostToolUse":
+        return None, after_tool(tool, data)
+    if kind == "SessionStart":
+        return None, ["compact"] if events else []  # after a compaction the log is no longer in the context
+    if not works_with_a_book(events, folder):
+        return None, []
+    known = max(last(events, "read"), last(events, "row")) > last(events, "compact")
+    first = "" if "skill nfb-harness" in events else "Load the skill nfb-harness first. "
+    if kind == "UserPromptSubmit":
+        text = first + ("" if known else "The %s was not read in this session yet: read it to the end before any change. " % LOG)
+        text += "Add this message to the %s before the work, and your reply at the end of the turn (%s)." % (LOG, RULES)
+        return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"]
+    if kind == "PreToolUse" and is_change(tool, data) and not known and last(events, "refused") <= last(events, "compact"):
+        why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
+               "must not undo theirs. Then repeat the call. The agent has no Flight Book: repeat the call as it is." % (first, LOG))
+        return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused"]
+    if kind == "Stop" and not event.get("stop_hook_active"):
+        what = unlogged(events)
+        if what:
+            return {"decision": "block", "reason": "%s was changed and the %s has no row about it. Append the rows of this turn now: the user's "
+                    "message, and what you changed (%s). No Flight Book for this agent: say so in one line and end the turn."
+                    % (what[0].upper() + what[1:], LOG, RULES)}, ["asked"]
+    return None, []
+
+
+def main():
+    event = json.load(sys.stdin)
+    folder = pathlib.Path(os.environ.get("CLAUDE_PLUGIN_DATA") or pathlib.Path(tempfile.gettempdir()) / "newo-flight-book") / "flight-log"
+    path = folder / (re.sub(r"[^\w-]", "", str(event.get("session_id", ""))) + ".txt")
+    events = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
+    reply, new = answer(event, [e for e in events if e], event.get("cwd") or ".")
+    if new:
+        folder.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            for old in folder.glob("*.txt"):
+                if time.time() - old.stat().st_mtime > 14 * 86400:
+                    old.unlink()
+        with open(path, "a", encoding="utf-8") as file:  # one short write: tool calls that run side by side do not lose lines
+            file.write("\n".join(new) + "\n")
+    if reply:
+        print(json.dumps(reply))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:  # a hook must never stop the work
+        pass
+    sys.exit(0)

@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.22.0** (28.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.23.0** (28.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -60,6 +60,12 @@ Say nothing about the preflight when everything is there.
 ## The project folder
 
 `projects/<business name>/` in these files means the folder of this project. **In a copy of the ADK** (the folder has `plugins/newo-flight-book/`), use `work/<business name>/` instead: Git ignores `work/`, and the ADK repository is public, so business files must never land anywhere else in it.
+
+**One line for the next session.** The next session may be another coding agent, or start with a task and never hear the word "harness". When you create the project folder, and when you open one without it, put this line into `AGENTS.md` and `CLAUDE.md` of that folder (add it to a file that exists, change nothing else in it):
+
+`This project has a Newo Flight Book: load the skill `nfb-harness` first, before you read or change the agent or the sheet.`
+
+The user opens another folder than this one for the project: offer to add the line there too, and add it only after a "yes". Never in a copy of the ADK itself.
 
 ## Find the current stage
 
@@ -114,6 +120,7 @@ Say nothing about the preflight when everything is there.
 - **Create exactly one agent.** Every creation call makes a new real account. If creation seems stuck, poll
   `get_agent_creation` with the same job; never call `create_agent` twice "to be sure" (keep the same `idempotency_key`). The automatic test caller is the only other account: its own `create_agent` call with its own key, and only after a "yes" that named it (`../nfb-test/references/ai-assessor.md`).
 - **BEFORE ANY CHANGE TO THE MUL CORE, PUT ON THE ARCHITECT'S HAT.** LOOK AT THE WHOLE PICTURE FIRST, THEN AT THE DETAIL. IS IT A REAL DEFECT, OR ONLY AN ERROR OF THE TRANSCRIPT? IS IT WORTH FIXING? **NOT FIXING IS A VALID DECISION.** THEN TRY THE CONTRACT, THEN THE TEMPLATE. WHEN NEITHER CAN DO IT AND THE USER INSISTS, PROPOSE TO GO ON TESTING AND SEE HOW OFTEN IT REPEATS. ONLY IF IT REPEATS OFTEN AND THE USER STILL INSISTS: DETACH FROM REGISTRY UPDATES, CHANGE THE CORE THERE, AND SEND NEWO A TICKET WITH THE SITUATION, THE REASONS WHY THE CONTRACT COULD NOT, AND THE RESULT. Read `../nfb-debug/references/before-a-core-change.md` first.
+- **THE LOG IS READ BEFORE THE FIRST CHANGE AND WRITTEN IN THE SAME TURN.** SEVERAL PEOPLE AND CODING AGENTS WORK ON ONE AGENT. In every session, before the first change to the agent or the sheet, read the Implementation Log to the end; in every turn that changes something, write its row before the turn ends. In Claude Code the plugin watches both; in every other client nobody does it for you. Rules: `../nfb-sheet/references/project-tabs.md`.
 - **USER LINES ARE BOLD BLUE, AFTER EVERY CHANGE.** Any value write turns a dialog cell of Test Cases black again. Write or change a dialog only with `tools/dialog_cells.py write` (text, colour and the link `Start a Web Call` in one write), read it back, run `check`. A black dialog is not finished work, whoever left it black: colour it when you see it.
 - **THE CONTRACT COMES OUT OF THE FORGE.** No layer is written from memory, and no test runs while `tools/contract_forge.py check` is red (when the script itself is wrong or cannot run: `../nfb-contract-forge/references/worksheet.md`, "Check and walk"). A demo agent uses the ready layer of `nfb-demo` instead. A requirement, its dialog, the contract and the test case change together (`nfb-contract-forge`).
 - **THE BEST IS THE ENEMY OF THE GOOD.** Fix what is critical or repeats; a harmless oddity seen once is written down and waits (`../nfb-debug/references/what-went-wrong.md`).

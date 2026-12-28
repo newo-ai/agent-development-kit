@@ -1,0 +1,165 @@
+"""python3 -m unittest test_flight_log   (in the folder tools)
+
+The hook of the Implementation Log, run the way Claude Code runs it: one event on stdin, JSON or nothing on stdout."""
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HOOKS = pathlib.Path(__file__).resolve().parent.parent / "hooks"
+sys.path.insert(0, str(HOOKS))
+import flight_log
+
+BOOK = "sheet-1"
+ROW = [["2026-12-28 10:00", "sam@example.com", "User", "Change the greeting"]]
+
+
+@unittest.skipUnless(shutil.which("sh"), "no sh on this computer")
+class Session(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.project = self.root / "project"
+        self.project.mkdir()
+
+    def send(self, kind, tool="", data=None, off="", **more):
+        event = dict(more, hook_event_name=kind, session_id="s-1", cwd=str(self.project), tool_name=tool, tool_input=data or {})
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off)
+        done = subprocess.run(["sh", str(HOOKS / "flight_log.sh")], input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
+                              stdout=subprocess.PIPE, cwd=str(self.project), env=env)
+        self.assertEqual(done.returncode, 0)
+        return json.loads(done.stdout) if done.stdout.strip() else None
+
+    def load(self, skill):
+        self.send("PostToolUse", "Skill", {"skill": "newo-flight-book:" + skill})
+
+    def read_log(self):
+        self.send("PostToolUse", "mcp__sheets__get_values", {"spreadsheetId": BOOK, "range": "'Implementation Log'!A1:D"})
+
+    def write_log(self):
+        self.send("PostToolUse", "mcp__sheets__append_values", {"spreadsheetId": BOOK, "range": "'Implementation Log'!A:D", "values": ROW})
+
+    def change(self, kind="PostToolUse"):
+        return self.send(kind, "mcp__newo-knowledge__update_attribute", {"idn": "greeting", "value": "Hello"})
+
+    def refused(self, reply):
+        return bool(reply) and reply["hookSpecificOutput"].get("permissionDecision") == "deny"
+
+    def test_another_project_hears_nothing_and_leaves_no_file(self):
+        for reply in (self.send("UserPromptSubmit"), self.change("PreToolUse"), self.change(), self.send("Stop")):
+            self.assertIsNone(reply)
+        self.assertFalse((self.root / "data").exists())
+
+    def test_a_session_without_a_book_stays_silent_next_to_one_with_a_book(self):
+        self.load("nfb-harness")
+        self.load("nfb-demo")
+        self.change()
+        self.assertIsNone(self.send("UserPromptSubmit"))
+        self.assertIsNone(self.send("Stop"))
+
+    def test_the_reminder_names_what_is_missing(self):
+        self.load("nfb-sheet")
+        text = self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Load the skill nfb-harness first", text)
+        self.assertIn("was not read in this session", text)
+        self.load("nfb-harness")
+        self.read_log()
+        text = self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"]
+        self.assertNotIn("Load the skill", text)
+        self.assertNotIn("was not read", text)
+        self.assertIn("before the work", text)
+
+    def test_the_line_in_the_project_folder_is_enough(self):
+        (self.project / "AGENTS.md").write_text(flight_log.MARK + ": load the skill `nfb-harness` first.\n", encoding="utf-8")
+        self.assertIn("nfb-harness", self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"])
+        self.assertTrue(self.refused(self.change("PreToolUse")))
+
+    def test_a_change_before_the_log_was_read_is_refused_once(self):
+        self.load("nfb-change")
+        self.assertTrue(self.refused(self.change("PreToolUse")))
+        self.assertIsNone(self.change("PreToolUse"))
+
+    def test_after_the_log_was_read_a_change_goes_through_until_the_compaction(self):
+        self.load("nfb-change")
+        self.read_log()
+        self.assertIsNone(self.change("PreToolUse"))
+        self.send("SessionStart", source="compact")
+        self.assertTrue(self.refused(self.change("PreToolUse")))
+
+    def test_reading_and_test_events_are_no_change(self):
+        self.load("nfb-test")
+        for method, path in (("GET", "/api/v1/bff/customer/attributes"), ("POST", "/api/v1/events/connector")):
+            self.assertIsNone(self.send("PreToolUse", "mcp__newo-knowledge__newo_request", {"method": method, "path": path}))
+        self.assertTrue(self.refused(self.send("PreToolUse", "mcp__newo-knowledge__newo_request", {"method": "PUT", "path": "/api/v1/x"})))
+
+    def test_the_command_line_counts_too(self):
+        self.load("nfb-build")
+        self.assertIsNone(self.send("PreToolUse", "Bash", {"command": "newo diff --only attributes"}))
+        self.assertTrue(self.refused(self.send("PreToolUse", "Bash", {"command": "cd work && newo push --only attributes"})))
+
+    def test_a_turn_with_a_change_does_not_end_without_a_row_after_it(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.send("UserPromptSubmit")
+        self.write_log()
+        self.change()
+        reply = self.send("Stop")
+        self.assertEqual(reply["decision"], "block")
+        self.assertIn("The agent was changed", reply["reason"])
+        self.assertIsNone(self.send("Stop", stop_hook_active=True))
+        self.assertIsNone(self.send("Stop"))  # asked once for one set of changes
+        self.change()
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_a_write_to_the_book_needs_a_row_in_the_same_turn(self):
+        self.read_log()
+        self.write_log()
+        self.send("UserPromptSubmit")
+        self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": "another", "range": "A1", "values": [["x"]]})
+        self.assertIsNone(self.send("Stop"))
+        self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": BOOK, "range": "Requirements!A5", "values": [["x"]]})
+        self.assertIn("The Flight Book was changed", self.send("Stop")["reason"])
+
+    def test_a_row_written_with_its_format_counts(self):
+        self.read_log()
+        self.change()
+        cell = {"userEnteredValue": {"stringValue": ROW[0][0]}}
+        self.send("PostToolUse", "mcp__sheets__update_spreadsheet", {"spreadsheetId": BOOK, "requests": [{"appendCells": {"sheetId": 7, "rows": [{"values": [cell]}]}}]})
+        self.assertIsNone(self.send("Stop"))
+
+    def test_the_file_holds_no_text_of_the_work(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.write_log()
+        self.change()
+        kept = "".join(p.read_text(encoding="utf-8") for p in (self.root / "data").rglob("*.txt"))
+        self.assertEqual(set(kept.split()), {"skill", "nfb-build", "read", "book", BOOK, "row", "change"})
+
+    def test_off_means_off_and_a_broken_event_is_no_error(self):
+        self.load("nfb-build")
+        self.assertIsNone(self.send("UserPromptSubmit", off="off"))
+        done = subprocess.run([sys.executable, str(HOOKS / "flight_log.py")], input=b"not json", stdout=subprocess.PIPE)
+        self.assertEqual((done.returncode, done.stdout), (0, b""))
+
+
+class Settings(unittest.TestCase):
+    def test_hooks_json_listens_to_every_tool_the_script_knows(self):
+        hooks = json.loads((HOOKS / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        heard = lambda kind, tool: any(re.search(h["matcher"], tool) for h in hooks[kind])
+        for tool in flight_log.CHANGES | {"newo_request"}:
+            for kind in ("PreToolUse", "PostToolUse"):
+                self.assertTrue(heard(kind, "mcp__plugin_x_newo-knowledge__" + tool), tool)
+        for tool in flight_log.SHEET_READS | flight_log.SHEET_WRITES:
+            self.assertTrue(heard("PostToolUse", "mcp__sheets__" + tool), tool)
+        self.assertFalse(heard("PreToolUse", "mcp__newo-knowledge__create_agent"))
+
+
+if __name__ == "__main__":
+    unittest.main()

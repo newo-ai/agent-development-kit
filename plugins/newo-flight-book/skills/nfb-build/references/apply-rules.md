@@ -11,6 +11,7 @@
 - G17. **An install or a publish can put settings back to the template's values.** Keep one list of the settings this project changed (name and value; HIPAA mode, voice, languages, test mode, text messages, the voicemail text, the number of call attempts, report fields, timeouts) in `build-notes.md`. After **every** `reinstall_agent` and every publish read the whole list back, write back what changed, and read again, before anybody calls.
 
 - G18. **Edit the live layer, not your last file.** Right before you write, read the layer from the agent and compare it with the version you started from. If somebody changed it (a colleague, another session), put your change into the live one. An old file written over it takes the newer changes away.
+  - **Before an install, ask who installed last.** Read `ran` in the install report (`project_attributes_private_dynamic_cv2_install_report`) and compare it with line 2 of the Contract Design tab and with the last rows of the Implementation Log. The same time: go on. A newer `ran`: somebody installed since, and the sheet does not show it. Read the log, compare the live layer with yours, put the changes together, and tell the user in one line whose change you found.
 
 - G19. **A value is always written as text.** A JSON value (the contract layer, the routing directory) goes into the write as one string, never as an object: an object fails, and the old value stays. After a failed write read first, then repeat.
 
