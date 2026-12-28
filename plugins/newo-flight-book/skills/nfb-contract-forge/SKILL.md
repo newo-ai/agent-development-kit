@@ -20,6 +20,8 @@ Work like an experienced architect: understand all dialogs first, then build the
 | A requirement changed | `references/two-sides.md` first: does a dialog change with it? Then as above |
 | A test showed that the contract is wrong (`nfb-debug`) | The rows of the broken part, then 10 to 12 |
 
+**The agent stands on a template with a card** (`../nfb-discovery/references/template-cards.md`) and every dialog is the template's: there is nothing to forge. The layer stays empty; go to row 12. A dialog that differs: the rows for that dialog only.
+
 Ask each time, in this order: can something be **removed**? Can something existing carry it? Only then: what is added? **"Nothing changes in the contract" is a good result:** write it in `build-notes.md` with the reason and stop. Never add a field, gate, tool or scenario "to be safe".
 
 ## The order
