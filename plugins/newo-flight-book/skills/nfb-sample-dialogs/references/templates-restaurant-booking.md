@@ -4,7 +4,7 @@ For a restaurant whose agent sees free tables and books them itself: through the
 
 **Use this file only when the connection is really there and answers in a test.** Booking through the button is **(planned)**; for a direct connection ask Newo support first. Until then the agent texts the link or takes a request, and a dialog in which it books would promise what it cannot do.
 
-RS-03 (a large party), RS-05 to RS-10 and the general dialogs hold here too.
+RS-03 (a large party), RS-05 to RS-10 and the general dialogs hold here too. G-13, G-19 and G-20 (a rough day or time) are never left out; after the offer the agent checks the open tables for exactly that day and time.
 
 **These dialogs are the standard.** They hold the turns in which a booking most often goes wrong. Take all that apply, change the facts and the names, and keep the order of the questions. A wish that leads away from them: `../../nfb-design/references/standard-first.md`.
 

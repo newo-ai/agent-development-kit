@@ -62,18 +62,20 @@ The languages row of the Requirements tab decides; no second language without a 
 Callers say "Friday", "at the weekend", "tomorrow evening", "around seven". That is an answer, not a reason for a question.
 
 - **A named day is complete.** Friday is the next Friday. The agent says weekday and date once, when it says the details back, and never asks "Which date is that?"
-- **A rough day or time becomes one or two real choices:** "at the weekend" → "Saturday, January ninth, or Sunday, January tenth?"; "in the evening" → "Six or eight o'clock?" Only days and hours when **this** business is open.
+- **A rough day or time is answered with an offer:** a concrete day with a clock time. "At the weekend, in the evening" → "How about Saturday, January ninth, at seven?" Two choices are fine, a question back is not. Only days and hours when **this** business is open; a closed time gets the nearest open one.
 - **How far the agent goes** depends on what it does with the day:
 
 | The agent | A rough day or time |
 |---|---|
 | books by itself | is narrowed down until there is one exact time that was offered |
-| sends a request to the team | is narrowed down once; if the caller leaves it open, it goes to the team as it was said |
+| sends a request to the team | gets one offer; if the caller leaves it open, it goes to the team as it was said |
 | texts a link to a page where the caller chooses | is not narrowed down. The agent asks for the day only when the business wants it, for example to know which link, or for a request if the page shows nothing |
 
 - "Friday" on a Friday, or "next Friday": one question, with both dates in it.
 
-**Dialogs:** at least one with a named weekday, and one with a rough day or time (G-02 and G-13), when the agent takes days at all. Write the date the agent says as a real one that fits, and say in column F `date as on the day of the call`: the test runs on another day.
+**Dialogs, mandatory for every agent whose callers name a day or a time:** a named weekday (G-02), and three rough ones, each a dialog and a test case of its own: a weekend evening (G-13), a time when the business is closed (G-19), "late" (G-20). Name the template in the source row (`template G-13`): `tools/book_check.py` looks for the three. One really cannot happen here (open day and night, the page alone takes the day): one line in the Implementation Log, `No rough day G-19: <reason>`.
+
+Write the date the agent says as a real one that fits, and say in column F `date as on the day of the call`: the test runs on another day.
 
 **In the contract** this needs more than a sentence: the computed calendar must reach the model (`../../nfb-contract-forge/references/known-steps.md`, "A day or a time"). A right dialog alone does not bring it.
 

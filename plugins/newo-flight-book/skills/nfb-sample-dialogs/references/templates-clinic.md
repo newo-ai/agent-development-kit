@@ -14,7 +14,7 @@ The agent gives no medical advice, reads no results and names no diagnosis. What
 | C-06 | **Insurance and prices** | facts only; "The team checks that for you" when it depends on the plan |
 | C-07 | **Results, prescriptions, a question for the doctor** | always a message to the team |
 | C-08 | **No free time that suits** | the nearest other days, then a request to the team |
-| | From the general file | G-01, G-03, G-08, G-09, G-11, G-12, G-13; G-02, G-04 to G-07, G-17 and G-18 when the agent sends links |
+| | From the general file | G-01, G-03, G-08, G-09, G-11, G-12; always G-13, G-19 and G-20 (a rough day or time); G-02, G-04 to G-07, G-17 and G-18 when the agent sends links |
 
 Ask the owner: what does a new patient need that a known one does not? What counts as urgent, and where do such callers go, by day and at night? May the agent offer times, or does it take requests?
 
