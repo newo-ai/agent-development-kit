@@ -21,7 +21,7 @@ For an agent that asks a fixed list of questions, one at a time, and passes the 
 | IV-11 | **The call drops, the person calls again** | always |
 | IV-12 | **One question more about an answer** | follow-up questions are on |
 
-The questions here are examples: put in the owner's own, letter for letter. The general dialogs G-01 to G-18 do not belong here: this agent takes no messages, sends no texts and does not transfer. Its warmth is calm and patient; it praises no answer, because praise is a judgement (`warm-speech.md` is for the other agents).
+The questions here are examples: put in the owner's own, letter for letter. The general dialogs G-01 to G-20 do not belong here: this agent takes no messages, sends no texts and does not transfer. Its warmth is calm and patient; it praises no answer, because praise is a judgement (`warm-speech.md` is for the other agents).
 
 `→` marks an action, as in `template-dialogs.md`.
 
