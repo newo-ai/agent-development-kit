@@ -29,9 +29,9 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 
 ## What it can test
 
-- **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time, and cases of different test users need no wait between them.
+- **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time. **In a new book give every case its own invented number** (unless the case goes on with an earlier call, or the agent must find a customer by the number): then nobody waits between cases.
 - **A text on the tester's own phone, the keypad, a call that the agent makes (`(out)`):** no. The link stays, and `Line` in column B says which phone the case needs (`before-you-call.md`).
-- **Another day or hour:** the page shows it. The agent acts on it only when its template can do so **(planned)**; until then it answers by the real time, and the case is played at that time.
+- **Another day or hour:** yes, when the agent's template can take it (a new function, not on every agent yet). After the call the page says whether the agent had the date and time. When it had not, it answered by the real time: grade the case RETEST and play it at the hour that it needs.
 
 **Who can open it.** Today: people of Newo who are signed in to Knowledge Studio and have the agent in their list of test agents, and only agents that Newo has allowed for the page. For everybody else **(planned)**. Open one link yourself before you tell the user to use them. When it does not call, say so and give the agent's phone number: the cases are played by phone as before.
 
