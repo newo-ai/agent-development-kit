@@ -19,11 +19,20 @@ working rules for it. The connector covers the knowledge base and the organizati
 
 ## Sign in
 
-A session loads its connectors when it starts. After installing or adding the connector, start a new session, then
-open `/mcp`, choose `newo-knowledge` and sign in with Google. On the consent screen keep "New organization" (the
-assistant creates one Studio organization per business) and press Allow. For a new organization the screen starts
-with every right the assistant needs already ticked: read, write, publish, "Full Newo access", and organization and
-agent creation. Only version deletion starts unticked. This one sign-in is enough to create the agent and then
-configure and debug it (settings, skills, connectors, sessions, logs, reinstall): there is no second sign-in after
-`create_agent`. Choosing an existing organization instead starts with the sensitive rights unticked; only an owner
-can tick "Full Newo access".
+A program reads its list of connectors when it starts. After installing or adding the connector, **quit the program
+completely and open it again** (Claude desktop app, Claude Code, Codex, Antigravity or another one; on a Mac Cmd+Q,
+closing the window is not enough). Then the connector is in the list and waits for your sign-in:
+
+- **Claude desktop app and Claude Code:** type `/mcp`, press Enter, choose `newo-knowledge`, press Authenticate.
+- **Codex:** Settings → MCP servers → Authenticate; in a terminal `codex mcp login newo-knowledge`.
+- **Antigravity:** the [step-by-step guide](../newo-flight-book/skills/nfb-discovery/references/connect-antigravity.md).
+
+Sign in with Google. On the consent screen keep "All my organizations, including future ones", leave the ticks as they
+are and press Allow once. Every right the assistant needs is already ticked: read, write, publish, "Full Newo access",
+and organization and agent creation; only version deletion starts unticked. This one sign-in is enough to create an
+agent and then configure and debug it (settings, skills, connectors, sessions, logs, reinstall): there is no second
+sign-in after `create_agent`.
+
+**The browser shows `{"error":"invalid_request"}`:** Allow was pressed twice, or the page belongs to an earlier or
+expired attempt. Close the Studio tabs, look in the program whether the connector already works, and if not, start the
+sign-in again from the program and use only the new page.
