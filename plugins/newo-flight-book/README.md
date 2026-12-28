@@ -74,7 +74,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
 | `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and TO-BE 1 to 3, and where the AI stands; tests in `tools/test_call_diagrams.py` |
-| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue and checks them (and the English translation) |
+| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue, writes the link `Start a Web Call` above them and checks both (and the English translation) |
 | `tools/result_cells.py` | writes a result into the Test Cases tab (grade, clickable link to the recording, reason, session ID in the note), checks the form of the cells and makes dead links clickable |
 | `tools/book_check.py` | checks the form, the look and the content of all twelve tabs of a Flight Book; the version number is written only when it finds nothing; tests in `tools/test_book_check.py` and `tools/test_book_check_tabs.py` |
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |

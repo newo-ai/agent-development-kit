@@ -21,7 +21,7 @@ import pathlib
 import re
 import sys
 
-from dialog_cells import USER, lines_of, name as cell_name, wrong_lines
+from dialog_cells import CALL, USER, call_problems, lines_of, link_of, name as cell_name, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
@@ -113,6 +113,32 @@ def black(sheets, dialog):
                     if r > 8 and c == dialog and any(map(USER.match, said.split("\n"))) and wrong_lines(said, value.get("textFormatRuns") or []):
                         found.append(cell_name(r - 1, c - 1))
     return found
+
+
+def misdialled(sheets, dialog):
+    """Cases whose line "Start a Web Call" or its link is wrong: ['C9 (the link is for case SDU-02)', ...]. A book without links: none."""
+    values = {(r, c): value for sheet in sheets if sheet["properties"]["title"] == "Test Cases" for block in sheet.get("data") or []
+              for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1)
+              for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1) if value and value.get("formattedValue")}
+    agents = {idn for (r, _), v in values.items() if r == 2 for idn in re.findall(r"\bC_[A-Z]{2}_[A-Z0-9]{6,}", str(v["formattedValue"]))}
+    found, bare, linked = [], [], False
+    for (r, c), value in sorted(values.items()):
+        said, runs = str(value["formattedValue"]), value.get("textFormatRuns") or []
+        if r < 9 or c != dialog or not any(map(USER.match, said.split("\n"))):
+            continue
+        cell = cell_name(r - 1, c - 1)
+        if not split_call(said)[0]:
+            bare.append(cell)
+            continue
+        linked = True
+        case = re.match(r"[A-Z]+-\d+[a-z]?", str(values.get((r, 1), {}).get("formattedValue", "")))
+        why = call_problems(said, runs, case.group(0) if case else "")
+        called = re.search(r"[?&]agent=(\w+)", link_of(runs))
+        if called and agents and called.group(1) not in agents:
+            why.append("the link calls an agent that row 2 does not name")
+        if why:
+            found.append("%s (%s)" % (cell, "; ".join(why)))
+    return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
 
 
 def unpaid(plan, header):
@@ -394,6 +420,9 @@ def check(sheets, report):
             colourless = black(sheets, dialog)
             if colourless:
                 wrong.append("user lines that are not bold blue: %s; tools/dialog_cells.py fix" % some(colourless))
+            calls = misdialled(sheets, dialog)
+            if calls:
+                wrong.append("\"%s\" is not right: %s; tools/dialog_cells.py write" % (CALL, some(calls)))
             ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]

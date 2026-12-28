@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 import book_check
-from dialog_cells import runs_for
+from dialog_cells import call_link, runs_for
 
 IDN = "C_NE_EXAMPLE"
 BEFORE = "Line: any phone\nWait: 2 min after your last call\nYou are: Sam Lee (TU-01)\nGoal: move a booking"
@@ -307,6 +307,20 @@ class Tabs(unittest.TestCase):
         cases[11, 2] = text.replace("2 min after your last call", "no call to this agent from anybody for 2 hours")
         self.assertPasses()
         self.assertIn("warm or cold line is not said: B9 (", self.book.check()[2])
+
+    def test_the_call_link_fits_its_case_and_its_agent(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        def linked(row, case, agent=IDN):
+            cases[row, 3] = "Start a Web Call\n\n" + dialog
+            self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog))
+        linked(9, "SDU-01")
+        linked(10, "SDA-02")
+        self.assertPasses()
+        cases[11, 3] = dialog
+        self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
+        self.assertFix("Test Cases", 'C11 (no "Start a Web Call", other cases have it)')
+        linked(11, "SDU-01", "C_NE_XXXXXXXX")
+        self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
 
     def test_a_book_without_the_column_gets_it(self):
         cases = self.book.tabs["Test Cases"]

@@ -1,0 +1,38 @@
+# The link "Start a Web Call"
+
+The first line of the dialog cell in Test Cases (column C). **A tester clicks it, sees the case and speaks with the agent through the microphone**, without dialling. The page is a part of Knowledge Studio.
+
+## The form
+
+| Line of the cell | What stands there |
+|---|---|
+| 1 | `Start a Web Call`: bold, 12 pt, green (#188038), with the link on these words |
+| 2 | empty |
+| 3 and on | the dialog as always: `A:` plain black, `U:` bold blue |
+
+Every case has it, or none in the book. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+
+## How to write it
+
+Never by hand: `tools/dialog_cells.py write` builds the address, the green line and the blue lines in one write. The object for each case and the way for cells that already hold their dialog stand at the top of that file. Then read back and run `check`.
+
+| Part | What to give |
+|---|---|
+| `agent` | the IDN of the agent in row 2 of the tab. **A copied book still has links to the old agent:** write all cells again |
+| `case` | the ID in column A |
+| `phone` | the number of the case's test user (Test Users tab), with the country code. The agent sees it as the caller's number |
+| `date`, `time`, `zone` | only when the case depends on the day or the hour, date and time together |
+
+- **The link carries a copy of the dialog.** It does not follow the cell: after every change of a dialog write the cell again with its link. `check` and `tools/book_check.py` name a link with an old dialog, another case or another agent.
+- A greeting longer than 100 characters stands in the link as `A: (greeting)`. A dialog that is too long for an address is left out of the link; the tester reads it in the cell.
+- **Only invented data.** An address is kept in browser histories and logs. A dialog with a real person's name, number or card gets no link and does not belong in the book either.
+
+## What it can test
+
+- **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time, and cases of different test users need no wait between them.
+- **A text on the tester's own phone, the keypad, a call that the agent makes (`(out)`):** no. The link stays, and `Line` in column B says which phone the case needs (`before-you-call.md`).
+- **Another day or hour:** the page shows it. The agent acts on it only when its template can do so **(planned)**; until then it answers by the real time, and the case is played at that time.
+
+**Who can open it.** Today: people of Newo who are signed in to Knowledge Studio and have the agent in their list of test agents, and only agents that Newo has allowed for the page. For everybody else **(planned)**. Open one link yourself before you tell the user to use them. When it does not call, say so and give the agent's phone number: the cases are played by phone as before.
+
+**The automatic caller does not get this line.** Leave it out of the `brief`: it would read it aloud.

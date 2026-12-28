@@ -26,8 +26,9 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 
 | Write | When |
 |---|---|
-| `any phone or web call` | the case tests only the conversation |
-| `any phone, not a web call` | the agent uses the caller's number: it confirms its last digits, calls back, finds the customer by it. A web call has no phone number |
+| `any phone or web call` | the case tests only the conversation. The green link in the dialog cell (`call-link.md`) is such a web call |
+| `any phone or the green link` | the agent uses the caller's number: it confirms its last digits or finds the customer by it. The link calls with the number of the test user; any other web call has no number |
+| `any phone, not a web call` | the same in a book without links, and every case in which somebody really calls back |
 | `mobile phone that can receive texts` | the agent sends a text. In test mode texts are only simulated: add `(no text will come: test mode)` |
 | `phone with a number in <country>` | the case depends on the country of the number: the language, the format, a number that only works there |
 | `phone with a keypad` | the caller types digits. A web call and the automatic caller cannot |

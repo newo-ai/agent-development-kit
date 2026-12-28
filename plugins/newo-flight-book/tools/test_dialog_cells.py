@@ -110,6 +110,84 @@ class Check(unittest.TestCase):
         self.assertEqual([dc.name(8, 1), dc.name(0, 25), dc.name(0, 26)], ["B9", "Z1", "AA1"])
 
 
+class CallLink(unittest.TestCase):
+    CASE = {"case": "SDU-01", "phone": "+1 650 555 0101", "date": "2026-12-28", "time": "19:00"}
+    NEW = {"sheetId": 7, "agent": "C_NE_EXAMPLE", "zone": "America/New_York"}
+
+    def written(self, dialog=DIALOG, read=None, **case):
+        """(text, runs) of the cell C9 as "write" sends it"""
+        new = {**self.NEW, "cells": {"C9": {**self.CASE, **({} if read else {"text": dialog}), **case}}}
+        if read is None:
+            code, out = run("write", new)
+        else:
+            with tempfile.TemporaryDirectory() as folder:
+                file = pathlib.Path(folder) / "old.json"
+                file.write_text(json.dumps(read), encoding="utf-8")
+                code, out = run("write", new, str(file))
+        self.assertEqual(code, 0)
+        value = json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]
+        return value["userEnteredValue"]["stringValue"], value["textFormatRuns"]
+
+    def test_the_link_stands_above_the_dialog_and_passes_the_check(self):
+        for dialog in (DIALOG, "A: 🙂 Ünï & #1?\n\nU: +1 = 2%"):
+            with self.subTest(dialog=dialog):
+                text, runs = self.written(dialog)
+                self.assertEqual(text, "Start a Web Call\n\n" + dialog)
+                self.assertEqual((runs[0]["format"]["fontSize"], runs[1]["startIndex"]), (12, 18))
+                self.assertEqual(run("check", answer((text, runs)))[0], 0)
+        link = self.written()[1][0]["format"]["link"]["uri"]
+        self.assertTrue(link.startswith("https://app.knowledge.newo.ai/test-call?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101"
+                                        "&date=2026-12-28&time=19%3A00&zone=America%2FNew_York&lines=A%3A%20Good%20morning"), link)
+
+    def test_the_dialog_of_the_sheet_gets_a_link_and_a_second_write_keeps_one(self):
+        there = answer((DIALOG, []), column=2)
+        text, runs = self.written(read=there)
+        self.assertEqual(text, "Start a Web Call\n\n" + DIALOG)
+        self.assertEqual(self.written(read=answer((text, runs), column=2)), (text, runs))
+
+    def test_fix_keeps_the_link(self):
+        text, runs = self.written()
+        code, out = run("fix", answer((text, runs[:1])))
+        self.assertEqual(json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]["textFormatRuns"], runs)
+
+    def test_sheets_gives_the_address_back_half_decoded(self):
+        text, runs = self.written()
+        uri = runs[0]["format"]["link"]["uri"].replace("%3A", ":").replace("%2C", ",").replace("%2F", "/").replace("%3F", "?")
+        runs[0]["format"] = {**runs[0]["format"], "link": {"uri": uri}, "underline": True}
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+
+    def test_a_long_greeting_is_short_in_the_link_only(self):
+        text, runs = self.written("A: " + "Welcome. " * 30 + "\nU: Hi")
+        self.assertIn("Welcome.", text)
+        self.assertTrue(runs[0]["format"]["link"]["uri"].endswith("&lines=A%3A%20%28greeting%29%0AU%3A%20Hi"))
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+
+    def test_a_dialog_too_long_for_an_address_stays_in_the_cell(self):
+        text, runs = self.written("A: Hi\nU: " + "да " * 900)
+        self.assertNotIn("&lines=", runs[0]["format"]["link"]["uri"])
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+
+    def test_what_is_wrong_is_named(self):
+        text, runs = self.written()
+        plain = [{**runs[0], "format": {k: v for k, v in runs[0]["format"].items() if k != "link"}}] + runs[1:]
+        small = [{**runs[0], "format": {**runs[0]["format"], "fontSize": 9}}] + runs[1:]
+        for name, cell, look, said in (("old copy", text.replace("two", "six"), runs, "holds another dialog"), ("no link", text, plain, "has no link"),
+                                       ("small", text, small, "not bold green"), ("no empty line", text.replace("\n\n", "\n"), dc.runs_for(
+                                           text.replace("\n\n", "\n"), dc.link_of(runs)), "line 2 is not empty")):
+            with self.subTest(name):
+                code, out = run("check", answer((cell, look)))
+                self.assertEqual(code, 1)
+                self.assertIn(said, out)
+
+    def test_a_case_that_cannot_be_called_is_refused(self):
+        for wrong, said in (({"phone": ""}, "phone"), ({"case": ""}, "case"), ({"time": ""}, "date and time together"), ({"date": "28.12.2026"}, "YYYY-MM-DD")):
+            with self.subTest(said):
+                new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **wrong}}}
+                self.assertIn(said, run("write", new)[0])
+        self.assertIn("give the case as an object", run("write", {"sheetId": 7, "cells": {"C9": "Start a Web Call\n\n" + DIALOG}})[0])
+        self.assertIn("no dialog", run("write", {**self.NEW, "cells": {"C9": self.CASE}})[0])
+
+
 class Files(unittest.TestCase):
     def test_reads_an_answer_in_every_form_a_client_saves(self):
         plain = answer((DIALOG, dc.runs_for(DIALOG)))
