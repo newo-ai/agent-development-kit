@@ -111,8 +111,9 @@ class Check(unittest.TestCase):
 
 
 class CallLink(unittest.TestCase):
-    CASE = {"case": "SDU-01", "phone": "+1 650 555 0101", "date": "2026-12-28", "time": "19:00"}
-    NEW = {"sheetId": 7, "agent": "C_NE_EXAMPLE", "zone": "America/New_York"}
+    CASE = {"case": "SDU-01", "phone": "+1 650 555 0101", "date": "2026-12-28", "time": "19:00", "name": "Maya Carter",
+            "situation": "You are a guest. You have no booking yet.", "goal": "Book a table & a chair"}
+    NEW = {"sheetId": 7, "agent": "C_NE_EXAMPLE", "org": "Olive Bistro, a restaurant", "zone": "America/New_York"}
 
     def written(self, dialog=DIALOG, read=None, **case):
         """(text, runs) of the cell C9 as "write" sends it"""
@@ -137,7 +138,7 @@ class CallLink(unittest.TestCase):
                 self.assertEqual(run("check", answer((text, runs)))[0], 0)
         link = self.written()[1][0]["format"]["link"]["uri"]
         self.assertTrue(link.startswith("https://app.knowledge.newo.ai/test-call?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101"
-                                        "&date=2026-12-28&time=19%3A00&zone=America%2FNew_York&lines=A%3A%20Good%20morning"), link)
+                                        "&date=2026-12-28&time=19%3A00&zone=America%2FNew_York#name=Maya%20Carter&org="), link)
 
     def test_the_dialog_of_the_sheet_gets_a_link_and_a_second_write_keeps_one(self):
         there = answer((DIALOG, []), column=2)
@@ -164,15 +165,8 @@ class CallLink(unittest.TestCase):
         text, runs = self.written("U: [is silent]\nA: " + "Welcome. " * 30 + "\nU: Hi")
         self.assertIn("silent%5D%0AA%3A%20%28greeting%29%0A", dc.link_of(runs))
 
-    def test_a_dialog_too_long_for_an_address_stays_in_the_cell(self):
-        text, runs = self.written("A: Hi\nU: " + "да " * 900)
-        self.assertNotIn("&lines=", runs[0]["format"]["link"]["uri"])
-        self.assertEqual(run("check", answer((text, runs)))[0], 0)
-
-    ROLE = {"name": "Maya Carter", "org": "Olive Bistro, a restaurant", "situation": "You are a guest. You have no booking yet.", "goal": "Book a table & a chair"}
-
     def test_who_the_person_plays_stands_behind_the_hash_with_the_dialog(self):
-        text, runs = self.written(**self.ROLE)
+        text, runs = self.written()
         before, behind = dc.link_of(runs).split("#")
         self.assertNotIn("lines", before)
         self.assertNotIn("Maya", before)
@@ -183,7 +177,7 @@ class CallLink(unittest.TestCase):
         self.assertIn("holds another dialog", out)
 
     def test_a_new_dialog_keeps_the_rest_of_the_link(self):
-        text, runs = self.written(**self.ROLE)
+        text, runs = self.written()
         with tempfile.TemporaryDirectory() as folder:
             file = pathlib.Path(folder) / "old.json"
             file.write_text(json.dumps(answer((text, runs), column=2)), encoding="utf-8")
@@ -191,17 +185,26 @@ class CallLink(unittest.TestCase):
         old, new = dc.link_parts(dc.link_of(runs)), dc.link_parts(dc.link_of(json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]["textFormatRuns"]))
         self.assertEqual(new, {**old, "lines": "A: New.\nU: Hi"})
 
-    def test_behind_the_hash_a_long_dialog_fits(self):
-        text, runs = self.written("A: Hi\nU: " + "да " * 2000, **self.ROLE)
+    def test_a_long_dialog_fits_and_a_too_long_one_stays_in_the_cell(self):
+        text, runs = self.written("A: Hi\nU: " + "да " * 2000)
         self.assertIn("&lines=", dc.link_of(runs))
         self.assertEqual(run("check", answer((text, runs)))[0], 0)
-        self.assertNotIn("&lines=", dc.link_of(self.written("A: Hi\nU: " + "da " * 4100, **self.ROLE)[1]))
+        text, runs = self.written("A: Hi\nU: " + "da " * 4100)
+        self.assertNotIn("&lines=", dc.link_of(runs))
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
 
-    def test_half_a_role_is_refused(self):
-        for wrong, said in (({"goal": ""}, "needs goal"), ({"org": ""}, "needs org"), ({"situation": "A guest."}, "You are ..."), ({"goal": "x" * 301}, "longer than 300")):
+    def test_a_link_that_does_not_say_who_the_person_plays_is_refused(self):
+        for wrong, said in (({"goal": ""}, "needs goal"), ({"name": "", "goal": ""}, "needs name, goal"), ({"situation": "A guest."}, "You are ..."), ({"goal": "x" * 301}, "longer than 300")):
             with self.subTest(said):
-                new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **self.ROLE, **wrong}}}
+                new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **wrong}}}
                 self.assertIn(said, run("write", new)[0])
+
+    def test_a_link_of_an_older_book_is_named(self):
+        text, _ = self.written()
+        old = dc.PAGE + "?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101&lines=A%3A%20Hi"
+        code, out = run("check", answer((text, dc.runs_for(text, old))))
+        self.assertEqual(code, 1)
+        self.assertIn("the link needs name, org, situation, goal", out)
 
     def test_what_is_wrong_is_named(self):
         text, runs = self.written()

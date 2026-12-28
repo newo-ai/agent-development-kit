@@ -310,9 +310,10 @@ class Tabs(unittest.TestCase):
 
     def test_the_call_link_fits_its_case_and_its_agent(self):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         def linked(row, case, agent=IDN):
             cases[row, 3] = "Start a Web Call\n\n" + dialog
-            self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog))
+            self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog, role))
         linked(9, "SDU-01")
         linked(10, "SDA-02")
         self.assertPasses()
