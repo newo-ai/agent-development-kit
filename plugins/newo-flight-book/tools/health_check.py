@@ -14,7 +14,8 @@
   calls            answers of get_session (Newo MCP), one file for each conversation. They stay on this computer
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
-RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line.
+RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line,
+and never when calls were given and not one could be checked. The last line is the one for the Implementation Log.
 Values of e-mails and numbers are never printed, and neither is what was said in a call: open the call at the time that is named.
 Standard library only. Python 3.8 or newer.
 """
@@ -54,6 +55,8 @@ SAYS_GENDER = re.compile(r"\b(wom[ae]n|female|feminine|m[ae]n|male|masculine|muj
                          r"kobiet\w*|mężczyzn\w*|żeńsk\w*|męsk\w*)\b", re.I)
 OWN_NAME = {"spanish": "español", "german": "deutsch", "french": "français", "italian": "italiano", "portuguese": "português", "russian": "русск",
             "ukrainian": "українськ", "polish": "polsk", "dutch": "nederlands", "turkish": "türkçe", "hindi": "हिन्दी", "english": "inglés"}
+NO_DIGITS = re.compile(r"(end(ing|s)?\s+(in|with)|terminad[oa]s?\s+en|termina\s+en)\s+(the|your|its|los|sus)?\s*(last|últimos)\s+(four|4|cuatro)", re.I)
+DIGITS = re.compile(r"\d{2}|(\b(\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b\W*){2}", re.I)
 RECORDED = re.compile(r"(may|will|might) be recorded|call is (being )?recorded", re.I)
 
 
@@ -79,7 +82,7 @@ class Health:
         self.settings, self.calls = settings, calls
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all = (connectors or {}).get("all")
-        self.out = []
+        self.out, self.gaps, self.heard_calls = [], [], 0
         self.layer = self.json(SET + "cv2_contract_org_layer")
         self.contract = Contract(self.json(PRIVATE + "cv2_contract"))
         self.texts = self.json(PRIVATE + "cv2_scenario_texts")
@@ -90,6 +93,11 @@ class Health:
 
     def look(self, point, text):
         self.out.append(("LOOK", "%s  %s" % (point, text)))
+
+    def unseen(self, point, text):
+        """A LOOK about something that was not read: the line for the log names the point."""
+        self.gaps.append(point)
+        self.look(point, text)
 
     def get(self, name):
         value = str(self.settings.get(name) or "").strip()
@@ -151,7 +159,7 @@ class Health:
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
         for name in dict.fromkeys(re.findall(r"\[\[\s*([\w.]+)", body)):
             if self.unread(name):
-                self.look("H6", "the texts use [[%s]] and this setting was not read: search the first instruction of a call for \"[[\"" % name)
+                self.unseen("H6", "the texts use [[%s]] and this setting was not read: search the first instruction of a call for \"[[\"" % name)
             elif not self.get(name):
                 self.red("H6", "the texts use [[%s]] and the setting is empty: the caller can hear the bracket" % name)
         for name, text in self.texts.items():
@@ -199,11 +207,11 @@ class Health:
 
     def sound(self):
         if not self.voice:
-            return self.look("H13", "the voice connectors were not given, so the languages and the sound are not checked")
+            return self.unseen("H13", "the voice connectors were not given, so the languages and the sound are not checked")
         for name in VOICE:
             got = self.voice.get(name)
             if got is None:
-                self.look("H13", "%s was not read" % name)
+                self.unseen("H13", "%s was not read" % name)
                 continue
             mode, model = str(got.get("v2v_mode")), str(got.get("genai_v2v_model"))
             needed = ["v2v_mode", "%s_v2v_voice" % (mode if got.get("v2v_mode") else "<v2v_mode>"), "v2v_mode_user_stt", "followup_enabled"] + list(STANDARD)
@@ -213,7 +221,7 @@ class Health:
                 needed += ["followup_phrase", "followup_final_phrase"]
             missing = [key for key in needed if key not in got]
             if missing:
-                self.look("H14", "%s: not read: %s" % (name, ", ".join(missing)))
+                self.unseen("H14", "%s: not read: %s" % (name, ", ".join(missing)))
             if mode == "genai" and "2.5" not in model:
                 empty = [key for key in (HEARS, SPEAKS) if not str(got.get(key) or "").strip()]
                 if empty:
@@ -238,7 +246,7 @@ class Health:
     def facts(self):
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
         if self.unread(PRIVATE + "voice_greeting_phrase"):
-            self.look("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase, with the Newo MCP)" % PRIVATE)
+            self.unseen("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase, with the Newo MCP)" % PRIVATE)
         if said and ready and said not in ready:
             self.red("H15", "the phone speaks an older greeting than the one in the settings: run the account setup")
         if RECORDED.search(said):
@@ -264,7 +272,7 @@ class Health:
         if mails:
             self.look("H18", "%d settings hold an e-mail address; is each the right receiver? %s" % (len(mails), ", ".join(mails[:12])))
         if self.all is None:
-            self.look("H3", "the list of all connectors was not given: is notification_timer there?")
+            self.unseen("H3", "the list of all connectors was not given: is notification_timer there?")
         elif not any("notification_timer" in str(n) for n in self.all):
             self.red("H3", "the connector notification_timer is missing: timeouts, checks of silence and late results do not run")
 
@@ -281,7 +289,7 @@ class Health:
             if switch != "true":
                 self.red("H29", "the agent speaks %s, and its instructions and waiting phrases reach it in English (cv2_translate_directives is %s)" % (primary, switch or "empty"))
             elif self.unread(TRANSLATED):
-                self.look("H29", "the translation report was not read (%s, with the Newo MCP)" % TRANSLATED)
+                self.unseen("H29", "the translation report was not read (%s, with the Newo MCP)" % TRANSLATED)
             elif not done:
                 self.red("H29", "there is no translation report: nobody knows whether the instructions are in %s" % primary)
             elif str(done.get("lang") or "").lower() != primary.lower():
@@ -339,7 +347,10 @@ class Health:
         if old:
             self.look("H19", "%d of %d conversations are older than the last install (%s) and were left out: they show the agent of that day" % (len(old), len(calls), str(ran)[:10]))
         for name, rows in (c for c in calls if c not in old):
+            self.heard_calls += 1
             self.one_call(name, rows)
+        if not self.heard_calls:
+            self.gaps.append("H19")
 
     def one_call(self, name, rows):
         """What was said is never printed: it can hold a name or a number. The time leads to the place."""
@@ -351,6 +362,9 @@ class Health:
                 self.red("H6", "call %s: a bracket [[ was said at %s" % (name, clock(at)))
             if not re.search(r"\w", text) or re.search(r"<(no speech|!--|/?\w+ alt=)", text) or SILENCE.fullmatch(text.strip(" .")):
                 self.red("H5", "call %s: at %s the agent said something that is not speech" % (name, clock(at)))
+            words = NO_DIGITS.search(text)
+            if words and not DIGITS.search(text[words.end():]):
+                self.red("H20", "call %s: at %s the agent said \"the last four digits\" and not the digits" % (name, clock(at)))
         said = [t for _, t in agent]
         there = sum(1 for t in said if STILL_THERE.search(t))
         if there > 1:
@@ -412,7 +426,15 @@ def main():
     if not settings:
         sys.exit("%s holds no settings" % args.settings)
     connectors = load_object(args.connectors, "the connectors", "voice", "all")
-    return finish(Health(settings, connectors, [load(p) for p in args.calls]).run(), ". No known mistake found in the files.")
+    health = Health(settings, connectors, [load(p) for p in args.calls])
+    found = health.run()
+    code = finish(found, ". No known mistake found in the files.")
+    if args.calls and not health.heard_calls:
+        print("Not one of the given calls was checked, so there is no line for the log: take newer calls")
+        return 1
+    gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
+    print("For the Implementation Log: Health check, <moment>: %d RED%s" % (sum(1 for level, _ in found if level == "RED"), "; not checked: " + ", ".join(gaps) if gaps else ""))
+    return code
 
 
 if __name__ == "__main__":

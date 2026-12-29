@@ -1,7 +1,13 @@
 """python3 -m unittest test_health_check   (in this folder)"""
+import contextlib
 import copy
+import io
 import json
+import os
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 import health_check as h
 
@@ -166,6 +172,41 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.red("H5", calls=[call((0, "agent", "..."))]))
         self.assertTrue(self.red("H14", calls=[call((0, "agent", "Hello."), (4, "agent", "Hello?"), (9, "agent", "Are you there?"))]))
         self.assertTrue(self.look("H19", calls=[]))
+
+    def test_the_words_of_the_rule_instead_of_the_digits(self):
+        for said in ("Is the number ending in the last four digits right?", "¿El número terminado en los últimos cuatro dígitos es correcto?"):
+            self.assertTrue(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)))
+        self.assertTrue(self.red("H20", calls=(call(*TALK[:2], (7, "agent", "Is it the one ending in the last four digits, or another one?"), *TALK[4:]),)))
+        for said in ("Is the number ending in 0199 right?", "Is the number ending in your last four digits, 0199, right?", "Is it the one ending in the last four digits zero one nine nine?",
+                     "¿El número terminado en los últimos cuatro dígitos cero uno nueve nueve?", "Please tell me the last four digits of your card.", "What are the last four digits?"):
+            self.assertEqual(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)), [])
+
+    def test_the_line_for_the_log_says_what_was_not_checked(self):
+        settings = {k: json.dumps(v) if isinstance(v, dict) else v for k, v in GOOD.items()}
+        old = call(*TALK)
+        for message in old["messages"]:
+            message["datetime"] = "2020" + message["datetime"][4:]
+        with tempfile.TemporaryDirectory() as folder:
+            def run(*calls, connectors=CONNECTORS):
+                names = []
+                for i, data in enumerate((settings, connectors) + calls):
+                    names.append(os.path.join(folder, "%d.json" % i))
+                    with open(names[-1], "w", encoding="utf-8") as f:
+                        json.dump(data, f)
+                argv = ["health_check.py", names[0]] + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                out = io.StringIO()
+                with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
+                    code = h.main()
+                return code, out.getvalue().strip().splitlines()[-1]
+            line = "For the Implementation Log: Health check, <moment>: 0 RED"
+            self.assertEqual(run(call(*TALK)), (0, line))
+            self.assertEqual(run(old, call(*TALK)), (0, line))
+            self.assertEqual(run(), (0, line + "; not checked: H19"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19"))
+            for nothing in (old, {"id": "x", "messages": []}):
+                code, said = run(nothing)
+                self.assertEqual(code, 1)
+                self.assertIn("no line for the log", said)
 
     def test_silence_before_any_line(self):
         for rows, line in (([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Saturday, let me look."), (47, "agent", "It is free.")], "agent's line at 10:00:47"),
