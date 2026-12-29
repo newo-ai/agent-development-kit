@@ -25,7 +25,7 @@
 
 - G11. One caller number, many names. The agent remembers the number's previous call ("Is it still Sam?"). Give each case a fresh caller persona or reset it; a line caused by the previous case's memory is RETEST, not Fail.
 
-- G14. Compare with a baseline. Run the same cases against the previous build too, as a test agent, never the live production agent (3 callers, a third of the cases each, every case to both agents), and grade a sample of anonymized past calls the customer approves (§2.1a) before calling the new build better or worse.
+- G14. Compare with a baseline. Run the same cases against the previous build too, as a test agent, never the live production agent (3 callers, a third of the cases each, every case to both agents), and grade a sample of its past calls ("Live calls" in §0.1) before calling the new build better or worse.
 
 ---
 Where the § references lead (open one only when the step needs it):

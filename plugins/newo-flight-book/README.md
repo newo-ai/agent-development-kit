@@ -63,7 +63,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | Part | Purpose |
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
-| `skills/nfb-health-check` | an agent that already exists: the known mistakes, looked up in it; reads only |
+| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; reads only |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
@@ -81,7 +81,8 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/book_check.py` | checks the form, the look and the content of all twelve tabs of a Flight Book; the version number is written only when it finds nothing; tests in `tools/test_book_check.py` and `tools/test_book_check_tabs.py` |
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
-| `tools/health_check.py` | looks up the known mistakes in the settings, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |

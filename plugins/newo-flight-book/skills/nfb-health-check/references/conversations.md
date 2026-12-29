@@ -1,0 +1,29 @@
+# Part 1: what real conversations say
+
+Settings show what the agent should do. Conversations show what it does. This part answers two questions: why do people call, and do they get what they want?
+
+## Which conversations
+
+- **The last 50 to 100 with real people**, calls and chats. Fewer exist: take all, and say how many. No real ones yet: the last test runs, named as tests.
+- `list_sessions` with `is_test: false` (Newo MCP), or `GET /api/v1/bff/sessions` through `newo_request`; the text with `get_session`. The end time and the number of messages in the list can be missing or wrong: judge by the conversation itself.
+- Leave out your own tests and the testers' numbers. The agent changed in this time: take the conversations after the change, or count both parts apart.
+- **Health data** (a practice, a pharmacy, HIPAA mode): anonymized transcripts only, "Live calls" in `../../nfb-harness/SKILL.md`. Without them count from the list alone (how many, when, how long, which channel, handed to a person or not) and say that nobody was read.
+
+## How to read them
+
+1. Say in one line how many you read. A hundred conversations are a lot of text: background tasks read ten each and write **one line for each conversation** into a file, nothing else comes back.
+2. The first ten you read yourself, and make the list of reasons from them: 5 to 12, in the words of the business ("Booking", "Change a booking", "Opening hours", "Wants a person"). Give it to all tasks. A reason that is not on it: `Other: <words>`; look at these at the end and add what comes back three times.
+3. One conversation with two requests: the reason is the first one; the result counts for all.
+4. **Grade the result for the caller**, by the meaning of the grades in `../../nfb-test/SKILL.md`: _Success A_ the best way, _Success B_ the caller got it, but with a detour (asked twice, a long silence, a clumsy sentence), _Fail_ the caller did not get it, or got something wrong. _No request_: a wrong number, silence, spam. A handover to a person is a success when the person was asked for or the rules say so; it is a Fail when the agent should have done it itself.
+5. **Is the caller content?** Signs of the opposite: says it twice, "you don't understand me", asks for a person in the middle, hangs up before the end, calls again the same day for the same thing. Write the sign into `why`.
+6. The agent promised something ("I'm passing it on", "you are booked"): is there an action with a result in the log? No action is a Fail, however nice the call was.
+
+Then `python3 <plugin folder>/tools/call_reasons.py calls.jsonl`: the table with the shares. The form of a line stands at its top; it refuses a line with a phone number or an address in it. **Never count by head.**
+
+## What to do with it
+
+- The table goes into `health-<date>.md`; the three most frequent reasons and the rates go into the report, with the number of conversations and the dates.
+- Read the Fails again yourself, all of them up to ten, before you give a cause: `../../nfb-debug/references/what-went-wrong.md`. The judge may be wrong, too.
+- A frequent reason without a sample dialog is the best next dialog. A dialog that nobody ever needed is one to drop.
+- These grades and the grades of a test run are two numbers. Never mix them.
+- Fewer than 20 conversations: say "too few for percentages", and give the counts.

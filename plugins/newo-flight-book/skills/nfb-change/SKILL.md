@@ -13,6 +13,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
 
+**"Make this agent better", with no named change?** Start with the health check: `../nfb-health-check/SKILL.md`. It ends with the changes to carry out here.
+
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
 
 ## Steps

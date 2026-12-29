@@ -41,7 +41,10 @@
 
 | # | Must be true | What callers notice otherwise | How | Rule |
 |---|---|---|---|---|
-| H13 | The languages are the agreed ones, on both voice connectors; multilingual is off; the instructions are translated when the agent does not speak English | misheard words and numbers, an accent | tool, `tools/languages_check.py` | checks AN, AT, G |
+| H13 | **The languages stand in every place**, primary first: the requirement, the two account settings, the transcription codes and the speech code of **both** voice connectors; multilingual is off. Codes that name another language are worse than none | misheard words and numbers, an accent | tool, `tools/languages_check.py` | checks AN, AT; `../../nfb-design/references/languages.md` |
+| H29 | **What the agent reads and says is in its language** (below) | English words in the middle of a call; the agent forgets the tool | tool; the account's own texts: read | check G |
+| H30 | **The speaking style** names the languages the agent speaks. Where "I" has a gender (Spanish, French, Italian, Portuguese, Russian, Ukrainian, Polish, Hebrew, Arabic, Hindi and others) it also says: "You are a woman; speak of yourself in the feminine", or the same for a man, and the gender setting is not empty | a woman's voice says "estoy seguro" | tool, then listen | `../../nfb-build/references/voice-and-languages.md` |
+| H31 | **Name, gender and voice fit together:** most owners expect a female voice for Maria and a male one for Gregory. A mismatch is shown with a proposal (another voice, or another name); the owner decides, some want it so | "who am I talking to?" | tool shows the three, you decide | `../../nfb-build/references/settings.md` |
 | H14 | The voice standard, the same on phone and web; the calls hold the words of the caller | the phone behaves differently from the web test | tool | `../../nfb-build/references/voice-and-languages.md` §6.7 |
 | H15 | The greeting on the phone is the one in the settings; name, hours, country say the same everywhere | an old greeting, wrong hours | tool; hours: read | checks AM, B |
 | H16 | The texts are small enough, and the layer adds to the template instead of replacing its steps | rules are followed now and then | tool | `../../nfb-debug/SKILL.md`, step 6b |
@@ -49,15 +52,29 @@
 | H17 | Transfers are switched on when there is a directory, and lead to the right number at every hour | "I cannot transfer you" | tool; hours: read | check M, `../../nfb-build/references/routing-directory.md` |
 | H18 | Test mode is what it should be now; every e-mail and number belongs to the right receiver | texts that never arrive, or a stranger who gets them | tool lists, you decide | checks N, AV |
 
+**H29 in detail.** Three kinds of text, three rules:
+
+| Text | Languages | How to see it |
+|---|---|---|
+| the template's instructions, the waiting phrases, reminders and messages that go to the agent during a call | the **primary** language: `project_attributes_setting_cv2_translate_directives` = `True`, and the translation report says `complete`, with nothing failed or left. In a second language the agent puts them into the caller's words itself | tool |
+| the phrases before a tool ("Saturday at seven, let me look") | **every** language of the agent, second ones too: an install fills in what is missing | tool: a tool without a phrase in one of them. The fix is `reinstall_agent` |
+| the account's own texts: greeting, disclaimer, speaking style, steps and blocks of its layer, ready sentences | the primary language | read: any English left in an agent that does not speak English first? |
+
+The callers are transcribed by the voice model itself (H14), so the codes of H13 are the only place where it learns what to listen for.
+
 ## E. Proof
 
 | # | Must be true | How | Rule |
 |---|---|---|---|
 | H19 | In the last ten conversations: no line twice, no "are you still there?" twice, no request left open | tool, then read the worst two in full | `../../nfb-debug/references/debugging-algorithm.md` |
-| H25 | With a Flight Book: the dialogs fit the installed contract, and Contract Design shows the last install | `contract_forge.py check`, `book_check.py --report` | `../../nfb-sheet/references/bring-up-to-date.md` |
+| H25 | **The agent has a Flight Book, and it is up to date**: the link stands in `project_attributes_agent_flight_book_url`, and `book_check.py --report` has nothing to fix. The number in `Harness version` proves nothing. Often missing in an older book: the column "Before you call", the line `Start a Web Call` in every case, the English in brackets, Contract Design after the last install | tool (the link), `book_check.py` | `../../nfb-sheet/references/bring-up-to-date.md` |
+| H32 | The last 50 to 100 conversations are read: the reasons with their shares, the grades | `call_reasons.py` | `conversations.md` |
+| H33 | The sample dialogs are well made and cover the frequent reasons | read | `dialogs-and-contract.md` |
+| H34 | The installed contract does what the dialogs say; every difference is named, none is repaired without the owner | `contract_forge.py check`, then read | `dialogs-and-contract.md` |
+| H35 | **Every connection works:** for each action (booking, message, transfer, text, report, search) you know where it ends, that it is the real system or knowingly a mock, when it last succeeded, and what the agent says when it fails. The search finds an article for the five most frequent questions | read: the connectors' state, the log of the last ten actions, the knowledge base | `../../nfb-launch/SKILL.md`; `../../nfb-data/SKILL.md` |
 | H28 | After a fix, on the test copy: four chats side by side and one phone call | `../../nfb-test/references/run.md`, "Four chats side by side" | |
 
-**In this order when time is short:** H4, H22, H20, H11, H8, H13, H19. These are what callers notice first.
+**In this order when time is short:** H4, H22, H13, H29, H20, H11, H8, H35, H19. These are what callers notice first.
 
 The letters are the checks of `nfb-build` (`../../nfb-build/references/checks-a-r.md`, `checks-s-ak.md`, `checks-from-runs.md`), the pitfalls stand in `../../nfb-contract-forge/references/pitfalls.md`.
 

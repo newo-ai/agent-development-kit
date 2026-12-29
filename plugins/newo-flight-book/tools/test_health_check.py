@@ -6,7 +6,7 @@ import unittest
 import health_check as h
 
 SET, PRIVATE = h.SET, h.PRIVATE
-VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None",
+VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "genai_v2v_voice": "Alnilam",
          "background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100.0"}
 CONTRACT = {
     "scenarios": {"scenario_main": {"phases": [{"step": "Ask for the day."}]}},
@@ -17,6 +17,7 @@ GOOD = {
     PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
     SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True",
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
+    h.BOOK: "https://docs.google.com/spreadsheets/d/x", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
     h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
 CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
 
@@ -89,6 +90,41 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.red("H14", voice={"v2v_mode_user_stt": "deepgram"}))
         self.assertTrue(self.red("H14", voice={"v2v_mode": "grok"}))  # phone and web differ
         self.assertTrue(self.red("H3", every=["newo_chat/chat"]))
+
+    def test_the_languages_of_the_account_and_of_the_connectors(self):
+        self.assertTrue(self.red("H13", voice={h.HEARS: "es-US"}))
+        self.assertTrue(self.red("H13", drop=[h.AGENT + "primary_language"]))
+        self.assertTrue(self.red("H13", change={h.AGENT + "secondary_languages": '["Spanish"]'}))  # no connector listens for it
+
+    SPANISH = {h.AGENT + "primary_language": "Spanish", h.AGENT + "voice_speaking_style": "Habla español. Eres hombre.", SET + "cv2_translate_directives": "True",
+               h.TRANSLATED: {"lang": "Spanish", "complete": True, "coverage": "178/178", "failed": [], "left": 0}}
+
+    def test_the_texts_are_translated(self):
+        self.assertEqual([f for f in self.red("H29", change=self.SPANISH) if "phrase" not in f], [])
+        for change, reason in (({SET + "cv2_translate_directives": "False"}, "in English"), ({h.TRANSLATED: ""}, "no translation report"),
+                               ({h.TRANSLATED: {"lang": "German", "complete": True}}, "into German"),
+                               ({h.TRANSLATED: {"lang": "Spanish", "complete": False, "coverage": "170/178", "failed": ["a"], "left": 7}}, "170/178 of the core texts, 1 failed, 7 waiting")):
+            self.assertIn(reason, " ".join(self.red("H29", change=dict(self.SPANISH, **change))))
+
+    def test_a_phrase_in_every_language(self):
+        self.assertIn("check_table", " ".join(self.red("H29", change=self.SPANISH)))
+        self.assertIn("no phrase in Spanish", self.look("H29", change={h.AGENT + "secondary_languages": '["Spanish"]'})[0])
+        self.assertEqual(self.look("H29") + self.red("H29"), [])
+
+    def test_the_speaking_style(self):
+        self.assertEqual(self.look("H30", change=self.SPANISH) + self.red("H30", change=self.SPANISH), [])
+        style = h.AGENT + "voice_speaking_style"
+        self.assertIn("does not name Spanish", self.look("H30", change=dict(self.SPANISH, **{style: "Eres hombre."}))[0])
+        self.assertIn("as a woman or as a man", self.look("H30", change=dict(self.SPANISH, **{style: "Habla español."}))[0])
+        self.assertIn("names French", self.look("H30", change={style: "You speak French."})[0])
+        self.assertTrue(self.red("H30", change=dict(self.SPANISH, **{h.AGENT + "gender": "auto"})))
+
+    def test_voice_gender_and_name(self):
+        self.assertIn("female voice Kore", self.red("H31", voice={"genai_v2v_voice": "Kore"})[0])
+        self.assertIn('"Sam", its gender is male, its voice is Alnilam (male)', self.look("H31")[0])
+
+    def test_an_agent_without_a_flight_book(self):
+        self.assertTrue(self.red("H25", drop=[h.BOOK]))
 
     def test_an_old_greeting_and_a_refused_transfer(self):
         self.assertTrue(self.red("H15", change={h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."}))

@@ -10,7 +10,7 @@ The first line of the dialog cell in Test Cases (column C). **A tester clicks it
 | 2 | empty |
 | 3 and on | the dialog as always: `A:` plain black, `U:` bold blue |
 
-Every case has it, or none in the book. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+**Every case has it as soon as the agent exists**, in older books too; `tools/book_check.py` asks for it. The one exception stands in the Implementation Log as `No web calls: <reason>` (an agent that only answers chats). No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
 

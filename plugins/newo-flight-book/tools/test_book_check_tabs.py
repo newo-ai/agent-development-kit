@@ -94,6 +94,7 @@ class Values(unittest.TestCase):
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
         book.tabs["Test Cases"][10, 3] = said = "A: Your card?\nU: 4321 0123 5678 1234."
         book.runs["Test Cases", 10, 3] = runs_for(said)
+        book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -291,6 +292,7 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
 
     def test_user_lines_that_lost_their_colour(self):
+        self.book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         said = "A: Hello.\nU: A table for two, please."
         self.book.tabs["Test Cases"][9, 3] = said
         self.assertFix("Test Cases", "user lines that are not bold blue: C9; tools/dialog_cells.py fix")
@@ -371,6 +373,17 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", 'C11 (no "Start a Web Call", other cases have it)')
         linked(11, "SDU-01", "C_NE_XXXXXXXX")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
+
+    def test_a_book_without_one_call_link(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        cases[9, 3] = dialog
+        self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
+        self.assertFix("Test Cases", 'no case has the line "Start a Web Call" (1 cases)')
+        log = self.book.tabs["Implementation Log"]
+        log[6, 3] = "No web calls: <reason>"
+        self.assertFix("Test Cases", 'no case has the line "Start a Web Call"')
+        log[6, 3] = "No web calls: the agent only answers chats."
+        self.assertPasses()
 
     def test_the_call_link_takes_the_whole_case_id(self):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."

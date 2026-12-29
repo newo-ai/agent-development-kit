@@ -159,6 +159,13 @@ def misdialled(sheets, dialog):
     return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
 
 
+def undialled(cells, dialog, log):
+    """How many cases there are when not one of them has the line "Start a Web Call", and nobody wrote down why; else 0."""
+    said = [t for (r, c), (t, _) in cells.items() if r > 8 and c == dialog and any(map(USER.match, t.split("\n")))]
+    excused = any(re.search(r"\bNo web calls:\s*[^\s<]", t, re.I) for t, _ in log.values())
+    return 0 if excused or any(split_call(t)[0] for t in said) else len(said)
+
+
 def unpaid(plan, header):
     """What the row 5.1a lacks once the agent exists. A link is written as an address, so that it can be read here."""
     row = next((r for (r, c), t in plan.items() if c == 1 and r > header and t[0] == PAYMENT), 0)
@@ -452,6 +459,9 @@ def check(sheets, report):
             calls = misdialled(sheets, dialog)
             if calls:
                 wrong.append("\"%s\" is not right: %s; tools/dialog_cells.py write" % (CALL, some(calls)))
+            alone = undialled(cells, dialog, grids.get("Implementation Log", {})) if due[tab] and agent and not demo else 0
+            if alone:
+                wrong.append("no case has the line \"%s\" (%d cases): tools/dialog_cells.py write (nfb-sheet/references/call-link.md), or log 'No web calls: <reason>'" % (CALL, alone))
             ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]

@@ -21,6 +21,7 @@ import sys
 
 from contract_forge import (CALENDAR, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, objects,
                             unread_keys)
+from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
 VOICE = ("newo_voice_connector", "newo_voice_connector_web")
@@ -32,6 +33,20 @@ INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|\[STATE\])")
 STILL_THERE = re.compile(r"(are you (still )?there|still with me|can you hear me)", re.I)
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
+BOOK = "project_attributes_agent_flight_book_url"
+TRANSLATED = PRIVATE + "cv2_translation_report"
+# The voices of the platform; a voice that is not here is judged by ear
+FEMALE = set("achernar aoede autonoe callirrhoe despina erinome gacrux kore laomedeia leda pulcherrima sulafat vindemiatrix zephyr eve ara".split())
+MALE = set("achird algenib algieba alnilam charon enceladus fenrir iapetus orus puck rasalgethi sadachbia sadaltager schedar umbriel "
+           "zubenelgenubi rex leo".split())
+# Languages in which "I" has a gender ("estoy segura", "я записала"); how a style text says which one
+GENDERED = set("arabic bulgarian catalan croatian czech french greek gujarati hebrew hindi italian latvian lithuanian polish portuguese punjabi "
+               "romanian russian serbian slovak slovenian spanish ukrainian urdu".split())
+SAYS_GENDER = re.compile(r"\b(wom[ae]n|female|feminine|m[ae]n|male|masculine|mujer|hombre|femenin\w*|masculin\w*|femminil\w*|maschil\w*|"
+                         r"donna|uomo|femme|homme|f[ée]minin\w*|mulher|homem|feminin\w*|женщин\w*|женск\w*|мужчин\w*|мужск\w*|жінк\w*|чоловік\w*|"
+                         r"kobiet\w*|mężczyzn\w*|żeńsk\w*|męsk\w*)\b", re.I)
+OWN_NAME = {"spanish": "español", "german": "deutsch", "french": "français", "italian": "italiano", "portuguese": "português", "russian": "русск",
+            "ukrainian": "українськ", "polish": "polsk", "dutch": "nederlands", "turkish": "türkçe", "hindi": "हिन्दी", "english": "inglés"}
 RECORDED = re.compile(r"(may|will|might) be recorded|call is (being )?recorded", re.I)
 
 
@@ -182,6 +197,10 @@ class Health:
                 empty = [key for key in (HEARS, SPEAKS) if not str(got.get(key) or "").strip()]
                 if empty:
                     self.red("H13", "%s: %s empty, so the model guesses the language" % (name, " and ".join(empty)))
+                elif self.get(AGENT + "primary_language"):
+                    check_connectors({"primary": self.get(AGENT + "primary_language"), "secondary": self.second()}, {n: got for n in VOICE},
+                                     lambda text: self.red("H13", text) if name == text.split()[0] else None,
+                                     lambda text: self.look("H13", text) if name == text.split(":")[0].split()[0] else None)
             if str(got.get("v2v_mode_user_stt")) not in ("None", "", "none"):
                 self.red("H14", "%s: the caller is transcribed by %s; the standard is None" % (name, got.get("v2v_mode_user_stt")))
             for key, right in STANDARD.items():
@@ -202,14 +221,12 @@ class Health:
         name = self.get(AGENT + "name")
         if name and said and name.split()[-1].lower() not in said.lower():
             self.look("H15", "the greeting does not say the agent's name of the settings (\"%s\")" % name)
-        language = self.get(AGENT + "primary_language")
-        if language and language != "English" and self.get(SET + "cv2_translate_directives").lower() in ("", "false"):
-            self.red("H13", "the agent speaks %s and its instructions are not translated" % language)
         if self.get(AGENT + "multilingual").lower() == "true":
             self.look("H13", "the multilingual switch is on. Who asked for it?")
-        second = parsed(self.get(AGENT + "secondary_languages"))
-        if isinstance(second, list) and second:
-            self.look("H13", "second languages: %s. Is each one in the requirements and on both voice connectors?" % ", ".join(map(str, second)))
+        if self.second():
+            self.look("H13", "second languages: %s. Is each one in the requirements, with its source?" % ", ".join(self.second()))
+        if not self.get(BOOK):
+            self.red("H25", "the agent has no link to a Flight Book (%s is empty)" % BOOK)
         directory, enabled = self.get(SET + "routing_directory"), self.get(SET + "transfer_call_enabled").lower() == "true"
         old_map = self.get(SET + "transfer_call_phone_numbers")
         if directory and directory not in ("{}", "[]") and not enabled:
@@ -223,6 +240,59 @@ class Health:
             self.look("H18", "%d settings hold an e-mail address; is each the right receiver? %s" % (len(mails), ", ".join(mails[:12])))
         if self.all is not None and not any("notification_timer" in str(n) for n in self.all):
             self.red("H3", "the connector notification_timer is missing: timeouts, checks of silence and late results do not run")
+
+    def second(self):
+        return names(self.get(AGENT + "secondary_languages"))
+
+    def languages(self):
+        primary = self.get(AGENT + "primary_language")
+        if not primary:
+            return self.red("H13", "the agent has no primary language (%sprimary_language is empty)" % AGENT)
+        if primary.lower() != "english":
+            done, switch = self.json(TRANSLATED), self.get(SET + "cv2_translate_directives").lower()
+            parts = [done, done.get("sections") if isinstance(done.get("sections"), dict) else {}]
+            if switch != "true":
+                self.red("H29", "the agent speaks %s, and its instructions and waiting phrases reach it in English (cv2_translate_directives is %s)" % (primary, switch or "empty"))
+            elif not done:
+                self.red("H29", "there is no translation report: nobody knows whether the instructions are in %s" % primary)
+            elif str(done.get("lang") or "").lower() != primary.lower():
+                self.red("H29", "the instructions were translated into %s, the agent speaks %s" % (done.get("lang") or "no language", primary))
+            elif done.get("complete") is not True or any(p.get("failed") or p.get("left") for p in parts):
+                self.red("H29", "the translation is not complete: %s of the core texts, %d failed, %d waiting" % (
+                    done.get("coverage") or "?", sum(len(listed(p.get("failed"))) for p in parts), sum(int(p.get("left") or 0) for p in parts)))
+        spoken = [primary] + [n for n in self.second() if n.lower() != primary.lower()]
+        lacks = {}
+        for tools in (self.contract.native, self.contract.platform):
+            for name, tool in tools.items():
+                phrases = (tool.get("commit") or {}).get("phrases") if tool.get("enabled") is not False else None
+                have = [k.lower() for k, v in phrases.items() if str(v or "").strip()] if isinstance(phrases, dict) else []
+                for language in spoken if have else []:
+                    if language.lower() not in have:
+                        lacks.setdefault(language, []).append(name)
+        for language, tools in lacks.items():
+            (self.red if language == primary else self.look)("H29", "no phrase in %s before %s: the agent translates it itself, each time in another way" % (language, ", ".join(tools)))
+        style = self.get(AGENT + "voice_speaking_style")
+        if len(spoken) > 1 or primary.lower() != "english":
+            silent = [n for n in spoken if n.lower() not in style.lower() and OWN_NAME.get(n.lower(), n.lower()) not in style.lower()]
+            if silent:
+                self.look("H30", "the speaking style does not name %s: it should say which languages the agent speaks, and which first" % ", ".join(silent))
+        extra = [n for n in CODES if re.search(r"\b%s\b" % n, style, re.I) and n not in [s.lower() for s in spoken]]
+        if extra:
+            self.look("H30", "the speaking style names %s, which is not a language of this agent" % ", ".join(n.capitalize() for n in extra))
+        gendered = [n for n in spoken if n.lower() in GENDERED]
+        gender = self.get(AGENT + "gender").lower()
+        if gendered and gender not in ("female", "male"):
+            self.red("H30", "in %s \"I\" is feminine or masculine, and the agent has no gender (%sgender is %s)" % (", ".join(gendered), AGENT, gender or "empty"))
+        if gendered and not SAYS_GENDER.search(style):
+            self.look("H30", "the speaking style does not say that the agent speaks of itself as a woman or as a man; %s needs it" % ", ".join(gendered))
+        for connector, got in self.voice.items():
+            voice = str(got.get("%s_v2v_voice" % got.get("v2v_mode")) or "").strip()
+            sounds = "female" if voice.lower() in FEMALE else "male" if voice.lower() in MALE else ""
+            if gender in ("female", "male") and sounds and sounds != gender:
+                self.red("H31", "%s speaks with the %s voice %s, and the agent is %s" % (connector, sounds, voice, gender))
+            elif connector == VOICE[0]:
+                self.look("H31", "the agent is called \"%s\", its gender is %s, its voice is %s (%s): do the three fit together?" % (
+                    self.get(AGENT + "name"), gender or "empty", voice or "not read", sounds or "listen to it"))
 
     def heard(self):
         for call in self.calls:
@@ -256,7 +326,8 @@ class Health:
             self.look("H19", "no conversation was given: the last calls are not checked")
 
     def run(self):
-        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.facts, self.heard):
+        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts,
+                     self.heard):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
