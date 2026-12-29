@@ -17,10 +17,11 @@ right before it. So never write a dialog that way:
    Exit code 0 when every user line is bold blue. With --translated (the agent's language is not
    English) every spoken line must also carry its English translation in brackets.
 4. Cells that are black already: python3 dialog_cells.py fix read.json     prints the requests for the
-   wrong cells only; they change the colour, never the text. Send them and go back to step 2.
+   wrong cells only; they change the colour, never the dialog, and give a link of an older book its new words. Send them
+   and go back to step 2.
 
-The link "Start a Web Call" (Test Cases only) is line 1 of the cell, bold green, 12 pt; line 2 is empty; then the
-dialog. It opens a page where a person plays the case with a microphone. Give the case as an object instead of a text:
+The link "CLICK HERE TO START A CALL" (Test Cases only) is line 1 of the cell, bold blue as the user lines, underlined, 12 pt;
+line 2 is empty; then the dialog. It opens a page where a person plays the case with a microphone. Give the case as an object instead of a text:
    {"sheetId": 575752966, "agent": "C_NE_...", "org": "Olive Bistro, a restaurant", "cells": {"C9":
       {"case": "SDU-01", "phone": "16505550101", "name": "Maya Carter",
        "situation": "You are a guest of the restaurant. You have no reservation yet.",
@@ -44,8 +45,9 @@ USER = re.compile(r"\s*U\s*:")
 AGENT = re.compile(r"\s*A\s*:")
 BLUE = {"bold": True, "foregroundColorStyle": {"rgbColor": {"blue": 1}}}
 BLACK = {"bold": False, "foregroundColorStyle": {"rgbColor": {}}}
-CALL = "Start a Web Call"
-GREEN = {"bold": True, "fontSize": 12, "foregroundColorStyle": {"rgbColor": {"red": 0.094, "green": 0.502, "blue": 0.22}}}
+CALL = "CLICK HERE TO START A CALL"
+OLD_CALL = "Start a Web Call"  # the words of books before 3.26: read as the link, and "fix" writes the new ones
+LINK = {**BLUE, "underline": True, "fontSize": 12}
 PAGE = "https://app.knowledge.newo.ai/test-call"
 GREETING = 100  # a longer greeting stands in the link as "A: (greeting)"
 MOST = {"name": 80, "org": 120, "situation": 600, "goal": 300, "lines": 12000}  # characters that the page shows
@@ -69,9 +71,9 @@ def lines_of(text):
 
 
 def split_call(text):
-    """(has the line "Start a Web Call", the dialog without it)"""
+    """(has the line with the link, the dialog without it)"""
     first, _, rest = text.partition("\n")
-    return (True, rest.lstrip("\n")) if first.strip() == CALL else (False, text)
+    return (True, rest.lstrip("\n")) if first.strip() in (CALL, OLD_CALL) else (False, text)
 
 
 def call_link(agent, case, phone, dialog, role, date="", time="", zone=""):
@@ -117,7 +119,7 @@ def spoken(dialog):
 
 
 def call_problems(text, runs, case=""):
-    """What is wrong with the first two lines of a cell that starts with "Start a Web Call"."""
+    """What is wrong with the first two lines of a cell that starts with the link."""
     has, dialog = split_call(text)
     if not has:
         return []
@@ -125,10 +127,8 @@ def call_problems(text, runs, case=""):
     if text.split("\n")[1:2] != [""] or not (USER.match(dialog) or AGENT.match(dialog)):
         found.append("line 2 is not empty, or the dialog does not start in line 3")
     look = next((r.get("format", {}) for r in runs if not r.get("startIndex", 0)), {})
-    colour = look.get("foregroundColorStyle", {}).get("rgbColor", look.get("foregroundColor", {}))
-    if not look.get("bold") or look.get("fontSize") != 12 or any(
-            abs(colour.get(k, 0) - v) > 0.02 for k, v in GREEN["foregroundColorStyle"]["rgbColor"].items()):
-        found.append(f'"{CALL}" is not bold green, 12 pt')
+    if old_look(text, runs):
+        found.append(f'line 1 is not "{CALL}" in bold blue, underlined, 12 pt: dialog_cells.py fix')
     link = look.get("link", {}).get("uri", "")
     if not link.startswith(PAGE + "?"):
         return found + [f'"{CALL}" has no link to the call page']
@@ -147,11 +147,18 @@ def call_problems(text, runs, case=""):
     return found
 
 
+def old_look(text, runs):
+    """Line 1 is the link, but not with the words and the look of today."""
+    look = next((r.get("format", {}) for r in runs if not r.get("startIndex", 0)), {})
+    return split_call(text)[0] and not (
+        text.split("\n")[0].strip() == CALL and is_blue(look) and look.get("underline") and look.get("fontSize") == 12)
+
+
 def runs_for(text, link=""):
     has, dialog = split_call(text)
     if has:
         start = u16(text) - u16(dialog)
-        return [{"startIndex": 0, "format": {**GREEN, **({"link": {"uri": link}} if link else {})}}] + [
+        return [{"startIndex": 0, "format": {**LINK, **({"link": {"uri": link}} if link else {})}}] + [
             {**run, "startIndex": run["startIndex"] + start} for run in runs_for(dialog)]
     runs, last = [], None
     for start, line, user in lines_of(text):
@@ -170,9 +177,9 @@ def is_blue(fmt):
 def wrong_lines(text, runs):
     """Lines whose look does not fit their speaker, at any point of the line."""
     runs = sorted(runs, key=lambda r: r.get("startIndex", 0))
-    bad = []
+    bad, linked = [], split_call(text)[0]
     for start, line, user in lines_of(text):
-        if not line.strip():
+        if not line.strip() or linked and not start:  # the link has a look of its own: call_problems
             continue
         end = start + u16(line)
         at_start = [r for r in runs if r.get("startIndex", 0) <= start]
@@ -215,7 +222,7 @@ def link_of(runs):
 
 def write_requests(new, read=None):
     """The requests that write each dialog with its colour. new: {"sheetId": 7, "cells": {"C9": text}}; a cell with the
-    link "Start a Web Call" is an object (see the top of this file), and read may give its dialog."""
+    link is an object (see the top of this file), and read may give its dialog."""
     there = {(sheet, name(r, c)): (text, link_parts(link_of(runs))) for _, sheet, r, c, text, runs in dialog_cells(read)} if read else {}
     requests = []
     for cell, text in new["cells"].items():
@@ -235,7 +242,7 @@ def write_requests(new, read=None):
                 print(f"{cell}: the dialog is too long for the link; the page shows none, the tester reads the cell", file=sys.stderr)
             text = f"{CALL}\n\n{dialog}"
         elif split_call(text)[0]:
-            sys.exit(f'{cell}: starts with "{CALL}": give the case as an object, so that the link is written too.')
+            sys.exit(f'{cell}: starts with the link: give the case as an object, so that the link is written too.')
         place = re.fullmatch(r"([A-Z]+)([1-9]\d*)", cell)
         if not place:
             sys.exit(f"'{cell}' is not a cell, for example C9")
@@ -272,12 +279,16 @@ def main(args):
     if not cells:
         sys.exit("No dialog cell (A: and U: lines) in this file. Was the range read with its data?")
     if args[0] == "fix":
-        requests = [
-            {"updateCells": {
+        requests = []
+        for _, sheet, r, c, text, runs in cells:
+            if not (wrong_lines(text, runs) or old_look(text, runs)):
+                continue
+            words = {"userEnteredValue": {"stringValue": f"{CALL}\n\n{split_call(text)[1]}"}} if text.split("\n")[0].strip() == OLD_CALL else {}
+            new = words["userEnteredValue"]["stringValue"] if words else text
+            requests.append({"updateCells": {
                 "start": {"sheetId": sheet, "rowIndex": r, "columnIndex": c},
-                "rows": [{"values": [{"textFormatRuns": runs_for(text, link_of(runs))}]}],
-                "fields": "textFormatRuns"}}
-            for _, sheet, r, c, text, runs in cells if wrong_lines(text, runs)]
+                "rows": [{"values": [{**words, "textFormatRuns": runs_for(new, link_of(runs))}]}],
+                "fields": ",".join([*words, "textFormatRuns"])}})
         print(json.dumps(requests, ensure_ascii=False, separators=(",", ":")))
         print(f"{len(requests)} of {len(cells)} dialog cells to colour", file=sys.stderr)
         return 0

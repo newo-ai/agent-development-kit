@@ -11,7 +11,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 1. Read the link in `project_attributes_agent_flight_book_url` when the agent exists. Otherwise ask once and look in Drive.
 2. No Flight Book: create one. A link you can open: work in it. A link you cannot open: do **not** create another.
-3. Read the Implementation Log to the end, then the Implementation Plan.
+3. Read the Implementation Log to the end (a long one from its last `Summary` row: `references/project-tabs.md`), then the Implementation Plan.
 4. **Check that the book is up to date: form, look and content of all twelve tabs** (`references/bring-up-to-date.md`, `tools/book_check.py`). Do it once per session, also when the `Harness version` cell already shows the current number. Fill what is missing in the same session. The version number is written last, only when the check finds nothing to fix.
 
 Rules for each case: `references/create-and-share.md`.
@@ -38,7 +38,7 @@ Rules for each case: `references/create-and-share.md`.
 - **Create:** copy the template file with the Drive connector (`copy_file`, the new name, the user's own Drive). One call brings all tabs with their look. Copy tab by tab only when Drive is not there.
 - **Read:** only the range you need (`get_values`). Never the whole spreadsheet, and grid data only when you check a format. The one larger read is the check of each session: only the ranges and fields that `tools/book_check.py ranges` prints, saved to a file.
 - **Write values:** `update_values`, `append_values`. Their definitions are small. **Never for the dialogs in Test Cases (column C):** they turn the user lines black.
-- **Write a dialog (Test Cases, column C):** `tools/dialog_cells.py write`, which gives text, colour and the link `Start a Web Call` (`references/call-link.md`) in one `update_spreadsheet`, then `check`.
+- **Write a dialog (Test Cases, column C):** `tools/dialog_cells.py write`, which gives text, colour and the link `CLICK HERE TO START A CALL` (`references/call-link.md`) in one `update_spreadsheet`, then `check`.
 - **Format or change structure:** `update_spreadsheet`. Its definition is very large: load it only when you are about to do such a change. A dialog in Test Cases is always such a change.
 
 ## Always
@@ -58,9 +58,9 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] The plan header's `Current step` names the step you are working on. If not, fix the statuses: a finished step is Done; a step waiting for the user stays In progress, with what is open in its row.
 - [ ] Every case that ran is in the Test Cases tab, with its grade and the link to its recording (`tools/result_cells.py check` passes), and every run is in the Implementation Log.
 - [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
-- [ ] Every dialog of Test Cases (column C) written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets, the link `Start a Web Call` with the same dialog). So does every dialog that somebody else changed: `tools/book_check.py` names the black ones.
+- [ ] Every dialog of Test Cases (column C) written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets, the link `CLICK HERE TO START A CALL` with the same dialog). So does every dialog that somebody else changed: `tools/book_check.py` names the black ones.
 - [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
-- [ ] The last Implementation Log row is not older than the user's last message.
+- [ ] The last Implementation Log row is not older than the user's last message. The rows are in English, and yours says what was done, what came out and what failed (`references/project-tabs.md`).
 - [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
 - [ ] The assessor fields on the Executive Summary match its row on the Agents tab. Status `none` once the agent exists: ask for the "yes" and set the test caller up now, or the log has `No test caller: <reason>`.
 - [ ] **Contract Design shows the contract that is installed now:** the install time in its line 2 is the `ran` time of the last install report.

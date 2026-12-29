@@ -74,7 +74,7 @@ class Session(unittest.TestCase):
         text = self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"]
         self.assertNotIn("Load the skill", text)
         self.assertNotIn("was not read", text)
-        self.assertIn("before the work", text)
+        self.assertIn("always in English", text)
 
     def test_the_line_in_the_project_folder_is_enough(self):
         (self.project / "AGENTS.md").write_text(flight_log.MARK + ": load the skill `nfb-harness` first.\n", encoding="utf-8")
@@ -137,6 +137,49 @@ class Session(unittest.TestCase):
         self.send("UserPromptSubmit")
         self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": "another", "range": "A1", "values": [["x"]]})
         self.assertIsNone(self.send("Stop"))
+        self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": BOOK, "range": "Requirements!A5", "values": [["x"]]})
+        self.assertIn("The Flight Book was changed", self.send("Stop")["reason"])
+
+    def test_three_messages_without_a_row_are_asked_for_once(self):
+        self.read_log()
+        for _ in range(2):
+            self.send("UserPromptSubmit")
+            self.assertIsNone(self.send("Stop"))
+        self.send("UserPromptSubmit")
+        self.assertIn("The last 3 messages", self.send("Stop")["reason"])
+        self.send("UserPromptSubmit")
+        self.assertIsNone(self.send("Stop"))
+        self.write_log()
+        for _ in range(2):
+            self.send("UserPromptSubmit")
+            self.assertIsNone(self.send("Stop"))
+
+    def test_without_a_sheet_nobody_asks_for_rows(self):
+        (self.project / "AGENTS.md").write_text(flight_log.MARK + "\n", encoding="utf-8")
+        self.load("nfb-harness")
+        self.load("nfb-discovery")  # the interview: the rows go into session-log.md
+        for _ in range(7):
+            self.assertTrue(self.send("UserPromptSubmit"))
+            self.assertIsNone(self.send("Stop"))
+
+    def test_the_question_for_quiet_messages_comes_back_only_after_a_row(self):
+        def asked(turns):
+            replies = []
+            for _ in range(turns):
+                self.send("UserPromptSubmit")
+                replies.append(bool(self.send("Stop")))
+            return replies
+        self.read_log()
+        self.assertEqual(asked(9), [False, False, True] + 6 * [False])
+        self.write_log()
+        self.assertEqual(asked(4), [False, False, True, False])
+
+    def test_a_change_of_the_book_is_named_before_the_quiet_messages(self):
+        self.read_log()
+        for _ in range(2):
+            self.send("UserPromptSubmit")
+            self.send("Stop")
+        self.send("UserPromptSubmit")
         self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": BOOK, "range": "Requirements!A5", "values": [["x"]]})
         self.assertIn("The Flight Book was changed", self.send("Stop")["reason"])
 

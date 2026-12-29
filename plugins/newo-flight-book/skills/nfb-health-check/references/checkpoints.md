@@ -69,7 +69,7 @@ A conversation from before the last install shows the agent of that day: it is n
 | # | Must be true | How | Rule |
 |---|---|---|---|
 | H19 | In the last ten conversations: no line twice, no "are you still there?" twice, no request left open | tool, then read the worst two in full | `../../nfb-debug/references/debugging-algorithm.md` |
-| H25 | **The agent has a Flight Book, and it is up to date**: the link stands in `project_attributes_agent_flight_book_url`, and `book_check.py --report` has nothing to fix. The number in `Harness version` proves nothing. Often missing in an older book: the column "Before you call", the line `Start a Web Call` in every case, the English in brackets, Contract Design after the last install | tool (the link), `book_check.py` | `../../nfb-sheet/references/bring-up-to-date.md` |
+| H25 | **The agent has a Flight Book, and it is up to date**: the link stands in `project_attributes_agent_flight_book_url`, and `book_check.py --report` has nothing to fix. The number in `Harness version` proves nothing. Often missing in an older book: the column "Before you call", the line `CLICK HERE TO START A CALL` in every case, the English in brackets, Contract Design after the last install | tool (the link), `book_check.py` | `../../nfb-sheet/references/bring-up-to-date.md` |
 | H32 | The last 50 to 100 conversations are read: the reasons with their shares, the grades | `call_reasons.py` | `conversations.md` |
 | H33 | The sample dialogs are well made and cover the frequent reasons | read | `dialogs-and-contract.md` |
 | H34 | The installed contract does what the dialogs say; every difference is named, none is repaired without the owner | `contract_forge.py check`, then read | `dialogs-and-contract.md` |

@@ -4,7 +4,8 @@
 It reads one hook event from stdin and may answer with JSON on stdout:
 - UserPromptSubmit: one line that reminds of the log;
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
-- Stop: the turn does not end, once, when something was changed and the log has no row after it.
+- Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
+  in a log that was opened in this session.
 It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
 folder has the MARK line). Any error: no answer, the work goes on. Off: NEWO_FLIGHT_BOOK_HOOKS=off.
 
@@ -27,6 +28,7 @@ import time
 MARK = "This project has a Newo Flight Book"
 LOG = "Implementation Log"
 RULES = "nfb-sheet/references/project-tabs.md"
+QUIET = 3  # so many messages of the user without a row are too many
 CHANGES = {  # tools that change an agent, by their last name: the name of the connector differs from client to client
     "update_attribute", "update_attributes", "update_connector_settings", "reinstall_agent", "set_customer_attribute_value",
     "create_customer_attribute", "delete_customer_attribute", "create_connector", "update_connector", "delete_connector",
@@ -97,13 +99,17 @@ def works_with_a_book(events, folder):
 
 
 def unlogged(events):
-    """What was changed and is not in the log: 'the agent', 'the Flight Book' or ''."""
+    """What was changed and is not in the log: 'the agent', 'the Flight Book', 'quiet' (nothing, but too many turns without a row) or ''."""
     books = {e[5:] for e in events if e.startswith("book ")}
     if last(events, "change") > max(last(events, "row"), last(events, "asked")):
         return "the agent"
     turn = events[last(events, "turn") + 1:]
     wrote = any(e.startswith("sheet ") and e[6:] in books for e in turn)
-    return "the Flight Book" if wrote and "row" not in turn and "asked" not in turn else ""
+    if wrote and "row" not in turn and "asked" not in turn:
+        return "the Flight Book"
+    # Before the sheet is opened the rows go into session-log.md, which this hook does not see. Asked once, until a row is written.
+    quiet = events[max(last(events, "row"), last(events, "asked")) + 1:].count("turn") >= QUIET
+    return "quiet" if books and quiet and last(events, "quiet") <= last(events, "row") else ""
 
 
 def answer(event, events, folder):
@@ -119,7 +125,7 @@ def answer(event, events, folder):
     first = "" if "skill nfb-harness" in events else "Load the skill nfb-harness first. "
     if kind == "UserPromptSubmit":
         text = first + ("" if known else "The %s was not read in this session yet: read it to the end before any change. " % LOG)
-        text += "Add this message to the %s before the work, and your reply at the end of the turn (%s)." % (LOG, RULES)
+        text += "Write this turn into the %s, always in English: this message before real work, at the end your reply with what was done, what came out and what failed (%s)." % (LOG, RULES)
         return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"]
     if kind == "PreToolUse" and is_change(tool, data) and not known and last(events, "refused") <= last(events, "compact"):
         why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
@@ -128,8 +134,11 @@ def answer(event, events, folder):
     if kind == "Stop" and not event.get("stop_hook_active"):
         what = unlogged(events)
         if what:
+            if what == "quiet":
+                return {"decision": "block", "reason": "The last %d messages of the user have no row in the %s. Append them now in one call, in English, with your "
+                        "answers (%s). No Flight Book for this agent: say so in one line and end the turn." % (QUIET, LOG, RULES)}, ["asked", "quiet"]
             return {"decision": "block", "reason": "%s was changed and the %s has no row about it. Append the rows of this turn now: the user's "
-                    "message, and what you changed (%s). No Flight Book for this agent: say so in one line and end the turn."
+                    "message, and what you changed, in English (%s). No Flight Book for this agent: say so in one line and end the turn."
                     % (what[0].upper() + what[1:], LOG, RULES)}, ["asked"]
     return None, []
 
