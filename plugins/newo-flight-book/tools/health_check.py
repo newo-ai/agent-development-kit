@@ -57,6 +57,15 @@ OWN_NAME = {"spanish": "español", "german": "deutsch", "french": "français", "
             "ukrainian": "українськ", "polish": "polsk", "dutch": "nederlands", "turkish": "türkçe", "hindi": "हिन्दी", "english": "inglés"}
 NO_DIGITS = re.compile(r"(end(ing|s)?\s+(in|with)|terminad[oa]s?\s+en|termina\s+en)\s+(the|your|its|los|sus)?\s*(last|últimos)\s+(four|4|cuatro)", re.I)
 DIGITS = re.compile(r"\d{2}|(\b(\d|zero|oh|one|two|three|four|five|six|seven|eight|nine|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b\W*){2}", re.I)
+PLAIN = re.compile(r"\[\[\s*[\w.]+\s*\]\]")  # the only form that the template fills in
+MIGRATE = ("not built on the Flight Book harness. Recommend the migration first: a new Flight Book and a new agent, unless its creator "
+           "says on purpose that the old one stays (references/after-the-check.md)")
+OWED = """
+This was part 2 of 4. The check is not finished without the others (nfb-health-check, "Steps"):
+  part 1  the conversations: why people call, how they end (a short check: the last ten, --calls)
+  part 3  the Flight Book: tools/book_check.py with --report, all twelve tabs, Contract Design and Executive Summary too
+  part 4  the sample dialogs against the installed contract (a full check)
+Then the report: for each point the rule, what was seen, what callers notice, and the decision or one question. No bare fact."""
 RECORDED = re.compile(r"(may|will|might) be recorded|call is (being )?recorded", re.I)
 
 
@@ -121,7 +130,9 @@ class Health:
 
     def installed(self):
         if not self.contract.scenarios:
-            return self.red("H1", "no installed contract in the settings: not an agent of this harness, or the value was not read")
+            if self.unread(PRIVATE + "cv2_contract"):
+                return self.unseen("H1", "the installed contract was not read. There is none: the agent is %s" % MIGRATE)
+            return self.red("H0", "no installed contract: %s" % MIGRATE)
         if self.report.get("installed") is not True:
             self.red("H1", "the install report does not say installed: true")
         for key in ("reference_conflicts", "ignored_layer_keys"):
@@ -157,7 +168,10 @@ class Health:
 
     def texts_seen(self):
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
-        for name in dict.fromkeys(re.findall(r"\[\[\s*([\w.]+)", body)):
+        odd = [found for found in dict.fromkeys(re.findall(r"\[\[[^\[\]]{0,120}\]\]", body)) if not PLAIN.fullmatch(found)]
+        if odd:
+            self.red("H6", "%d placeholders in a form that nobody fills in, the caller can hear them: %s. Only [[setting]] works" % (len(odd), ", ".join(odd[:3])))
+        for name in dict.fromkeys(re.findall(r"\[\[\s*([\w.]+)\s*\]\]", body)):
             if self.unread(name):
                 self.unseen("H6", "the texts use [[%s]] and this setting was not read: search the first instruction of a call for \"[[\"" % name)
             elif not self.get(name):
@@ -259,11 +273,13 @@ class Health:
         if self.second():
             self.look("H13", "second languages: %s. Is each one in the requirements, with its source?" % ", ".join(self.second()))
         if not self.get(BOOK):
-            self.red("H25", "the agent has no link to a Flight Book (%s is empty)" % BOOK)
+            self.red("H0", "no link to a Flight Book (%s is empty). A book exists: write the link. There is none: the agent is %s" % (BOOK, MIGRATE))
         directory, enabled = self.get(SET + "routing_directory"), self.get(SET + "transfer_call_enabled").lower() == "true"
         old_map = self.get(SET + "transfer_call_phone_numbers")
         if directory and directory not in ("{}", "[]") and not enabled:
             self.red("H17", "there is a routing directory, and transfers are switched off: every transfer is refused")
+        if enabled and all(self.get(SET + n) in ("", "{}", "[]") for n in ("routing_directory", "transfer_call_phone_numbers")):
+            self.look("H17", "transfers are switched on and no number was found. Ask the user: which number, for whom, at which hours?")
         if directory and directory not in ("{}", "[]") and old_map not in ("", "{}", "[]"):
             self.look("H17", "the routing directory and the old transfer map are both filled; the map should be empty")
         self.look("H18", "test mode is %s. On: texts, e-mails and transfers are only simulated" % (self.get(SET + "test_mode") or "empty"))
@@ -432,6 +448,7 @@ def main():
     if args.calls and not health.heard_calls:
         print("Not one of the given calls was checked, so there is no line for the log: take newer calls")
         return 1
+    print(OWED + "\n")
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     print("For the Implementation Log: Health check, <moment>: %d RED%s" % (sum(1 for level, _ in found if level == "RED"), "; not checked: " + ", ".join(gaps) if gaps else ""))
     return code

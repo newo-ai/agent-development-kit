@@ -70,8 +70,9 @@ class Book:
             out.append({"properties": {"title": tab}, "data": block})
         return out
 
-    def check(self, report=None):
+    def check(self, report="given"):
         """(exit code, {tab: its line})"""
+        report = {"ran": "2026-12-23T10:15:42Z"} if report == "given" else report
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = book_check.check(self.sheets(), report)
@@ -110,20 +111,48 @@ class Tabs(unittest.TestCase):
     def setUp(self):
         self.book = Book()
 
-    def assertFix(self, tab, reason, report=None):
+    def assertFix(self, tab, reason, report="given"):
         code, lines, _ = self.book.check(report)
         self.assertEqual(code, 1)
         self.assertTrue(lines[tab].startswith("FIX"), lines[tab])
         self.assertIn(reason, lines[tab])
         self.assertEqual([t for t, line in lines.items() if line.startswith("FIX")], [tab])
 
-    def assertPasses(self, report=None):
+    def assertPasses(self, report="given"):
         code, _, out = self.book.check(report)
         self.assertEqual(code, 0, out)
 
     def test_a_complete_book_passes(self):
         self.assertPasses()
         self.assertPasses({"ran": "2026-12-23T10:15:42Z"})
+
+    def test_with_an_agent_the_install_report_is_needed(self):
+        self.assertFix("Contract Design", "run the check again with --report", None)
+
+    def test_a_fill_in_the_cells_of_a_case(self):
+        green = dict(PLAIN, backgroundColorStyle={"rgbColor": {"red": 0.2, "green": 0.8, "blue": 0.3}})
+        self.book.look["Test Cases", 9, 7] = green  # a result has its colour
+        self.book.look["Test Cases", 9, 3] = PLAIN
+        self.assertPasses()
+        self.book.look["Test Cases", 10, 3] = green
+        self.assertFix("Test Cases", "a fill of their own: C10;")
+
+    def test_the_summary_names_the_newest_run(self):
+        summary, cases = self.book.tabs["Executive Summary"], self.book.tabs["Test Cases"]
+        cases.update({(8, 7): "Run 1", (8, 8): "Run 12 · text", (2, 8): IDN})
+        summary.update({(14, 1): "Last test run: Success rate (A + B)", (14, 2): "N/A"})
+        self.assertFix("Executive Summary", "the last test run has no rates")
+        summary.update({(14, 2): "80%", (14, 3): "Run 1, 24.12.2026"})
+        self.assertPasses()
+        cases[9, 8] = "Success A\n" + TAPE
+        self.assertFix("Executive Summary", "not the newest one of Test Cases ('Run 12 · text')")
+        summary[14, 3] = "run 12, 24.12.2026, https://docs.google.com/x"
+        self.assertPasses()
+
+    def test_most_cases_need_a_dialog(self):
+        self.assertNotIn("have no sample dialog", self.book.check()[2])
+        self.book.tabs["Test Cases"].update({(1, 1): "Test Cases (4) · Olive Bistro", (12, 1): "SDU-04", (12, 2): BEFORE})
+        self.assertIn("LOOK     Test Cases: 2 of 4 cases have no sample dialog: SDU-03, SDU-04", self.book.check()[2])
 
     def test_callers_who_name_a_day_need_the_rough_ones(self):
         dialogs = self.book.tabs["Sample Dialogs"]
@@ -509,7 +538,9 @@ class Files(unittest.TestCase):
                     for look in (False, True) for s in answer["sheets"]]
             n = len(book_check.TABS)
             text, look = save("text.json", [{"type": "text", "text": json.dumps({"sheets": half[:n]})}]), save("look.json", {"content": {"sheets": half[n:]}})
-            self.assertEqual(self.run_main("check", text, look)[0], 0)
+            self.assertIn("--report", self.run_main("check", text, look)[1])
+            now = save("now.json", {"idn": "x", "value": json.dumps({"ran": "2026-12-23T10:15:42Z"})})
+            self.assertEqual(self.run_main("check", text, look, "--report", now)[0], 0)
             old = save("report.json", {"idn": "x", "value": json.dumps({"ran": "2026-12-24T08:00:00Z"})})
             code, out = self.run_main("check", text, look, "--report", old)
             self.assertEqual(code, 1)

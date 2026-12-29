@@ -165,6 +165,48 @@ class Session(unittest.TestCase):
         self.write_log()
         self.assertIsNone(self.send("Stop"))
 
+    def install(self, kind="PostToolUse"):
+        return self.send(kind, "mcp__newo-knowledge__reinstall_agent", {"organization_id": "o-1"})
+
+    def write_contract(self, **data):
+        self.send("PostToolUse", "mcp__sheets__update_values", dict({"spreadsheetId": BOOK, "range": "'Contract Design'!A1:H", "values": [["x"]]}, **data))
+
+    def test_an_install_needs_the_contract_tab_in_the_same_turn(self):
+        self.load("nfb-change")
+        self.read_log()
+        self.install()
+        self.assertIsNone(self.install("PreToolUse"))  # several fixes in one turn: the tab once, at the end
+        self.install()
+        reason = self.send("Stop")["reason"]
+        self.assertIn("Contract Design", reason)
+        self.assertIn("Implementation Log too", reason)
+        self.assertIsNone(self.send("Stop"))
+        self.assertIn("Contract Design", self.install("PreToolUse")["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertIsNone(self.install("PreToolUse"))  # refused once: the sheet may be out of reach
+        self.install()
+        self.write_contract()
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+        self.assertIsNone(self.install("PreToolUse"))
+
+    def test_the_tab_is_known_by_its_second_line_and_a_layer_alone_is_no_install(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.send("PostToolUse", "mcp__newo-knowledge__update_attribute", {"idn": "project_attributes_setting_cv2_contract_org_layer", "value": "{}"})
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+        self.send("PostToolUse", "mcp__newo-knowledge__newo_request", {"method": "POST", "path": "/api/v1/events/connector", "body": {"event_idn": "cv2_install"}})
+        self.write_contract(range="A2", values=[["Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"]])
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_a_demo_has_no_contract_tab(self):
+        self.load("nfb-demo")
+        self.read_log()
+        self.install()
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
     def test_a_write_to_the_book_needs_a_row_in_the_same_turn(self):
         self.read_log()
         self.write_log()

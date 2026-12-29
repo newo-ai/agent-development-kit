@@ -68,6 +68,8 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **Two texts of one action that disagree.** The tool says "when all is known", the step says "after the yes": the model follows the one closest to the call. Put them side by side (`references/known-steps.md`, part 4).
 - **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
 - **A tool that starts in silence.** By default the agent says what it heard before **every** tool: "Got it, Dental. One moment, please." The routing tool is the one that is forgotten: `references/step-text.md`, "Words before every tool".
+- **A whole contract or layer copied from another agent or an older core.** Keys the installed core does not read do nothing (`ignored_layer_keys` in the install report), and the old mistakes come along. Take over what the business requires, through the dialogs; the shape comes from the template and the blocks.
+- **A `[[placeholder|with a second text]]`.** Only `[[setting]]` is filled in; everything else is read to the caller.
 - **A day in a dialog, and no calendar in the contract.** The dialog says "Friday", the agent asks for the date. Setting, block and rule: `references/known-steps.md`, "A day or a time".
 - **"Say so" in a step.** What must be said stands there word for word (`references/step-text.md`).
 - **The reactions are lost on the way.** The dialogs congratulate, the contract only asks. Give each its place: `references/step-text.md`, "Reactions".

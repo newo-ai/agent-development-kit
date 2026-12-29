@@ -152,6 +152,8 @@ class Caller:
                 self.marks.append("left out, the agent did not ask: %s" % line["say"][:60])
             self.left = self.left[self.left.index(best) + 1:]
             return self.keep(question, best["say"])
+        if self.read_back(question):
+            return self.keep(question, self.case.get("yes") or "Yes, that's right.")
         for earlier, answer in self.said.items():
             if alike(earlier, question) >= 0.6 and not STILL.search(question):
                 self.again[earlier] = self.again.get(earlier, 0) + 1
@@ -182,6 +184,12 @@ class Caller:
             return self.keep(question, line["say"])
         self.marks.append("OFF SCRIPT: the dialog has no answer to \"%s\"" % question[:80])
         return self.finish()
+
+    def read_back(self, question):
+        """The agent says the caller's own number or address and asks whether it is right."""
+        facts, digits = self.case.get("facts", {}), re.sub(r"\D", "", question)
+        phone, email = re.sub(r"\D", "", str(facts.get("phone") or "")), str(facts.get("email") or "").lower()
+        return bool(len(phone) >= 7 and phone in digits) or bool(email and email in question.lower())
 
     def keep(self, question, answer):
         self.said[question] = answer

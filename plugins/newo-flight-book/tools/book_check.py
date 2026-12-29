@@ -5,10 +5,10 @@
 2. python3 book_check.py ranges titles.json     prints two reads, "text" and "look", each with "ranges" and "fields".
 3. get_spreadsheet for each of them; save the answers to text.json and look.json (a client that saves a
    long answer to a file by itself: use that file).
-4. python3 book_check.py check text.json look.json [--report report.json]
-   report.json: the agent's attribute project_attributes_private_dynamic_cv2_install_report. With it the
-   check also finds a Contract Design that is older than the installed contract, and an install after which nobody
-   wrote a row in the Implementation Log.
+4. python3 book_check.py check text.json look.json --report report.json
+   report.json: the agent's attribute project_attributes_private_dynamic_cv2_install_report. It shows a Contract
+   Design that is older than the installed contract, and an install after which nobody wrote a row in the
+   Implementation Log. Only before the agent exists the check runs without it; later it is a FIX of Contract Design.
 A demo agent (Executive Summary, "Agent type" starts with "Demo") needs only the demo's tabs
 (skill nfb-demo) and no automatic test caller.
 
@@ -165,6 +165,33 @@ def misdialled(sheets, dialog):
         found += ["%s (%s)" % (cell, "no pass, other cases have one" if not key else "another pass than the other cases" if most else "a pass, the other cases have none")
                   for key, cells in passes.items() if key != most for cell in cells]
     return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
+
+
+def coloured(cells, runs_from):
+    """Cells of the cases with a fill of their own: ['C9', ...]. Only the result columns have colours, by their rules."""
+    found = []
+    for (r, c), (_, look) in sorted(cells.items()):
+        rgb = (look.get("backgroundColorStyle") or {}).get("rgbColor") if look else None
+        if r > 8 and c < runs_from and rgb is not None and min(rgb.get(k, 0) for k in ("red", "green", "blue")) < 0.97:
+            found.append(cell_name(r - 1, c - 1))
+    return found
+
+
+def outdated(summary, cases, runs_from):
+    """What the Executive Summary says about the last test run, compared with the newest graded column of Test Cases."""
+    graded = [c for (r, c), (t, _) in cases.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
+    if not graded:
+        return ""
+    newest = cases.get((8, max(graded)), ("",))[0].split("\n")[0].strip()
+    newest = newest[:40] + ("..." if len(newest) > 40 else "")
+    rows = [r for (r, c), (t, _) in summary.items() if c == 1 and t.lower().startswith("last test run")]
+    said = " ".join(summary.get((r, c), ("",))[0] for r in rows for c in (2, 3))
+    if rows and any(summary.get((r, 2), ("N/A",))[0].upper() in ("", "N/A") for r in rows):
+        return "the last test run has no rates, and Test Cases has grades in '%s'" % newest
+    number = re.match(r"(?:Run|R) ?(\d+)\b", newest, re.I)
+    if rows and number and not re.search(r"\b(?:Run|R) ?%s\b" % number.group(1), said, re.I):
+        return "the last test run is not the newest one of Test Cases ('%s'): write its rates, and name it in column C" % newest
+    return ""
 
 
 def foreign(body):
@@ -490,6 +517,9 @@ def check(sheets, report):
             cold = unwarmed(cells) if due[tab] and not demo else []
             if cold:
                 looks.append("Test Cases: warm or cold line is not said: %s (nfb-sheet/references/before-you-call.md)" % some(cold))
+            filled = coloured(cells, runs_from)
+            if filled:
+                wrong.append("cells of the cases with a fill of their own: %s; white, as in the template (nfb-sheet/references/look.md)" % some(filled))
             colourless = black(sheets, dialog)
             if colourless:
                 wrong.append("user lines that are not bold blue: %s; tools/dialog_cells.py fix" % some(colourless))
@@ -510,6 +540,9 @@ def check(sheets, report):
                 wrong.append("A1 does not show the number of %s, now %d: '%s (%d) · <Business name>', with the formula of the template" % ("dialogs" if tab == "Sample Dialogs" else "cases", len(ids), tab, len(ids)))
             if tab == "Test Cases" and due[tab]:  # the other way round is allowed: a short question needs no dialog
                 lost = [i for i in numbered("Sample Dialogs", grids.get("Sample Dialogs", {}), 3) if i not in ids]
+                alone = [i for i in dict.fromkeys(ids) if i not in numbered("Sample Dialogs", grids.get("Sample Dialogs", {}), 3)]
+                if not demo and len(alone) * 3 > len(ids):
+                    looks.append("Test Cases: %d of %d cases have no sample dialog: %s. Only a short question needs none; write the others and get them approved" % (len(alone), len(ids), some(alone)))
                 if lost:
                     wrong.append("sample dialogs without a test case: %s%s" % (", ".join(lost[:8]), " and %d more" % (len(lost) - 8) if len(lost) > 8 else ""))
         if tab in FORMULAS:
@@ -523,11 +556,16 @@ def check(sheets, report):
             if empty:
                 wrong.append("sections without a row: " + ", ".join(empty))
             ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
+            if report is None:
+                wrong.append("not compared with the installed contract: run the check again with --report, the agent's install report (the head of this script)")
             if not READ_BACK.match(text(tab, 2, 1)):
                 wrong.append("not read from the installed contract (line 2 does not say 'Read back on <date> from the contract installed on the agent'): write the tab with tools/contract_tab.py")
             elif ran and not all(part in head for part in ran):
                 wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
         if tab == "Executive Summary" and agent and not demo:
+            old = outdated(cells, grids.get("Test Cases", {}), runs_from)
+            if old:
+                wrong.append(old)
             status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v.lower() == "assessor status"), "")
             refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
             if status not in ("ready", "creating") and not refused:
@@ -579,7 +617,7 @@ def main():
         titles = [s["properties"]["title"] for s in content(args[1])]
         have = [tab for tab in TABS if tab in titles]
         rows = ["%s!A1:%s%s" % (tab, "Z" if tab == "Test Cases" else "J", "" if tab in ("Implementation Log", "Sample Dialogs") else 400) for tab in have]  # a column for each run; the log and the dialogs grow without a limit
-        look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"]
+        look = ["%s!A1:C25" % tab for tab in have] + ["%s!A26:A300" % tab for tab in have if tab == "Implementation Log"] + ["%s!A26:C150" % tab for tab in have if tab == "Test Cases"]
         print(json.dumps({"text": {"ranges": rows, "fields": TEXT}, "look": {"ranges": look, "fields": LOOK}}, indent=1))
         return 0
     if len(args) >= 2 and args[0] == "check":

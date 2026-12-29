@@ -6,6 +6,8 @@ It reads one hook event from stdin and may answer with JSON on stdout:
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
 - the same call, or a test run, while the gate of tools/build.py is closed: refused with what is missing (build_gate.py);
 - SessionStart: the state of the build, when the folder has one;
+- an install, once, while Contract Design does not show the install before it and somebody was asked for it at the end of a turn;
+- Stop: the turn does not end, once, when a contract was installed and Contract Design was not written after it;
 - Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
   in a log that was opened in this session.
 It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
@@ -39,6 +41,7 @@ CHANGES = {  # tools that change an agent, by their last name: the name of the c
 NOT_A_CHANGE = re.compile(r"/(?:events?|analytics|chat|sessions?|logs?|search)\b", re.I)  # a POST that tests or reads
 SHEET_READS = {"get_values", "get_spreadsheet"}
 SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spreadsheet", "batch_clear_values"}
+CONTRACT = re.compile(r"Contract Design|Read back on \d{4}-\d\d-\d\d from the contract installed")  # the tab, or its line 2
 STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
 
 
@@ -69,19 +72,29 @@ def is_change(tool, data):
     return tool in CHANGES
 
 
+def is_install(tool, data):
+    """Does the call install the contract? A write of the layer alone does not."""
+    if tool == "newo_request":
+        return bool(re.search(r"\b(?:project_publish_finish|cv2_install)\b", json.dumps(data.get("body"))))
+    return tool == "reinstall_agent" or (tool == "Bash" and is_change(tool, data) and "install" in str(data.get("command", "")))
+
+
 def after_tool(tool, data):
     """What a finished tool call adds to the session's file: ['read', 'book <id>'], ..."""
     if tool == "Skill":
         name = str(data.get("skill", "")).split(":")[-1]
         return ["skill " + name] if name.startswith("nfb-") else []
+    if is_install(tool, data):
+        return ["change", "install"]
     if is_change(tool, data):
         return ["change"]
     book, sent = data.get("spreadsheetId") or data.get("spreadsheet_id"), json.dumps(data, ensure_ascii=False)
+    wrote = ["contract"] if tool in SHEET_WRITES and tool != "batch_clear_values" and CONTRACT.search(sent) else []
     if tool in SHEET_READS and LOG in sent:
         return ["read", "book %s" % book]
     if tool in SHEET_WRITES and tool != "batch_clear_values" and STAMP.search(sent) and (LOG in sent or tool == "update_spreadsheet"):
-        return ["row", "book %s" % book]
-    return ["sheet %s" % book] if tool in SHEET_WRITES and book else []
+        return ["row", "book %s" % book] + wrote
+    return (["sheet %s" % book] if tool in SHEET_WRITES and book else []) + wrote
 
 
 def last(events, name):
@@ -114,6 +127,15 @@ def unlogged(events):
     return "quiet" if books and quiet and last(events, "quiet") <= last(events, "row") else ""
 
 
+def old_contract(events):
+    """Is Contract Design older than the last install? A demo has no such tab."""
+    return last(events, "install") > last(events, "contract") and "skill nfb-demo" not in events
+
+
+TAB = ("Contract Design of the Flight Book does not show the contract that is installed now. Read the contract, its texts and the install "
+       "report from the agent, write the tab with tools/contract_tab.py, and bring the Executive Summary up to date (nfb-sheet/references/bring-up-to-date.md). ")
+
+
 def answer(event, events, folder):
     """(the reply for Claude Code or None, what to remember)"""
     kind, tool, data = event.get("hook_event_name"), str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
@@ -134,8 +156,15 @@ def answer(event, events, folder):
         why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
                "must not undo theirs. Then repeat the call. The agent has no Flight Book: repeat the call as it is." % (first, LOG))
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused"]
+    if kind == "PreToolUse" and is_install(tool, data) and old_contract(events) and last(events, "asked-tab") > max(last(events, "install"), last(events, "refused-tab")):
+        why = TAB + "Then install. The sheet cannot be written now: say so to the user, log it, and repeat the call as it is."
+        return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused-tab"]
     if kind == "Stop" and not event.get("stop_hook_active"):
         what = unlogged(events)
+        tab = old_contract(events) and last(events, "asked-tab") < last(events, "install")
+        if tab:
+            also = "Write the rows of this turn into the %s too (%s). " % (LOG, RULES) if what else ""
+            return {"decision": "block", "reason": TAB + also + "No Flight Book for this agent: say so in one line and end the turn."}, ["asked-tab"] + (["asked"] if what else [])
         if what:
             if what == "quiet":
                 return {"decision": "block", "reason": "The last %d messages of the user have no row in the %s. Append them now in one call, in English, with your "

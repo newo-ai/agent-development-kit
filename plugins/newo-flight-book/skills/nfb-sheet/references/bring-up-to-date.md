@@ -5,14 +5,16 @@ A new harness version changes what a Flight Book must show. An update is finishe
 ## When
 
 - **Once in every session** that opens a Flight Book, whatever number its `Harness version` cell shows: the number may have been written too early.
-- After every install of the contract, for the Contract Design tab.
+- **After every install of the contract:** the Contract Design tab, before the turn ends (several installs in one turn: once, after the last). In Claude Code the plugin asks for it, and holds the next install once when it is still missing.
+- After every test run: the last run in the Executive Summary (rates, date, the run's name in column C).
+- In every health check, look and content of all tabs (`../../nfb-health-check/SKILL.md`, part 3).
 - Before the hand-over and the launch.
 
 It writes only to the Flight Book, never to the agent, so it needs no "yes". Tell the user in one line that you are doing it. If the user waits for something urgent, do that first and the update in the same session.
 
 ## Steps
 
-1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. Add `--report` with the install report once the agent exists: it finds a Contract Design that is older than the installed contract. It reads only the text of the result cells: their links and notes are checked with `tools/result_cells.py check`, once a run has started. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
+1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. `--report` with the install report is needed once the agent exists: only so it finds a Contract Design that is older than the installed contract, and without it that tab stays at FIX. It reads only the text of the result cells: their links and notes are checked with `tools/result_cells.py check`, once a run has started. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
 2. **Form and look.** Add missing tabs, columns and rows from the template, in the standard order; give a tab its current name; repair the title, header row, fonts and colours (`look.md`).
 3. **Content.** Fill every tab that the project has reached from the source in the table. Example rows and `<...>` texts are replaced or removed.
 4. **Check again** until nothing is left to FIX.
@@ -42,6 +44,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 ## What never happens in an update
 
+- **A formula is never overwritten.** Before you write a block of cells read them with `valueRenderOption: FORMULA`; a cell that starts with `=` is left out of your write. Write single cells, not a whole column of the Executive Summary. It happened: copy the formula from the same cell of the template.
 - Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
 - What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
   - _The one exception, in books from before version 3.16:_ a placeholder in a caller's line (`[16 digits, ending in 1234]`, `[name]`) becomes the exact value of the test user that the dialog names. That changes the form, not what was agreed. Write the same value into Sample Dialogs and Test Cases, colour the cells again (`tools/dialog_cells.py fix`), and log the old and the new text.

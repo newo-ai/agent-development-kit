@@ -13,6 +13,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
 
+**The agent was not built on the Flight Book harness** (no Flight Book, or no approved dialogs)? One urgent mistake is repaired here. Everything else: recommend the migration first (`../nfb-health-check/references/after-the-check.md`).
+
 **"Make this agent better", with no named change?** Start with the health check: `../nfb-health-check/SKILL.md`. It ends with the changes to carry out here.
 
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
@@ -41,7 +43,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - [ ] Every place on the list is changed or marked "not affected", with the reason.
 - [ ] The old text has no hit in the settings, the layer or the sheet.
 - [ ] Each channel that callers use was tested after the change.
-- [ ] The Contract Design tab was written again after the install (`tools/contract_tab.py`): its line 2 shows the last install time.
+- [ ] **The whole Flight Book follows the change:** the Contract Design tab was written again after the install (`tools/contract_tab.py`), its line 2 shows the last install time; the Executive Summary names the newest run; `tools/book_check.py check ... --report ...` has nothing to fix.
 - [ ] The user lines of every changed dialog in Test Cases are bold blue: `tools/dialog_cells.py check` passes on the cells read back.
 - [ ] The change is in the Implementation Log.
 

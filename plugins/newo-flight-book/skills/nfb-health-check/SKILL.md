@@ -1,11 +1,13 @@
 ---
 name: nfb-health-check
-description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, how many ended well), looks up the known mistakes of earlier agents (languages, phrases before tools, voice, session timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. Ends with a short ranked list and a project - repair, refresh or migrate. Use when the user asks to check, audit, review, improve or go on with an existing agent, for an agent that is being built - before its first test and again with its first calls -, before a hand-over or launch, and when a project is opened again and the agent was changed or took calls. Without a Flight Book only when the user chose the NFB Harness, otherwise docs/07-health-check.md of the ADK. It only reads the agent; every fix needs its own yes.
+description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, how many ended well), looks up known mistakes (languages, phrases before tools, voice, timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. An agent that was not built on this harness gets the recommendation to migrate. Ends with findings, each with a decision or a question, and a project. Use when the user asks to check, audit, review, improve or go on with an existing agent, for an agent that is being built - before its first test and again with its first calls -, before a hand-over or launch, and when a project is opened again and the agent was changed or took calls. Without a Flight Book only when the user chose the NFB Harness, otherwise docs/07-health-check.md of the ADK. It only reads the agent; every fix needs its own yes.
 ---
 
 # Health check: how does this agent do, and what do we do next?
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
+
+**The main rule. An agent that was not built on the Flight Book harness is migrated:** that is your first and clear recommendation, before any single repair. Only the person who made it can decide, on purpose, that the old version stays. How you know it, and the path: `references/after-the-check.md`.
 
 An agent is as good as the harness on the day it was built. This check looks at three things: how it does with real callers, whether it has a mistake that is already known from other agents, and whether its papers (Flight Book, dialogs, contract) still say what it does. It writes nothing to the agent and calls nobody.
 
@@ -41,13 +43,15 @@ The short check is a fixed part of the build. It takes a few minutes, only reads
 
 ## Steps
 
+**All four parts belong to a full check, parts 2 and 3 to a short one.** Make a task for each part at the start. The tool of part 2 names the others at its end: a check that stops after the tool is not a health check.
+
 1. **Which agent?** Name, organization, IDN, and whether real people call it (`../nfb-harness/references/which-agent.md`). Never check another business's agent. **Health data?** A medical or dental practice, another business whose callers talk about their health, or HIPAA mode on (`project_attributes_setting_hipaa_mode_enabled`): save and open no raw conversation in any step, except your own test calls ("Live calls" in `../nfb-harness/SKILL.md` says how to know one: compare the session ID before you open or save it). Part 1 then works from anonymized transcripts or from the list alone (`references/conversations.md`), and part 2 gets only these test calls, or runs without `--calls`.
 2. **Read into a private folder**, not into the chat: all settings, the four contract values, the named settings of both voice connectors, the list of connectors, the conversations (with health data only your own test calls, step 1). Which reads: the head of `../../tools/health_check.py`.
 3. **Part 1, the conversations:** `references/conversations.md`. Why people call, in percent; Success A, Success B, Fail; what goes wrong most often.
 4. **Part 2, the known mistakes:** `python3 <plugin folder>/tools/health_check.py settings.json --connectors connectors.json --calls calls/*.json`, then the points of `references/checkpoints.md` that are marked _read_. "Not read" in its answer: read that value and run it again, or put the point under "Not checked".
-5. **Part 3, the Flight Book:** is there one, and is it up to date? `../nfb-sheet/references/bring-up-to-date.md`. The book is brought up to date in this check without a question; it changes nothing in the agent. No book: offer to make one, filled from the agent as it is.
+5. **Part 3, the Flight Book: look and content of all twelve tabs,** by `../nfb-sheet/references/bring-up-to-date.md`, in every check and after every change of the agent. Forgotten most often: **Contract Design** after an install, the **Executive Summary** after a run, old colours and old link words in Test Cases, the Implementation Log. The book is brought up to date without a question; it changes nothing in the agent. The proof is `tools/book_check.py check ... --report ...` with nothing to fix. No book: the agent is not from the harness (the main rule).
 6. **Part 4, dialogs and contract:** are the sample dialogs well made, and does the contract do what they say? `references/dialogs-and-contract.md`. You report a difference, you do not repair it.
-7. **Prove every hit before you report it.** Look at the setting, the text or the call itself. A counter of a list is no proof, and neither is "the agent is old". A hit that you could not prove is a question, not a finding.
+7. **Prove every hit before you report it.** Look at the setting, the text or the call itself. A counter of a list is no proof. "The agent is old" is no proof of a single mistake either; it is the reason for the migration. A hit that you could not prove is a question, not a finding.
 8. **Report** (below), then the project: `references/after-the-check.md`. Then stop: the user decides.
 9. **After a "yes":** the fix goes by `../nfb-change/SKILL.md` and, for something a newer template brings, `../nfb-change/references/old-agent-update.md`: first on a test copy, with the way back saved. Then H28, and the same tool once more.
 
@@ -59,26 +63,35 @@ The short check is a fixed part of the build. It takes a few minutes, only reads
 
 ## The report
 
-At most one screen, in the user's language, no internal names. First how it does, then the worst mistakes:
+At most one screen, in the user's language, for a reader who builds no agents. **No bare facts.** "The transfer tool is left out" or "not checked: H13" tells the reader nothing and leaves them alone with it. Every point has four parts:
+
+1. **the rule or the requirement** that it breaks: "A caller who asks for a person must reach one (R-14)";
+2. **what you saw,** and how often;
+3. **what the caller notices;**
+4. **your decision, or one question:** what you do about it with the user's "yes", or exactly what you need to know. Always with your recommendation.
 
 > **Health check of <agent>, <IDN>, <phone>.**
+> **Built on the Flight Book harness:** no. **I recommend a new agent from approved sample dialogs** (below).
 > **How it does:** 80 conversations, 1 to 20 December. 41% want to book, 22% ask about hours, 15% want a person. 71% ended well, 18% fair, 11% badly, most of these because <reason>.
-> **What to repair:**
-> 1. **Callers wait in silence while the agent looks up the account** (3 of 10 calls, 9 seconds). Fix: it says what it is looking for. Risk: low. _I recommend it._
-> 2. ...
-> **Dialogs and contract:** <one line: they agree, or where not>. **Flight Book:** <link>, up to date.
-> **Not checked:** <point>, because <reason>.
+> **What is wrong:**
+> 1. **A caller must never wait in silence.** In 3 of 10 calls the agent said nothing for 9 seconds while it looked up the account; two callers hung up. _I add one sentence before the search. Small change, I recommend it._
+> 2. **A caller who asks for a person must reach one (R-14).** No phone number is set, so the agent offers a call back every time. _Which number should it ring, and from when to when? Until you answer, it takes a message._
+> **Dialogs and contract:** <they agree, or where not, with the decision>. **Flight Book:** <link>, all twelve tabs are up to date.
+> **Could not be checked:** whether the text messages arrive: test mode is on. _May I send one to your phone today? I recommend it._
 
-- Three to seven rows. The rest goes into the project folder as `health-<date>.md`, and with a Flight Book the mistakes into the Defects tab and one line into the Implementation Log: `Health check, full: <n> RED`, for a short check `Health check, after a change: <n> RED`. `<n>` is what is still open; after the user decided, add a line: `Health check, full: 0 RED; repaired: H9; left by the user: H16`.
-- For each row: what the caller notices, how often it was seen, the fix, the risk, your recommendation. "RED" and "LOOK" are words of the tool, not of the report.
+- Three to seven points, the worst first. The rest goes into the project folder as `health-<date>.md`, in the same four parts, and with a Flight Book the mistakes into the Defects tab and one line into the Implementation Log: `Health check, full: <n> RED`, for a short check `Health check, after a change: <n> RED`. `<n>` is what is still open; after the user decided, add a line: `Health check, full: 0 RED; repaired: H9; left by the user: H16`.
+- **"Could not be checked" is a point like the others:** what callers risk, and your recommendation or your question. You can read it yourself after all: read it, and leave the line out.
+- "RED", "LOOK", "H9", names of settings and tools are for you, not for the report.
+- Read your report once as the owner: after each line, do I know what happens now? If not, write the line again.
 - One question at the end: the project you recommend (`references/after-the-check.md`).
 
 ## Done when
 
-- [ ] Every point is fine, a finding, or "not checked" with its reason.
+- [ ] The report says first whether the agent was built on the harness; if not, it recommends the migration.
+- [ ] Every point is fine, or a finding with rule, observation, effect, and a decision or a question. The same for what could not be checked.
 - [ ] Every finding was seen in the agent itself.
 - [ ] The reasons for calling have their shares, and the grades their number of conversations and dates.
-- [ ] The Flight Book passes `tools/book_check.py`, or the open tab is named.
+- [ ] All four parts were done (short check: parts 2 and 3). The Flight Book passes `tools/book_check.py` with `--report`, or the open tab is named with the reason and what you need.
 - [ ] Nothing was written to the agent, and nobody was called.
 - [ ] The user has the short list, the recommended project and one question. For an agent that this project builds: the line stands in the Implementation Log, and no RED is open.
 - [ ] The saved conversations are deleted.

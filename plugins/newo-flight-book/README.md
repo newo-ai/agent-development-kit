@@ -98,7 +98,9 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 - refuses an install or a test run while the gate of `tools/build.py` is closed, and says what is missing;
 - tells a new or compacted session where the build stands;
 - does not let a turn end, once, when the agent or the book was changed and the log has no row after it,
-  or, once until the next row, when three messages in a row left no row in a log that this session opened.
+  or, once until the next row, when three messages in a row left no row in a log that this session opened;
+- after an install, does not let the turn end, once, while the Contract Design tab was not written, and then holds the next
+  install once.
 
 In every other project it says nothing. It keeps one file for each session in the plugin's data folder, with the names of the events
 and the IDs of the opened sheets, no messages and no values, for 14 days. Switch it off with the environment variable
