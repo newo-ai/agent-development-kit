@@ -8,6 +8,10 @@ description: Fix one problem found in a live agent's conversations - confirm the
 Stage: [05-operate](../../delivery/05-operate/README.md), "Fixing an issue". A change here reaches real
 callers. One problem, one change, one "yes" at a time.
 
+**The agent has a Flight Book** (its setting `project_attributes_agent_flight_book_url` holds a link): don't work from this
+skill. Load [nfb-harness](../../plugins/newo-flight-book/skills/nfb-harness/SKILL.md), read the sheet's Implementation Log
+to the end, and make the change with `nfb-change`: others work on the same agent and must see it.
+
 ## Before you start
 
 1. **The account.** Name the customer and its IDN from `get_customers` and get a "yes" once per session

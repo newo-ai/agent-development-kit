@@ -2,11 +2,13 @@
 
 An old agent keeps its contract. A new template version brings new core code and creates missing connectors, but it does not install the contract again (`reinstall_agent` does), and neither of the two fills empty language settings on a connector that exists. So an old agent may still wait for something that a new one has from the start. When you open an old agent to update or change it, go through the table below and tell the user **before** you change anything.
 
+**The user wants to improve or continue the agent**, not only this update: the health check comes first (`../../nfb-health-check/SKILL.md`), and this page is one part of what follows.
+
 ## First: does it answer real calls?
 
 An old agent often does. Ask the user when it is not clear, then follow "Rules you never break" of `nfb-harness`:
 - **A production account** (IDN `C_SO_…`, or `PROD` in the name): read its settings only. Write nothing; give the user the list of what you found, for them to send to Newo.
-- **The business's live agent:** prove a point from the settings, the connectors and the install report; from its sessions only when the user asks ("Live calls" in the same rules). Your question in step 3 also names what would reach real callers and staff, and the quiet hour you agree on. After the change the user makes the test call.
+- **The business's live agent:** prove a point from the settings, the connectors, the install report and its calls ("Live calls" in the same rules). Your question in step 3 also names what would reach real callers and staff, and the quiet hour you agree on. After the change the user makes the test call.
 - **A test agent:** the steps below as they are.
 
 ## Steps

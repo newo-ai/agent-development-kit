@@ -15,7 +15,7 @@ Two things, no more:
 1. **The website** (or the Google Maps page, or two sentences about the business), when they did not give it.
 2. **One "yes" to the creation**, because it makes a real Newo account with a phone number and accepts Newo's terms. Everything else goes into the same message as your decisions, not as questions:
 
-> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's Terms of Service and Privacy Policy; the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
+> "I will create your demo agent **<agent name>** for <business>, with a <country> phone number. It answers questions about <three topics>, takes messages, and leads callers to <the link: book a visit>. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's [Terms of Service](https://newo.ai/terms-of-service) and [Privacy Policy](https://newo.ai/privacy-policy); the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it?"
 > Buttons: **Yes, create it** · Change something first
 
 Skip the message only when the user has already said "yes" in this chat to exactly this: the new account, the number and the terms. "I approve everything" said about your ideas is not that "yes": the message above was never shown.

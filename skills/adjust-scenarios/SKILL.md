@@ -10,6 +10,10 @@ scenario change alters every conversation the agent has, and Newo updates no lon
 you edited. It is the last step of the ladder before a separate project, so it is used only for
 what nothing lower could do.
 
+**The agent has a Flight Book** (its setting `project_attributes_agent_flight_book_url` holds a link): don't work from this
+skill. Load [nfb-harness](../../plugins/newo-flight-book/skills/nfb-harness/SKILL.md), read the sheet's Implementation Log
+to the end, and make the change with `nfb-change`: others work on the same agent and must see it.
+
 On request, make a readable copy of each card change (card, old text, new text, where to click)
 ([AGENTS.md, section 7](../../AGENTS.md#7-outputs)): an artifact in the Claude desktop app or
 claude.ai, or one HTML file in `work/<agent-name>/` in other tools.

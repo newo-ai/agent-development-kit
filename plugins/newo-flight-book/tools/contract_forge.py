@@ -53,8 +53,9 @@ DAY = re.compile(
 DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
 UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
 SILENCE = re.compile(
-    r"(stay|remain|keep|be) (silent|quiet)|say nothing|do not (say anything|respond|reply)|"
+    r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
+NEGATED = re.compile(r"\b(never|not|don['’]t|mustn['’]t)( just| simply| ever)?\s+$", re.I)  # "never stay silent" orders the opposite
 SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone": "user_phone",
            "email": "user_email", "user_email": "user_email", "name": "user_name", "full_name": "user_name",
            "first_name": "user_name", "last_name": "user_name", "caller_name": "user_name"}
@@ -121,6 +122,11 @@ def load_object(path, what, *keys):
     if path and not (isinstance(data, dict) and any(k in data for k in keys)):
         sys.exit("%s does not hold %s (none of: %s). Read the attribute again." % (path, what, ", ".join(keys)))
     return data
+
+
+def silences(text):
+    """The orders of silence in a text, without those that a "never" or a "not" turns round."""
+    return [m for m in SILENCE.finditer(text) if not NEGATED.search(text[max(0, m.start() - 20):m.start()])]
 
 
 def objects(source, key):
@@ -211,6 +217,17 @@ def said_at(dialog, value, before=None):
         if row["who"] == "caller" and want and all(t in row["text"].lower() for t in want):
             return i
     return None
+
+
+def wordless(dialogs):
+    """[(tool, rows)]: calls right after the caller's words, with no agent line between them. A recorder needs none."""
+    pairs = []
+    for dialog in dialogs or []:
+        for call in dialog["calls"]:
+            spoken = next((r["who"] for r in reversed(dialog["rows"][:call["at"]]) if r["who"] in ("agent", "caller")), "")
+            if spoken == "caller" and not call["tool"].startswith("(") and not RECORDER.match(call["tool"]):
+                pairs.append((call["tool"], call["row"]))
+    return grouped(pairs)
 
 
 def question_before(dialog, index):
@@ -480,6 +497,9 @@ def read(dialogs, contract, layer=None):
     plan["actions"] = list(actions.values())
     for number, rows in grouped((n, r["id"]) for d in dialogs for r in d["rows"] for n in bad_phones(r)):
         notes.append("RED  %s is not a possible number, the agent will refuse it (%s). Test numbers: +1 650 555 01xx." % (number, rows))
+    for name, rows in wordless(dialogs):
+        notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>.\" "
+                     "Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
     for name, rows in grouped(placeholders):
         notes.append("RED  %s is not a tool (%s). Create the agent first, then write the real names." % (name, rows))
     for name, rows in grouped(unknown):
@@ -570,8 +590,11 @@ def plan_errors(plan):
             elif key == "repeats" and item.get("handling") == "second":
                 out += ["repeats[%d] has no \"%s\"" % (i, k) for k in SECOND_NEEDS
                         if not item.get(k) and not (k == "shared" and item.get(k) == [])]  # nothing in common is an answer too
-            elif key == "actions" and item.get("kind") == "action" and not item.get("scenario"):
-                out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
+            elif key == "actions":
+                if item.get("kind") == "action" and not item.get("scenario"):
+                    out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
+                if "silent" in item and not (isinstance(item["silent"], str) and len(item["silent"].split()) > 2):
+                    out.append("actions[%d] (%s): \"silent\" holds the reason in words" % (i, item.get("tool")))
     if not out:
         tools = {a["tool"] for a in listed(plan.get("actions"))}
         out += ["field %s: its action %s is not in the plan" % (f["name"], f["action"]) for f in listed(plan.get("fields"))
@@ -927,7 +950,15 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
             red("%s: its target %s is not in the contract, so nothing runs" % (name, native["target"]))
         elif platform and platform.get("enabled") is not True:
             red("%s: not enabled in this contract, the platform never starts it" % name)
+        if native and not action.get("silent"):
+            for place, data in contract.scenarios.items():
+                for order in [m.group(0) for p in listed(data.get("phases")) if isinstance(p, dict) and p.get("native") == name
+                              for m in silences(str(p.get("step", "")))][:1]:
+                    look("%s: the step of %s orders silence (\"%s\"). Fill its slot with the words before the call (step-text.md, "
+                         "\"Words before every tool\")" % (name, place, order))
         if action["kind"] != "action":
+            if native and not action.get("silent") and not (native.get("commit") or platform.get("commit") or {}).get("phrases"):
+                look("%s: no commit phrase. Which step gives the words before the call? (step-text.md, \"Words before every tool\")" % name)
             continue
         scenario = action.get("scenario", "")
         if not native:
@@ -937,7 +968,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         elif scenario and not scenario.startswith("<") and scenario not in contract.scenarios:
             red("%s: no scenario %s in the contract" % (name, scenario))
         phrases = ((native.get("commit") or platform.get("commit") or {}).get("phrases")) or {}
-        if native and not phrases:
+        if native and not phrases and not action.get("silent"):
             red("%s: no commit phrase" % name)
         elif platform and platform.get("scope") != "global" and scenario in contract.scenarios and scenario not in listed(platform.get("scope")):
             red("%s: its scope does not hold %s, so the platform does not start it there" % (name, scenario))
@@ -1055,6 +1086,11 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
                 "\"second\" (repeating-actions.md)" % name)
     out += gate_lines([f for d in dialogs or [] for f in walk(d, plan, contract)])
     check_days(dialogs, plan, contract, texts, settings, red, look)
+    silent = {a["tool"] for a in plan.get("actions", []) if a.get("silent")}
+    for name, rows in wordless(dialogs):
+        if name not in silent:
+            red("%s is called without a word to the caller (%s): add an agent line before it (step-text.md, \"Words before every "
+                "tool\")" % (name, rows))
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
     if report:
@@ -1071,7 +1107,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
-    for match in list(SILENCE.finditer(own))[:5]:
+    for match in silences(own)[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
     for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):
         look("the layer says \"%s\": what the caller must hear stands in the step word for word, or it is left out (step-text.md)" % said)

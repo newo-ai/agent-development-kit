@@ -53,6 +53,7 @@ class Book:
         cases.update({(2, 7): IDN, (9, 7): "Success A\n" + TAPE})
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
+        self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
         contract = self.tabs["Contract Design"]
         contract[2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-23 10:15 UTC"
         for r, prefix in enumerate(book_check.SECTIONS.values(), 6):
@@ -93,6 +94,7 @@ class Values(unittest.TestCase):
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
         book.tabs["Test Cases"][10, 3] = said = "A: Your card?\nU: 4321 0123 5678 1234."
         book.runs["Test Cases", 10, 3] = runs_for(said)
+        book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -195,6 +197,22 @@ class Tabs(unittest.TestCase):
         del self.book.tabs["Contract Design"][9, 1]
         self.assertFix("Contract Design", "sections without a row: 4 · Gates")
 
+    def test_an_install_without_a_log_row(self):
+        installed = {"ran": "2026-12-24T09:30:00Z"}
+        self.book.tabs["Contract Design"][2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-24 09:30 UTC"
+        self.assertFix("Implementation Log", "no row since the last install (installed 2026-12-24 09:30 UTC, last row 2026-12-24 09:00)", installed)
+        self.book.tabs["Implementation Log"][6, 1] = "2026-12-24 09:41"
+        self.assertPasses(installed)
+
+    def test_an_agent_that_the_plan_does_not_name_does_not_hide_an_empty_contract_tab(self):
+        self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"
+        self.book.tabs["Agents"].update({(5, 1): IDN, (5, 4): "Source"})
+        self.assertPasses()
+        self.book.tabs["Agents"][5, 4] = "Tested agent"
+        self.assertFix("Implementation Plan", "row 2 does not name the agent " + IDN)
+        self.book.tabs["Contract Design"] = {k: v for k, v in self.book.tabs["Contract Design"].items() if k[0] < 5}
+        self.assertIn("FIX", self.book.check()[1]["Contract Design"])
+
     def test_a_contract_tab_that_was_not_read_from_the_agent(self):
         for line in ("Derived from the sample dialogs, the read-back is still to come", "Read back from the contract installed on the agent"):
             self.book.tabs["Contract Design"][2, 1] = line
@@ -274,6 +292,7 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
 
     def test_user_lines_that_lost_their_colour(self):
+        self.book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         said = "A: Hello.\nU: A table for two, please."
         self.book.tabs["Test Cases"][9, 3] = said
         self.assertFix("Test Cases", "user lines that are not bold blue: C9; tools/dialog_cells.py fix")
@@ -354,6 +373,17 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", 'C11 (no "Start a Web Call", other cases have it)')
         linked(11, "SDU-01", "C_NE_XXXXXXXX")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
+
+    def test_a_book_without_one_call_link(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        cases[9, 3] = dialog
+        self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
+        self.assertFix("Test Cases", 'no case has the line "Start a Web Call" (1 cases)')
+        log = self.book.tabs["Implementation Log"]
+        log[6, 3] = "No web calls: <reason>"
+        self.assertFix("Test Cases", 'no case has the line "Start a Web Call"')
+        log[6, 3] = "No web calls: the agent only answers chats."
+        self.assertPasses()
 
     def test_the_call_link_takes_the_whole_case_id(self):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."

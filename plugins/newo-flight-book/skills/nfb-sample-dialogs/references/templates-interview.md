@@ -79,7 +79,7 @@ A: Thank you. What experience has prepared you best for this program?
 U: I worked as a shift manager in a hotel for three years.
 ```
 
-The addition belongs to question 1. Question 2 is asked again, word for word. **(to confirm in a voice call)**
+The addition belongs to question 1. Question 2 is asked again, word for word. In the report the addition stands under question 1 **(to confirm; the conversation itself is confirmed in a voice call)**.
 
 ## IV-04 · Repeat, meaning, "I don't know", skip
 

@@ -32,7 +32,7 @@ The user already said it in plain words ("a brand new one, do not touch the othe
 1. Compare the IDN and the `organization_id` of the call with the agent the user chose. Pass `organization_id` in **every** Knowledge Studio call: Studio does not choose for you, and a wrong ID means the user's test caller or another agent.
    **Every confirmation names the organization and its customer IDN**, for example: "I will change the greeting of Mia (<organization>, C_NE_…). OK?"
 2. Write the choice into `build-notes.md` (or `session-log.md`): `Target agent: <name>, <IDN>, created in this session | chosen by the user: "<their words>"`.
-3. An existing agent: tell the user in one line which agent you are about to change, keep the old values, and check that it does not take real calls (`../SKILL.md`, "The business's live agent is production too").
+3. An existing agent: offer the health check first (`../../nfb-health-check/SKILL.md`), unless the user names one small fix. Then tell the user in one line which agent you are about to change, keep the old values, and check that it does not take real calls (`../SKILL.md`, "The business's live agent is production too").
 
 After a compaction, or when the user comes back later, read the line `Target agent` again before you write.
 

@@ -12,9 +12,29 @@ _Connectors: reference, not text for the user._ Everything below is your referen
 
 (b) **Only if the user works in the CLI**: offer to run `claude mcp add --transport http -s user newo-knowledge https://app.knowledge.newo.ai/mcp` and run it on their "yes". In the desktop app's own shell and its terminal pane this can fail with "command not found: claude" even when the CLI is installed (that shell does not load the user's PATH); then ask the user to run the same command in a separate Terminal window. Never also add a project `.mcp.json` with a server of the same name: two copies mean two sign-ins.
 
-_New session._ **New tools appear only in a new session**: a session loads its MCP servers when it starts, so a connector added mid-session brings no tools, even after sign-in. After adding it, ask the user to start a new session with the NFB Harness (or reload). (Antigravity is different: `connect-antigravity.md`.) In the new session your first message asks only for the sign-in, as numbered steps, one action per line, and pressing Enter is a step of its own (users type `/mcp` and wait, because they do not know they must press Enter): 1. Type `/mcp` in the message box. 2. Press **Enter**. 3. In the list that opens, choose `newo-knowledge`. 4. Press **Authenticate**. 5. Sign in with Google. 6. On the consent screen keep "All my organizations, including future ones", leave the ticks as they are and press **Allow**. Then call `whoami`. In a claude.ai chat, turn the connector on for this chat.
+_Restart the app after adding a server, then sign in._ **In every coding agent:** a program reads its list of MCP servers when it starts. A server added while it runs is often missing from the list, and a new session alone does not always bring it. Do not send the user through the menus, and do not ask for a new session: ask them to **quit the program completely and open it again**. The order is always the same:
+1. Add the server or install the plugin.
+2. Save the state (`../../nfb-harness/SKILL.md`, "Every turn"), so that nothing is lost.
+3. Ask the user to quit and open the program again (the table), in the same project folder, and to write "Continue <business>" there.
+4. The server is now in the list, **not signed in yet**. This is normal: say so in advance.
+5. Your first message after the restart asks only for the sign-in. Then call `whoami`.
 
-(c) Codex and other clients: add an HTTP MCP server with the same URL and sign in.
+| Program | Quit and open again | Where to sign in |
+|---|---|---|
+| Claude desktop app, Code tab | Mac: **Cmd+Q**. Windows: quit from the icon near the clock; closing the window leaves the app running | type `/mcp`, press **Enter**, choose `newo-knowledge`, press **Authenticate** |
+| Claude Code in a terminal | type `/exit`, then `claude` in the same folder | the same |
+| Codex app | Mac: **Cmd+Q**; Windows: quit the app | Settings → **MCP servers** → **Authenticate** next to `newo-knowledge` |
+| Codex in a terminal | leave it, then `codex` in the same folder | `codex mcp login newo-knowledge` in the terminal |
+| Antigravity | Mac: **Cmd+Q**; Windows: quit the app | `connect-antigravity.md`, section 2 |
+| Another program, or a code editor with an extension | quit the whole program, not only the chat panel | its list of MCP servers |
+
+> "I have added Newo Knowledge Studio. Now please quit this app completely (Cmd+Q on a Mac; closing the window is not enough) and open it again. Open the same folder and write: Continue <business>. Then I will ask you to sign in, that is one click and your Google account."
+
+_The sign-in message_ (Claude Code and the Claude desktop app; the other programs by the table) has numbered steps, one action per line, and pressing Enter is a step of its own (users type `/mcp` and wait, because they do not know they must press Enter): 1. Type `/mcp` in the message box. 2. Press **Enter**. 3. In the list that opens, choose `newo-knowledge`. 4. Press **Authenticate**. 5. Sign in with Google. 6. On the consent screen keep "All my organizations, including future ones", leave the ticks as they are and press **Allow** once; if the page shows an error, do not press Back. Then call `whoami`. Still not in the list after the restart: check that the server was really added (its name and address in the program's settings), then restart once more.
+
+_The browser shows `{"error":"invalid_request"}` instead of coming back._ The page did not accept this **Allow**. Usual reasons: it was pressed twice, the page is from an earlier attempt or was open for more than 10 minutes, or two sign-ins were open at once. Ask the user to: 1. close every browser tab of app.knowledge.newo.ai; 2. go back to the program and look whether `newo-knowledge` is already connected (call `whoami`): the first press may have worked (the user can also see it in Studio: Admin keys → Connected assistants); 3. if not, press **Authenticate** again and use only the new page, one press on **Allow**. The same error twice in a row: ask them to try once with another browser as the default one, and give Newo the time of the attempt and the name of the browser. Never ask for the address line of that page: it can hold a sign-in code.
+
+(c) **Codex:** in the app, Settings → **MCP servers** → **Add server**, name `newo-knowledge`, type **Streamable HTTP**, the same URL, save; or put `[mcp_servers.newo-knowledge]` with `url = "https://app.knowledge.newo.ai/mcp"` into `~/.codex/config.toml` after the user's "yes" ([Codex: MCP](https://learn.chatgpt.com/docs/extend/mcp)). **Other clients:** add an HTTP MCP server with the same URL. Then restart and sign in, as above.
 
 (d) **Antigravity: always open `connect-antigravity.md` first** and send the steps from there. Its own agent explains this wrongly from memory (it names a menu of another program), and the app hides the list of servers until one setting is changed.
 

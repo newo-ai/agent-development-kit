@@ -7,9 +7,13 @@ description: Carry one change through every place of a Newo agent that depends o
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
 
+**Read the Implementation Log to the end before step 1.** Its link is in the agent's `project_attributes_agent_flight_book_url`. Somebody else may have changed the same place since you last looked.
+
 **Why this skill exists:** one behaviour lives in several places. A new greeting in the dialogs and the scenario is not yet the greeting the phone says, and a chat test does not show it.
 
 **The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
+
+**"Make this agent better", with no named change?** Start with the health check: `../nfb-health-check/SKILL.md`. It ends with the changes to carry out here.
 
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
 
