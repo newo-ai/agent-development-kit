@@ -386,6 +386,9 @@ class Tabs(unittest.TestCase):
         good = self.book.runs["Test Cases", 11, 3]
         self.book.runs["Test Cases", 11, 3] = runs_for(cases[11, 3], call_link(IDN, "SDU-03(p)", "16505550101", dialog, role))
         self.assertFix("Test Cases", "C11 (no pass, other cases have one)")
+        self.book.runs["Test Cases", 10, 3] = runs_for(cases[10, 3], call_link(IDN, "SDA-02", "16505550101", dialog, role))
+        self.assertFix("Test Cases", "C9 (a pass, the other cases have none)")
+        self.book.runs["Test Cases", 10, 3] = runs_for(cases[10, 3], call_link(IDN, "SDA-02", "16505550101", dialog, {**role, "pass": key}))
         self.book.runs["Test Cases", 11, 3] = runs_for(cases[11, 3], good[0]["format"]["link"]["uri"].replace(IDN, "C_NE_XXXXXXXX"))
         self.assertFix("Test Cases", "C11 (the link calls an agent that does not exist (a placeholder): write the links after the agent is created)")
         self.assertNotIn(key, self.book.check()[2])

@@ -162,7 +162,7 @@ def misdialled(sheets, dialog):
             found.append("%s (%s)" % (cell, "; ".join(why)))
     if len(passes) > 1:  # name the smaller groups, never the pass itself
         most = max(passes, key=lambda key: (len(passes[key]), bool(key)))
-        found += ["%s (%s)" % (cell, "another pass than the other cases" if key else "no pass, other cases have one")
+        found += ["%s (%s)" % (cell, "no pass, other cases have one" if not key else "another pass than the other cases" if most else "a pass, the other cases have none")
                   for key, cells in passes.items() if key != most for cell in cells]
     return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
 

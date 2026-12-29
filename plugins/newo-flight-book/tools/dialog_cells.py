@@ -28,7 +28,9 @@ line 2 is empty; then the dialog. It opens a page where a person plays the case 
        "goal": "Book a table for four next Tuesday at 7 PM, on the patio.", "text": "A: ...\\nU: ..."}}}
 "org" is whom the person calls; "name" and "phone" are the invented ones of the test user, "email" too, only when the case
 uses it. "pass" next to "agent" is the pass that lets everybody with the book call this one test agent; it stays when a cell
-is written again for the same agent, and no message of this tool prints it. When the case needs a day and an hour, add "date": "2026-12-28", "time": "19:00" to the case and "zone": "America/New_York" next to "org".
+is written again for the same agent, and a new case takes it from the other cases in the second file (below). "pass": ""
+takes it out. The output of "write" holds it inside the links; no message prints it.
+When the case needs a day and an hour, add "date": "2026-12-28", "time": "19:00" to the case and "zone": "America/New_York" next to "org".
 The words and the dialog stand behind "#" in the address: they never reach a server, and a long dialog fits.
 Cells that already hold their dialog: leave "text" out and give the read answer of step 2 as a second file:
    python3 dialog_cells.py write new.json read.json
@@ -229,6 +231,7 @@ def write_requests(new, read=None):
     """The requests that write each dialog with its colour. new: {"sheetId": 7, "cells": {"C9": text}}; a cell with the
     link is an object (see the top of this file), and read may give its dialog."""
     there = {(sheet, name(r, c)): (text, link_parts(link_of(runs))) for _, sheet, r, c, text, runs in dialog_cells(read)} if read else {}
+    passes = {parts["pass"] for _, parts in there.values() if parts.get("pass") and parts.get("agent") == new.get("agent")}
     requests = []
     for cell, text in new["cells"].items():
         link = ""
@@ -240,10 +243,14 @@ def write_requests(new, read=None):
             if not text:
                 sys.exit(f"{cell}: no dialog. Give \"text\", or the read answer of the cells as a second file.")
             dialog = split_call(text)[1]
-            if new.get("pass"):
+            if "pass" in new:  # an empty one takes the old one out
                 case["pass"] = new["pass"]
+            elif "pass" not in case and passes:  # a new case of the book
+                if len(passes) > 1:
+                    sys.exit(f'{cell}: the other cases have different passes. Give "pass" next to "agent" and write all cells again.')
+                case["pass"], = passes
             try:
-                if not case.get("title"):
+                if not str(case.get("title") or "").replace("+", " ").strip():
                     raise ValueError("the link needs title, the short name of the case")
                 link = call_link(new.get("agent", ""), case.get("case", ""), case.get("phone", ""), dialog, {**case, "org": case.get("org") or new.get("org")},
                                  case.get("date", ""), case.get("time", ""), case.get("zone") or new.get("zone", ""))

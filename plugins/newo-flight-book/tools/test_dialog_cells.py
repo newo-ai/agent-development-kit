@@ -245,6 +245,47 @@ class CallLink(unittest.TestCase):
         code, out = run("check", broken)
         self.assertEqual((code, key in out), (1, False))
 
+    def rewritten(self, there, **new):
+        """The parts of each written link, or the message. there: the case of each cell of the sheet, by its row."""
+        runs = {}
+        for row, case in there.items():
+            text, look = self.written(**case)
+            runs[row] = {"formattedValue": text, "textFormatRuns": look}
+        read = {"sheets": [{"properties": {"title": "Test Cases", "sheetId": 7}, "data": [
+            {"startRow": row - 1, "startColumn": 2, "rowData": [{"values": [cell]}]} for row, cell in runs.items()]}]}
+        with tempfile.TemporaryDirectory() as folder:
+            file = pathlib.Path(folder) / "read.json"
+            file.write_text(json.dumps(read), encoding="utf-8")
+            code, out = run("write", {**self.NEW, **new}, str(file))
+        if code:
+            return code
+        return [dc.link_parts(dc.link_of(r["updateCells"]["rows"][0]["values"][0]["textFormatRuns"])) for r in json.loads(out)]
+
+    def test_an_empty_pass_takes_the_old_one_out_of_the_links(self):
+        key = "tcp_" + "k" * 43
+        for none in ("", None):
+            with self.subTest(none=none):
+                part, = self.rewritten({9: {"pass": key}}, cells={"C9": {}}, **{"pass": none})
+                self.assertNotIn("pass", part)
+                self.assertEqual(part["title"], "Book a table")
+
+    def test_a_new_case_takes_the_pass_of_the_other_cases(self):
+        key, other = "tcp_" + "k" * 43, "tcp_" + "o" * 43
+        new = {"C11": {**self.CASE, "case": "SDU-03", "text": DIALOG}}
+        self.assertEqual(self.rewritten({9: {"pass": key}, 10: {"case": "SDU-02", "pass": key}}, cells=new)[0]["pass"], key)
+        self.assertNotIn("pass", self.rewritten({9: {}}, cells=new)[0])
+        self.assertNotIn("pass", self.rewritten({9: {"pass": key}}, cells=new, agent="C_NE_OTHER")[0])
+        self.assertNotIn("pass", self.rewritten({9: {"pass": key}}, cells=new, **{"pass": ""})[0])
+        said = self.rewritten({9: {"pass": key}, 10: {"case": "SDU-02", "pass": other}}, cells=new)
+        self.assertIn("different passes", said)
+        self.assertNotIn(key, said)
+        self.assertNotIn(other, said)
+
+    def test_a_title_without_words_is_refused(self):
+        for title in ("  ", "+"):
+            new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, "title": title}}}
+            self.assertIn("needs title", str(run("write", new)[0]))
+
     def test_a_link_of_an_older_book_is_named(self):
         text, _ = self.written()
         old = dc.PAGE + "?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101&lines=A%3A%20Hi"

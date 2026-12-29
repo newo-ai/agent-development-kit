@@ -84,15 +84,12 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 | Fail **below 15%** | the next column, a full regression run (§8.2a) |
 | **95%** or more in a full regression column with no fix installed during it, so that every result is from the same build, **and a live tester has played every keypad case on that build, none of them a Fail** (the contract version is in the note of the cell) | step 5.4 is Done |
 ### 8.4 The user's own calls
-**The hand-over question.** Ask it once, when the text run has reached 80% and every case has its working link, with a link to the Test Cases tab. In the user's language, two buttons:
+**The invitation.** Send it once, when the **voice** run has reached 80% (without a test caller the bars of §8.3 for the text run) and every case has its working link, with a link to the Test Cases tab. In the user's language:
 
-> "Your agent and its Flight Book are ready: **12 test cases**. How do you want to test?"
-> 1. **Run AI calls**: the automatic test caller plays the cases, and you read the results in the book.
-> 2. **Open Flight Book and call myself**: click `CLICK HERE TO START A CALL` in a case, read who you are, and speak.
+> "Your agent is ready for your calls: **12 test cases** are in the Flight Book. Open a case, click `CLICK HERE TO START A CALL`, read who you are, and speak. Meanwhile I go on with the automatic calls."
 
-- Offer "Run AI calls" only when you can start them now: `Assessor status` is `ready`, or the user may create one (`ai-assessor.md`). Otherwise there is nothing to choose: say that the book is ready and give the link.
-- One choice does not close the other. After "call myself" the automatic run is still your work: start it as step 4 of the skill says, between the user's calls, and say so in one line. An automatic run that is already going goes on, and the question then only says so.
-- The links carry a pass **(planned)**: add in one line that everybody who has the book can call the agent, and that these calls use its units.
+- It is an invitation, not a question. The automatic calls are your work: never ask whether you may run them inside the free units, or let the user choose between them and their own calls.
+- The links carry a pass **(to confirm)**: add in one line that everybody who has the book can call the agent, and that these calls use its units.
 
 **From 80%, offer them yourself, and do not stop the automatic runs for them.** One case per message, with the number, what to say and a link to its row. In this order:
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
@@ -116,7 +113,7 @@ Two questions that you have just tried yourself, never the main function, never 
 
 **No invitation to a test call** while the same case fails in the chat, or before the conversation logic is installed. From 80% on, name the cases that still fail before the user dials, and start with those that work.
 
-**Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Put column B of the case above it ("Before you call": which phone, how long to wait, who you are, what you want). Add the three rules once: from the same number wait as long as column B says, from another number not at all (the blue link `CLICK HERE TO START A CALL` calls with the number of the case: `../../nfb-sheet/references/call-link.md`); if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done", or press `Copy result` on the page of the call **(planned)** and paste it here. It names the case, the agent, the time and the session; it is a message to you, not a result cell. When it says "Do not grade", the agent did not have the date and time of the case: RETEST. You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
+**Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Put column B of the case above it ("Before you call": which phone, how long to wait, who you are, what you want). Add the three rules once: from the same number wait as long as column B says, from another number not at all (the blue link `CLICK HERE TO START A CALL` calls with the number of the case: `../../nfb-sheet/references/call-link.md`); if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done", or press `Copy result` on the page of the call **(to confirm)** and paste it here. It names the case, the agent, the time and the session; it is a message to you, not a result cell. When it says "Do not grade", the agent did not have the date and time of the case: RETEST. You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
 
 **What the user reports from a call is a defect like any other.** Do not fix one remark and ask for the next call. Write down all remarks first, give each its requirement, dialog line and case (`../../nfb-debug/SKILL.md`, step 6), fix them in one batch, run the affected cases yourself in text, and only then invite the user to call again.
 
