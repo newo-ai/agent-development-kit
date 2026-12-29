@@ -7,7 +7,8 @@ them anywhere except back to the owner.
 ## 1. Collect the conversations
 
 **Default size.** If the owner names no period and no number, review the **10 most recent
-conversations**. Take more only when the owner asks. Do not download the whole history
+conversations**. Take more only when the owner asks; the NFB
+[health check](../plugins/newo-flight-book/skills/nfb-health-check/SKILL.md) has its own number, 50 to 100. Do not download the whole history
 (`newo conversations`) for a review: it has no limit, on a busy agent it runs for minutes, and it
 copies every caller's personal data to your machine.
 

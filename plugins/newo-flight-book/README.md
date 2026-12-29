@@ -1,9 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
 The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into fourteen
+for a demo agent in about ten minutes), split into fifteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.24.0 (29.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.27.0 (29.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -40,9 +40,9 @@ here, as a pull request.
   install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
   quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** copy the fourteen `skills/nfb-*` folders to the project's
+- **Codex and other clients:** copy the fifteen `skills/nfb-*` folders to the project's
   `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
-  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all fourteen side by side: they link to each other.
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all fifteen side by side: they link to each other.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
@@ -63,6 +63,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | Part | Purpose |
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
+| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; reads only |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
@@ -75,11 +76,13 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
 | `hooks/` | Claude Code only: the Implementation Log is read before the first change and written in the same turn (below); tests in `tools/test_flight_log.py` |
 | `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and TO-BE 1 to 3, and where the AI stands; tests in `tools/test_call_diagrams.py` |
-| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue, writes the link `Start a Web Call` above them and checks both (and the English translation) |
+| `tools/dialog_cells.py` | colours the user lines of the Test Cases dialogs bold blue, writes the link `CLICK HERE TO START A CALL` above them and checks both (and the English translation) |
 | `tools/result_cells.py` | writes a result into the Test Cases tab (grade, clickable link to the recording, reason, session ID in the note), checks the form of the cells and makes dead links clickable |
 | `tools/book_check.py` | checks the form, the look and the content of all twelve tabs of a Flight Book; the version number is written only when it finds nothing; tests in `tools/test_book_check.py` and `tools/test_book_check_tabs.py` |
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
+| `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |
@@ -89,7 +92,8 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 `hooks/hooks.json` starts a small script (standard Python, no network) in Claude Code. In a session that works with a Flight Book it
 - adds one line to each message: read the log, write the log;
 - refuses the first change of the agent, once, while the log was not read in this session;
-- does not let a turn end, once, when the agent or the book was changed and the log has no row after it.
+- does not let a turn end, once, when the agent or the book was changed and the log has no row after it,
+  or, once until the next row, when three messages in a row left no row in a log that this session opened.
 
 In every other project it says nothing. It keeps one file for each session in the plugin's data folder, with the names of the events
 and the IDs of the opened sheets, no messages and no values, for 14 days. Switch it off with the environment variable

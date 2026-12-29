@@ -1,0 +1,260 @@
+"""python3 -m unittest test_health_check   (in this folder)"""
+import contextlib
+import copy
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+import health_check as h
+
+SET, PRIVATE = h.SET, h.PRIVATE
+VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "followup_enabled": "False", "genai_v2v_voice": "Alnilam",
+         "background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100.0"}
+CONTRACT = {
+    "scenarios": {"scenario_main": {"phases": [{"step": "Ask for the day."}]}},
+    "native_tools": {"record_user_phone": {}, "check_table": {"target": "tool_check", "commit": {"phrases": {"English": "Saturday at seven, let me look."}}}},
+    "platform_tools": {"tool_check": {"enabled": True, "commit": {"phrases": {"English": "x"}}, "consumes_required": ["day"], "idempotency": "once"}}}
+GOOD = {
+    PRIVATE + "cv2_contract": CONTRACT, PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": "Call [[emergency]]."}}, "emergency": "911",
+    PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
+    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True",
+    SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
+    h.BOOK: "https://docs.google.com/spreadsheets/d/x", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
+    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
+CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
+
+
+def call(*rows):
+    return {"id": "call-one", "messages": [{"datetime": "2026-12-20T10:%02d:%02dZ" % divmod(t, 60), "role": r, "text": x} for t, r, x in rows]}
+
+
+TALK = [(0, "agent", "Harbor Grill, this is Sam."), (5, "user", "A table, please."), (7, "agent", "Gladly. For which day?"), (9, "user", "Saturday."),
+        (12, "agent", "Saturday, let me look."), (20, "agent", "System log: The call ended because the user terminated it."),
+        (30, "agent", "System log: Session ended.")]
+
+
+class HealthTest(unittest.TestCase):
+    def found(self, change=None, voice=None, calls=(call(*TALK),), drop=(), every=CONNECTORS["all"]):
+        settings = copy.deepcopy(GOOD)
+        settings.update(change or {})
+        for name in drop:
+            settings.pop(name)
+        settings = {k: json.dumps(v) if isinstance(v, dict) else v for k, v in settings.items()}
+        connectors = {"voice": {h.VOICE[0]: VOICE, h.VOICE[1]: dict(VOICE, **(voice or {}))}, "all": every}
+        return ["%s %s" % f for f in h.Health(settings, connectors, list(calls)).run()]
+
+    def red(self, point, **how):
+        return [f for f in self.found(**how) if f.startswith("RED %s " % point)]
+
+    def look(self, point, **how):
+        return [f for f in self.found(**how) if f.startswith("LOOK %s " % point)]
+
+    def test_a_healthy_agent_has_no_red_line(self):
+        self.assertEqual([f for f in self.found() if f.startswith("RED")], [])
+
+    def test_words_before_a_tool(self):
+        contract = copy.deepcopy(CONTRACT)
+        del contract["native_tools"]["check_table"]["commit"], contract["platform_tools"]["tool_check"]["commit"]
+        self.assertIn("check_table", self.look("H4", change={PRIVATE + "cv2_contract": contract})[0])
+        report = dict(GOOD[PRIVATE + "cv2_install_report"], flag_warnings=[{"code": "action_without_commit", "text": "check_table has no phrase"}])
+        self.assertTrue(self.red("H4", change={PRIVATE + "cv2_install_report": report}))
+
+    def test_a_tool_whose_result_can_be_silence_needs_no_phrase(self):
+        contract = copy.deepcopy(CONTRACT)
+        contract["native_tools"]["next_line"] = {}
+        self.assertIn("next_line", self.look("H4", change={PRIVATE + "cv2_contract": contract})[0])
+        contract["native_tools"]["next_line"] = {"answer_scheduling": {"default": "WHEN_IDLE", "when_result_has": {"listen": "SILENT"}}}
+        self.assertEqual(self.look("H4", change={PRIVATE + "cv2_contract": contract}), [])
+
+    def test_calls_from_before_the_install_prove_nothing(self):
+        report = dict(GOOD[PRIVATE + "cv2_install_report"], ran="2026-12-21T08:00:00")
+        bad = call((0, "agent", "Call [[emergency]] now."))
+        self.assertTrue(self.red("H6", calls=[bad]))
+        self.assertEqual(self.red("H6", calls=[bad], change={PRIVATE + "cv2_install_report": report}), [])
+        self.assertIn("1 of 1 conversations are older", self.look("H19", calls=[bad], change={PRIVATE + "cv2_install_report": report})[0])
+
+    def test_a_setting_that_blocks_all_others(self):
+        self.assertIn("refuses every later write", " ".join(self.red("H14", voice={"followup_enabled": "True", "followup_phrase": "Hello?"})))
+        said = {"followup_enabled": "True", "followup_phrase": "Hello?", "followup_final_phrase": "Bye."}
+        self.assertNotIn("refuses", " ".join(self.red("H14", voice=said)))
+
+    def test_an_order_of_silence_names_its_owner(self):
+        contract = copy.deepcopy(CONTRACT)
+        contract["scenarios"]["scenario_main"]["phases"][0]["step"] = "Wait silently for the result."
+        self.assertIn("the template", self.red("H5", change={PRIVATE + "cv2_contract": contract})[0])
+        layer = {"scenarios": {"scenario_main": {"slots": {"x": "Wait silently for the result."}}}}
+        self.assertIn("this agent's layer", self.red("H5", change={PRIVATE + "cv2_contract": contract, SET + "cv2_contract_org_layer": layer})[0])
+        contract["scenarios"]["scenario_main"]["phases"][0]["step"] = "Say nothing about the price."
+        self.assertEqual(self.red("H5", change={PRIVATE + "cv2_contract": contract}), [])
+        for step in ("Never stay silent while a tool works.", "Do not remain silent: say what you do.", "You must not just stay quiet."):
+            contract["scenarios"]["scenario_main"]["phases"][0]["step"] = step
+            self.assertEqual(self.red("H5", change={PRIVATE + "cv2_contract": contract}), [], step)
+        for step in ("Do not say anything.", "Do not greet, stay silent."):
+            contract["scenarios"]["scenario_main"]["phases"][0]["step"] = step
+            self.assertTrue(self.red("H5", change={PRIVATE + "cv2_contract": contract}), step)
+
+    def test_an_empty_placeholder(self):
+        self.assertTrue(self.red("H6", change={"emergency": " "}))
+        self.assertTrue(self.look("H6", drop=["emergency"]))
+
+    def test_timings(self):
+        self.assertTrue(self.red("H11", change={h.AFTER_CALL: "300"}))
+        self.assertTrue(self.red("H11", change={h.AFTER_GOODBYE: "60"}))
+        old = SET + "conversation_session_timeout_unfinished_voice"
+        self.assertTrue(self.red("H11", drop=[h.AFTER_CALL], change={old: "300"}))
+        self.assertTrue(self.look("H11", drop=[h.AFTER_CALL], change={old: "90"}))
+        self.assertEqual(self.red("H11", change={old: "300"}), [])  # not read when the new setting is there
+        self.assertTrue(self.look("H12", change={SET + "conversation_session_timeout_unfinished_chat": "60"}))
+
+    def test_a_call_that_stays_open(self):
+        late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
+        self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))
+        self.assertIn("a text", self.look("H11", calls=[call(*late)])[0])  # a text that still waits keeps the session open, 300 s at most
+        self.assertEqual(self.red("H11", calls=[call(*late)]), [])
+        self.assertTrue(self.red("H11", calls=[call(*(TALK[:-1] + [(400, "agent", "System log: Session ended.")]))]))
+        again = TALK[:-1] + [(150, "agent", "System log: The call ended because the user terminated it."), (200, "agent", "System log: Session ended.")]
+        self.assertEqual(self.red("H11", calls=[call(*again)]), [])
+
+    def test_the_voice_connectors(self):
+        self.assertTrue(self.red("H13", voice={h.HEARS: ""}))
+        self.assertTrue(self.red("H14", voice={"v2v_mode_user_stt": "deepgram"}))
+        self.assertTrue(self.red("H14", voice={"v2v_mode": "grok"}))  # phone and web differ
+        self.assertTrue(self.red("H3", every=["newo_chat/chat"]))
+
+    def test_the_languages_of_the_account_and_of_the_connectors(self):
+        self.assertTrue(self.red("H13", voice={h.HEARS: "es-US"}))
+        self.assertTrue(self.red("H13", drop=[h.AGENT + "primary_language"]))
+        self.assertTrue(self.red("H13", change={h.AGENT + "secondary_languages": '["Spanish"]'}))  # no connector listens for it
+
+    SPANISH = {h.AGENT + "primary_language": "Spanish", h.AGENT + "voice_speaking_style": "Habla español. Eres hombre.", SET + "cv2_translate_directives": "True",
+               h.TRANSLATED: {"lang": "Spanish", "complete": True, "coverage": "178/178", "failed": [], "left": 0}}
+
+    def test_the_texts_are_translated(self):
+        self.assertEqual([f for f in self.red("H29", change=self.SPANISH) if "phrase" not in f], [])
+        for change, reason in (({SET + "cv2_translate_directives": "False"}, "in English"), ({h.TRANSLATED: ""}, "no translation report"),
+                               ({h.TRANSLATED: {"lang": "German", "complete": True}}, "into German"),
+                               ({h.TRANSLATED: {"lang": "Spanish", "complete": False, "coverage": "170/178", "failed": ["a"], "left": 7}}, "170/178 of the core texts, 1 failed, 7 waiting")):
+            self.assertIn(reason, " ".join(self.red("H29", change=dict(self.SPANISH, **change))))
+
+    def test_a_phrase_in_every_language(self):
+        self.assertIn("check_table", " ".join(self.red("H29", change=self.SPANISH)))
+        self.assertIn("no phrase in Spanish", self.look("H29", change={h.AGENT + "secondary_languages": '["Spanish"]'})[0])
+        self.assertEqual(self.look("H29") + self.red("H29"), [])
+
+    def test_the_speaking_style(self):
+        self.assertEqual(self.look("H30", change=self.SPANISH) + self.red("H30", change=self.SPANISH), [])
+        style = h.AGENT + "voice_speaking_style"
+        self.assertIn("does not name Spanish", self.look("H30", change=dict(self.SPANISH, **{style: "Eres hombre."}))[0])
+        self.assertIn("as a woman or as a man", self.look("H30", change=dict(self.SPANISH, **{style: "Habla español."}))[0])
+        self.assertIn("names French", self.look("H30", change={style: "You speak French."})[0])
+        self.assertTrue(self.red("H30", change=dict(self.SPANISH, **{h.AGENT + "gender": "auto"})))
+
+    def test_voice_gender_and_name(self):
+        self.assertIn("female voice Kore", self.red("H31", voice={"genai_v2v_voice": "Kore"})[0])
+        self.assertIn('"Sam", its gender is male, its voice is Alnilam (male)', self.look("H31")[0])
+
+    def test_an_agent_without_a_flight_book(self):
+        self.assertTrue(self.red("H25", drop=[h.BOOK]))
+
+    def test_an_old_greeting_and_a_refused_transfer(self):
+        self.assertTrue(self.red("H15", change={h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."}))
+        self.assertTrue(self.red("H17", change={SET + "routing_directory": {"destinations": {}}}))
+
+    def test_what_a_call_shows(self):
+        slow = TALK[:4] + [(30, "agent", "Saturday is free.")]
+        self.assertIn("before the agent's line at 10:00:30", self.look("H4", calls=[call(*slow)])[0])
+        self.assertEqual(self.look("H4"), [])
+        self.assertTrue(self.red("H6", calls=[call((0, "agent", "Call [[emergency]] now."))]))
+        self.assertTrue(self.red("H5", calls=[call((0, "agent", "..."))]))
+        self.assertTrue(self.red("H14", calls=[call((0, "agent", "Hello."), (4, "agent", "Hello?"), (9, "agent", "Are you there?"))]))
+        self.assertTrue(self.look("H19", calls=[]))
+
+    def test_the_words_of_the_rule_instead_of_the_digits(self):
+        for said in ("Is the number ending in the last four digits right?", "¿El número terminado en los últimos cuatro dígitos es correcto?"):
+            self.assertTrue(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)))
+        self.assertTrue(self.red("H20", calls=(call(*TALK[:2], (7, "agent", "Is it the one ending in the last four digits, or another one?"), *TALK[4:]),)))
+        for said in ("Is the number ending in 0199 right?", "Is the number ending in your last four digits, 0199, right?", "Is it the one ending in the last four digits zero one nine nine?",
+                     "¿El número terminado en los últimos cuatro dígitos cero uno nueve nueve?", "Please tell me the last four digits of your card.", "What are the last four digits?"):
+            self.assertEqual(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)), [])
+
+    def test_the_line_for_the_log_says_what_was_not_checked(self):
+        settings = {k: json.dumps(v) if isinstance(v, dict) else v for k, v in GOOD.items()}
+        old = call(*TALK)
+        for message in old["messages"]:
+            message["datetime"] = "2020" + message["datetime"][4:]
+        with tempfile.TemporaryDirectory() as folder:
+            def run(*calls, connectors=CONNECTORS):
+                names = []
+                for i, data in enumerate((settings, connectors) + calls):
+                    names.append(os.path.join(folder, "%d.json" % i))
+                    with open(names[-1], "w", encoding="utf-8") as f:
+                        json.dump(data, f)
+                argv = ["health_check.py", names[0]] + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                out = io.StringIO()
+                with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
+                    code = h.main()
+                return code, out.getvalue().strip().splitlines()[-1]
+            line = "For the Implementation Log: Health check, <moment>: 0 RED"
+            self.assertEqual(run(call(*TALK)), (0, line))
+            self.assertEqual(run(old, call(*TALK)), (0, line))
+            self.assertEqual(run(), (0, line + "; not checked: H19"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19"))
+            for nothing in (old, {"id": "x", "messages": []}):
+                code, said = run(nothing)
+                self.assertEqual(code, 1)
+                self.assertIn("no line for the log", said)
+
+    def test_silence_before_any_line(self):
+        for rows, line in (([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Saturday, let me look."), (47, "agent", "It is free.")], "agent's line at 10:00:47"),
+                           ([(0, "agent", "Hi."), (9, "user", "Saturday."), (30, "user", "Hello? Are you there?"), (32, "agent", "Yes.")], "caller's line at 10:00:30"),
+                           ([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Let me look."), (40, "user", "Hello?")], "caller's line at 10:00:40"),
+                           ([(0, "agent", "Hi."), (5, "user", "Saturday."), (6, "agent", "THOUGHTS: a table"), (35, "agent", "It is free.")], "agent's line at 10:00:35")):
+            self.assertIn(line, " ".join(self.look("H4", calls=[call(*rows)])))
+            newest_first = dict(call(*rows), messages=call(*rows)["messages"][::-1])
+            self.assertIn(line, " ".join(self.look("H4", calls=[newest_first])))
+        thinks = [(0, "agent", "Hi."), (5, "user", "A table."), (7, "agent", "For which day?"), (40, "user", "Saturday."), (42, "agent", "For how many?"), (70, "agent", "Are you there?")]
+        self.assertEqual(self.look("H4", calls=[call(*thinks)]), [])  # the caller thinks
+
+    def test_what_was_not_read_is_said(self):
+        for bad in ({"error": "not found"}, {"id": "x", "messages": []}, ["x"]):
+            self.assertIn("1 of 1 files hold no conversation", " ".join(self.look("H19", calls=[bad])))
+        settings = {k: v for k, v in GOOD.items()}
+        empty = h.Health(settings, {"voice": {n: {} for n in h.VOICE}, "all": None}, [call(*TALK)]).run()
+        text = " ".join("%s %s" % f for f in empty)
+        for part in ("newo_voice_connector: not read: v2v_mode", "newo_voice_connector_web: not read: v2v_mode", "H3  the list of all connectors was not given"):
+            self.assertIn(part, text)
+        self.assertEqual([f for f in self.look("H14") if "not read" in f], [])
+
+    def test_a_hidden_value_is_not_an_empty_one(self):
+        greeting = PRIVATE + "voice_greeting_phrase"
+        self.assertEqual(self.red("H15", change={greeting: "***"}), [])
+        self.assertIn("not read", self.look("H15", change={greeting: "***"})[0])
+        self.assertIn("not read", self.look("H15", drop=[greeting])[0])
+        spanish = dict(self.SPANISH, **{h.TRANSLATED: "***"})
+        self.assertEqual([f for f in self.red("H29", change=spanish) if "phrase" not in f], [])
+        self.assertIn("not read", " ".join(self.look("H29", change=spanish)))
+        self.assertEqual(self.red("H6", change={"emergency": "***"}), [])
+
+    def test_a_row_without_a_time(self):
+        rows = call(*TALK)
+        rows["messages"][-1]["datetime"] = None
+        self.assertEqual([f for f in self.found(calls=[rows]) if f.startswith("RED")], [])
+
+    def test_nothing_that_was_said_is_printed(self):
+        said = "I have 650 555 0142 for John Smith, is that right?"
+        rows = [(0, "agent", said), (2, "user", "It's John Smith, 650 555 0142"), (40, "agent", said), (41, "agent", "<no speech> John Smith")]
+        out = " ".join(self.found(calls=[call(*rows)]))
+        self.assertIn("the same line twice", out)
+        for private in ("John", "555"):
+            self.assertNotIn(private, out)
+
+    def test_no_address_is_printed(self):
+        self.assertNotIn("sam@example.com", " ".join(self.found(change={"project_business_manager_email": "sam@example.com"})))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -33,7 +33,16 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its result cell in the tab (§5.2).
 
-**Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and three or four chats can run side by side. **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
+**Four chats side by side.** Give every chat case its own new caller (a new persona and actor in the sandbox): callers do not see each other. Play the text run in groups of up to four.
+- _How._ Prepare all callers first. Then go in rounds: send the first line of the four cases in one message (parallel requests), read all answers, send the second lines, and so on. When all four are done, wait about 40 seconds, then start the next group.
+- _Not more than four_ **(10 to 20 at the same time: planned)**. The answers stay fast with more, but what callers say (name, number, wish) is stored one chat after another for the whole account, and the actions wait for it. In a larger group the agent sends a message or books minutes later, or asks again for what it was told: that is a harness problem, not a Fail.
+- _Is the group too large?_ The action of a case (a message, a booking) starts within about 30 seconds after the caller's last line. Later: fewer chats at a time, wait until everything is stored, and play those cases again.
+- _The caller answers what the agent asked._ A line that does not fit the agent's last question makes the case a harness problem, not a Fail: play it again, alone.
+- _One after another, at the end:_ a case that continues another one (a caller who comes back), cases that take the same table, slot or record, cases for a time window, the cold line. Different test users and different days make most of them independent: prefer that.
+- _Units._ Side by side costs the same units as one after another: count them before the run (`free-units.md`).
+- _After a Fail_ the other chats go on. Install the fix when no chat is open, then play the failed cases again, up to four together.
+
+**Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
 
 **Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool, or a key press on the phone, is `BLOCKED: needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
 
@@ -79,7 +88,7 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 
 > "Your agent and its Flight Book are ready: **12 test cases**. How do you want to test?"
 > 1. **Run AI calls**: the automatic test caller plays the cases, and you read the results in the book.
-> 2. **Open Flight Book and call myself**: click `Start a Web Call` in a case, read who you are, and speak.
+> 2. **Open Flight Book and call myself**: click `CLICK HERE TO START A CALL` in a case, read who you are, and speak.
 
 - Offer "Run AI calls" only when you can start them now: `Assessor status` is `ready`, or the user may create one (`ai-assessor.md`). Otherwise there is nothing to choose: say that the book is ready and give the link.
 - One choice does not close the other. After "call myself" the automatic run is still your work: start it as step 4 of the skill says, between the user's calls, and say so in one line. An automatic run that is already going goes on, and the question then only says so.
@@ -107,7 +116,7 @@ Two questions that you have just tried yourself, never the main function, never 
 
 **No invitation to a test call** while the same case fails in the chat, or before the conversation logic is installed. From 80% on, name the cases that still fail before the user dials, and start with those that work.
 
-**Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Put column B of the case above it ("Before you call": which phone, how long to wait, who you are, what you want). Add the three rules once: from the same number wait as long as column B says, from another number not at all (the green link `Start a Web Call` calls with the number of the case: `../../nfb-sheet/references/call-link.md`); if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done", or press `Copy result` on the page of the call **(planned)** and paste it here. It names the case, the agent, the time and the session; it is a message to you, not a result cell. When it says "Do not grade", the agent did not have the date and time of the case: RETEST. You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
+**Make the call easy.** For each case give a small table in the chat, "The agent asks" / "You say", taken from the dialog, with the English in brackets when needed. Put column B of the case above it ("Before you call": which phone, how long to wait, who you are, what you want). Add the three rules once: from the same number wait as long as column B says, from another number not at all (the blue link `CLICK HERE TO START A CALL` calls with the number of the case: `../../nfb-sheet/references/call-link.md`); if the agent reads something back wrong, say "No" and correct it; after the call write only the case ID and "done", or press `Copy result` on the page of the call **(planned)** and paste it here. It names the case, the agent, the time and the session; it is a message to you, not a result cell. When it says "Do not grade", the agent did not have the date and time of the case: RETEST. You find the session yourself. Say yourself whether the agent must forget the last call, and reset it before the user dials. A slip of the caller is RETEST, not a Fail.
 
 **What the user reports from a call is a defect like any other.** Do not fix one remark and ask for the next call. Write down all remarks first, give each its requirement, dialog line and case (`../../nfb-debug/SKILL.md`, step 6), fix them in one batch, run the affected cases yourself in text, and only then invite the user to call again.
 

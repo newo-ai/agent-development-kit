@@ -54,6 +54,7 @@ class Book:
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
         self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
+        self.tabs["Implementation Log"][5, 4] = "Health check, before the first test: 0 RED; repaired: H9"
         contract = self.tabs["Contract Design"]
         contract[2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-23 10:15 UTC"
         for r, prefix in enumerate(book_check.SECTIONS.values(), 6):
@@ -94,6 +95,7 @@ class Values(unittest.TestCase):
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
         book.tabs["Test Cases"][10, 3] = said = "A: Your card?\nU: 4321 0123 5678 1234."
         book.runs["Test Cases", 10, 3] = runs_for(said)
+        book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -265,6 +267,7 @@ class Tabs(unittest.TestCase):
         for status in ("Not needed", "In progress"):
             plan[7, 3] = status
             self.assertPasses()
+        self.book.tabs["Implementation Log"][6, 4] = "Health check, before the launch: 0 RED"
         plan.update({(13, 1): "6.2", (13, 3): "Not started", (14, 1): "6.4", (14, 3): "In progress"})
         self.assertPasses()
         plan[14, 3] = "Done"
@@ -291,6 +294,7 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
 
     def test_user_lines_that_lost_their_colour(self):
+        self.book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
         said = "A: Hello.\nU: A table for two, please."
         self.book.tabs["Test Cases"][9, 3] = said
         self.assertFix("Test Cases", "user lines that are not bold blue: C9; tools/dialog_cells.py fix")
@@ -361,14 +365,14 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         def linked(row, case, agent=IDN):
-            cases[row, 3] = "Start a Web Call\n\n" + dialog
+            cases[row, 3] = "CLICK HERE TO START A CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog, role))
         linked(9, "SDU-01")
         linked(10, "SDA-02")
         self.assertPasses()
         cases[11, 3] = dialog
         self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
-        self.assertFix("Test Cases", 'C11 (no "Start a Web Call", other cases have it)')
+        self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO START A CALL", other cases have it)')
         linked(11, "SDU-01", "C_NE_OTHER")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
 
@@ -376,7 +380,7 @@ class Tabs(unittest.TestCase):
         cases, dialog, key = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi.", "tcp_" + "k" * 43
         role = {"title": "Book a table", "name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case in ((9, "SDU-01"), (10, "SDA-02"), (11, "SDU-03(p)")):
-            cases[row, 1], cases[row, 3] = case, "Start a Web Call\n\n" + dialog
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, case, "16505550101", dialog, {**role, "pass": key}))
         self.assertPasses()
         good = self.book.runs["Test Cases", 11, 3]
@@ -386,11 +390,65 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", "C11 (the link calls an agent that does not exist (a placeholder): write the links after the agent is created)")
         self.assertNotIn(key, self.book.check()[2])
 
+    def test_a_book_without_one_call_link(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        cases[9, 3] = dialog
+        self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL" (1 cases)')
+        log = self.book.tabs["Implementation Log"]
+        log[6, 3] = "No web calls: <reason>"
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL"')
+        log[6, 3] = "No web calls: the agent only answers chats."
+        self.assertPasses()
+
+    def test_a_new_row_of_the_log_that_is_not_in_english_is_named(self):
+        log = self.book.tabs["Implementation Log"]
+        log.update({(20, 1): "2026-12-29 10:00", (20, 4): "Да, запускай", (21, 1): "2026-12-31 10:00", (21, 4): "Approved: «Да, запускай» (Yes, start)"})
+        self.assertPasses()
+        self.assertNotIn("not in English", self.book.check()[2])
+        log.update({(22, 1): "2026-12-31 10:05", (22, 4): "Да, запускай"})
+        self.assertPasses()
+        self.assertIn("not in English: A22", self.book.check()[2])
+
+    def test_the_health_checks_stand_in_the_log(self):
+        log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
+        first, launch = "no line 'Health check, before the first test: 0 RED'", "no line 'Health check, before the launch: 0 RED'"
+        for text in ("x", "Health check, <moment>: <n> RED", "No health check, before the first test: <reason>", "No health check: no Python",
+                     "Health check, before the first test: 3 RED"):
+            log[5, 4] = text
+            self.assertFix("Implementation Log", first)
+        for text in ("No health check, before the first test: Python cannot run here", "Health check, after a change: 0 RED", "Health check, full: 0 RED",
+                     "Health check, before the first test: 0 RED; proven wrong: H14 (the owner wants it so)"):
+            log[5, 4] = text
+            self.assertPasses()
+        log[5, 4] = "x"
+        self.book.tabs["Test Cases"][9, 7] = ""  # nobody has tested yet
+        self.assertPasses()
+        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
+        log[5, 4] = "Health check, before the first test: 0 RED"
+        for text in ("x", "Health check, before the launch: 9 RED", "Health check, after the launch: 0 RED", "Health check, after a change: 0 RED",
+                     "No health check, before the first test: Python cannot run here"):
+            log[6, 4] = text
+            self.assertFix("Implementation Log", launch)
+        for text in ("Health check, before the launch: 0 RED", "Health check, full: 0 RED; left by the user: H16", "No health check, before the launch: Python cannot run here"):
+            log[6, 4] = text
+            self.assertPasses()
+
+    def test_the_last_health_check_of_the_log_counts(self):
+        log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
+        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
+        log[6, 4], log[7, 4] = "Health check, before the launch: 2 RED", "Health check, before the launch: 0 RED; repaired: H9, H14"
+        self.assertPasses()
+        log[8, 4] = "Health check, after a change: 1 RED"
+        self.assertFix("Implementation Log", "1 RED open in the last health check")
+        log[9, 4] = "Health check, after a change: 0 RED; repaired: H13"
+        self.assertPasses()
+
     def test_the_call_link_takes_the_whole_case_id(self):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case, linked in ((9, "SDU-01", "SDU-01"), (10, "SDA-02 (out)", "SDA-02(out)"), (11, "SDU-03(p)", "SDU-03(p)")):
-            cases[row, 1], cases[row, 3] = case, "Start a Web Call\n\n" + dialog
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, linked, "16505550101", dialog, role))
         self.assertPasses()
         cases[11, 1] = "SDU-03(w)"

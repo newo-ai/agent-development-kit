@@ -7,11 +7,13 @@ description: Carry one change through every place of a Newo agent that depends o
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
 
-**Read the Implementation Log to the end before step 1.** Its link is in the agent's `project_attributes_agent_flight_book_url`. Somebody else may have changed the same place since you last looked.
+**Read the Implementation Log to the end before step 1** (a long one from its last `Summary` row: `../nfb-sheet/references/project-tabs.md`). Its link is in the agent's `project_attributes_agent_flight_book_url`. Somebody else may have changed the same place since you last looked.
 
 **Why this skill exists:** one behaviour lives in several places. A new greeting in the dialogs and the scenario is not yet the greeting the phone says, and a chat test does not show it.
 
 **The agent runs an older template version?** Read `references/old-agent-update.md` before step 1: what is allowed when it answers real calls, what to look for, and how to tell the user before anything changes.
+
+**"Make this agent better", with no named change?** Start with the health check: `../nfb-health-check/SKILL.md`. It ends with the changes to carry out here.
 
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
 
@@ -20,7 +22,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: has somebody solved it already (`../nfb-debug/references/mine-or-the-template.md`)?
 2. **Make the list of places.** Read `references/impact-map.md` and take every row that fits. Then search for the old text itself: a distinctive piece of the old phrase in all settings (`newo_request` on the attributes with `match`), in the contract layer, in the connectors, and in the sheet. Add each hit to the list.
 3. **Save the old values** in `build-notes.md`, for a roll-back.
-4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included. Test Cases, column C: write with `tools/dialog_cells.py write`, then `check`, or the user lines lose their bold blue and the link `Start a Web Call` plays the old dialog.
+4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included. Test Cases, column C: write with `tools/dialog_cells.py write`, then `check`, or the user lines lose their bold blue and the link `CLICK HERE TO START A CALL` plays the old dialog.
 5. **Ask the other side, then the contract.** A changed requirement: does a dialog change? A changed dialog: is there a requirement for it? (`../nfb-contract-forge/references/two-sides.md`.) Then load `nfb-contract-forge` and run it for what changed: something may go, something may be simpler, often nothing changes, and then you write that down. **A new requirement changes dialogs, layer and cases in one go, never only the case.** Also: the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-sample-dialogs/references/collecting-data.md` when the change touches a question or a greeting.
 6. **Get the "yes", then change the agent.** Several changes: one list, one "yes", one install. Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
 6a. After the install `tools/contract_forge.py check` prints 0 RED before the next test.

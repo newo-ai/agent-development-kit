@@ -1,4 +1,4 @@
-# The link "Start a Web Call"
+# The link "CLICK HERE TO START A CALL"
 
 The first line of the dialog cell in Test Cases (column C). **A tester clicks it, sees the case and speaks with the agent through the microphone**, without dialling. The page is a part of Knowledge Studio and shows, above the dialog, who the person is, whom they call and when.
 
@@ -6,17 +6,17 @@ The first line of the dialog cell in Test Cases (column C). **A tester clicks it
 
 | Line of the cell | What stands there |
 |---|---|
-| 1 | `Start a Web Call`: bold, 12 pt, green (#188038), with the link on these words |
+| 1 | `CLICK HERE TO START A CALL`: all capitals, bold, underlined, 12 pt, the same blue as the user lines (#0000FF), with the link on these words |
 | 2 | empty |
 | 3 and on | the dialog as always: `A:` plain black, `U:` bold blue |
 
 **The agent comes first.** No link is written before the agent exists: a link to a placeholder (`C_NE_XXXXXXXX`) opens a page for an agent that nobody has. Until then the cell holds only the dialog. Example rows of the template are deleted together with their links; `tools/book_check.py` names a link that is left.
 
-Every case has it, or none in the book. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+**Every case has it as soon as the agent exists**, in older books too (a green `Start a Web Call` is the link of a book before 3.26: `tools/dialog_cells.py fix` gives it the new words and look, the address stays); `tools/book_check.py` asks for it. The one exception stands in the Implementation Log as `No web calls: <reason>` (an agent that only answers chats). No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
 
-Never by hand: `tools/dialog_cells.py write` builds the address, the green line and the blue lines in one write. The object for each case and the way for cells that already hold their dialog stand at the top of that file. Then read back and run `check`.
+Never by hand: `tools/dialog_cells.py write` builds the address, the line with the link and the blue lines in one write. The object for each case and the way for cells that already hold their dialog stand at the top of that file. Then read back and run `check`.
 
 | Part | What to give |
 |---|---|

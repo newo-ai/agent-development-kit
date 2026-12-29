@@ -1,6 +1,6 @@
 ---
 name: nfb-discovery
-description: Stage 1 of the NFB Harness (steps 1.1-1.6). Study the business website, welcome the user, connect Knowledge Studio and Google Sheets one at a time, collect materials, NDA and anonymized transcripts, and agree how calls are handled today, why people call, the first stage and where the AI stands. Use when a new Newo agent project starts or its stage 1 is not finished.
+description: Stage 1 of the NFB Harness (steps 1.1-1.6). Study the business website, welcome the user, connect Knowledge Studio and Google Sheets one at a time, collect materials, NDA and call transcripts, and agree how calls are handled today, why people call, the first stage and where the AI stands. Use when a new Newo agent project starts or its stage 1 is not finished.
 ---
 
 # Stage 1: discovery
@@ -19,7 +19,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 1.1 | Create the Flight Book as soon as Google Sheets works. In the same message ask for the materials, and for the instructions of and access to an earlier agent, if there was one. | skill `nfb-sheet` |
 | 1.2 | Take the materials, as a folder link. Read the earlier agent, if there was one: ideas, not a contract to copy. | `references/materials-and-secrets.md` |
 | 1.3 | Offer the NDA before any call data is shared. | `references/materials-and-secrets.md` |
-| 1.4 | Recommend anonymized transcripts, in a message of its own. | `references/materials-and-secrets.md` |
+| 1.4 | Recommend call transcripts, in a message of its own. An agent of this business exists already: read its calls yourself. | `references/materials-and-secrets.md` |
 | 1.5 | Ask how calls are handled today and the monthly volume. Propose the call reasons. **Show the four diagrams with examples of this business**, then let the user choose the stage. Name the functions. Set the AI position. | `references/calls-and-scope.md`, `../nfb-plan/references/terms-and-diagrams.md` |
 | 1.5 | **A restaurant or a bar:** look for the button "Reserve a table" on its Google Maps page, then ask which booking system it uses. | `references/restaurant-booking.md` |
 | 1.5 | **A restaurant, or an interview with a fixed list of questions:** there is a template card **(planned)**. Read it now for its questions; the call reasons, the stage and the AI position are agreed as always. Promise no short design: that comes only when the card's template is in the installed contract. | `references/template-cards.md` |
@@ -34,7 +34,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 - Do not name connectors in the message that asks for the website, or two connectors in one message. If the user opens with the website, your first message is the welcome message.
 - Do not load the user with details at the start: six stages, one connector, nothing more.
 - After you add a connector, the user quits the coding program completely and opens it again; only then it is in the list and can be signed in. Save the state first (`nfb-harness`, "Every turn"). The steps for each program: `references/connectors.md`, "Restart the app after adding a server".
-- Do not read transcripts before the NDA is signed or declined, or when they are not anonymized.
+- Do not leave out the transcripts because they are "private": read what the user sent and what the agent's own calls say ("Live calls" in `../nfb-harness/SKILL.md`). Only for health data they must be anonymized.
 - The user often gives details of later stages at once (an API, a transfer number, the data to collect). Write them in the session log and go on with step 1.1. Do not open the files of stages 2 to 5 for them.
 - Do not plan the integration now. Record only system names and whether they have an API.
 - Call the callers what the industry calls them (patients, guests, customers).

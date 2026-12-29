@@ -33,6 +33,8 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | The automatic test caller: its place in the book, its direction, its limits (it cannot press keys) | `nfb-test/references/ai-assessor.md`; `nfb-sheet/references/summary-and-contract-tabs.md` |
 | Free units: count, tell in time, look here first when calls stop | `nfb-test/references/free-units.md` |
 | The payment methods of the agent and of Knowledge Studio, asked for at the creation | `nfb-build/references/payment-methods.md`; step 5.1a |
+| An agent built earlier: which known mistakes to look for | skill `nfb-health-check`, `references/checkpoints.md`; `tools/health_check.py` |
+| Chats side by side in a text run | `nfb-test/references/run.md` §8.2, "Four chats side by side" |
 | Session timeouts during a run | `nfb-test/references/run.md` §8.2 |
 | Text and voice: different tools, two rates | `nfb-test/SKILL.md`, "Done when"; `nfb-test/references/run.md` §8.2 |
 | How many retests a fix needs, and when to stop | `nfb-test/references/run.md` §8.2a |

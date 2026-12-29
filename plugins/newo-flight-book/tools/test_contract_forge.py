@@ -52,10 +52,12 @@ TWO = dialog(
     ("Caller", "9:00 for me and 11:00 for him."),
     ("Agent", "What is your full name?"),
     ("Caller", "Olivia Reed."),
+    ("Agent", "I'm booking it right now."),
     ("Tool call", "book(person='Olivia Reed', slot='2027-01-07 09:00', phone='caller')"),
     ("Tool result", "booked"),
     ("Agent", "You are booked. Now your son: what is his full name?"),
     ("Caller", "Noah Reed."),
+    ("Agent", "I'm booking it right now."),
     ("Tool call", "book(person='Noah Reed', slot='2027-01-07 11:00', phone='caller')"),
     ("Tool result", "booked"),
     ("Agent", "Both are booked."))
@@ -191,6 +193,7 @@ class Fields(unittest.TestCase):
 
     def test_a_field_one_purpose_needs_does_not_block_another(self):
         complaint = dialog("SDU-02", "COMPLAINT · A private person leaves a message", ("Caller", "Tell them the repair was bad. Ann Lee."),
+                           ("Agent", "I'm passing your message to the team right now."),
                            ("Tool call", "relay_message(message='repair was bad', full_name='Ann Lee')"), ("Tool result", "ok"))
         dialogs = forge.parse_dialogs(sheet(REQUEST, complaint))
         layer, _ = forge.build_layer(self.plan, forge.Contract(CONTRACT), {})
@@ -340,6 +343,7 @@ class Repeats(unittest.TestCase):
     def test_a_third_request_is_red(self):
         third = copy.deepcopy(TWO)
         third += dialog("SDU-02", "", ("Caller", "And one for my wife, Ida Reed."),
+                        ("Agent", "I'm booking it right now."),
                         ("Tool call", "book(person='Ida Reed', slot='2027-01-07 12:00', phone='caller')"), ("Tool result", "booked"))[2:]
         self.dialogs, self.plan, notes = decide(sheet(third), CONTRACT, book=("booking", ""))
         self.assertTrue([n for n in notes if "succeeds 3 times" in n])
@@ -542,6 +546,7 @@ class LayerKeeps(unittest.TestCase):
 class Reading(unittest.TestCase):
     def test_the_translation_is_not_the_question(self):
         rows = dialog("SDU-01", "FELIZ", ("Agent", "¿Cómo se llama su empresa? (What is your company called?)"), ("Caller", "Estudio Puerto."),
+                      ("Agent", "I'm passing your message to the team right now."),
                       ("Tool call", "relay_message(company='Estudio Puerto')"))
         plan, _ = forge.read(forge.parse_dialogs(sheet(rows)), forge.Contract(CONTRACT))
         self.assertEqual(plan["fields"][0]["question"], "¿Cómo se llama su empresa?")
@@ -649,6 +654,51 @@ class Days(unittest.TestCase):
         shown = " ".join(t for level, t in run if level == "LOOK")
         self.assertIn('the layer says "say so"', shown)
         self.assertIn("placeholders in the layer (project_business_name)", shown)
+
+
+class WordsBeforeATool(unittest.TestCase):
+    """The default: the caller hears that they were understood before any tool runs."""
+    SILENT = dialog(
+        "SDU-05", "A caller names a department",
+        ("Agent", "Example Clinic, which department would you like?"),
+        ("Caller", "Dental, please."),
+        ("Tool call", "route_call(need='dental')"),
+        ("Tool result", "transfer"),
+        ("Agent", "I'm transferring you to Dental now."))
+    CONTRACT = {**CONTRACT, "native_tools": {**CONTRACT["native_tools"], "route_call": {"schema": {"name": "route_call"}}},
+                "scenarios": {"care": {"phases": [{"slot": "routing", "native": "route_call", "step": "Call route_call. Wait silently for the result."}]}}}
+
+    def found(self, rows, **more):
+        dialogs, plan, notes = decide(sheet(rows), self.CONTRACT, route_call=("care", "routing"))
+        plan["actions"][0].update(kind="lookup", **more)
+        self.assertEqual(forge.plan_errors(plan), [])
+        return notes, forge.check(plan, forge.Contract(self.CONTRACT), dialogs, None, None, None)
+
+    def test_a_call_right_after_the_caller_is_red(self):
+        notes, run = self.found(self.SILENT)
+        self.assertTrue([n for n in notes if n.startswith("RED  route_call is called without a word to the caller (SDU-05.03)")])
+        self.assertTrue([t for level, t in run if level == "RED" and "without a word" in t])
+        shown = " ".join(t for level, t in run if level == "LOOK")
+        self.assertIn("the step of care orders silence", shown)
+        self.assertIn("route_call: no commit phrase", shown)
+
+    def test_a_short_answer_before_the_call_is_right(self):
+        spoken = copy.deepcopy(self.SILENT)
+        spoken.insert(4, ["SDU-05.025", "0", "1", "Agent", "Got it, Dental. One moment, please.", "", "", "", ""])
+        notes, run = self.found(spoken)
+        self.assertNotIn("without a word", " ".join(notes) + " ".join(t for _, t in run))
+
+    def test_silent_on_purpose_needs_a_reason(self):
+        _, run = self.found(self.SILENT, silent="an emergency: the transfer comes first")
+        self.assertEqual([t for _, t in run if "without a word" in t or "silence" in t or "commit phrase" in t], [])
+        dialogs, plan, _ = decide(sheet(self.SILENT), self.CONTRACT, route_call=("care", "routing"))
+        plan["actions"][0]["silent"] = True
+        self.assertIn("holds the reason", " ".join(forge.plan_errors(plan)))
+
+    def test_a_recorder_needs_no_words(self):
+        rows = dialog("SDU-06", "A name", ("Agent", "Your name?"), ("Caller", "Dana Reed."),
+                      ("Tool call", "record_name(full_name='Dana Reed')"), ("Agent", "Thank you, Dana."))
+        self.assertEqual(forge.wordless(forge.parse_dialogs(sheet(rows))), [])
 
 
 class CommandLine(unittest.TestCase):

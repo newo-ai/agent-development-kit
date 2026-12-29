@@ -34,4 +34,5 @@ Setup per tool: [tools.md](tools.md).
 - Conversations and logs contain the business's customers' personal data. Use an assistant the
   business's (or partner's) organization allows for that data.
 - For health data, use only assistants and plans approved for it.
-- If unsure, ask the owner before opening transcripts.
+- If unsure whether the assistant is allowed for that data, ask the owner before opening transcripts.
+  When it is allowed, it reads the conversations of the agent you chose without asking each time.

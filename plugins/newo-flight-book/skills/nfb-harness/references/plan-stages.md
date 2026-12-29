@@ -10,7 +10,7 @@ _Step 4.2 and the creation._ The agent and the test caller are created inside st
 
 _Step 5.1a._ The payment methods are asked for in the turn in which the agent and its Knowledge Studio organization exist, so also inside step 4.2. The step stays In progress until both are attached, holds up nothing while the free part lasts, and never counts as the current step (the formula of `Current step` leaves it out, like 1.6).
 
-_Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created together with the agent, or right after it (§8.2b). 5.2 is Done only when the test cases are written **and** the test caller is `ready`, or the log says `No test caller: <reason>`. In 5.3 you start the text run yourself, then the voice run by the test caller; the user is invited to call from 80% (§8.4), not before.
+_Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created together with the agent, or right after it (§8.2b). 5.2 is Done only when the test cases are written **and** the test caller is `ready`, or the log says `No test caller: <reason>`. 5.1 ends with the short health check, 5.3 has it once more with the first calls, and it comes again before the hand-over (`../../nfb-health-check/SKILL.md`, "An agent that this project builds"); it has no row of its own in the plan, only lines in the log. In 5.3 you start the text run yourself, then the voice run by the test caller; the user is invited to call from 80% (§8.4), not before.
 
 | Step | Stage / step | Time | What we need from you | What we deliver |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ _Steps 5.1 to 5.3._ The automatic test caller (the AI assessor) is created toget
 | 1.1 | Getting acquainted and the website | 3-5 min | your website; connect Knowledge Studio and Google Sheets; then the materials you have, and your earlier agent if there was one | the business card drafted from your website, with the page of each fact |
 | 1.2 | Your materials | 5-10 min | a link to a shared folder (Google Drive or your data room) with what you already have: your requirements, the instructions of your call center, the routing matrix or charts of your current IVR, other materials for your human operators, a scope-of-work document | a list of what you shared and what each covers, and the questions it leaves open; the folder link kept in the plan |
 | 1.3 | NDA (when you want one) | 1 day | sign the NDA we send through PandaDoc, before you share call data | the signed NDA linked in the plan |
-| 1.4 | Anonymized call transcripts (strongly recommended) | 5 min | a link to anonymized transcripts or recordings of your operators' calls | the call reasons with their real shares, and sample dialogs and tests close to your real calls: the fastest path to success |
+| 1.4 | Call transcripts (strongly recommended) | 5 min | a link to transcripts or recordings of your operators' calls, best without names and numbers | the call reasons with their real shares, and sample dialogs and tests close to your real calls: the fastest path to success |
 | 1.5 | How calls are handled today | 5-10 min | confirm the business card and the reasons people call | the call reasons with their shares, and the agent's functions |
 | 1.6 | Working group and contacts | gathered over the project | the people on your side and their contacts, as each topic comes up | the Working Group tab, both sides |
 | **Stage 2** | **The plan** | **5-10 min** | | |

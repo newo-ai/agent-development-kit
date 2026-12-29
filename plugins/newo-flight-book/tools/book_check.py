@@ -58,7 +58,10 @@ HIDES = re.compile(r"(?:[\[(]\s*(?:gives|says|types|enters|dictates|spells|speak
                    r"[^\[\]()\n]*\b(?:number|digits|name|date|birth|address|e-?mail|code|ssn|card)\b[^\[\]()\n]*[\])]", re.I)
 COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.I)  # digits that are not the value
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
+ENGLISH = "2026-12-30"  # from this day on the rows of the log are in English (version 3.26)
 LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
+MOMENTS = "before the first test|with the first calls|after a change|before the launch|full"  # of a health check
+HEALTH = re.compile(r"\b(No )?health check, (%s):\s*(?(1)[^\s<]|(\d+) RED)" % MOMENTS, re.I)
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
 CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out)
@@ -132,7 +135,7 @@ def black(sheets, dialog):
 
 
 def misdialled(sheets, dialog):
-    """Cases whose line "Start a Web Call" or its link is wrong: ['C9 (the link is for case SDU-02)', ...]. A book without links: none."""
+    """Cases whose link in line 1 is wrong: ['C9 (the link is for case SDU-02)', ...]. A book without links: none."""
     values = {(r, c): value for sheet in sheets if sheet["properties"]["title"] == "Test Cases" for block in sheet.get("data") or []
               for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1)
               for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1) if value and value.get("formattedValue")}
@@ -162,6 +165,42 @@ def misdialled(sheets, dialog):
         found += ["%s (%s)" % (cell, "another pass than the other cases" if key else "no pass, other cases have one")
                   for key, cells in passes.items() if key != most for cell in cells]
     return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
+
+
+def foreign(body):
+    """Rows of the log since version 3.26 that are not in English, as far as the letters show it: ['A15', ...]. Quoted words do not count."""
+    found = []
+    for (r, c), t in sorted(body.items()):
+        if c == 1 and LOGGED.match(t) and t[:10] >= ENGLISH:
+            said = re.sub(r'"[^"]*"|«[^»]*»|“[^”]*”', "", body.get((r, 4), ""))
+            letters = [x for x in said if x.isalpha()]
+            if sum(x > "\u024f" for x in letters) > 0.3 * len(letters):
+                found.append("A%d" % r)
+    return found
+
+
+def undialled(cells, dialog, log):
+    """How many cases there are when not one of them has the link in line 1, and nobody wrote down why; else 0."""
+    said = [t for (r, c), (t, _) in cells.items() if r > 8 and c == dialog and any(map(USER.match, t.split("\n")))]
+    excused = any(re.search(r"\bNo web calls:\s*[^\s<]", t, re.I) for t, _ in log.values())
+    return 0 if excused or any(split_call(t)[0] for t in said) else len(said)
+
+
+def unchecked(log, last, steps):
+    """What the health checks (nfb-health-check, "An agent that this project builds") lack in the Implementation Log. The last line of a moment counts."""
+    lines = []
+    for _, (text, _) in sorted(log.items()):
+        for m in HEALTH.finditer(text):
+            lines.append((m.group(2).lower(), 0 if m.group(1) else int(m.group(3))))
+    fine, lacks = {moment for moment, still_open in dict(lines).items() if not still_open}, []
+    if any(last.values()) and not fine:
+        lacks.append("no line 'Health check, before the first test: 0 RED' (tested long ago: 'after a change')")
+    if any(steps.get(s, "").lower() in ("in progress", "done") for s in ("6.3", "6.4", "6.5")):
+        if not fine & {"before the launch", "full"}:
+            lacks.append("no line 'Health check, before the launch: 0 RED' (real callers for some time already: the full check, 'Health check, full: 0 RED')")
+        elif lines[-1][1]:
+            lacks.append("%d RED open in the last health check ('%s')" % (lines[-1][1], lines[-1][0]))
+    return lacks
 
 
 def unpaid(plan, header):
@@ -457,6 +496,9 @@ def check(sheets, report):
             calls = misdialled(sheets, dialog)
             if calls:
                 wrong.append("\"%s\" is not right: %s; tools/dialog_cells.py write" % (CALL, some(calls)))
+            alone = undialled(cells, dialog, grids.get("Implementation Log", {})) if due[tab] and agent and not demo else 0
+            if alone:
+                wrong.append("no case has the line \"%s\" (%d cases): tools/dialog_cells.py write (nfb-sheet/references/call-link.md), or log 'No web calls: <reason>'" % (CALL, alone))
             ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
@@ -490,11 +532,17 @@ def check(sheets, report):
             refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
             if status not in ("ready", "creating") and not refused:
                 wrong.append("no automatic test caller (Assessor status is '%s'): take the one the user has, or ask for the 'yes' and create it, or log 'No test caller: <reason>'" % (status or "empty"))
+        if tab == "Implementation Log" and foreign(body):
+            looks.append("Implementation Log: not in English: %s. Write the next rows in English, whatever language you speak with the user" % some(foreign(body)))
         if tab == "Implementation Log" and report and not demo:
             ran = str(report.get("ran", ""))[:16].replace("T", " ")
             rows = max((m.group(0) for (r, c), t in body.items() if c == 1 for m in [LOGGED.match(t)] if m), default="")
             if LOGGED.match(ran) and rows < ran:
                 wrong.append("no row since the last install (installed %s UTC, last row %s): find out who installed it and what changed, and write the row" % (ran, rows or "without a time"))
+        if tab == "Implementation Log" and agent and not demo:
+            lacks = unchecked(cells, last, steps)
+            if lacks:
+                wrong.append("%s: do the check now (nfb-health-check), or log 'No health check, <moment>: <reason>'" % "; ".join(lacks))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
