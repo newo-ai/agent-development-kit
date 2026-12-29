@@ -45,13 +45,14 @@ The second one is what `contract_forge.py layer` writes. With it the agent asks 
 
 | The words | Example |
 |---|---|
-| their need in two or three words, then the wait (the best form) | "Got it, Dental. One moment, please." |
-| the need alone, when the answer comes at once | "Got it, Dental." |
+| their need in two or three words, then the wait: where the caller really waits (a lookup, a transfer) | "Got it, Dental. One moment, please." |
+| the need alone: the answer comes at once, or the tool asks the next question of several | "Got it, Dental." |
 | the commit phrase of the template, which already does it | "Friday at seven - one moment, I'm checking the open tables now." |
 | the wait alone, only when the need is not clear yet | "One moment, please." |
 
-- **Where it stands.** An action has its commit phrase: use it, add no second line before it. **A tool without one, most often the routing tool, gets the words in its step** (its slot in the template's scenario): "When they say what they need, say it back in a few words with a short "one moment, please", and call ... in the same turn. Then do what the result says." Write the words in the agent's language, and as a form to fill, not as one fixed sentence: callers name different things.
+- **Where it stands.** An action has its commit phrase: use it, add no second line before it. **A tool without one, most often the routing tool, gets the words in its step** (its slot in the template's scenario): "When they say what they need, say it back in a few words, in other words each time, and call ... in the same turn. Then do what the result says." Write the words in the agent's language, and as a form to fill, not as one fixed sentence: callers name different things.
 - **Say only what is true now.** "One moment" and the need, never "I'm transferring you" or "It's booked" before the result.
+- **Always what was heard, not always "one moment".** A routing tool may ask three questions in a row, and the same phrase after each answer sounds like a machine. Name each time what they just said, and vary the words.
 - **Once per wait.** Two tools in one turn: one line. The result comes: go on with its line, do not say the need again.
 - **No other text may forbid it.** "Wait silently", "call it at once without a word", "the only words before it are ..." in the template's step, a standing rule or the tool's description beat your sentence. Fill the slot of that step, and send the contradiction to Newo when it stands in the template (`../../nfb-debug/references/mine-or-the-template.md`).
 

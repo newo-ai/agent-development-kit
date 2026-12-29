@@ -492,8 +492,8 @@ def read(dialogs, contract, layer=None):
     for number, rows in grouped((n, r["id"]) for d in dialogs for r in d["rows"] for n in bad_phones(r)):
         notes.append("RED  %s is not a possible number, the agent will refuse it (%s). Test numbers: +1 650 555 01xx." % (number, rows))
     for name, rows in wordless(dialogs):
-        notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>. "
-                     "One moment, please.\" Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
+        notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>.\" "
+                     "Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
     for name, rows in grouped(placeholders):
         notes.append("RED  %s is not a tool (%s). Create the agent first, then write the real names." % (name, rows))
     for name, rows in grouped(unknown):

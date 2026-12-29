@@ -39,7 +39,7 @@ The model speaks only for one of three reasons: **the caller finished speaking; 
 
 | Where silences come from | What to do |
 |---|---|
-| The tool starts and nothing was said before it | the need in a few words and "one moment, please", in the same turn (`step-text.md`, "Words before every tool") |
+| The tool starts and nothing was said before it | the need in a few words, in the same turn (`step-text.md`, "Words before every tool") |
 | The agent announces ("I'll check that") and calls nothing | phrase and call in one turn, in one step (commit phrase) |
 | The tool's answer comes in without opening a turn, and the caller waits | the answer the caller waits for opens a turn; a recorder's answer does not |
 | The result takes longer than about 3 seconds | one holding line at the start, one more if it goes on; not three |
