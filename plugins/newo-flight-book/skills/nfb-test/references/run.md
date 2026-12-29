@@ -75,6 +75,16 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 | Fail **below 15%** | the next column, a full regression run (§8.2a) |
 | **95%** or more in a full regression column with no fix installed during it, so that every result is from the same build, **and a live tester has played every keypad case on that build, none of them a Fail** (the contract version is in the note of the cell) | step 5.4 is Done |
 ### 8.4 The user's own calls
+**The hand-over question.** Ask it once, when the text run has reached 80% and every case has its working link, with a link to the Test Cases tab. In the user's language, two buttons:
+
+> "Your agent and its Flight Book are ready: **12 test cases**. How do you want to test?"
+> 1. **Run AI calls**: the automatic test caller plays the cases, and you read the results in the book.
+> 2. **Open Flight Book and call myself**: click `Start a Web Call` in a case, read who you are, and speak.
+
+- Offer "Run AI calls" only when you can start them now: `Assessor status` is `ready`, or the user may create one (`ai-assessor.md`). Otherwise there is nothing to choose: say that the book is ready and give the link.
+- One choice does not close the other. After "call myself" the automatic run is still your work: start it as step 4 of the skill says, between the user's calls, and say so in one line. An automatic run that is already going goes on, and the question then only says so.
+- The links carry a pass **(planned)**: add in one line that everybody who has the book can call the agent, and that these calls use its units.
+
 **From 80%, offer them yourself, and do not stop the automatic runs for them.** One case per message, with the number, what to say and a link to its row. In this order:
 1. **The happy paths first:** the main conversations of phase 1, also when they are already Success A or B. The user hears the agent at its best, and approves the main path or says what to change.
 2. **Then the Fails**, once the happy paths are approved. The automatic grade is often stricter than a person: ask "Is this acceptable for your business?" If the user says it is not a Fail, write `Success B` for the same call on top in the same cell with the reason "accepted by the user" (`tools/result_cells.py add … --regrade`), and correct the failure criteria (column E) of that case. Some Fails nobody can accept away: private data given without identification, a wrong answer in an emergency, and a booking, order or payment that is false.

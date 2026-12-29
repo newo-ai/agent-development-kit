@@ -23,7 +23,7 @@ import re
 import sys
 
 from contract_forge import DAY
-from dialog_cells import CALL, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, split_call, wrong_lines
+from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
@@ -137,7 +137,7 @@ def misdialled(sheets, dialog):
               for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1)
               for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1) if value and value.get("formattedValue")}
     agents = {idn for (r, _), v in values.items() if r == 2 for idn in re.findall(r"\bC_[A-Z]{2}_[A-Z0-9]{6,}", str(v["formattedValue"]))}
-    found, bare, linked = [], [], False
+    found, bare, linked, passes = [], [], False, {}
     for (r, c), value in sorted(values.items()):
         said, runs = str(value["formattedValue"]), value.get("textFormatRuns") or []
         if r < 9 or c != dialog or not any(map(USER.match, said.split("\n"))):
@@ -151,11 +151,16 @@ def misdialled(sheets, dialog):
         names = [case.group(0).replace(" ", ""), case.group(0).partition("(")[0].strip()] if case else []  # with or without what is in brackets
         linked_to = link_parts(link_of(runs)).get("case")
         why = call_problems(said, runs, linked_to if linked_to in names else "".join(names[:1]))
-        called = re.search(r"[?&]agent=(\w+)", link_of(runs))
-        if called and agents and called.group(1) not in agents:
+        called = link_parts(link_of(runs)).get("agent", "")
+        passes.setdefault(link_parts(link_of(runs)).get("pass", ""), []).append(cell)
+        if called and agents and called not in agents and not PLACEHOLDER.search(called):
             why.append("the link calls an agent that row 2 does not name")
         if why:
             found.append("%s (%s)" % (cell, "; ".join(why)))
+    if len(passes) > 1:  # name the smaller groups, never the pass itself
+        most = max(passes, key=lambda key: (len(passes[key]), bool(key)))
+        found += ["%s (%s)" % (cell, "another pass than the other cases" if key else "no pass, other cases have one")
+                  for key, cells in passes.items() if key != most for cell in cells]
     return found + ["%s (no \"%s\", other cases have it)" % (cell, CALL) for cell in bare if linked]
 
 

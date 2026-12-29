@@ -10,6 +10,8 @@ The first line of the dialog cell in Test Cases (column C). **A tester clicks it
 | 2 | empty |
 | 3 and on | the dialog as always: `A:` plain black, `U:` bold blue |
 
+**The agent comes first.** No link is written before the agent exists: a link to a placeholder (`C_NE_XXXXXXXX`) opens a page for an agent that nobody has. Until then the cell holds only the dialog. Example rows of the template are deleted together with their links; `tools/book_check.py` names a link that is left.
+
 Every case has it, or none in the book. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
@@ -21,13 +23,16 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 | `agent` | the IDN of the agent in row 2 of the tab. **A copied book still has links to the old agent:** write all cells again |
 | `case` | the ID in column A |
 | `phone` | the number of the case's test user (Test Users tab), with the country code. The agent sees it as the caller's number |
+| `title` | the short name of the case, the large heading of the page: "Book a table on the patio". Take what stands behind the last ` · ` in the title row of the dialog (Sample Dialogs tab), shortened to a few words; a case without a dialog gets one from its goal. Up to 80 characters |
+| `email` | the e-mail address of the test user, only when the case uses it. Without a `+` in it |
+| `pass` | once for the whole file: "The pass", below **(planned)** |
 | `org` | whom the person calls, in words: "Olive Bistro, a restaurant". Once for the whole file, up to 120 characters |
 | `name` | the name of the test user, up to 80 characters |
-| `situation` | who the person plays and what has happened so far, 1 to 3 sentences that start with "You are ...": "You are a guest of the restaurant. You have no reservation yet." Then every fact of `You know`: "Your e-mail is jordan.ellis@example.com." Up to 600 characters |
+| `situation` | who the person plays and what has happened so far, a small story of 1 to 3 sentences with its facts, spoken to the person, "You are ..." in their language: "You are a guest of the restaurant. You have no reservation yet." Then every fact of `You know`: "Your e-mail is jordan.ellis@example.com." Up to 600 characters |
 | `goal` | what the person wants from this call: "Book a table for four next Tuesday at 7 PM, on the patio." Up to 300 characters |
 | `date`, `time`, `zone` | only when the case depends on the day or the hour, date and time together ("Another day or hour", below) |
 
-All but the last row stand in every link; the tool writes none without them. A link of an older book that has only the agent, the case and the number still opens, but does not say who the person plays: `check` names it, and it is written again.
+`email`, `pass` and the last row stand in a link only when they are needed; all others in every link, and the tool writes none without them. **`title`, `org`, `situation` and `goal` are in the language of the people who test**, as a rule the client's. A link of an older book that has only the agent, the case and the number still opens, but does not say who the person plays: `check` names it, and it is written again.
 
 - **The same facts as in column B and in the dialog.** `You are` and `Goal` of "Before you call" say it in a few words, `situation` and `goal` in whole sentences. A person who reads "a table for four" and then the line "for two, please" does not know what to say.
 - **The page shows only what the link carries.** The tester does not open the Test Users tab: a fact that the agent asks for and that stands neither in column B nor in `situation` stops the call. When a test user changes, write column B and the link again.
@@ -36,6 +41,18 @@ All but the last row stand in every link; the tool writes none without them. A l
 - A greeting longer than 100 characters stands in the link as `A: (greeting)`. A dialog of more than 12,000 characters is left out of the link; the tester reads it in the cell.
 - **Only invented data.** An address is kept in browser histories and logs. A dialog with a real person's name, number or card gets no link and does not belong in the book either.
 
+## The pass (planned)
+
+Not in Knowledge Studio yet: as long as the tool `create_test_call_pass` is missing among the tools of the connection, write the links without a pass and go by "Who can open it", below.
+
+**With a pass everybody who has the book can call from it**, without an account in Knowledge Studio. It opens voice calls to this one test agent from the numbers of its test users, and nothing else; it ends on a date and can be revoked.
+
+1. Take it once per agent, when the test users have their numbers: `create_test_call_pass` with the agent and these numbers. Changed dialogs need no new pass; a test user with a new number does.
+2. Give it to `tools/dialog_cells.py write` as `"pass"` next to `"agent"`. It stands behind the "#", in every link of the book. A cell that is written again for the same agent keeps it.
+3. **It is a key: it stands in the links and nowhere else.** Never in the chat, the Implementation Log, `build-notes.md`, a commit or the `brief` of the automatic caller. The file that you gave to the tool is deleted afterwards.
+4. **Only for a test agent in test mode.** Whoever has the book can call: each call uses units of the agent's account, and what the agent books or sends goes where the agent is connected. Say this to the user in one line when you hand over the book.
+5. Revoke it when the tests are over, before the agent takes real callers, and when the book went to somebody who should not have it.
+
 ## What it can test
 
 - **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time. **In a new book give every case its own invented number** (unless the case goes on with an earlier call, or the agent must find a customer by the number): then nobody waits between cases.
@@ -43,6 +60,8 @@ All but the last row stand in every link; the tool writes none without them. A l
 - **Another day or hour:** only on an account that Newo has marked as a test stand, with a template that can take it (a new function, few agents have it). Everywhere else the page says that the call goes at the real time: play the case at the hour that it needs, or grade it RETEST. After the call the page says whether the agent had the date and time.
 
 ## Who can open it
+
+With a pass: everybody (above). Without one:
 
 - **Every member of the Studio organization the agent is connected to** (owner, editor or viewer), signed in to Knowledge Studio. The agent stands there as the Production or the Staging agent. A tester who is not a member plays the cases by phone, or the owner invites them.
 - **Newo staff** can also open the link of an agent that stands on their own list of test agents in Studio (`add_test_agents`), without being a member. The list is personal: the agent must be on the list of the person who opens the link, not only on the list of the one who wrote the book.
