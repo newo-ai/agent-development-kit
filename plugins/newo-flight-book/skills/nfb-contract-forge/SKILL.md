@@ -31,6 +31,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | # | Do | Read first |
 |---|---|---|
 | 1 | **Read ALL dialogs and requirements**, then run `contract_forge.py read`: it lists every call, field, question, gate and scenario change, and what already looks wrong. | `references/worksheet.md` |
+| 1c | **READY BLOCKS FIRST.** Phone number, name and e-mail, message to the team, transfer, text with a link, emergency, languages, one question at a time: these are not written, they are taken. `tools/blocks.py pick`, then fill in the business facts. Do it before 1a: only what no block covers goes on to the comparison. | `references/blocks.md` |
 | 1a | **FIND WHAT EXISTS, BEFORE YOU WRITE.** For each small step of the dialogs (a booking, a text, a phone number, a message to the team, a transfer, the ending) look how the template and other industries do it, and fill the comparison table. A contract starts from what was already learned. **The same for its settings:** each one you take from the template is compared with what the dialogs need (part 2a there). | `references/known-steps.md` |
 | 1b | **Languages.** Take the answer from the languages row of the Requirements tab, never from an earlier agent: primary, secondary, multilingual yes or no, each with its source. The dialogs show the same languages. Differences go to the owner before you go on. | `../nfb-design/references/languages.md` |
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
@@ -41,8 +42,8 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 7 | **Step texts.** One step for one thing; what must never be skipped stands out. | `references/step-text.md` |
 | 8 | **Requirements that no line shows:** reports, webhooks, the first message of an outbound call, time limits. | `references/two-sides.md` |
 | 9 | **Walk through the known pitfalls** with your draft in hand. | `references/pitfalls.md` |
-| 10 | **Build the layer** with `contract_forge.py layer`; add by hand only what it names. | `references/layer-rules.md` |
-| 11 | Show the user what changes in plain words, get the "yes", install (`nfb-build`, row 11). | `../nfb-build/references/apply-rules.md` |
+| 10 | **Build the layer** with `tools/build.py layer`: it puts the plan (`contract_forge.py layer`) and the blocks together. Add by hand only what it names. | `references/layer-rules.md` |
+| 11 | Tell the user in plain words what changes, and install (`nfb-build`, row 11). On a test agent the creation "yes" covers it; on every other agent ask first. | `../nfb-build/references/apply-rules.md` |
 | 12 | **`contract_forge.py check` on the installed contract, its texts, its report and the calendar setting. RED: no test run.** Then `walk` SDU-01 and every dialog with a repeated action or a refusal. | `references/worksheet.md`, "Check and walk" |
 
 The passes use the dialogs as they stand in the sheet. A dialog that turns out to be impossible or unnatural is corrected there, in the same cells, and shown to the user: the contract is never bent around a wrong dialog.
@@ -76,7 +77,8 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 ## Done when
 
-- [ ] The comparison table is filled for every small step, and for each action "texts agree" stands in `build-notes.md`.
+- [ ] Every moment that a ready block covers comes from the block, with no `<...>` left (`tools/blocks.py check`, 0 RED).
+- [ ] The comparison table is filled for every other small step, and for each action "texts agree" stands in `build-notes.md`.
 - [ ] Every setting taken from the template was compared with the dialogs.
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.

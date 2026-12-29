@@ -79,7 +79,7 @@ With a working text sender drop "and you cannot text a link".
 
 ## 4. The four checks
 
-By text, through the connector **`convo_agent_sandbox`** (`test_agent_sandbox` gives no answer on the new template). Four chats side by side, each with its own new persona and actor. All with `newo_request`:
+By text, through the connector **`convo_agent_sandbox`** (`test_agent_sandbox` gives no answer on the new template). All four side by side, each with its own new persona and actor. The Newo CLI is signed in: write the four as cases and play them with `tools/chat_run.py`. Otherwise with `newo_request`:
 1. `POST /api/v1/customer/personas`, body `{"name": "demo-check-1", "title": "demo-check-1"}`: returns the persona's `id`.
 2. `POST /api/v1/customer/personas/{persona id}/actors`, body `{"name": "demo-check-1", "external_id": "<6 random hex characters>", "integration_idn": "sandbox", "connector_idn": "convo_agent_sandbox", "time_zone_identifier": "<the business's time zone>"}`: returns the actor's `id`.
 3. `POST /api/v1/chat/user/{actor id}`, body `{"text": "How much is ...?", "arguments": []}`.

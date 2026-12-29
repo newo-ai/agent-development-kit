@@ -4,6 +4,8 @@
 It reads one hook event from stdin and may answer with JSON on stdout:
 - UserPromptSubmit: one line that reminds of the log;
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
+- the same call, or a test run, while the gate of tools/build.py is closed: refused with what is missing (build_gate.py);
+- SessionStart: the state of the build, when the folder has one;
 - Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
   in a log that was opened in this session.
 It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
@@ -118,7 +120,8 @@ def answer(event, events, folder):
     if kind == "PostToolUse":
         return None, after_tool(tool, data)
     if kind == "SessionStart":
-        return None, ["compact"] if events else []  # after a compaction the log is no longer in the context
+        # after a compaction the log is no longer in the context
+        return None, ["compact"] if events and event.get("source", "compact") == "compact" else []
     if not works_with_a_book(events, folder):
         return None, []
     known = max(last(events, "read"), last(events, "row")) > last(events, "compact")
@@ -143,12 +146,29 @@ def answer(event, events, folder):
     return None, []
 
 
+def with_the_build(event, reply):
+    """The answer of the log, completed by the gate of the build."""
+    kind, folder = event.get("hook_event_name"), event.get("cwd") or "."
+    if kind not in ("PreToolUse", "SessionStart") or reply:
+        return reply
+    try:
+        import build_gate
+        if kind == "SessionStart":
+            text = build_gate.summary(folder)
+            return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book, where the build stands:\n" + text}} if text else None
+        why = build_gate.refusal(str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}, folder)
+        return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}} if why else None
+    except (Exception, SystemExit):  # a broken file must not stop the work
+        return None
+
+
 def main():
     event = json.load(sys.stdin)
     folder = pathlib.Path(os.environ.get("CLAUDE_PLUGIN_DATA") or pathlib.Path(tempfile.gettempdir()) / "newo-flight-book") / "flight-log"
     path = folder / (re.sub(r"[^\w-]", "", str(event.get("session_id", ""))) + ".txt")
     events = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
     reply, new = answer(event, [e for e in events if e], event.get("cwd") or ".")
+    reply = with_the_build(event, reply)
     if new:
         folder.mkdir(parents=True, exist_ok=True)
         if not path.exists():

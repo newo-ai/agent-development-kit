@@ -52,6 +52,40 @@ class Session(unittest.TestCase):
     def refused(self, reply):
         return bool(reply) and reply["hookSpecificOutput"].get("permissionDecision") == "deny"
 
+    def build(self, **state):
+        folder = self.project / "projects" / "spa"
+        folder.mkdir(parents=True)
+        (folder / "build.json").write_text(json.dumps(dict({"idn": "C_NE_EXAMPLE", "org": "o-1", "name": "Mia", "channel": "chat", "language": "English"}, **state)))
+
+    def test_a_closed_gate_refuses_an_install_and_a_run(self):
+        self.build(yes={"words": "yes"})
+        run = "python3 x/tools/chat_run.py run cases.json --customer %s -o runs/a.json"
+        for tool, data in (("mcp__studio__reinstall_agent", {"organization_id": "o-1"}), ("mcp__studio__update_attribute", {
+                "organization_id": "o-1", "idn": "project_attributes_setting_cv2_contract_org_layer", "value": "{}"}),
+                           ("mcp__studio__start_assessor_run", {"target_organization_id": "o-1", "cases": [{}]}), ("Bash", {"command": run % "C_NE_EXAMPLE"})):
+            reply = self.send("PreToolUse", tool, data)
+            self.assertTrue(self.refused(reply), tool)
+            self.assertIn("contract/dialogs.json", reply["hookSpecificOutput"]["permissionDecisionReason"])
+        for tool, data in (("mcp__studio__reinstall_agent", {"organization_id": "o-2"}), ("Bash", {"command": run % "C_NE_OTHER"}),
+                           ("mcp__studio__start_assessor_run", {"target_organization_id": "o-1", "cases": [{}], "check_only": True})):
+            self.assertIsNone(self.send("PreToolUse", tool, data), tool)
+
+    def test_an_opened_gate_lets_the_install_through(self):
+        import datetime
+        self.build(opened=[{"what": "install", "why": "x", "at": datetime.datetime.now(datetime.timezone.utc).isoformat()}])
+        self.assertIsNone(self.send("PreToolUse", "mcp__studio__reinstall_agent", {"organization_id": "o-1"}))
+
+    def test_a_new_session_hears_where_the_build_stands(self):
+        self.assertIsNone(self.send("SessionStart", source="startup"))
+        self.build(yes={"words": "yes"})
+        reply = self.send("SessionStart", source="startup")
+        self.assertIn("step 2 of 9, Dialogs", reply["hookSpecificOutput"]["additionalContext"])
+
+    def test_a_broken_state_file_stops_nothing(self):
+        self.build()
+        (self.project / "projects" / "spa" / "build.json").write_text("{")
+        self.assertIsNone(self.send("PreToolUse", "mcp__studio__reinstall_agent", {"organization_id": "o-1"}))
+
     def test_another_project_hears_nothing_and_leaves_no_file(self):
         for reply in (self.send("UserPromptSubmit"), self.change("PreToolUse"), self.change(), self.send("Stop")):
             self.assertIsNone(reply)
