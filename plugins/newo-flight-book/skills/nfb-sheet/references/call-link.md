@@ -43,16 +43,16 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 
 ## The pass (planned)
 
-Not in Knowledge Studio yet: as long as the tool `create_test_call_pass` is missing among the tools of the connection, write the links without a pass and go by "Who can open it", below.
+Not in Knowledge Studio yet: as long as the tool `create_test_call_pass` is missing among the tools of the connection, or answers `not_available_yet`, write the links without a pass and go by "Who can open it", below.
 
 **With a pass everybody who has the book can call from it**, without an account in Knowledge Studio. It opens voice calls to this one agent and nothing else. It ends after 30 days (`days`: at most 90) and allows 60 calls an hour and 200 a day.
 
 1. **Look first whether the book has one:** `list_test_call_passes` shows the agent, the numbers and the end, never the pass itself. It is shown once, when it is made; after that it stands only in the links. A second pass does not end the first one.
-2. None yet: `create_test_call_pass` with `customer_idn`, `test_agent` = `true` and `phones`. It needs a Google sign-in and the role owner or editor in the agent's organization. Links call from invented numbers of the form +1 xxx 555-01xx without more; `phones` is for the other numbers of the **invented** test users, never a real person's. A new number that is of neither kind needs a new pass, a changed dialog does not.
+2. None yet: `create_test_call_pass` with `customer_idn`, `test_agent` = `true` and `confirm_test_agent` = the same IDN. Say `true` only when you created the agent for tests in this project, or the user confirms that no real customers call it; else `false`: the page then asks for a tick before each call. It needs a Google sign-in and the role owner or editor in the agent's organization. **Give the test users numbers of the form +1 xxx 555-01xx:** they always work. Another number, for example of another country, goes into `phones` (up to 50), works only at a Staging agent or a marked test stand, and is never a real person's. One more such number needs a new pass, a changed dialog does not.
 3. Give it to `tools/dialog_cells.py write` as `"pass"` next to `"agent"`. It stands behind the "#", in every link of the book. A cell that is written again for the same agent keeps it.
 4. **It is a key: it stands in the links and nowhere else.** Never in the chat, the Implementation Log, `build-notes.md`, a commit or the `brief` of the automatic caller. The file that you gave to the tool is deleted afterwards. In the log write only: `Test-call pass created, ends <date>`. A new pass means that every link of the book is written again.
-5. **Only for a test agent in test mode.** Each call uses units of the agent's account, and what the agent books or sends goes where the agent is connected. Say it to the user in one line when you hand over the book.
-6. **Revoke it** (`revoke_test_call_passes` with `customer_idn`) when the tests are over, before the agent takes real callers, and when the book went to somebody who should not have it. It ends only the passes of the person who is signed in: when a colleague made one too, they revoke it themselves.
+5. **Only for a test agent in test mode.** Anybody who has the book can call, and each call uses units of the agent's account; Knowledge Studio limits neither the length of a call nor how many run at once. What the agent books or sends goes where the agent is connected. Say it to the user in one line when you hand over the book.
+6. **Revoke it** (`revoke_test_call_passes` with `customer_idn`) when the tests are over, before the agent takes real callers (the pass does not notice that an agent goes live), and when the book went to somebody who should not have it. It ends only the passes of the person who is signed in: when a colleague made one too, they revoke it themselves.
 
 ## What it can test
 
