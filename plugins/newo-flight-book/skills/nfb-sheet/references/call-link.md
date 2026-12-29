@@ -23,7 +23,7 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 | `agent` | the IDN of the agent in row 2 of the tab. **A copied book still has links to the old agent:** write all cells again |
 | `case` | the ID in column A |
 | `phone` | the number of the case's test user (Test Users tab), with the country code. The agent sees it as the caller's number |
-| `title` | the short name of the case, the large heading of the page: "Book a table on the patio". Take what stands behind the last ` · ` in the title row of the dialog (Sample Dialogs tab), shortened to a few words; a case without a dialog gets one from its goal. Up to 80 characters |
+| `title` | the short name of the case, the large heading of the page: "Book a table on the patio". Take what stands behind the last ` · ` in the title row of the dialog (Sample Dialogs tab), shortened to a few words; a case without a dialog gets one from its goal. Up to 120 characters |
 | `email` | the e-mail address of the test user, only when the case uses it. Without a `+` in it |
 | `pass` | once for the whole file: "The pass", below **(planned)** |
 | `org` | whom the person calls, in words: "Olive Bistro, a restaurant". Once for the whole file, up to 120 characters |
@@ -45,19 +45,20 @@ Never by hand: `tools/dialog_cells.py write` builds the address, the green line 
 
 Not in Knowledge Studio yet: as long as the tool `create_test_call_pass` is missing among the tools of the connection, write the links without a pass and go by "Who can open it", below.
 
-**With a pass everybody who has the book can call from it**, without an account in Knowledge Studio. It opens voice calls to this one test agent from the numbers of its test users, and nothing else; it ends on a date and can be revoked.
+**With a pass everybody who has the book can call from it**, without an account in Knowledge Studio. It opens voice calls to this one agent and nothing else. It ends after 30 days (`days`: at most 90) and allows 60 calls an hour and 200 a day.
 
-1. Take it once per agent, when the test users have their numbers: `create_test_call_pass` with the agent and these numbers. Changed dialogs need no new pass; a test user with a new number does.
-2. Give it to `tools/dialog_cells.py write` as `"pass"` next to `"agent"`. It stands behind the "#", in every link of the book. A cell that is written again for the same agent keeps it.
-3. **It is a key: it stands in the links and nowhere else.** Never in the chat, the Implementation Log, `build-notes.md`, a commit or the `brief` of the automatic caller. The file that you gave to the tool is deleted afterwards.
-4. **Only for a test agent in test mode.** Whoever has the book can call: each call uses units of the agent's account, and what the agent books or sends goes where the agent is connected. Say this to the user in one line when you hand over the book.
-5. Revoke it when the tests are over, before the agent takes real callers, and when the book went to somebody who should not have it.
+1. **Look first whether the book has one:** `list_test_call_passes` shows the agent, the numbers and the end, never the pass itself. It is shown once, when it is made; after that it stands only in the links. A second pass does not end the first one.
+2. None yet: `create_test_call_pass` with `customer_idn`, `test_agent` = `true` and `phones`. It needs a Google sign-in and the role owner or editor in the agent's organization. Links call from invented numbers of the form +1 xxx 555-01xx without more; `phones` is for the other numbers of the **invented** test users, never a real person's. A new number that is of neither kind needs a new pass, a changed dialog does not.
+3. Give it to `tools/dialog_cells.py write` as `"pass"` next to `"agent"`. It stands behind the "#", in every link of the book. A cell that is written again for the same agent keeps it.
+4. **It is a key: it stands in the links and nowhere else.** Never in the chat, the Implementation Log, `build-notes.md`, a commit or the `brief` of the automatic caller. The file that you gave to the tool is deleted afterwards. In the log write only: `Test-call pass created, ends <date>`. A new pass means that every link of the book is written again.
+5. **Only for a test agent in test mode.** Each call uses units of the agent's account, and what the agent books or sends goes where the agent is connected. Say it to the user in one line when you hand over the book.
+6. **Revoke it** (`revoke_test_call_passes` with `customer_idn`) when the tests are over, before the agent takes real callers, and when the book went to somebody who should not have it. It ends only the passes of the person who is signed in: when a colleague made one too, they revoke it themselves.
 
 ## What it can test
 
 - **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time. **In a new book give every case its own invented number** (unless the case goes on with an earlier call, or the agent must find a customer by the number): then nobody waits between cases.
 - **A text on the tester's own phone, the keypad, a call that the agent makes (`(out)`):** no. The link stays, and `Line` in column B says which phone the case needs (`before-you-call.md`).
-- **Another day or hour:** only on an account that Newo has marked as a test stand, with a template that can take it (a new function, few agents have it). Everywhere else the page says that the call goes at the real time: play the case at the hour that it needs, or grade it RETEST. After the call the page says whether the agent had the date and time.
+- **Another day or hour:** only on an account that Newo has marked as a test stand, with a template that can take it (a new function, few agents have it). With a pass for a test agent the page asks for it on every agent **(planned)**. Everywhere else the page says that the call goes at the real time: play the case at the hour that it needs, or grade it RETEST. After the call the page says whether the agent had the date and time.
 
 ## Who can open it
 

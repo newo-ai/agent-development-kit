@@ -26,7 +26,7 @@ Use the ADK skills `prepare-go-live`, `run-uat` and `collect-signoff` when they 
 - [ ] The business owner approved it (record who and when).
 - [ ] The testers' numbers and e-mails are replaced by the real ones, and every value is read back.
 - [ ] The payment methods are attached to both accounts (step 5.1a): without them the agent stops answering real callers when the free units end.
-- [ ] The test-call pass of the book is revoked **(planned)**: its links open calls for everybody who has the book (`../nfb-sheet/references/call-link.md`, "The pass").
+- [ ] The test-call pass of the book is revoked by everybody who made one **(planned)**, `revoke_test_call_passes`: its links open calls for everybody who has the book (`../nfb-sheet/references/call-link.md`, "The pass").
 - [ ] Test mode is off, and Newo enabled call transfer on the account.
 - [ ] Phase 1 starts with a soft start where possible: only unanswered or after-hours calls.
 

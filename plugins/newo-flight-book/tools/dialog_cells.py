@@ -50,7 +50,7 @@ GREEN = {"bold": True, "fontSize": 12, "foregroundColorStyle": {"rgbColor": {"re
 PAGE = "https://app.knowledge.newo.ai/test-call"
 PLACEHOLDER = re.compile(r"X{4}|[<>]")  # C_NE_XXXXXXXX, <C_NE_...>: no agent yet
 GREETING = 100  # a longer greeting stands in the link as "A: (greeting)"
-MOST = {"title": 80, "name": 80, "email": 120, "org": 120, "situation": 600, "goal": 300, "lines": 12000}  # characters that the page shows
+MOST = {"title": 120, "name": 80, "email": 120, "org": 120, "situation": 600, "goal": 300, "lines": 12000}  # characters that the page shows
 
 
 def u16(text):
@@ -90,7 +90,7 @@ def call_link(agent, case, phone, dialog, role, date="", time="", zone=""):
                         (not date or re.fullmatch(r"\d{4}-\d\d-\d\d", date), "date as YYYY-MM-DD"),
                         (not time or re.fullmatch(r"\d\d:\d\d", time), "time as HH:MM"), (not date or zone, "zone"),
                         (not email or re.fullmatch(r"[^\s@+&#]+@[^\s@+&#]+\.[^\s@+&#]+", email), 'email (a plain address, without "+")'),
-                        (not key or re.fullmatch(r"[A-Za-z0-9._~-]{16,512}", key), "pass (as the tool gave it)")):
+                        (not key or re.fullmatch(r"tcp_[A-Za-z0-9_-]{43}", key), "pass (as the tool gave it)")):
         if not right:
             raise ValueError(f"the link needs {what}")
     lacks = [k for k, words in role.items() if not words and k != "title"]  # a link of an older book has none

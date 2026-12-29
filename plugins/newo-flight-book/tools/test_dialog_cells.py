@@ -214,7 +214,7 @@ class CallLink(unittest.TestCase):
         self.assertEqual((code, "does not exist" in out), (1, True))
 
     def test_the_pass_stays_with_its_agent_and_is_never_printed(self):
-        key = "tcp_" + "k3Y" * 12
+        key = "tcp_" + "k" * 43
         def write(link_agent, read=None, **more):
             with tempfile.TemporaryDirectory() as folder:
                 file = pathlib.Path(folder) / "old.json"

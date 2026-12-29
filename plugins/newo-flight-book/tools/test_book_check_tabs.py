@@ -373,7 +373,7 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
 
     def test_a_link_to_an_agent_that_does_not_exist_and_a_missing_pass(self):
-        cases, dialog, key = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi.", "tcp_" + "k3Y" * 12
+        cases, dialog, key = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi.", "tcp_" + "k" * 43
         role = {"title": "Book a table", "name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case in ((9, "SDU-01"), (10, "SDA-02"), (11, "SDU-03(p)")):
             cases[row, 1], cases[row, 3] = case, "Start a Web Call\n\n" + dialog
