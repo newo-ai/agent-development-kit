@@ -4,7 +4,7 @@
 
 ## 1. Make the comparison first
 
-Go through the sample dialogs, list every small step, and fill this table in `build-notes.md` **before** the first line of the layer:
+**First the ready blocks** (`blocks.md`): a step that a block covers needs no row here. Go through the sample dialogs, list every other small step, and fill this table in `build-notes.md` **before** the first line of the layer:
 
 | Small step (dialogs) | Where it exists already | What I take | What differs, and which requirement asks for it |
 |---|---|---|---|

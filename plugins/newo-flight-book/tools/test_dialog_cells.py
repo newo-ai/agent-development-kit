@@ -133,8 +133,8 @@ class CallLink(unittest.TestCase):
         for dialog in (DIALOG, "A: 🙂 Ünï & #1?\n\nU: +1 = 2%"):
             with self.subTest(dialog=dialog):
                 text, runs = self.written(dialog)
-                self.assertEqual(text, "CLICK HERE TO START A CALL\n\n" + dialog)
-                self.assertEqual((runs[0]["format"]["fontSize"], runs[0]["format"]["underline"], runs[1]["startIndex"]), (12, True, 28))
+                self.assertEqual(text, "CLICK HERE TO CALL\n\n" + dialog)
+                self.assertEqual((runs[0]["format"]["fontSize"], runs[0]["format"]["underline"], runs[1]["startIndex"]), (12, True, 20))
                 self.assertEqual(run("check", answer((text, runs)))[0], 0)
         link = self.written()[1][0]["format"]["link"]["uri"]
         self.assertTrue(link.startswith("https://app.knowledge.newo.ai/test-call?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101"
@@ -143,7 +143,7 @@ class CallLink(unittest.TestCase):
     def test_the_dialog_of_the_sheet_gets_a_link_and_a_second_write_keeps_one(self):
         there = answer((DIALOG, []), column=2)
         text, runs = self.written(read=there)
-        self.assertEqual(text, "CLICK HERE TO START A CALL\n\n" + DIALOG)
+        self.assertEqual(text, "CLICK HERE TO CALL\n\n" + DIALOG)
         self.assertEqual(self.written(read=answer((text, runs), column=2)), (text, runs))
 
     def test_fix_keeps_the_link(self):
@@ -154,14 +154,16 @@ class CallLink(unittest.TestCase):
     def test_a_link_of_an_older_book_is_still_a_link_and_fix_gives_it_the_new_words(self):
         text, runs = self.written()
         green = {"bold": True, "fontSize": 12, "foregroundColorStyle": {"rgbColor": {"red": 0.094, "green": 0.502, "blue": 0.22}}, "link": runs[0]["format"]["link"]}
-        shift = len(dc.CALL) - len(dc.OLD_CALL)
-        old = text.replace(dc.CALL, dc.OLD_CALL), [{"startIndex": 0, "format": green}] + [{**r, "startIndex": r["startIndex"] - shift} for r in runs[1:]]
-        code, out = run("check", answer(old))
-        self.assertEqual((code, out.count("dialog_cells.py fix")), (1, 1))
-        cells = json.loads(run("fix", answer(old))[1])[0]["updateCells"]
-        self.assertEqual(cells["fields"], "userEnteredValue,textFormatRuns")
-        value = cells["rows"][0]["values"][0]
-        self.assertEqual((value["userEnteredValue"]["stringValue"], value["textFormatRuns"]), (text, runs))
+        for words in dc.OLD_CALLS:
+            with self.subTest(words=words):
+                shift = len(dc.CALL) - len(words)
+                old = text.replace(dc.CALL, words), [{"startIndex": 0, "format": green}] + [{**r, "startIndex": r["startIndex"] - shift} for r in runs[1:]]
+                code, out = run("check", answer(old))
+                self.assertEqual((code, out.count("dialog_cells.py fix")), (1, 1))
+                cells = json.loads(run("fix", answer(old))[1])[0]["updateCells"]
+                self.assertEqual(cells["fields"], "userEnteredValue,textFormatRuns")
+                value = cells["rows"][0]["values"][0]
+                self.assertEqual((value["userEnteredValue"]["stringValue"], value["textFormatRuns"]), (text, runs))
 
     def test_sheets_gives_the_address_back_half_decoded(self):
         text, runs = self.written()
@@ -310,7 +312,7 @@ class CallLink(unittest.TestCase):
             with self.subTest(said):
                 new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **wrong}}}
                 self.assertIn(said, run("write", new)[0])
-        self.assertIn("give the case as an object", run("write", {"sheetId": 7, "cells": {"C9": "CLICK HERE TO START A CALL\n\n" + DIALOG}})[0])
+        self.assertIn("give the case as an object", run("write", {"sheetId": 7, "cells": {"C9": "CLICK HERE TO CALL\n\n" + DIALOG}})[0])
         self.assertIn("no dialog", run("write", {**self.NEW, "cells": {"C9": self.CASE}})[0])
 
 

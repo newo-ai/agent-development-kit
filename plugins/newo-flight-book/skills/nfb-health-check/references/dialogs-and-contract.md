@@ -13,7 +13,7 @@ Read them as the caller, against `../../nfb-sample-dialogs/references/writing-di
 
 ## Does the contract do what they say?
 
-No sample dialogs, or no Flight Book: leave this part out and write under "Not checked" that there are no dialogs to compare with. Otherwise:
+No sample dialogs, or no Flight Book: there is nothing to compare with, and the agent is not from the harness (`after-the-check.md`). Use your time for the frequent reasons of part 1: they are the first dialogs of the new agent. Otherwise:
 
 1. Compare with the script. The files are described in `../../nfb-contract-forge/references/worksheet.md`; the contract, the texts, the report and the layer are the **installed** ones, not files from the project folder.
    1. A decided `plan.json` from the build that still fits the dialogs: use it. None: `python3 <plugin folder>/tools/contract_forge.py read dialogs.json --contract contract.json --layer live_layer.json -o plan.json` in the private folder, then decide it by the worksheet, parts 1 to 3: what the **dialogs** ask for. Here the plan is only for comparing: no `layer`, no install.
@@ -33,7 +33,7 @@ Write each difference in one row: the dialog and its line, what the contract doe
 | The dialog holds a duty (a law, safety, a promise to a partner) and the agent does not do it | the contract follows the dialog, also when nobody complained. Say so at the top of the report |
 | Nobody knows which was meant | ask, with the two behaviours as buttons and an example of each |
 
-**An agent that works and pleases is not rebuilt because a sheet says something else.** But a sheet that says something else is a trap for whoever changes the agent next: one of the two has to follow.
+**An agent of the harness that works and pleases is not rebuilt because a sheet says something else.** But a sheet that says something else is a trap for whoever changes the agent next: one of the two has to follow.
 
 ## How to talk about it
 

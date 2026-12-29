@@ -1,9 +1,9 @@
 {
-  "description": "Newo Flight Book: the Implementation Log is read before the first change and written in the same turn. Silent in every other project. Off: NEWO_FLIGHT_BOOK_HOOKS=off.",
+  "description": "Newo Flight Book: the Implementation Log is read before the first change and written in the same turn; an install or a test run waits for the steps of tools/build.py. Silent in every other project. Off: NEWO_FLIGHT_BOOK_HOOKS=off.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "compact",
+        "matcher": "startup|resume|compact",
         "hooks": [
           {
             "type": "command",
@@ -26,7 +26,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^mcp__.*__(activate_project_version|activate_registry_module|create_connector|create_customer_attribute|delete_connector|delete_customer_attribute|newo_request|promote_to_production|publish_project_version|publish_test|publish_to_staging|publish_version|reinstall_agent|rollback|set_customer_attribute_value|update_attribute|update_attributes|update_connector|update_connector_settings|write_project_version_files)$",
+        "matcher": "^mcp__.*__(activate_project_version|activate_registry_module|create_connector|create_customer_attribute|delete_connector|delete_customer_attribute|newo_request|promote_to_production|publish_project_version|publish_test|publish_to_staging|publish_version|reinstall_agent|rollback|start_assessor_run|set_customer_attribute_value|update_attribute|update_attributes|update_connector|update_connector_settings|write_project_version_files)$",
         "hooks": [
           {
             "type": "command",

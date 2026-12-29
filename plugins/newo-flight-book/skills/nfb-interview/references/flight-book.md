@@ -6,7 +6,7 @@ Create the sheet as always (`../../nfb-sheet/SKILL.md`). The kit fills these tab
 1. `get_spreadsheet` with the fields `["sheets.properties"]`, saved as `titles.json`.
 2. `python3 <plugin folder>/tools/interview_book.py parts <kit> school.json titles.json --name "<agent>" -o parts`: numbered files, each one call for the Google Sheets connector. Send them in order, unchanged. It also removes the examples of the template.
 3. When the agent exists: the same with `--agent C_NE_... --phone +1...  --only "Test Cases" --only Agents` into a new folder. Column C gets its call links.
-4. `gate` with the reads of `book_check.py ranges`: `--before creation`, later `--before calls`. It compares the book with this kit line by line and names what is missing or left over. It also names the number of OPEN requirements: no obstacle for a test agent.
+4. `gate` with the reads of `book_check.py ranges`: `--before creation`, later `--before calls --report <install report>` (`project_attributes_private_dynamic_cv2_install_report`; without it Contract Design counts as not compared, and the gate stays red). It compares the book with this kit line by line and names what is missing or left over. It also names the number of OPEN requirements: no obstacle for a test agent.
 
 **In the Executive Summary the `Agent type` is `Admissions interview agent`**, exactly: `book_check.py` then does not ask for the rough-day dialog of a booking agent.
 

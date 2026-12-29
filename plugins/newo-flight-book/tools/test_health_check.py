@@ -100,6 +100,8 @@ class HealthTest(unittest.TestCase):
     def test_an_empty_placeholder(self):
         self.assertTrue(self.red("H6", change={"emergency": " "}))
         self.assertTrue(self.look("H6", drop=["emergency"]))
+        for text in ("Call [[emergency|911]].", "Say [[ the number ]]."):
+            self.assertIn("in a form that nobody fills in", self.red("H6", change={PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": text}}})[0])
 
     def test_timings(self):
         self.assertTrue(self.red("H11", change={h.AFTER_CALL: "300"}))
@@ -158,7 +160,15 @@ class HealthTest(unittest.TestCase):
         self.assertIn('"Sam", its gender is male, its voice is Alnilam (male)', self.look("H31")[0])
 
     def test_an_agent_without_a_flight_book(self):
-        self.assertTrue(self.red("H25", drop=[h.BOOK]))
+        first = [f for f in self.found(drop=[h.BOOK]) if f.startswith("RED")][0]
+        self.assertTrue(first.startswith("RED H0 "))
+        self.assertIn("Recommend the migration first", first)
+        self.assertIn("Recommend the migration first", self.red("H0", change={PRIVATE + "cv2_contract": ""})[0])
+        self.assertIn("was not read", self.look("H1", drop=[PRIVATE + "cv2_contract"])[0])
+
+    def test_a_transfer_without_a_number_is_a_question(self):
+        self.assertIn("Ask the user: which number", self.look("H17", change={SET + "transfer_call_enabled": "True"})[0])
+        self.assertEqual(self.look("H17", change={SET + "transfer_call_enabled": "True", SET + "transfer_call_phone_numbers": "+16505550100"}), [])
 
     def test_an_old_greeting_and_a_refused_transfer(self):
         self.assertTrue(self.red("H15", change={h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."}))
@@ -197,6 +207,7 @@ class HealthTest(unittest.TestCase):
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()
+                self.assertIn("part 3  the Flight Book", out.getvalue())
                 return code, out.getvalue().strip().splitlines()[-1]
             line = "For the Implementation Log: Health check, <moment>: 0 RED"
             self.assertEqual(run(call(*TALK)), (0, line))

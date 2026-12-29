@@ -9,8 +9,9 @@
    column C. Without --agent column C holds the dialogs without a link: run it again with --agent, --only "Test Cases",
    --only Agents, when the agent exists.
 3. python3 interview_book.py gate <kit> text.json --before creation
-   python3 interview_book.py gate <kit> text.json look.json --before calls [--report report.json]
+   python3 interview_book.py gate <kit> text.json look.json --before calls --report report.json
    text.json and look.json: the two reads that "book_check.py ranges titles.json" prints. Exit code 0: go on.
+   report.json: the agent's install report; without it book_check.py takes Contract Design as not compared.
    creation: every dialog, case and requirement of THIS kit stands in the book, and no <placeholder> and no example of the
    template is left in the tabs that need no agent. calls: the same, and book_check.py finds nothing to fix in any tab.
 

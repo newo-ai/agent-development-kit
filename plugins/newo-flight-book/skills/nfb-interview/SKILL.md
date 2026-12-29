@@ -45,6 +45,7 @@ An older pack puts the whole plan into the model's text (`fact_interview_plan`) 
 
 ## Rules of this path
 
+- **No `tools/build.py` on this path.** Its steps ask for a layer, blocks and a text run, and an interview agent has none of them. Do not start it here: the three gates of this skill take its place. A `build.json` for this agent is there already: its gate holds, and `build.py open ... --why` with the reason in the Implementation Log is the only way past it.
 - **The book first, the calls second.** A test run against an empty Flight Book cannot be read by anybody else: no dialog to compare with, no place for the grade. The gates are commands with an exit code, not a judgement. "I fill it while the calls run" is a red gate. The same before every later run: a change stands in the book before its calls start.
 - **Change the school file, never its products.** A new wording goes into `school.json`, then `check`, `build`, and the Flight Book and the agent from the new kit. A dialog corrected by hand in the sheet is lost with the next build, and the agent never learns of it.
 - **The closing is also the sign to hang up.** The kit computes the final phrases from the closings. A closing changed on the agent alone leaves a call that does not end.
