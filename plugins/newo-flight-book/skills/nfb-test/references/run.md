@@ -33,13 +33,14 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its result cell in the tab (§5.2).
 
-**All chats at the same time.** The text run is not a queue. Give every chat case its own new caller (a new persona and actor in the sandbox): callers do not see each other, and one agent talks to twenty of them as fast as to one.
-- _How._ Prepare all callers first. Then go in rounds: send the first line of every case in one message (parallel requests), read all answers, send every second line, and so on. A client that has background tasks may give each one some of the cases instead. Twenty dialogs take about as long as the longest one.
-- _Start with 10, then up to 20._ An answer takes clearly longer than in a single chat, or lines stay without an answer: fewer at a time, and those cases again.
+**Four chats side by side.** Give every chat case its own new caller (a new persona and actor in the sandbox): callers do not see each other. Play the text run in groups of up to four.
+- _How._ Prepare all callers first. Then go in rounds: send the first line of the four cases in one message (parallel requests), read all answers, send the second lines, and so on. When all four are done, wait about 40 seconds, then start the next group.
+- _Not more than four_ **(10 to 20 at the same time: planned)**. The answers stay fast with more, but what callers say (name, number, wish) is stored one chat after another for the whole account, and the actions wait for it. In a larger group the agent sends a message or books minutes later, or asks again for what it was told: that is a harness problem, not a Fail.
+- _Is the group too large?_ The action of a case (a message, a booking) starts within about 30 seconds after the caller's last line. Later: fewer chats at a time, wait until everything is stored, and play those cases again.
 - _The caller answers what the agent asked._ A line that does not fit the agent's last question makes the case a harness problem, not a Fail: play it again, alone.
 - _One after another, at the end:_ a case that continues another one (a caller who comes back), cases that take the same table, slot or record, cases for a time window, the cold line. Different test users and different days make most of them independent: prefer that.
-- _Units._ A parallel run costs the same units, but all at once: count them before it (`free-units.md`).
-- _After a Fail_ the other chats go on. Install the fix when no chat is open, then play the failed cases again, all together.
+- _Units._ Side by side costs the same units as one after another: count them before the run (`free-units.md`).
+- _After a Fail_ the other chats go on. Install the fix when no chat is open, then play the failed cases again, up to four together.
 
 **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
 

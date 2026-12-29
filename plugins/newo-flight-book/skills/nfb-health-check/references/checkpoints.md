@@ -55,7 +55,7 @@
 |---|---|---|---|
 | H19 | In the last ten conversations: no line twice, no "are you still there?" twice, no request left open | tool, then read the worst two in full | `../../nfb-debug/references/debugging-algorithm.md` |
 | H25 | With a Flight Book: the dialogs fit the installed contract, and Contract Design shows the last install | `contract_forge.py check`, `book_check.py --report` | `../../nfb-sheet/references/bring-up-to-date.md` |
-| H28 | After a fix, on the test copy: five chats at the same time and one phone call | `../../nfb-test/references/run.md`, "All chats at the same time" | |
+| H28 | After a fix, on the test copy: four chats side by side and one phone call | `../../nfb-test/references/run.md`, "Four chats side by side" | |
 
 **In this order when time is short:** H4, H22, H20, H11, H8, H13, H19. These are what callers notice first.
 
