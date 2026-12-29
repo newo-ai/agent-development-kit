@@ -160,6 +160,14 @@ class ActionTest(unittest.TestCase):
             caller.turns.append({"user": caller.next_line(), "agent": agent, "seconds": 1})
         self.assertEqual((caller.next_line(), caller.marks), ("Yes, that's right.", []))
 
+    def test_a_question_about_a_number_that_was_given_gets_a_yes(self):
+        lines = [{"after": "", "say": "Call me"}, {"after": "What is your phone number?", "say": "650 555 0142"}]
+        for second, answer in (("Thanks. Is that the best number to reach you?", "Yes, that's right."), ("What phone number is best again?", "650 555 0142")):
+            caller = chat_run.Caller({"id": "A", "facts": {"phone": "650 555 0142"}, "lines": list(lines)})
+            for agent in ("What is your phone number?", second):
+                caller.turns.append({"user": caller.next_line(), "agent": agent, "seconds": 1})
+            self.assertEqual(caller.next_line(), answer, second)
+
     def test_what_must_be_said_at_once(self):
         caller = chat_run.Caller({"id": "A", "lines": [{"after": "", "say": "Help"}], "expect": ["911"], "first": True})
         caller.turns = [{"user": "Help", "agent": "What happened?", "seconds": 1}, {"user": "x", "agent": "Call 911.", "seconds": 1}]

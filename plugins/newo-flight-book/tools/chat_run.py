@@ -132,6 +132,10 @@ def problems(cases):
 
 # ---------------------------------------------------------------- one caller
 
+# "Is that the best number?" after the caller gave it: a yes, not the number once more.
+CONFIRM = re.compile(r"\b(?<!what )(?<!which )is (?:that|this|it)\b|\b(?:es|está) (?:ese|este|correcto|bien)\b", re.I)
+
+
 class Caller:
     """Says the line that answers the agent's question; never a line that does not fit without a mark."""
 
@@ -189,6 +193,9 @@ class Caller:
         """The agent says the caller's own number or address and asks whether it is right."""
         facts, digits = self.case.get("facts", {}), re.sub(r"\D", "", question)
         phone, email = re.sub(r"\D", "", str(facts.get("phone") or "")), str(facts.get("email") or "").lower()
+        given = " ".join(turn["user"] for turn in self.turns).lower()
+        if CONFIRM.search(question) and (re.search(FACTS["phone"], question, re.I) and phone and phone in re.sub(r"\D", "", given)):
+            return True
         return bool(len(phone) >= 7 and phone in digits) or bool(email and email in question.lower())
 
     def keep(self, question, answer):
