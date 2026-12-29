@@ -153,7 +153,7 @@ class Caller:
             self.left = self.left[self.left.index(best) + 1:]
             return self.keep(question, best["say"])
         for earlier, answer in self.said.items():
-            if alike(earlier, question) >= 0.6:
+            if alike(earlier, question) >= 0.6 and not STILL.search(question):
                 self.again[earlier] = self.again.get(earlier, 0) + 1
                 self.marks.append("the agent asked again: %s" % question[:80])
                 if self.again[earlier] < 3:
@@ -166,6 +166,9 @@ class Caller:
                     value = self.case["facts"][fact]
                     self.left = [line for line in self.left if value.lower() not in line["say"].lower()]
                     return self.keep(question, value)
+            if self.left and self.left[0]["after"] and not topic(question) and not topic(self.left[0]["after"]):
+                self.marks.append("asked in other words: %s" % question[:80])
+                return self.keep(question, self.left.pop(0)["say"])
             detail = self.case.get("facts", {}).get("detail")
             if detail and not topic(question) and list(self.said.values()).count(detail) < 2:
                 self.marks.append("a question that is not in the dialog: %s" % question[:80])

@@ -145,6 +145,15 @@ class ActionTest(unittest.TestCase):
         self.assertEqual(caller.next_line(), "Sam")
         self.assertFalse(caller.result()["play_again"])
 
+    def test_the_same_question_in_other_words(self):
+        caller = chat_run.Caller({"id": "A", "facts": {"detail": "x"}, "lines": [
+            {"after": "", "say": "A person, please"}, {"after": "What should they know?", "say": "Is my bicycle ready?"}, {"after": "What is your name?", "say": "Sam"}]})
+        caller.turns = [{"user": caller.next_line(), "agent": "What do you need help with?", "seconds": 1}]
+        self.assertEqual(caller.next_line(), "Is my bicycle ready?")
+        caller.left = []
+        caller.turns.append({"user": "", "agent": "Is there anything else I can help with?", "seconds": 1})
+        self.assertEqual(caller.next_line(), "No, that's all, thank you.")
+
     def test_what_must_be_said_at_once(self):
         caller = chat_run.Caller({"id": "A", "lines": [{"after": "", "say": "Help"}], "expect": ["911"], "first": True})
         caller.turns = [{"user": "Help", "agent": "What happened?", "seconds": 1}, {"user": "x", "agent": "Call 911.", "seconds": 1}]
