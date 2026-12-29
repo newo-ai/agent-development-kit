@@ -1,6 +1,6 @@
 ---
 name: nfb-health-check
-description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, with shares; how many ended well), looks up the known mistakes of earlier agents (languages, translations, phrases before every tool, voice and gender, session timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. Ends with a short ranked list and a project - repair, refresh or migrate. Use when the user asks to check, audit, review, improve or go on with an existing agent, when an agent was built some days ago and not updated since, before a hand-over or launch, and when an old project is opened again. It only reads the agent; every fix needs its own yes.
+description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, with shares; how many ended well), looks up the known mistakes of earlier agents (languages, translations, phrases before every tool, voice and gender, session timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. Ends with a short ranked list and a project - repair, refresh or migrate. Use when the user asks to check, audit, review, improve or go on with an existing agent, for an agent that is being built - before its first test and again with its first calls -, before a hand-over or launch, and when a project is opened again after a day or more. It only reads the agent; every fix needs its own yes.
 ---
 
 # Health check: how does this agent do, and what do we do next?
@@ -15,8 +15,25 @@ An agent is as good as the harness on the day it was built. This check looks at 
 
 | | What | When |
 |---|---|---|
-| **Full** | all parts below, 50 to 100 conversations | before a project on an existing agent; before a hand-over |
-| **Short** | parts 2 and 3, the last ten conversations | the agent was built days ago, or a full check is not older than a month |
+| **Full** | all parts below, 50 to 100 conversations | before a project on an existing agent; two to four weeks after the launch |
+| **Short** | parts 2 and 3, the last ten conversations | the moments of the next table; or a full check is not older than a month |
+
+### An agent that this project builds
+
+The short check is a fixed part of the build. It takes a few minutes, only reads, and **you do not ask whether you may**: one line, "I am checking the agent for known mistakes", and then only what you found.
+
+| Moment | What | Line in the Implementation Log |
+|---|---|---|
+| **After the install, before the first test** (`../nfb-build/SKILL.md`, row 12a) | the tool without `--calls`, and the _read_ points that need no call | `Health check, before the first test: 0 RED; repaired: H9, H14` |
+| **After the first text run and the first voice run** (`../nfb-test/SKILL.md`, step 5b) | the same with `--calls`, the sessions of these runs: silence, the same thing twice, a promise without an action, wrong digits | `Health check, with the first calls: ...` |
+| **The project is opened again after a day or more, or the contract, the template, a voice setting or a connector was changed**, by you or by anybody else | tool, with the last ten conversations when there are new ones | `Health check, after a change: ...` |
+| **Before the hand-over and the launch** (`../nfb-launch/SKILL.md`) | tool, the last ten conversations, part 3 | `Health check, before the launch: ...` |
+
+- What decides is the event, not the clock: nothing changed and nobody called since the last check, no new check. One text fix in a run that goes on is no such change: the check comes once, after the last fix.
+- **A RED stops the next step** (the first test, the launch) until it is repaired or proven wrong; write the proof into the log. On a test agent the creation "yes" covers a repair that brings back an agreed requirement; everything else needs its own "yes", as always.
+- A hit is a row in the Defects tab, like a Fail. The report below is for an agent that already existed; here two or three lines are enough, and nothing when all is well.
+- The check does not replace the contract check, checks A to AV or the test run. It looks for what these did not find on other agents.
+- It cannot run: `No health check: <reason>` in the log. `tools/book_check.py` looks for these lines.
 
 ## Steps
 
@@ -59,5 +76,5 @@ At most one screen, in the user's language, no internal names. First how it does
 - [ ] The reasons for calling have their shares, and the grades their number of conversations and dates.
 - [ ] The Flight Book passes `tools/book_check.py`, or the open tab is named.
 - [ ] Nothing was written to the agent, and nobody was called.
-- [ ] The user has the short list, the recommended project and one question.
+- [ ] The user has the short list, the recommended project and one question. For an agent that this project builds: the line stands in the Implementation Log, and no RED is open.
 - [ ] The saved conversations are deleted.

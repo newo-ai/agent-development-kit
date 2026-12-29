@@ -158,6 +158,12 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.red("H14", calls=[call((0, "agent", "Hello."), (4, "agent", "Hello?"), (9, "agent", "Are you there?"))]))
         self.assertTrue(self.look("H19", calls=[]))
 
+    def test_the_words_of_the_rule_instead_of_the_digits(self):
+        for said in ("Is the number ending in the last four digits right?", "¿El número terminado en los últimos cuatro dígitos es correcto?"):
+            self.assertTrue(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)))
+        for said in ("Is the number ending in 0199 right?", "Please tell me the last four digits of your card.", "What are the last four digits?"):
+            self.assertEqual(self.red("H20", calls=(call(*TALK[:2], (7, "agent", said), *TALK[4:]),)), [])
+
     def test_no_address_is_printed(self):
         self.assertNotIn("sam@example.com", " ".join(self.found(change={"project_business_manager_email": "sam@example.com"})))
 

@@ -54,6 +54,7 @@ class Book:
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
         self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
+        self.tabs["Implementation Log"][5, 4] = "Health check, before the first test: 0 RED; repaired: H9"
         contract = self.tabs["Contract Design"]
         contract[2, 1] = "Read back on 2026-12-24 from the contract installed on the agent at 2026-12-23 10:15 UTC"
         for r, prefix in enumerate(book_check.SECTIONS.values(), 6):
@@ -266,6 +267,7 @@ class Tabs(unittest.TestCase):
         for status in ("Not needed", "In progress"):
             plan[7, 3] = status
             self.assertPasses()
+        self.book.tabs["Implementation Log"][6, 4] = "Health check, before the launch: 0 RED"
         plan.update({(13, 1): "6.2", (13, 3): "Not started", (14, 1): "6.4", (14, 3): "In progress"})
         self.assertPasses()
         plan[14, 3] = "Done"
@@ -383,6 +385,22 @@ class Tabs(unittest.TestCase):
         log[6, 3] = "No web calls: <reason>"
         self.assertFix("Test Cases", 'no case has the line "Start a Web Call"')
         log[6, 3] = "No web calls: the agent only answers chats."
+        self.assertPasses()
+
+    def test_the_health_checks_stand_in_the_log(self):
+        log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
+        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
+        self.assertFix("Implementation Log", "no line 'Health check, before the launch: <n> RED'")
+        log[5, 4] = "Health check, before the launch: 0 RED"
+        self.assertPasses()
+        plan[13, 3] = "Not started"
+        for text in ("x", "Health check, <moment>: <n> RED", "No health check: <reason>"):
+            log[5, 4] = text
+            self.assertFix("Implementation Log", "no line 'Health check, before the first test: <n> RED'")
+        log[5, 4] = "No health check: Python cannot run here"
+        self.assertPasses()
+        log[5, 4] = "x"
+        self.book.tabs["Test Cases"][9, 7] = ""  # nobody has tested yet
         self.assertPasses()
 
     def test_the_call_link_takes_the_whole_case_id(self):

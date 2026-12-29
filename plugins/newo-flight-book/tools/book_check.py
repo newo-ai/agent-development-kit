@@ -166,6 +166,17 @@ def undialled(cells, dialog, log):
     return 0 if excused or any(split_call(t)[0] for t in said) else len(said)
 
 
+def unchecked(log, last, steps):
+    """The health checks (nfb-health-check, "An agent that this project builds") that should stand in the Implementation Log and do not."""
+    said = [t for t, _ in log.values()]
+    if any(re.search(r"\bNo health check:\s*[^\s<]", t, re.I) for t in said):
+        return []
+    lines = [m.group(1).lower() for t in said for m in re.finditer(r"\bHealth check, ([^:\n<]+):\s*\d+ RED", t, re.I)]
+    lacks = [] if lines or not any(last.values()) else ["before the first test"]
+    launched = any(steps.get(s, "").lower() in ("in progress", "done") for s in ("6.3", "6.4", "6.5"))
+    return lacks + (["before the launch"] if launched and not any("launch" in line for line in lines) else [])
+
+
 def unpaid(plan, header):
     """What the row 5.1a lacks once the agent exists. A link is written as an address, so that it can be read here."""
     row = next((r for (r, c), t in plan.items() if c == 1 and r > header and t[0] == PAYMENT), 0)
@@ -500,6 +511,10 @@ def check(sheets, report):
             rows = max((m.group(0) for (r, c), t in body.items() if c == 1 for m in [LOGGED.match(t)] if m), default="")
             if LOGGED.match(ran) and rows < ran:
                 wrong.append("no row since the last install (installed %s UTC, last row %s): find out who installed it and what changed, and write the row" % (ran, rows or "without a time"))
+        if tab == "Implementation Log" and agent and not demo:
+            lacks = unchecked(cells, last, steps)
+            if lacks:
+                wrong.append("no line 'Health check, %s: <n> RED': run the short check now (nfb-health-check), or log 'No health check: <reason>'" % "' and 'Health check, ".join(lacks))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])

@@ -47,6 +47,7 @@ SAYS_GENDER = re.compile(r"\b(wom[ae]n|female|feminine|m[ae]n|male|masculine|muj
                          r"kobiet\w*|mężczyzn\w*|żeńsk\w*|męsk\w*)\b", re.I)
 OWN_NAME = {"spanish": "español", "german": "deutsch", "french": "français", "italian": "italiano", "portuguese": "português", "russian": "русск",
             "ukrainian": "українськ", "polish": "polsk", "dutch": "nederlands", "turkish": "türkçe", "hindi": "हिन्दी", "english": "inglés"}
+NO_DIGITS = re.compile(r"(end(ing|s)?\s+(in|with)|terminad[oa]s?\s+en|termina\s+en)\s+(the|your|its|los|sus)?\s*(last|últimos)\s+(four|4|cuatro)", re.I)
 RECORDED = re.compile(r"(may|will|might) be recorded|call is (being )?recorded", re.I)
 
 
@@ -326,6 +327,8 @@ class Health:
             waits = [((b[0] - a[0]).total_seconds() - len(b[2]) / SPOKEN, a[2]) for a, b in zip(speech, speech[1:]) if a[1] == "user" and b[1] == "agent" and not ENDED.match(b[2])]
             if waits and max(waits)[0] >= SILENT_S:
                 self.look("H4", "call %s: about %.0f s without a word after \"%s\". Was that a tool?" % (name, max(waits)[0], max(waits)[1][:50]))
+            if any(r == "agent" and NO_DIGITS.search(t) for _, r, t in rows):
+                self.red("H20", "call %s: the agent said \"the last four digits\" and not the digits" % name)
             closed = next((when(d) for d, _, t in rows if CLOSED.match(t)), None)
             ends = [when(d) for d, _, t in rows if ENDED.match(t) and closed and when(d) <= closed]
             ended = ends[-1] if ends else None  # a caller who rings again at once stays in the same session
@@ -358,7 +361,10 @@ def main():
     if not settings:
         sys.exit("%s holds no settings" % args.settings)
     calls = [c for c in (load(p) for p in args.calls) if isinstance(c, dict)]
-    return finish(Health(settings, load(args.connectors), calls).run(), ". No known mistake found in the files.")
+    found = Health(settings, load(args.connectors), calls).run()
+    code = finish(found, ". No known mistake found in the files.")
+    print("For the Implementation Log: Health check, <moment>: %d RED" % sum(1 for level, _ in found if level == "RED"))
+    return code
 
 
 if __name__ == "__main__":
