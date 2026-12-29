@@ -52,6 +52,40 @@ class Session(unittest.TestCase):
     def refused(self, reply):
         return bool(reply) and reply["hookSpecificOutput"].get("permissionDecision") == "deny"
 
+    def build(self, **state):
+        folder = self.project / "projects" / "spa"
+        folder.mkdir(parents=True)
+        (folder / "build.json").write_text(json.dumps(dict({"idn": "C_NE_EXAMPLE", "org": "o-1", "name": "Mia", "channel": "chat", "language": "English"}, **state)))
+
+    def test_a_closed_gate_refuses_an_install_and_a_run(self):
+        self.build(yes={"words": "yes"})
+        run = "python3 x/tools/chat_run.py run cases.json --customer %s -o runs/a.json"
+        for tool, data in (("mcp__studio__reinstall_agent", {"organization_id": "o-1"}), ("mcp__studio__update_attribute", {
+                "organization_id": "o-1", "idn": "project_attributes_setting_cv2_contract_org_layer", "value": "{}"}),
+                           ("mcp__studio__start_assessor_run", {"target_organization_id": "o-1", "cases": [{}]}), ("Bash", {"command": run % "C_NE_EXAMPLE"})):
+            reply = self.send("PreToolUse", tool, data)
+            self.assertTrue(self.refused(reply), tool)
+            self.assertIn("contract/dialogs.json", reply["hookSpecificOutput"]["permissionDecisionReason"])
+        for tool, data in (("mcp__studio__reinstall_agent", {"organization_id": "o-2"}), ("Bash", {"command": run % "C_NE_OTHER"}),
+                           ("mcp__studio__start_assessor_run", {"target_organization_id": "o-1", "cases": [{}], "check_only": True})):
+            self.assertIsNone(self.send("PreToolUse", tool, data), tool)
+
+    def test_an_opened_gate_lets_the_install_through(self):
+        import datetime
+        self.build(opened=[{"what": "install", "why": "x", "at": datetime.datetime.now(datetime.timezone.utc).isoformat()}])
+        self.assertIsNone(self.send("PreToolUse", "mcp__studio__reinstall_agent", {"organization_id": "o-1"}))
+
+    def test_a_new_session_hears_where_the_build_stands(self):
+        self.assertIsNone(self.send("SessionStart", source="startup"))
+        self.build(yes={"words": "yes"})
+        reply = self.send("SessionStart", source="startup")
+        self.assertIn("step 2 of 9, Dialogs", reply["hookSpecificOutput"]["additionalContext"])
+
+    def test_a_broken_state_file_stops_nothing(self):
+        self.build()
+        (self.project / "projects" / "spa" / "build.json").write_text("{")
+        self.assertIsNone(self.send("PreToolUse", "mcp__studio__reinstall_agent", {"organization_id": "o-1"}))
+
     def test_another_project_hears_nothing_and_leaves_no_file(self):
         for reply in (self.send("UserPromptSubmit"), self.change("PreToolUse"), self.change(), self.send("Stop")):
             self.assertIsNone(reply)
@@ -128,6 +162,78 @@ class Session(unittest.TestCase):
         self.assertIsNone(self.send("Stop", stop_hook_active=True))
         self.assertIsNone(self.send("Stop"))  # asked once for one set of changes
         self.change()
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def install(self, kind="PostToolUse"):
+        return self.send(kind, "mcp__newo-knowledge__reinstall_agent", {"organization_id": "o-1"})
+
+    def write_contract(self, response=None, **data):
+        stamp = "Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"
+        args = {"spreadsheetId": BOOK, "range": "'Contract Design'!A2", "values": [[stamp]], **data}
+        result = {"updatedRange": args["range"], "updatedRows": 1} if response is None else response
+        self.send("PostToolUse", "mcp__sheets__update_values", args, tool_response=result)
+
+    def test_an_install_needs_the_contract_tab_in_the_same_turn(self):
+        self.load("nfb-change")
+        self.read_log()
+        self.install()
+        self.assertIsNone(self.install("PreToolUse"))  # several fixes in one turn: the tab once, at the end
+        self.install()
+        reason = self.send("Stop")["reason"]
+        self.assertIn("Contract Design", reason)
+        self.assertIn("Implementation Log too", reason)
+        self.assertIsNone(self.send("Stop"))
+        self.assertIn("Contract Design", self.install("PreToolUse")["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertIsNone(self.install("PreToolUse"))  # refused once: the sheet may be out of reach
+        self.install()
+        self.write_contract()
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+        self.assertIsNone(self.install("PreToolUse"))
+
+    def test_the_tab_is_known_by_its_second_line_and_a_layer_alone_is_no_install(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.send("PostToolUse", "mcp__newo-knowledge__update_attribute", {"idn": "project_attributes_setting_cv2_contract_org_layer", "value": "{}"})
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+        self.send("PostToolUse", "mcp__newo-knowledge__newo_request", {"method": "POST", "path": "/api/v1/events/connector", "body": {"event_idn": "cv2_install"}})
+        self.write_contract(range="Contract Design!A2", values=[["Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"]])
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_only_a_successful_write_to_the_installed_agents_book_counts(self):
+        self.load("nfb-change")
+        self.read_log()
+        self.install()
+        self.send("PostToolUse", "mcp__sheets__append_values", {
+            "spreadsheetId": BOOK, "range": "Implementation Log!A:D",
+            "values": [["2026-12-29 10:00", "", "", "Contract Design still needs updating."]]})
+        self.write_contract(spreadsheetId="another-book")
+        self.write_contract(response={"isError": True})
+        self.assertIn("Contract Design", self.send("Stop")["reason"])
+
+    def test_a_successful_numeric_sheet_write_uses_metadata_for_that_book(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.install()
+        sheets = {"sheets": [{"properties": {"title": "Contract Design", "sheetId": 2}}]}
+        self.send("PostToolUse", "mcp__sheets__get_spreadsheet", {"spreadsheetId": BOOK},
+                  tool_response={"content": [{"type": "text", "text": json.dumps(sheets)}]})
+        stamp = "Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"
+        request = {"updateCells": {"start": {"sheetId": 2, "rowIndex": 1, "columnIndex": 0},
+                                   "rows": [{"values": [{"userEnteredValue": {"stringValue": stamp}}]}],
+                                   "fields": "userEnteredValue"}}
+        self.send("PostToolUse", "mcp__sheets__update_spreadsheet", {"spreadsheetId": BOOK, "requests": [request]},
+                  tool_response={"replies": [{}]})
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_a_demo_has_no_contract_tab(self):
+        self.load("nfb-demo")
+        self.read_log()
+        self.install()
         self.write_log()
         self.assertIsNone(self.send("Stop"))
 

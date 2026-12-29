@@ -50,7 +50,9 @@ class Book:
             del cases[4, c], cases[5, c]
             cases.update({(8, c): column, (9, c): "x"})
         cases.update({(1, 1): "Test Cases (3) · Olive Bistro", (9, 1): "SDU-01", (10, 1): "SDA-02 (out)", (11, 1): "SDU-03"})  # SDU-03: a short question
-        cases.update({(2, 7): IDN, (9, 7): "Success A\n" + TAPE})
+        cases.update({(2, 7): IDN, (8, 7): "Run 1", (9, 7): "Success A\n" + TAPE})
+        self.tabs["Executive Summary"].update({(14, 1): "Last test run: Success rate (A + B)", (14, 2): "100%", (14, 3): "Run 1",
+                                               (15, 1): "Last test run: Fail rate", (15, 2): "0%", (15, 3): "Run 1"})
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
         self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
@@ -70,8 +72,9 @@ class Book:
             out.append({"properties": {"title": tab}, "data": block})
         return out
 
-    def check(self, report=None):
+    def check(self, report="given"):
         """(exit code, {tab: its line})"""
+        report = {"ran": "2026-12-23T10:15:42Z"} if report == "given" else report
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = book_check.check(self.sheets(), report)
@@ -110,20 +113,56 @@ class Tabs(unittest.TestCase):
     def setUp(self):
         self.book = Book()
 
-    def assertFix(self, tab, reason, report=None):
+    def assertFix(self, tab, reason, report="given"):
         code, lines, _ = self.book.check(report)
         self.assertEqual(code, 1)
         self.assertTrue(lines[tab].startswith("FIX"), lines[tab])
         self.assertIn(reason, lines[tab])
         self.assertEqual([t for t, line in lines.items() if line.startswith("FIX")], [tab])
 
-    def assertPasses(self, report=None):
+    def assertPasses(self, report="given"):
         code, _, out = self.book.check(report)
         self.assertEqual(code, 0, out)
 
     def test_a_complete_book_passes(self):
         self.assertPasses()
         self.assertPasses({"ran": "2026-12-23T10:15:42Z"})
+
+    def test_with_an_agent_the_install_report_is_needed(self):
+        self.assertFix("Contract Design", "run the check again with --report", None)
+        self.assertFix("Contract Design", "valid install time", {})
+        self.assertFix("Contract Design", "valid install time", {"ran": "2026-12-23"})
+        self.assertFix("Contract Design", "older than the installed contract", {"ran": "2026-12-24T08:00:42Z"})
+
+    def test_a_fill_in_the_cells_of_a_case(self):
+        green = dict(PLAIN, backgroundColorStyle={"rgbColor": {"red": 0.2, "green": 0.8, "blue": 0.3}})
+        self.book.look["Test Cases", 9, 7] = green  # a result has its colour
+        self.book.look["Test Cases", 9, 3] = PLAIN
+        self.assertPasses()
+        self.book.look["Test Cases", 10, 3] = green
+        self.assertFix("Test Cases", "a fill of their own: C10;")
+
+    def test_the_summary_names_the_newest_run(self):
+        summary, cases = self.book.tabs["Executive Summary"], self.book.tabs["Test Cases"]
+        cases.update({(8, 7): "Run 1", (8, 8): "Run 12 · text", (2, 8): IDN})
+        summary.update({(14, 1): "Last test run: Success rate (A + B)", (14, 2): "N/A"})
+        self.assertFix("Executive Summary", "the last test run has no rates")
+        summary.update({(14, 2): "100%", (14, 3): "Run 1, 24.12.2026"})
+        self.assertPasses()
+        cases[9, 8] = "Success A\n" + TAPE
+        self.assertFix("Executive Summary", "not the newest one of Test Cases ('Run 12 · text')")
+        summary[14, 3] = "run 12, 24.12.2026, https://docs.google.com/x"
+        self.assertFix("Executive Summary", "name it in column C of both rate rows")
+        summary[15, 3] = "Run 12, 24.12.2026"
+        summary[14, 2] = "80%"
+        self.assertFix("Executive Summary", "success rate for 'Run 12 · text' should be 100%")
+        summary[14, 2] = "100%"
+        self.assertPasses()
+
+    def test_most_cases_need_a_dialog(self):
+        self.assertNotIn("have no sample dialog", self.book.check()[2])
+        self.book.tabs["Test Cases"].update({(1, 1): "Test Cases (4) · Olive Bistro", (12, 1): "SDU-04", (12, 2): BEFORE})
+        self.assertIn("LOOK     Test Cases: 2 of 4 cases have no sample dialog: SDU-03, SDU-04", self.book.check()[2])
 
     def test_callers_who_name_a_day_need_the_rough_ones(self):
         dialogs = self.book.tabs["Sample Dialogs"]
@@ -256,6 +295,7 @@ class Tabs(unittest.TestCase):
                 self.book.tabs["Defects"][r, c] = self.book.tabs["Defects"][r, c] if r == 4 else ""
         self.assertPasses()
         self.book.tabs["Test Cases"][9, 7] = "Fail\n%s\nNo greeting" % TAPE
+        self.book.tabs["Executive Summary"].update({(14, 2): "0%", (15, 2): "100%"})
         self.assertFix("Defects", "EMPTY")
 
     def test_a_step_that_is_done_before_the_step_it_needs(self):
@@ -313,6 +353,15 @@ class Tabs(unittest.TestCase):
         """One case with its results for each argument: {column: text}"""
         cases = self.book.tabs["Test Cases"]
         cases[1, 1] = "Test Cases (%d) · Olive Bistro" % len(cells)
+        column = max(c for runs in cells for c in runs)
+        run = "Run %d" % (column - 6)
+        cases[8, column] = run
+        grades = [runs.get(column) for runs in cells if runs.get(column) in ("Success A", "Success B", "Fail")]
+        if grades:
+            fails = grades.count("Fail")
+            rates = [(200 * count + len(grades)) // (2 * len(grades)) for count in (len(grades) - fails, fails)]
+            self.book.tabs["Executive Summary"].update({(14, 2): "%d%%" % rates[0], (14, 3): run,
+                                                       (15, 2): "%d%%" % rates[1], (15, 3): run})
         for r, runs in enumerate(cells, 9):
             cases.update({(r, 1): {9: "SDU-01", 10: "SDA-02 (out)"}.get(r, "SDU-%02d" % (r - 8)), (2, 7): IDN, (2, 8): IDN, (r, 2): BEFORE})
             for c in (7, 8):
@@ -365,14 +414,14 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         def linked(row, case, agent=IDN):
-            cases[row, 3] = "CLICK HERE TO START A CALL\n\n" + dialog
+            cases[row, 3] = "CLICK HERE TO CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog, role))
         linked(9, "SDU-01")
         linked(10, "SDA-02")
         self.assertPasses()
         cases[11, 3] = dialog
         self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
-        self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO START A CALL", other cases have it)')
+        self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO CALL", other cases have it)')
         linked(11, "SDU-01", "C_NE_OTHER")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
 
@@ -380,7 +429,7 @@ class Tabs(unittest.TestCase):
         cases, dialog, key = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi.", "tcp_" + "k" * 43
         role = {"title": "Book a table", "name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case in ((9, "SDU-01"), (10, "SDA-02"), (11, "SDU-03(p)")):
-            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, case, "16505550101", dialog, {**role, "pass": key}))
         self.assertPasses()
         good = self.book.runs["Test Cases", 11, 3]
@@ -397,10 +446,10 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         cases[9, 3] = dialog
         self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
-        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL" (1 cases)')
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL" (1 cases)')
         log = self.book.tabs["Implementation Log"]
         log[6, 3] = "No web calls: <reason>"
-        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL"')
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
         log[6, 3] = "No web calls: the agent only answers chats."
         self.assertPasses()
 
@@ -451,7 +500,7 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case, linked in ((9, "SDU-01", "SDU-01"), (10, "SDA-02 (out)", "SDA-02(out)"), (11, "SDU-03(p)", "SDU-03(p)")):
-            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, linked, "16505550101", dialog, role))
         self.assertPasses()
         cases[11, 1] = "SDU-03(w)"
@@ -474,6 +523,7 @@ class Tabs(unittest.TestCase):
         fail, good = "Fail\n%s\nwhy" % TAPE, "Success B\n%s\nwhy" % TAPE
         cases = self.book.tabs["Test Cases"]
         cases.update({(9, 8): "RETEST: the caller spoke over the agent\n\n" + fail, (10, 8): good + "\n\n" + fail})
+        self.book.tabs["Executive Summary"].update({(14, 2): "100%", (15, 2): "0%"})
         self.assertPasses()
         self.assertIn(said % "SDU-01", self.book.check()[2])
 
@@ -509,7 +559,9 @@ class Files(unittest.TestCase):
                     for look in (False, True) for s in answer["sheets"]]
             n = len(book_check.TABS)
             text, look = save("text.json", [{"type": "text", "text": json.dumps({"sheets": half[:n]})}]), save("look.json", {"content": {"sheets": half[n:]}})
-            self.assertEqual(self.run_main("check", text, look)[0], 0)
+            self.assertIn("--report", self.run_main("check", text, look)[1])
+            now = save("now.json", {"idn": "x", "value": json.dumps({"ran": "2026-12-23T10:15:42Z"})})
+            self.assertEqual(self.run_main("check", text, look, "--report", now)[0], 0)
             old = save("report.json", {"idn": "x", "value": json.dumps({"ran": "2026-12-24T08:00:00Z"})})
             code, out = self.run_main("check", text, look, "--report", old)
             self.assertEqual(code, 1)

@@ -1,5 +1,7 @@
 # Updating an agent that already exists
 
+**For an agent that was built on the Flight Book harness and is some versions behind.** One that was not: migrate it (`../../nfb-health-check/references/after-the-check.md`), and use this page only for an urgent repair or when its maker keeps it on purpose.
+
 An old agent keeps its contract. A new template version brings new core code and creates missing connectors, but it does not install the contract again (`reinstall_agent` does), and neither of the two fills empty language settings on a connector that exists. So an old agent may still wait for something that a new one has from the start. When you open an old agent to update or change it, go through the table below and tell the user **before** you change anything.
 
 **The user wants to improve or continue the agent**, not only this update: the health check comes first (`../../nfb-health-check/SKILL.md`), and this page is one part of what follows.

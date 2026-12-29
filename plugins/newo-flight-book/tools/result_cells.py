@@ -136,7 +136,14 @@ def run_columns(cells):
 
 def add(args):
     cells, sheet = read(args.file)
-    place = re.fullmatch(r"([A-Z]+)(\d+)", args.cell)
+    print(json.dumps(add_request(cells, sheet, args.cell, args.grade, args.session, args.recording, args.comment, args.detail, args.regrade),
+                     ensure_ascii=False))
+    return 0
+
+
+def add_request(cells, sheet, cell, grade, session="", recording="", comment="", detail="", regrade=False):
+    """The request that puts one result on top of a cell."""
+    place = re.fullmatch(r"([A-Z]+)(\d+)", cell)
     if not place:
         sys.exit("The cell is a letter and a number, for example G12.")
     column = 0
@@ -147,32 +154,32 @@ def add(args):
     if row < FIRST_ROW or column < first:
         sys.exit("Results stand from row 9 down and from column %s on." % name(0, first)[:-1])
     if row > max([199] + [r for r, _ in cells]) or column > max([25] + [c for _, c in cells]):
-        sys.exit("%s was not read, so what stands there would be lost. Read a range that holds it." % args.cell)
+        sys.exit("%s was not read, so what stands there would be lost. Read a range that holds it." % cell)
     old, note = text_of(cells, row, column).strip(), cells.get((row, column), {}).get("note", "").strip()
-    idn, state = text_of(cells, IDN_ROW, column).strip(), args.grade in STATES
-    if state and not args.comment.strip():
-        sys.exit("%s needs its reason: --comment." % args.grade)
-    if bool(args.session) != bool(args.recording) or not (state or args.session):
+    idn, state = text_of(cells, IDN_ROW, column).strip(), grade in STATES
+    if state and not comment.strip():
+        sys.exit("%s needs its reason: --comment." % grade)
+    if bool(session) != bool(recording) or not (state or session):
         sys.exit("A call needs both --session and --recording (or --recording none).")
-    if args.session and not re.fullmatch(UUID, args.session):
+    if session and not re.fullmatch(UUID, session):
         sys.exit("--session is the full session ID.")
-    if args.session and args.session in note + old and not args.regrade:
+    if session and session in note + old and not regrade:
         sys.exit("This call is already in this cell. Another grade for the same call: add --regrade.")
-    if not args.session:
+    if not session:
         second = ""
-    elif args.recording == "none":
-        second = "No recording · " + args.session
+    elif recording == "none":
+        second = "No recording · " + session
     else:
-        recording = args.recording.rstrip("/").split("/")[-1]
-        if not re.fullmatch(UUID, recording):
+        audio = recording.rstrip("/").split("/")[-1]
+        if not re.fullmatch(UUID, audio):
             sys.exit("--recording is the recordingUrl of the call's conversation_ended event, or its last part.")
-        if recording == args.session:
+        if audio == session:
             sys.exit("This is the session ID. The recording has an ID of its own: recordingUrl in conversation_ended.")
         if not re.fullmatch(r"C_\w+", idn):
             sys.exit("Row 2 of this column has no agent IDN: write the run header first.")
-        second = "https://portal.newo.ai/customer/%s/recording/%s" % (idn, recording)
-    comment = [line.strip() for line in args.comment.split("\n") if line.strip()]
-    new = "\n".join(filter(None, ["%s%s%s" % (args.grade, "\n" if args.grade == "NOT RUN" else ": ", " ".join(comment)), second] if state else [args.grade, second] + comment))
+        second = "https://portal.newo.ai/customer/%s/recording/%s" % (idn, audio)
+    remarks = [line.strip() for line in comment.split("\n") if line.strip()]
+    new = "\n".join(filter(None, ["%s%s%s" % (grade, "\n" if grade == "NOT RUN" else ": ", " ".join(remarks)), second] if state else [grade, second] + remarks))
     wrong = problems(new, idn)
     if wrong:
         sys.exit("\n".join(wrong))
@@ -180,13 +187,12 @@ def add(args):
         print("The results below are in the old form (%s). Bring them into the new one: \"Older books\" in "
               "requirements-and-test-cases-tabs.md." % problems(old)[0], file=sys.stderr)
     text = new + ("\n\n" + old if old else "")
-    said = [args.grade] + ["session " + args.session] * bool(args.session) + [args.detail.strip()] * bool(args.detail.strip())
+    said = [grade] + ["session " + session] * bool(session) + [detail.strip()] * bool(detail.strip())
     value = {"userEnteredValue": {"stringValue": text}, "textFormatRuns": link_runs(text),
              "note": "\n".join(filter(None, [" · ".join(said) if len(said) > 1 else "", note]))}
-    print(json.dumps([{"updateCells": {
+    return [{"updateCells": {
         "start": {"sheetId": sheet, "rowIndex": row, "columnIndex": column},
-        "rows": [{"values": [value]}], "fields": "userEnteredValue,textFormatRuns,note"}}], ensure_ascii=False))
-    return 0
+        "rows": [{"values": [value]}], "fields": "userEnteredValue,textFormatRuns,note"}}]
 
 
 def results_of(cells, every):
