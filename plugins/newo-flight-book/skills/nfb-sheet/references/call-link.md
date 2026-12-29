@@ -1,4 +1,4 @@
-# The link "CLICK HERE TO START A CALL"
+# The link "CLICK HERE TO CALL"
 
 The first line of the dialog cell in Test Cases (column C). **A tester clicks it, sees the case and speaks with the agent through the microphone**, without dialling. The page is a part of Knowledge Studio and shows, above the dialog, who the person is, whom they call and when.
 
@@ -6,11 +6,11 @@ The first line of the dialog cell in Test Cases (column C). **A tester clicks it
 
 | Line of the cell | What stands there |
 |---|---|
-| 1 | `CLICK HERE TO START A CALL`: all capitals, bold, underlined, 12 pt, the same blue as the user lines (#0000FF), with the link on these words |
+| 1 | `CLICK HERE TO CALL`: all capitals, bold, underlined, 12 pt, the same blue as the user lines (#0000FF), with the link on these words |
 | 2 | empty |
 | 3 and on | the dialog as always: `A:` plain black, `U:` bold blue |
 
-**Every case has it as soon as the agent exists**, in older books too (a green `Start a Web Call` is the link of a book before 3.26: `tools/dialog_cells.py fix` gives it the new words and look, the address stays); `tools/book_check.py` asks for it. The one exception stands in the Implementation Log as `No web calls: <reason>` (an agent that only answers chats). No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+**Every case has it as soon as the agent exists**, in older books too (`Start a Web Call` in green or `CLICK HERE TO START A CALL` are the words of an older book: `tools/dialog_cells.py fix` gives them the new words and look, the address stays; when only the words are old, one `findReplace` request over the tab does it and keeps the link and the blue lines); `tools/book_check.py` asks for it. The one exception stands in the Implementation Log as `No web calls: <reason>` (an agent that only answers chats). No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
 

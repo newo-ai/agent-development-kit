@@ -20,7 +20,7 @@ right before it. So never write a dialog that way:
    wrong cells only; they change the colour, never the dialog, and give a link of an older book its new words. Send them
    and go back to step 2.
 
-The link "CLICK HERE TO START A CALL" (Test Cases only) is line 1 of the cell, bold blue as the user lines, underlined, 12 pt;
+The link "CLICK HERE TO CALL" (Test Cases only) is line 1 of the cell, bold blue as the user lines, underlined, 12 pt;
 line 2 is empty; then the dialog. It opens a page where a person plays the case with a microphone. Give the case as an object instead of a text:
    {"sheetId": 575752966, "agent": "C_NE_...", "org": "Olive Bistro, a restaurant", "cells": {"C9":
       {"case": "SDU-01", "phone": "16505550101", "name": "Maya Carter",
@@ -45,8 +45,8 @@ USER = re.compile(r"\s*U\s*:")
 AGENT = re.compile(r"\s*A\s*:")
 BLUE = {"bold": True, "foregroundColorStyle": {"rgbColor": {"blue": 1}}}
 BLACK = {"bold": False, "foregroundColorStyle": {"rgbColor": {}}}
-CALL = "CLICK HERE TO START A CALL"
-OLD_CALL = "Start a Web Call"  # the words of books before 3.26: read as the link, and "fix" writes the new ones
+CALL = "CLICK HERE TO CALL"
+OLD_CALLS = ("Start a Web Call", "CLICK HERE TO START A CALL")  # the words of older books: read as the link, and "fix" writes the new ones
 LINK = {**BLUE, "underline": True, "fontSize": 12}
 PAGE = "https://app.knowledge.newo.ai/test-call"
 GREETING = 100  # a longer greeting stands in the link as "A: (greeting)"
@@ -73,7 +73,7 @@ def lines_of(text):
 def split_call(text):
     """(has the line with the link, the dialog without it)"""
     first, _, rest = text.partition("\n")
-    return (True, rest.lstrip("\n")) if first.strip() in (CALL, OLD_CALL) else (False, text)
+    return (True, rest.lstrip("\n")) if first.strip() in (CALL, *OLD_CALLS) else (False, text)
 
 
 def call_link(agent, case, phone, dialog, role, date="", time="", zone=""):
@@ -283,7 +283,7 @@ def main(args):
         for _, sheet, r, c, text, runs in cells:
             if not (wrong_lines(text, runs) or old_look(text, runs)):
                 continue
-            words = {"userEnteredValue": {"stringValue": f"{CALL}\n\n{split_call(text)[1]}"}} if text.split("\n")[0].strip() == OLD_CALL else {}
+            words = {"userEnteredValue": {"stringValue": f"{CALL}\n\n{split_call(text)[1]}"}} if text.split("\n")[0].strip() in OLD_CALLS else {}
             new = words["userEnteredValue"]["stringValue"] if words else text
             requests.append({"updateCells": {
                 "start": {"sheetId": sheet, "rowIndex": r, "columnIndex": c},

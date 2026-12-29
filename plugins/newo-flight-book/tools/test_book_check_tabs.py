@@ -365,14 +365,14 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         def linked(row, case, agent=IDN):
-            cases[row, 3] = "CLICK HERE TO START A CALL\n\n" + dialog
+            cases[row, 3] = "CLICK HERE TO CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(agent, case, "16505550101", dialog, role))
         linked(9, "SDU-01")
         linked(10, "SDA-02")
         self.assertPasses()
         cases[11, 3] = dialog
         self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
-        self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO START A CALL", other cases have it)')
+        self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO CALL", other cases have it)')
         linked(11, "SDU-01", "C_NE_XXXXXXXX")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
 
@@ -380,10 +380,10 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         cases[9, 3] = dialog
         self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
-        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL" (1 cases)')
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL" (1 cases)')
         log = self.book.tabs["Implementation Log"]
         log[6, 3] = "No web calls: <reason>"
-        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO START A CALL"')
+        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
         log[6, 3] = "No web calls: the agent only answers chats."
         self.assertPasses()
 
@@ -416,7 +416,7 @@ class Tabs(unittest.TestCase):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
         role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
         for row, case, linked in ((9, "SDU-01", "SDU-01"), (10, "SDA-02 (out)", "SDA-02(out)"), (11, "SDU-03(p)", "SDU-03(p)")):
-            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO CALL\n\n" + dialog
             self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, linked, "16505550101", dialog, role))
         self.assertPasses()
         cases[11, 1] = "SDU-03(w)"
