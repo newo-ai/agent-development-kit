@@ -74,7 +74,7 @@ class Session(unittest.TestCase):
         text = self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"]
         self.assertNotIn("Load the skill", text)
         self.assertNotIn("was not read", text)
-        self.assertIn("before the work", text)
+        self.assertIn("always in English", text)
 
     def test_the_line_in_the_project_folder_is_enough(self):
         (self.project / "AGENTS.md").write_text(flight_log.MARK + ": load the skill `nfb-harness` first.\n", encoding="utf-8")
@@ -139,6 +139,20 @@ class Session(unittest.TestCase):
         self.assertIsNone(self.send("Stop"))
         self.send("PostToolUse", "mcp__sheets__update_values", {"spreadsheetId": BOOK, "range": "Requirements!A5", "values": [["x"]]})
         self.assertIn("The Flight Book was changed", self.send("Stop")["reason"])
+
+    def test_three_messages_without_a_row_are_asked_for_once(self):
+        self.read_log()
+        for _ in range(2):
+            self.send("UserPromptSubmit")
+            self.assertIsNone(self.send("Stop"))
+        self.send("UserPromptSubmit")
+        self.assertIn("The last 3 messages", self.send("Stop")["reason"])
+        self.send("UserPromptSubmit")
+        self.assertIsNone(self.send("Stop"))
+        self.write_log()
+        for _ in range(2):
+            self.send("UserPromptSubmit")
+            self.assertIsNone(self.send("Stop"))
 
     def test_a_row_written_with_its_format_counts(self):
         self.read_log()

@@ -30,13 +30,13 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
-| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the link `Start a Web Call` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the link `CLICK HERE TO START A CALL` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
 | Agents | every agent and the assessor, with IDN, phone, version | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
 | **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |
-| Implementation Log | the user's messages and your answers up to now, looking like body text | the chat; `project-tabs.md` |
+| Implementation Log | the user's messages and your answers up to now, in English and in the detail of `project-tabs.md`, looking like body text; a `Summary` row when there are more than 40 rows. Older rows stay as they are, in any language | the chat; `project-tabs.md` |
 
 **Row 5.1a in an older book** (since version 3.20): `insertDimension` one row directly below 5.1, `inheritFromBefore`, so that the look and the ranges of the stage formulas go with it. Write Step (as text), Name, Status, Progress, Time and the two texts from `plan-stages.md`, copy the bar formula of column E from the row above, and fill `Materials and links` as in `../../nfb-build/references/payment-methods.md`. In the formula of `Current step` add `*(A8:A38&""<>"5.1a")` behind each `(A8:A38&""<>"1.6")`. The payment methods are attached already: `Done`; ask the user once if you do not know.
 
