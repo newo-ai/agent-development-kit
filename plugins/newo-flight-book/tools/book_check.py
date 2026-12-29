@@ -475,7 +475,7 @@ def check(sheets, report):
             look = ["%s (%s)" % found for found in unplayable(tab, body, text)]
             if look:
                 looks.append("%s: %s%s" % (tab, "; ".join(look[:8]), "; and %d more" % (len(look) - 8) if len(look) > 8 else ""))
-        if tab == "Sample Dialogs" and due[tab] and not demo:
+        if tab == "Sample Dialogs" and due[tab] and not demo and not re.match(r"\s*(admissions )?interview(er)? agent\b", str(kind), re.I):  # a candidate tells about the past: nobody books a day
             rough = unasked(cells, grids.get("Implementation Log", {}))
             if rough:
                 wrong.append("callers name a day, and no dialog names the template of a rough one: %s; add the dialog and its test case, or log 'No rough day G-NN: <reason>' (nfb-sample-dialogs/references/situations.md, part 4)" % ", ".join(rough))

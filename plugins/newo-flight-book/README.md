@@ -1,9 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
 The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into fifteen
+for a demo agent in about ten minutes), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.27.0 (29.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.29.0 (29.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -40,9 +40,9 @@ here, as a pull request.
   install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
   quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** copy the fifteen `skills/nfb-*` folders to the project's
+- **Codex and other clients:** copy the sixteen `skills/nfb-*` folders to the project's
   `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
-  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all fifteen side by side: they link to each other.
+  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all sixteen side by side: they link to each other.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
@@ -65,6 +65,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
 | `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; reads only |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
+| `skills/nfb-interview` | the short path for a structured interview, such as a school admissions interview: one school file, one build, one voice run **(planned: needs the interview pack from Newo)** |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
@@ -82,6 +83,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
 | `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/interview_kit.py` | turns one school file into the requirements, sample dialogs, test cases with their test plans, contract design and settings of an interview agent, checks the file first, compares the settings and connectors read back, and lists what the school must decide before a real candidate; tests in `tools/test_interview_kit.py` |
 | `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
