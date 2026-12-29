@@ -40,7 +40,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 - **A call is cut at six minutes.** A longer dialog is a call of a person.
 - **Units:** count the calls of the tested agent as in `free-units.md`. The answer names `max_cost_usd`: this run costs money in Knowledge Studio, so ask first, with that amount.
 
-**Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place or for its number: leave it.
+**Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place or for its number: leave it. `assessor_busy` at a start: a run is already going and the answer names it; follow that one, and put all cases into one run instead of starting several.
 
 **Grade as the calls end,** one by one, while the others go on (§8.2, step 4):
 - `invalid`: the caller or the line failed, not the agent. Not graded; play it again.
