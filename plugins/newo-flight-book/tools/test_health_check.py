@@ -57,6 +57,25 @@ class HealthTest(unittest.TestCase):
         report = dict(GOOD[PRIVATE + "cv2_install_report"], flag_warnings=[{"code": "action_without_commit", "text": "check_table has no phrase"}])
         self.assertTrue(self.red("H4", change={PRIVATE + "cv2_install_report": report}))
 
+    def test_a_tool_whose_result_can_be_silence_needs_no_phrase(self):
+        contract = copy.deepcopy(CONTRACT)
+        contract["native_tools"]["next_line"] = {}
+        self.assertIn("next_line", self.look("H4", change={PRIVATE + "cv2_contract": contract})[0])
+        contract["native_tools"]["next_line"] = {"answer_scheduling": {"default": "WHEN_IDLE", "when_result_has": {"listen": "SILENT"}}}
+        self.assertEqual(self.look("H4", change={PRIVATE + "cv2_contract": contract}), [])
+
+    def test_calls_from_before_the_install_prove_nothing(self):
+        report = dict(GOOD[PRIVATE + "cv2_install_report"], ran="2026-12-21T08:00:00")
+        bad = call((0, "agent", "Call [[emergency]] now."))
+        self.assertTrue(self.red("H6", calls=[bad]))
+        self.assertEqual(self.red("H6", calls=[bad], change={PRIVATE + "cv2_install_report": report}), [])
+        self.assertIn("1 of 1 conversations are older", self.look("H19", calls=[bad], change={PRIVATE + "cv2_install_report": report})[0])
+
+    def test_a_setting_that_blocks_all_others(self):
+        self.assertIn("refuses every later write", " ".join(self.red("H14", voice={"followup_enabled": "True", "followup_phrase": "Hello?"})))
+        said = {"followup_enabled": "True", "followup_phrase": "Hello?", "followup_final_phrase": "Bye."}
+        self.assertNotIn("refuses", " ".join(self.red("H14", voice=said)))
+
     def test_an_order_of_silence_names_its_owner(self):
         contract = copy.deepcopy(CONTRACT)
         contract["scenarios"]["scenario_main"]["phases"][0]["step"] = "Wait silently for the result."

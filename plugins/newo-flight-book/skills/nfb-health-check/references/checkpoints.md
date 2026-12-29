@@ -45,7 +45,7 @@
 | H29 | **What the agent reads and says is in its language** (below) | English words in the middle of a call; the agent forgets the tool | tool; the account's own texts: read | check G |
 | H30 | **The speaking style** names the languages the agent speaks. Where "I" has a gender (Spanish, French, Italian, Portuguese, Russian, Ukrainian, Polish, Hebrew, Arabic, Hindi and others) it also says: "You are a woman; speak of yourself in the feminine", or the same for a man, and the gender setting is not empty | a woman's voice says "estoy seguro" | tool, then listen | `../../nfb-build/references/voice-and-languages.md` |
 | H31 | **Name, gender and voice fit together:** most owners expect a female voice for Maria and a male one for Gregory. A mismatch is shown with a proposal (another voice, or another name); the owner decides, some want it so | "who am I talking to?" | tool shows the three, you decide | `../../nfb-build/references/settings.md` |
-| H14 | The voice standard, the same on phone and web; the calls hold the words of the caller | the phone behaves differently from the web test | tool | `../../nfb-build/references/voice-and-languages.md` §6.7 |
+| H14 | The voice standard, the same on phone and web; the calls hold the words of the caller. `followup_enabled` only with `followup_phrase` and `followup_final_phrase`: without them the platform refuses every write to this connector as a whole, and the languages of H13 stay empty | the phone behaves differently from the web test | tool | `../../nfb-build/references/voice-and-languages.md` §6.7 |
 | H15 | The greeting on the phone is the one in the settings; name, hours, country say the same everywhere | an old greeting, wrong hours | tool; hours: read | checks AM, B |
 | H16 | The texts are small enough, and the layer adds to the template instead of replacing its steps | rules are followed now and then | tool | `../../nfb-debug/SKILL.md`, step 6b |
 | H24 | The questions and answers hold facts only, no orders ("collect the name") | it asks out of turn | read | pitfall X7 |
@@ -63,6 +63,8 @@
 The callers are transcribed by the voice model itself (H14), so the codes of H13 are the only place where it learns what to listen for.
 
 ## E. Proof
+
+A conversation from before the last install shows the agent of that day: it is no proof for a finding of today.
 
 | # | Must be true | How | Rule |
 |---|---|---|---|

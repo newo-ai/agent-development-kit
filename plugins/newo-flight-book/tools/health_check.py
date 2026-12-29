@@ -124,6 +124,8 @@ class Health:
             target = self.contract.platform.get(tool.get("target") or "", {})
             if QUIET_TOOL.match(name) or name == "route_call" or name in warned or (tool.get("target") and target.get("enabled") is not True):
                 continue
+            if "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values():
+                continue  # its result can be an order to listen: the agent says its own line first, and a phrase here would call the tool twice
             if not ((tool.get("commit") or target.get("commit") or {}).get("phrases")):
                 self.look("H4", "%s has no words before the call. Does a step give them?" % name)
         own = json.dumps(self.layer, ensure_ascii=False)
@@ -201,6 +203,8 @@ class Health:
                     check_connectors({"primary": self.get(AGENT + "primary_language"), "secondary": self.second()}, {n: got for n in VOICE},
                                      lambda text: self.red("H13", text) if name == text.split()[0] else None,
                                      lambda text: self.look("H13", text) if name == text.split(":")[0].split()[0] else None)
+            if str(got.get("followup_enabled")).lower() == "true" and not all(str(got.get("followup_" + k) or "").strip() for k in ("phrase", "final_phrase")):
+                self.red("H14", "%s: followup_enabled is on without its two phrases; the platform refuses every later write of settings, the languages too" % name)
             if str(got.get("v2v_mode_user_stt")) not in ("None", "", "none"):
                 self.red("H14", "%s: the caller is transcribed by %s; the standard is None" % (name, got.get("v2v_mode_user_stt")))
             for key, right in STANDARD.items():
@@ -295,6 +299,11 @@ class Health:
                     self.get(AGENT + "name"), gender or "empty", voice or "not read", sounds or "listen to it"))
 
     def heard(self):
+        ran = str(self.report.get("ran") or "")[:19]
+        old = [c for c in self.calls if ran and str(([m.get("datetime") for m in listed(c.get("messages")) if isinstance(m, dict) and m.get("datetime")] or ["9"])[-1])[:19] < ran]
+        if old:
+            self.look("H19", "%d of %d conversations are older than the last install (%s) and were left out: they show the agent of that day" % (len(old), len(self.calls), ran[:10]))
+            self.calls = [c for c in self.calls if c not in old]
         for call in self.calls:
             rows = [(m.get("datetime"), m.get("role"), str(m.get("text") or "")) for m in listed(call.get("messages")) if isinstance(m, dict)]
             name = str(call.get("id") or "a call")[:8]
