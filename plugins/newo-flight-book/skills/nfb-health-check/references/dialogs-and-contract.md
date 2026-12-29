@@ -13,7 +13,11 @@ Read them as the caller, against `../../nfb-sample-dialogs/references/writing-di
 
 ## Does the contract do what they say?
 
-1. `python3 <plugin folder>/tools/contract_forge.py check` with the dialogs and the **installed** contract, not with a file from the project folder. It finds missing tools, fields, gates and questions.
+No sample dialogs, or no Flight Book: leave this part out and write under "Not checked" that there are no dialogs to compare with. Otherwise:
+
+1. Compare with the script. The files are described in `../../nfb-contract-forge/references/worksheet.md`; the contract, the texts, the report and the layer are the **installed** ones, not files from the project folder.
+   1. A decided `plan.json` from the build that still fits the dialogs: use it. None: `python3 <plugin folder>/tools/contract_forge.py read dialogs.json --contract contract.json --layer live_layer.json -o plan.json` in the private folder, then decide it by the worksheet, parts 1 to 3: what the **dialogs** ask for. Here the plan is only for comparing: no `layer`, no install.
+   2. `python3 <plugin folder>/tools/contract_forge.py check plan.json --contract contract.json --dialogs dialogs.json --texts texts.json --report report.json --layer live_layer.json`, with `--settings settings.json` when a caller names a day or a time. It finds missing tools, fields, gates and questions. A RED line here is a difference to report, not an order to fix.
 2. Then think each main dialog through the installed texts, line by line, as the model that has only these texts in front of it (`../../nfb-contract-forge/SKILL.md`). Where would it say something else, ask something more, or act too early?
 3. Look at the calls of part 1: what does the agent really do at that place?
 

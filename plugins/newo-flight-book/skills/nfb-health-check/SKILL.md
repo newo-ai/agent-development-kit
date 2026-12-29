@@ -1,6 +1,6 @@
 ---
 name: nfb-health-check
-description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, with shares; how many ended well), looks up the known mistakes of earlier agents (languages, translations, phrases before every tool, voice and gender, session timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. Ends with a short ranked list and a project - repair, refresh or migrate. Use when the user asks to check, audit, review, improve or go on with an existing agent, for an agent that is being built - before its first test and again with its first calls -, before a hand-over or launch, and when a project is opened again after a day or more. It only reads the agent; every fix needs its own yes.
+description: Health check of a Newo agent that already exists, and the first step whenever somebody wants to improve, continue, refresh or migrate one. Reads the last 50 to 100 conversations (why people call, how many ended well), looks up the known mistakes of earlier agents (languages, phrases before tools, voice, session timings, gates, integrations), compares the sample dialogs with the installed contract and brings the Flight Book check in. Ends with a short ranked list and a project - repair, refresh or migrate. Use when the user asks to check, audit, review, improve or go on with an existing agent, for an agent that is being built - before its first test and again with its first calls -, before a hand-over or launch, and when a project is opened again after a day or more. Without a Flight Book only when the user chose the NFB Harness, otherwise docs/07-health-check.md of the ADK. It only reads the agent; every fix needs its own yes.
 ---
 
 # Health check: how does this agent do, and what do we do next?
@@ -15,7 +15,7 @@ An agent is as good as the harness on the day it was built. This check looks at 
 
 | | What | When |
 |---|---|---|
-| **Full** | all parts below, 50 to 100 conversations | before a project on an existing agent; two to four weeks after the launch |
+| **Full** | all parts below, 50 to 100 conversations | before a project on an existing agent; before the hand-over of an agent that this project did not build; two to four weeks after the launch |
 | **Short** | parts 2 and 3, the last ten conversations | the moments of the next table; or a full check is not older than a month |
 
 ### An agent that this project builds
@@ -32,15 +32,16 @@ The short check is a fixed part of the build. It takes a few minutes, only reads
 - What decides is the event, not the clock: nothing changed and nobody called since the last check, no new check. One text fix in a run that goes on is no such change: the check comes once, after the last fix.
 - **A RED stops the next step** (the first test, the launch) until it is repaired or proven wrong; write the proof into the log. On a test agent the creation "yes" covers a repair that brings back an agreed requirement; everything else needs its own "yes", as always.
 - A hit is a row in the Defects tab, like a Fail. The report below is for an agent that already existed; here two or three lines are enough, and nothing when all is well.
+- **With health data** (step 1), `--calls` gets only the calls of your own test run, with invented callers. Once real people have called, the tool runs without it.
 - The check does not replace the contract check, checks A to AV or the test run. It looks for what these did not find on other agents.
 - It cannot run: `No health check: <reason>` in the log. `tools/book_check.py` looks for these lines.
 
 ## Steps
 
-1. **Which agent?** Name, organization, IDN, and whether real people call it (`../nfb-harness/references/which-agent.md`). Never check another business's agent.
-2. **Read into a private folder**, not into the chat: all settings, the four contract values, the named settings of both voice connectors, the list of connectors, the conversations. Which reads: the head of `../../tools/health_check.py`.
+1. **Which agent?** Name, organization, IDN, and whether real people call it (`../nfb-harness/references/which-agent.md`). Never check another business's agent. **Health data?** A medical or dental practice, another business whose callers talk about their health, or HIPAA mode on (`project_attributes_setting_hipaa_mode_enabled`): save and open no raw conversation in any step. Part 1 then works from anonymized transcripts or from the list alone (`references/conversations.md`), and part 2 runs without `--calls`.
+2. **Read into a private folder**, not into the chat: all settings, the four contract values, the named settings of both voice connectors, the list of connectors, the conversations (not with health data, step 1). Which reads: the head of `../../tools/health_check.py`.
 3. **Part 1, the conversations:** `references/conversations.md`. Why people call, in percent; Success A, Success B, Fail; what goes wrong most often.
-4. **Part 2, the known mistakes:** `python3 <plugin folder>/tools/health_check.py settings.json --connectors connectors.json --calls calls/*.json`, then the points of `references/checkpoints.md` that are marked _read_.
+4. **Part 2, the known mistakes:** `python3 <plugin folder>/tools/health_check.py settings.json --connectors connectors.json --calls calls/*.json`, then the points of `references/checkpoints.md` that are marked _read_. "Not read" in its answer: read that value and run it again, or put the point under "Not checked".
 5. **Part 3, the Flight Book:** is there one, and is it up to date? `../nfb-sheet/references/bring-up-to-date.md`. The book is brought up to date in this check without a question; it changes nothing in the agent. No book: offer to make one, filled from the agent as it is.
 6. **Part 4, dialogs and contract:** are the sample dialogs well made, and does the contract do what they say? `references/dialogs-and-contract.md`. You report a difference, you do not repair it.
 7. **Prove every hit before you report it.** Look at the setting, the text or the call itself. A counter of a list is no proof, and neither is "the agent is old". A hit that you could not prove is a question, not a finding.

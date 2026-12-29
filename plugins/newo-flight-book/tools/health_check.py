@@ -4,13 +4,18 @@
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
-                   The four values Knowledge Studio hides (***) are read with the Newo MCP: contract, scenario texts, install report, layer
+                   Knowledge Studio hides (***) every project_attributes_private_dynamic_ value. Read these five with the Newo MCP
+                   (get_customer_attribute): ..._cv2_contract, ..._cv2_scenario_texts, ..._cv2_install_report,
+                   ..._cv2_translation_report, ..._voice_greeting_phrase
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
-                   Only named settings of the voice connectors, never the whole connector: it holds a key
+                   Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
+                   genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
+                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level
   calls            answers of get_session (Newo MCP), one file for each conversation. They stay on this computer
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
-RED is a known mistake. LOOK is decided by you. The exit code is 0 only without a RED line. Values of e-mails and numbers are never printed.
+RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line.
+Values of e-mails and numbers are never printed, and neither is what was said in a call: open the call at the time that is named.
 Standard library only. Python 3.8 or newer.
 """
 import argparse
@@ -19,8 +24,8 @@ import json
 import re
 import sys
 
-from contract_forge import (CALENDAR, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, objects,
-                            unread_keys)
+from contract_forge import (CALENDAR, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
+                            objects, silences, unread_keys)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
@@ -29,10 +34,12 @@ AFTER_CALL, AFTER_GOODBYE = SET + "voice_session_close_after_call_s", SET + "voi
 HEARS, SPEAKS = "genai_v2v_input_transcription_language_codes", "genai_v2v_speech_language_code"
 STANDARD = {"background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100"}
 QUIET_TOOL = re.compile(r"^(record_|note_|tool_)", re.I)  # nobody waits for these; tool_ is the platform's half of a native tool
-INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|\[STATE\])")
+INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|THOUGHTS|\[STATE\])")
+HELLO = re.compile(r"\W*(hello|hi|hey|anybody|anyone)\b\W*($|are|is|can|hello|anybody|anyone)", re.I)  # a caller who asks whether the line is dead
 STILL_THERE = re.compile(r"(are you (still )?there|still with me|can you hear me)", re.I)
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
+QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 BOOK = "project_attributes_agent_flight_book_url"
 TRANSLATED = PRIVATE + "cv2_translation_report"
 # The voices of the platform; a voice that is not here is judged by ear
@@ -86,13 +93,17 @@ class Health:
         self.out.append(("LOOK", "%s  %s" % (point, text)))
 
     def get(self, name):
-        return str(self.settings.get(name) or "").strip()
+        value = str(self.settings.get(name) or "").strip()
+        return "" if value == "***" else value
+
+    def unread(self, name):
+        """Missing in the file, or hidden: nobody knows its value, so it is neither right nor wrong."""
+        return name not in self.settings or str(self.settings[name]).strip() == "***"
 
     def json(self, name):
-        value = self.get(name)
-        if value == "***":
+        if str(self.settings.get(name)).strip() == "***":
             sys.exit("%s is hidden (***). Read it with the Newo MCP (get_customer_attribute)." % name)
-        found = parsed(value)
+        found = parsed(self.settings.get(name))
         return found if isinstance(found, dict) else {}
 
     def seconds(self, name, default):
@@ -131,17 +142,17 @@ class Health:
                 self.look("H4", "%s has no words before the call. Does a step give them?" % name)
         own = json.dumps(self.layer, ensure_ascii=False)
         for name, scenario in self.contract.scenarios.items():
-            for order in dict.fromkeys(m.group(0) for m in SILENCE.finditer(json.dumps(scenario, ensure_ascii=False))):
+            for order in dict.fromkeys(m.group(0) for m in silences(json.dumps(scenario, ensure_ascii=False))):
                 self.red("H5", "%s orders silence (\"%s\"), from %s" % (name, order, "this agent's layer" if order in own else "the template"))
         greeting = " ".join(self.get(AGENT + n) for n in ("voice_greeting_phrase", "background", "communication_style"))
-        for order in dict.fromkeys(m.group(0) for m in SILENCE.finditer(greeting)):
+        for order in dict.fromkeys(m.group(0) for m in silences(greeting)):
             self.red("H5", "the persona texts order silence (\"%s\")" % order)
 
     def texts_seen(self):
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
         for name in dict.fromkeys(re.findall(r"\[\[\s*([\w.]+)", body)):
-            if name not in self.settings:
-                self.look("H6", "the texts use [[%s]] and no such setting was read: search the first instruction of a call for \"[[\"" % name)
+            if self.unread(name):
+                self.look("H6", "the texts use [[%s]] and this setting was not read: search the first instruction of a call for \"[[\"" % name)
             elif not self.get(name):
                 self.red("H6", "the texts use [[%s]] and the setting is empty: the caller can hear the bracket" % name)
         for name, text in self.texts.items():
@@ -196,6 +207,14 @@ class Health:
                 self.look("H13", "%s was not read" % name)
                 continue
             mode, model = str(got.get("v2v_mode")), str(got.get("genai_v2v_model"))
+            needed = ["v2v_mode", "%s_v2v_voice" % (mode if got.get("v2v_mode") else "<v2v_mode>"), "v2v_mode_user_stt", "followup_enabled"] + list(STANDARD)
+            if mode == "genai":
+                needed += ["genai_v2v_model"] + ([] if "2.5" in model else [HEARS, SPEAKS])
+            if str(got.get("followup_enabled")).lower() == "true":
+                needed += ["followup_phrase", "followup_final_phrase"]
+            missing = [key for key in needed if key not in got]
+            if missing:
+                self.look("H14", "%s: not read: %s" % (name, ", ".join(missing)))
             if mode == "genai" and "2.5" not in model:
                 empty = [key for key in (HEARS, SPEAKS) if not str(got.get(key) or "").strip()]
                 if empty:
@@ -219,6 +238,8 @@ class Health:
 
     def facts(self):
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
+        if self.unread(PRIVATE + "voice_greeting_phrase"):
+            self.look("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase, with the Newo MCP)" % PRIVATE)
         if said and ready and said not in ready:
             self.red("H15", "the phone speaks an older greeting than the one in the settings: run the account setup")
         if RECORDED.search(said):
@@ -243,7 +264,9 @@ class Health:
                        and len(str(v)) < 300)
         if mails:
             self.look("H18", "%d settings hold an e-mail address; is each the right receiver? %s" % (len(mails), ", ".join(mails[:12])))
-        if self.all is not None and not any("notification_timer" in str(n) for n in self.all):
+        if self.all is None:
+            self.look("H3", "the list of all connectors was not given: is notification_timer there?")
+        elif not any("notification_timer" in str(n) for n in self.all):
             self.red("H3", "the connector notification_timer is missing: timeouts, checks of silence and late results do not run")
 
     def second(self):
@@ -254,10 +277,12 @@ class Health:
         if not primary:
             return self.red("H13", "the agent has no primary language (%sprimary_language is empty)" % AGENT)
         if primary.lower() != "english":
-            done, switch = self.json(TRANSLATED), self.get(SET + "cv2_translate_directives").lower()
+            done, switch = parsed(self.get(TRANSLATED)), self.get(SET + "cv2_translate_directives").lower()
             parts = [done, done.get("sections") if isinstance(done.get("sections"), dict) else {}]
             if switch != "true":
                 self.red("H29", "the agent speaks %s, and its instructions and waiting phrases reach it in English (cv2_translate_directives is %s)" % (primary, switch or "empty"))
+            elif self.unread(TRANSLATED):
+                self.look("H29", "the translation report was not read (%s, with the Newo MCP)" % TRANSLATED)
             elif not done:
                 self.red("H29", "there is no translation report: nobody knows whether the instructions are in %s" % primary)
             elif str(done.get("lang") or "").lower() != primary.lower():
@@ -300,42 +325,54 @@ class Health:
                     self.get(AGENT + "name"), gender or "empty", voice or "not read", sounds or "listen to it"))
 
     def heard(self):
-        ran = str(self.report.get("ran") or "")[:19]
-        old = [c for c in self.calls if ran and str(([m.get("datetime") for m in listed(c.get("messages")) if isinstance(m, dict) and m.get("datetime")] or ["9"])[-1])[:19] < ran]
-        if old:
-            self.look("H19", "%d of %d conversations are older than the last install (%s) and were left out: they show the agent of that day" % (len(old), len(self.calls), ran[:10]))
-            self.calls = [c for c in self.calls if c not in old]
+        ran = when(self.report.get("ran"))
+        calls = []
         for call in self.calls:
-            rows = [(m.get("datetime"), m.get("role"), str(m.get("text") or "")) for m in listed(call.get("messages")) if isinstance(m, dict)]
-            name = str(call.get("id") or "a call")[:8]
-            agent = [t for _, r, t in rows if r == "agent" and not INTERNAL.match(t)]
-            user = [t for _, r, t in rows if r == "user"]
-            if len(agent) > 2 and not user:
-                self.red("H14", "call %s: %d lines of the agent and not one of the caller" % (name, len(agent)))
-            for text in agent:
-                if "[[" in text:
-                    self.red("H6", "call %s: a bracket [[ was said" % name)
-                if not re.search(r"\w", text) or re.search(r"<(no speech|!--|/?\w+ alt=)", text) or SILENCE.fullmatch(text.strip(" .")):
-                    self.red("H5", "call %s: the agent said something that is not speech (\"%s\")" % (name, text[:40]))
-            there = sum(1 for t in agent if STILL_THERE.search(t))
-            if there > 1:
-                self.look("H19", "call %s: \"are you there\" %d times" % (name, there))
-            again = [t for t in dict.fromkeys(agent) if len(t) > 25 and agent.count(t) > 1]
-            if again:
-                self.look("H19", "call %s: the same line twice (\"%s\")" % (name, again[0][:60]))
-            speech = [(when(d), r, t) for d, r, t in rows if d and (r == "user" or ENDED.match(t) or not INTERNAL.match(t))]
-            waits = [((b[0] - a[0]).total_seconds() - len(b[2]) / SPOKEN, a[2]) for a, b in zip(speech, speech[1:]) if a[1] == "user" and b[1] == "agent" and not ENDED.match(b[2])]
-            if waits and max(waits)[0] >= SILENT_S:
-                self.look("H4", "call %s: about %.0f s without a word after \"%s\". Was that a tool?" % (name, max(waits)[0], max(waits)[1][:50]))
-            if any(r == "agent" and NO_DIGITS.search(t) for _, r, t in rows):
-                self.red("H20", "call %s: the agent said \"the last four digits\" and not the digits" % name)
-            closed = next((when(d) for d, _, t in rows if CLOSED.match(t)), None)
-            ends = [when(d) for d, _, t in rows if ENDED.match(t) and closed and when(d) <= closed]
-            ended = ends[-1] if ends else None  # a caller who rings again at once stays in the same session
-            if ended and closed and (closed - ended).total_seconds() > 75:
-                self.red("H11", "call %s closed %.0f s after it ended" % (name, (closed - ended).total_seconds()))
+            rows = [(when(m.get("datetime")), m.get("role"), str(m.get("text") or "")) for m in listed(call.get("messages") if isinstance(call, dict) else None)
+                    if isinstance(m, dict)]
+            if rows:
+                calls.append((str(call.get("id") or "a call")[:8], sorted(rows, key=lambda r: r[0] or datetime.datetime.max)))
+        if len(calls) < len(self.calls):
+            self.look("H19", "%d of %d files hold no conversation: not checked" % (len(self.calls) - len(calls), len(self.calls)))
         if not self.calls:
             self.look("H19", "no conversation was given: the last calls are not checked")
+        old = [c for c in calls if ran and any(d for d, _, _ in c[1]) and max(d for d, _, _ in c[1] if d) < ran]
+        if old:
+            self.look("H19", "%d of %d conversations are older than the last install (%s) and were left out: they show the agent of that day" % (len(old), len(calls), str(ran)[:10]))
+        for name, rows in (c for c in calls if c not in old):
+            self.one_call(name, rows)
+
+    def one_call(self, name, rows):
+        """What was said is never printed: it can hold a name or a number. The time leads to the place."""
+        agent = [(d, t) for d, r, t in rows if r == "agent" and not INTERNAL.match(t)]
+        if len(agent) > 2 and not any(r == "user" for _, r, _ in rows):
+            self.red("H14", "call %s: %d lines of the agent and not one of the caller" % (name, len(agent)))
+        for at, text in agent:
+            if "[[" in text:
+                self.red("H6", "call %s: a bracket [[ was said at %s" % (name, clock(at)))
+            if not re.search(r"\w", text) or re.search(r"<(no speech|!--|/?\w+ alt=)", text) or SILENCE.fullmatch(text.strip(" .")):
+                self.red("H5", "call %s: at %s the agent said something that is not speech" % (name, clock(at)))
+            if NO_DIGITS.search(text):
+                self.red("H20", "call %s: at %s the agent said \"the last four digits\" and not the digits" % (name, clock(at)))
+        said = [t for _, t in agent]
+        there = sum(1 for t in said if STILL_THERE.search(t))
+        if there > 1:
+            self.look("H19", "call %s: \"are you there\" %d times" % (name, there))
+        again = [d for i, (d, t) in enumerate(agent) if len(t) > 25 and t in said[:i]]
+        if again:
+            self.look("H19", "call %s: the same line twice, again at %s" % (name, clock(again[0])))
+        speech = [r for r in rows if r[0] and (r[1] == "user" or not INTERNAL.match(r[2]) or ENDED.match(r[2]))]
+        waits = [((b[0] - a[0]).total_seconds() - len(b[2]) / SPOKEN, b) for a, b in zip(speech, speech[1:]) if waited(a, b)]
+        if waits and max(waits)[0] >= SILENT_S:
+            gap, (at, who, _) = max(waits)
+            self.look("H4", "call %s: about %.0f s without a word before the %s's line at %s. Was that a tool?" % (name, gap, "caller" if who == "user" else "agent", clock(at)))
+        closed = next((d for d, _, t in rows if d and CLOSED.match(t)), None)
+        ends = [d for d, _, t in rows if d and ENDED.match(t) and closed and d <= closed]
+        late = (closed - ends[-1]).total_seconds() if ends else 0  # a caller who rings again at once stays in the same session
+        if late > QUEUED_S + 15 or late > 75 and AFTER_CALL not in self.settings:
+            self.red("H11", "call %s closed %.0f s after it ended" % (name, late))
+        elif late > 75:
+            self.look("H11", "call %s closed %.0f s after it ended. Right only when a text was still waiting to go out" % (name, late))
 
     def run(self):
         for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts,
@@ -346,7 +383,24 @@ class Health:
 
 
 def when(text):
-    return datetime.datetime.strptime(str(text).replace("Z", "")[:19], "%Y-%m-%dT%H:%M:%S")
+    try:
+        return datetime.datetime.strptime(str(text)[:19], "%Y-%m-%dT%H:%M:%S")
+    except ValueError:
+        return None
+
+
+def clock(at):
+    return at.strftime("%H:%M:%S") if at else "an unknown time"
+
+
+def waited(before, line):
+    """Was the pause before this line the agent's? After the agent's question the caller may think as long as they like."""
+    (_, first, asked), (_, second, text) = before, line
+    if ENDED.match(before[2]) or ENDED.match(text):
+        return False
+    if second == "user":
+        return first == "user" or not asked.rstrip().endswith("?") and bool(HELLO.match(text) or STILL_THERE.search(text))
+    return first == "user" or not asked.rstrip().endswith("?")
 
 
 def main():
@@ -360,8 +414,8 @@ def main():
     settings = values(load(args.settings))
     if not settings:
         sys.exit("%s holds no settings" % args.settings)
-    calls = [c for c in (load(p) for p in args.calls) if isinstance(c, dict)]
-    found = Health(settings, load(args.connectors), calls).run()
+    connectors = load_object(args.connectors, "the connectors", "voice", "all")
+    found = Health(settings, connectors, [load(p) for p in args.calls]).run()
     code = finish(found, ". No known mistake found in the files.")
     print("For the Implementation Log: Health check, <moment>: %d RED" % sum(1 for level, _ in found if level == "RED"))
     return code
