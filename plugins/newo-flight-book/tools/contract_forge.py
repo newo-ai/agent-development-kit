@@ -53,7 +53,7 @@ DAY = re.compile(
 DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
 UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
 SILENCE = re.compile(
-    r"(stay|remain|keep|be) (silent|quiet)|say nothing|do not (say anything|respond|reply)|"
+    r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
 SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone": "user_phone",
            "email": "user_email", "user_email": "user_email", "name": "user_name", "full_name": "user_name",

@@ -33,7 +33,15 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its result cell in the tab (§5.2).
 
-**Do not wait for the case before.** Give every chat case its own new caller (a new persona and actor in the sandbox): it needs no closed session of another case, and three or four chats can run side by side. **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
+**All chats at the same time.** The text run is not a queue. Give every chat case its own new caller (a new persona and actor in the sandbox): callers do not see each other, and one agent talks to twenty of them as fast as to one.
+- _How._ Prepare all callers first. Then go in rounds: send the first line of every case in one message (parallel requests), read all answers, send every second line, and so on. A client that has background tasks may give each one some of the cases instead. Twenty dialogs take about as long as the longest one.
+- _Start with 10, then up to 20._ An answer takes clearly longer than in a single chat, or lines stay without an answer: fewer at a time, and those cases again.
+- _The caller answers what the agent asked._ A line that does not fit the agent's last question makes the case a harness problem, not a Fail: play it again, alone.
+- _One after another, at the end:_ a case that continues another one (a caller who comes back), cases that take the same table, slot or record, cases for a time window, the cold line. Different test users and different days make most of them independent: prefer that.
+- _Units._ A parallel run costs the same units, but all at once: count them before it (`free-units.md`).
+- _After a Fail_ the other chats go on. Install the fix when no chat is open, then play the failed cases again, all together.
+
+**Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
 
 **Which tools exist in the chat?** Some tools are given to the model only on a voice call. Before the text run compare the tools of one chat session with the tools the dialogs use. A case that needs a voice-only tool, or a key press on the phone, is `BLOCKED: needs voice`, not a Fail, and the run goes on. A text run also cannot show the caller ID, pauses, interruptions, speech recognition and what is said while a tool works. A defect that may come from the channel is confirmed in a voice call before you fix it.
 

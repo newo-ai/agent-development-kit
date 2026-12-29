@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.23.1** (29.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.24.0** (29.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -92,6 +92,7 @@ The user opens another folder than this one for the project: offer to add the li
 | 5.1a | The payment methods of both accounts, asked for as soon as they exist | `nfb-build`, `references/payment-methods.md` |
 | 5.2-5.3 | Test cases; the text run, the automatic test caller, then the user's own calls | `nfb-test` |
 | 5.4 | Error analysis and fixes | `nfb-debug` |
+| any time | **Health check** of an agent that already exists: the known mistakes, looked up in it | `nfb-health-check` |
 | 6.1-6.5 | Real systems, telephony, launches, next phase | `nfb-launch` |
 | any | Create, read or write the Flight Book sheet | `nfb-sheet` |
 | any, an agent on an older template version | Before you update or change it: find what newer agents already have and tell the user | `nfb-change`, `references/old-agent-update.md` |
