@@ -93,7 +93,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 - adds one line to each message: read the log, write the log;
 - refuses the first change of the agent, once, while the log was not read in this session;
 - does not let a turn end, once, when the agent or the book was changed and the log has no row after it,
-  or when three messages in a row left no row in the log.
+  or, once until the next row, when three messages in a row left no row in a log that this session opened.
 
 In every other project it says nothing. It keeps one file for each session in the plugin's data folder, with the names of the events
 and the IDs of the opened sheets, no messages and no values, for 14 days. Switch it off with the environment variable

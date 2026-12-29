@@ -4,7 +4,8 @@
 It reads one hook event from stdin and may answer with JSON on stdout:
 - UserPromptSubmit: one line that reminds of the log;
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
-- Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none.
+- Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
+  in a log that was opened in this session.
 It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
 folder has the MARK line). Any error: no answer, the work goes on. Off: NEWO_FLIGHT_BOOK_HOOKS=off.
 
@@ -102,11 +103,13 @@ def unlogged(events):
     books = {e[5:] for e in events if e.startswith("book ")}
     if last(events, "change") > max(last(events, "row"), last(events, "asked")):
         return "the agent"
-    if events[max(last(events, "row"), last(events, "asked")) + 1:].count("turn") >= QUIET:
-        return "quiet"
     turn = events[last(events, "turn") + 1:]
     wrote = any(e.startswith("sheet ") and e[6:] in books for e in turn)
-    return "the Flight Book" if wrote and "row" not in turn and "asked" not in turn else ""
+    if wrote and "row" not in turn and "asked" not in turn:
+        return "the Flight Book"
+    # Before the sheet is opened the rows go into session-log.md, which this hook does not see. Asked once, until a row is written.
+    quiet = events[max(last(events, "row"), last(events, "asked")) + 1:].count("turn") >= QUIET
+    return "quiet" if books and quiet and last(events, "quiet") <= last(events, "row") else ""
 
 
 def answer(event, events, folder):
@@ -133,7 +136,7 @@ def answer(event, events, folder):
         if what:
             if what == "quiet":
                 return {"decision": "block", "reason": "The last %d messages of the user have no row in the %s. Append them now in one call, in English, with your "
-                        "answers (%s). No Flight Book for this agent: say so in one line and end the turn." % (QUIET, LOG, RULES)}, ["asked"]
+                        "answers (%s). No Flight Book for this agent: say so in one line and end the turn." % (QUIET, LOG, RULES)}, ["asked", "quiet"]
             return {"decision": "block", "reason": "%s was changed and the %s has no row about it. Append the rows of this turn now: the user's "
                     "message, and what you changed, in English (%s). No Flight Book for this agent: say so in one line and end the turn."
                     % (what[0].upper() + what[1:], LOG, RULES)}, ["asked"]

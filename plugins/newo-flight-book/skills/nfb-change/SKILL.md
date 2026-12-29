@@ -7,7 +7,7 @@ description: Carry one change through every place of a Newo agent that depends o
 
 If `nfb-harness` is not loaded in this session, load it first: it holds the rules you never break.
 
-**Read the Implementation Log to the end before step 1.** Its link is in the agent's `project_attributes_agent_flight_book_url`. Somebody else may have changed the same place since you last looked.
+**Read the Implementation Log to the end before step 1** (a long one from its last `Summary` row: `../nfb-sheet/references/project-tabs.md`). Its link is in the agent's `project_attributes_agent_flight_book_url`. Somebody else may have changed the same place since you last looked.
 
 **Why this skill exists:** one behaviour lives in several places. A new greeting in the dialogs and the scenario is not yet the greeting the phone says, and a chat test does not show it.
 
