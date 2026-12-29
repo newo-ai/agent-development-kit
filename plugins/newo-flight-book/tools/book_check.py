@@ -60,6 +60,8 @@ COUNT = re.compile(r"\b\d+(?= digits)|\b(?:last|first) \d+|\bending in \d+", re.
 IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 ENGLISH = "2026-12-30"  # from this day on the rows of the log are in English (version 3.26)
 LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
+MOMENTS = "before the first test|with the first calls|after a change|before the launch|full"  # of a health check
+HEALTH = re.compile(r"\b(No )?health check, (%s):\s*(?(1)[^\s<]|(\d+) RED)" % MOMENTS, re.I)
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
 CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out)
@@ -180,14 +182,20 @@ def undialled(cells, dialog, log):
 
 
 def unchecked(log, last, steps):
-    """The health checks (nfb-health-check, "An agent that this project builds") that should stand in the Implementation Log and do not."""
-    said = [t for t, _ in log.values()]
-    if any(re.search(r"\bNo health check:\s*[^\s<]", t, re.I) for t in said):
-        return []
-    lines = [m.group(1).lower() for t in said for m in re.finditer(r"\bHealth check, ([^:\n<]+):\s*\d+ RED", t, re.I)]
-    lacks = [] if lines or not any(last.values()) else ["before the first test"]
-    launched = any(steps.get(s, "").lower() in ("in progress", "done") for s in ("6.3", "6.4", "6.5"))
-    return lacks + (["before the launch"] if launched and not any("launch" in line for line in lines) else [])
+    """What the health checks (nfb-health-check, "An agent that this project builds") lack in the Implementation Log. The last line of a moment counts."""
+    lines = []
+    for _, (text, _) in sorted(log.items()):
+        for m in HEALTH.finditer(text):
+            lines.append((m.group(2).lower(), 0 if m.group(1) else int(m.group(3))))
+    fine, lacks = {moment for moment, still_open in dict(lines).items() if not still_open}, []
+    if any(last.values()) and not fine:
+        lacks.append("no line 'Health check, before the first test: 0 RED' (tested long ago: 'after a change')")
+    if any(steps.get(s, "").lower() in ("in progress", "done") for s in ("6.3", "6.4", "6.5")):
+        if not fine & {"before the launch", "full"}:
+            lacks.append("no line 'Health check, before the launch: 0 RED' (real callers for some time already: the full check, 'Health check, full: 0 RED')")
+        elif lines[-1][1]:
+            lacks.append("%d RED open in the last health check ('%s')" % (lines[-1][1], lines[-1][0]))
+    return lacks
 
 
 def unpaid(plan, header):
@@ -529,7 +537,7 @@ def check(sheets, report):
         if tab == "Implementation Log" and agent and not demo:
             lacks = unchecked(cells, last, steps)
             if lacks:
-                wrong.append("no line 'Health check, %s: <n> RED': run the short check now (nfb-health-check), or log 'No health check: <reason>'" % "' and 'Health check, ".join(lacks))
+                wrong.append("%s: do the check now (nfb-health-check), or log 'No health check, <moment>: <reason>'" % "; ".join(lacks))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
