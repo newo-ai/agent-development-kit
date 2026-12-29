@@ -389,18 +389,36 @@ class Tabs(unittest.TestCase):
 
     def test_the_health_checks_stand_in_the_log(self):
         log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
-        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
-        self.assertFix("Implementation Log", "no line 'Health check, before the launch: <n> RED'")
-        log[5, 4] = "Health check, before the launch: 0 RED"
-        self.assertPasses()
-        plan[13, 3] = "Not started"
-        for text in ("x", "Health check, <moment>: <n> RED", "No health check: <reason>"):
+        first, launch = "no line 'Health check, before the first test: 0 RED'", "no line 'Health check, before the launch: 0 RED'"
+        for text in ("x", "Health check, <moment>: <n> RED", "No health check, before the first test: <reason>", "No health check: no Python",
+                     "Health check, before the first test: 3 RED"):
             log[5, 4] = text
-            self.assertFix("Implementation Log", "no line 'Health check, before the first test: <n> RED'")
-        log[5, 4] = "No health check: Python cannot run here"
-        self.assertPasses()
+            self.assertFix("Implementation Log", first)
+        for text in ("No health check, before the first test: Python cannot run here", "Health check, after a change: 0 RED", "Health check, full: 0 RED",
+                     "Health check, before the first test: 0 RED; proven wrong: H14 (the owner wants it so)"):
+            log[5, 4] = text
+            self.assertPasses()
         log[5, 4] = "x"
         self.book.tabs["Test Cases"][9, 7] = ""  # nobody has tested yet
+        self.assertPasses()
+        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
+        log[5, 4] = "Health check, before the first test: 0 RED"
+        for text in ("x", "Health check, before the launch: 9 RED", "Health check, after the launch: 0 RED", "Health check, after a change: 0 RED",
+                     "No health check, before the first test: Python cannot run here"):
+            log[6, 4] = text
+            self.assertFix("Implementation Log", launch)
+        for text in ("Health check, before the launch: 0 RED", "Health check, full: 0 RED; left by the user: H16", "No health check, before the launch: Python cannot run here"):
+            log[6, 4] = text
+            self.assertPasses()
+
+    def test_the_last_health_check_of_the_log_counts(self):
+        log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
+        plan.update({(13, 1): "6.3", (13, 3): "In progress"})
+        log[6, 4], log[7, 4] = "Health check, before the launch: 2 RED", "Health check, before the launch: 0 RED; repaired: H9, H14"
+        self.assertPasses()
+        log[8, 4] = "Health check, after a change: 1 RED"
+        self.assertFix("Implementation Log", "1 RED open in the last health check")
+        log[9, 4] = "Health check, after a change: 0 RED; repaired: H13"
         self.assertPasses()
 
     def test_the_call_link_takes_the_whole_case_id(self):

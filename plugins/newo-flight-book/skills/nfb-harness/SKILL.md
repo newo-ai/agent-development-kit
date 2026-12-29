@@ -54,7 +54,7 @@ Do this before any other work, in every new session and after the session was co
    The same number or a higher one here, or no internet: say nothing and go on. The user does not want to update now: go on and ask again in the next session. **Look again before the first test run**: a build takes days, and the session may be older than the last version.
 6. Re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
 7. **Check the Flight Book once per session** (`nfb-sheet`, "Start of a session", step 4): look and content of all tabs, not only the version number.
-8. **The agent exists, and its last log row is older than a day, or somebody else changed the agent:** run the short health check before you go on (`nfb-health-check`, "An agent that this project builds"). It reads only and needs no question.
+8. **This project builds the agent (not a demo), and since the last `Health check` line of the log somebody changed it or called it:** run the short health check before you go on (`nfb-health-check`, "An agent that this project builds"). It reads only and needs no question.
 
 Say nothing about the preflight when everything is there.
 
@@ -95,7 +95,7 @@ The user opens another folder than this one for the project: offer to add the li
 | 5.2-5.3 | Test cases; the text run, the automatic test caller, then the user's own calls | `nfb-test` |
 | 5.4 | Error analysis and fixes | `nfb-debug` |
 | first, for an agent that already exists | **Health check**: how it does with real callers, the known mistakes, its Flight Book, dialogs against contract; then the project | `nfb-health-check` |
-| 5.1, 5.3, before 6.2, after a break or a change | The short **health check** of the agent this project builds: a few minutes, reads only | `nfb-health-check`, "An agent that this project builds" |
+| 5.1, 5.3, before the hand-over and 6.3, after a change or new calls | The short **health check** of the agent this project builds: a few minutes, reads only | `nfb-health-check`, "An agent that this project builds" |
 | 6.1-6.5 | Real systems, telephony, launches, next phase | `nfb-launch` |
 | any | Create, read or write the Flight Book sheet | `nfb-sheet` |
 | any, an agent on an older template version | Before you update or change it: find what newer agents already have and tell the user | `nfb-change`, `references/old-agent-update.md` |
@@ -151,7 +151,7 @@ The user opens another folder than this one for the project: offer to add the li
 - **Say a thing once.** Not in a line before the work, again in the summary and again in the question. The short lines between tool calls are in the user's language too.
 - Do not stop between technical steps. Stop only for a business answer, the creation "yes", the "yes" for a later change, or a call the user must make.
 - **YOU TEST THE AGENT, NOT THE USER. THE ORDER IS FIXED:** (1) the text run, which you start yourself, without asking; (2) the voice run by the automatic test caller (the AI assessor), which **you set up in every project** without being asked for it; (3) only from 80% Success A + B, the user's own calls. A user who has to ask "are you running the tests?" or "where is the automatic tester?" has found your mistake. Before you write "call the agent" or "shall I run the tests?", look at the Test Cases tab: is there a voice run by the test caller at 80% or more? No: run it instead of asking (`../nfb-test/SKILL.md`, step 5.3). Without a test caller (the user refused it, or it cannot run) the text run at 80% opens the calls. **One earlier call is allowed, once: the first listen** (`../nfb-test/references/run.md`, §8.4a), two minutes to hear the agent, never a test. The one exception is a demo agent: your four text checks, then the user calls; the test caller comes when the demo becomes a real agent (`nfb-demo`).
-- **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when step 5.1 is done (the contract layer applied, check R and the contract check passed), fill the Test Cases tab and **start the text run in the same turn** (`nfb-test`). **Do not ask the user to test by phone before the automatic runs are at 80%**; the first listen is an offer, not a test.
+- **Offer the next step yourself.** When a step is done, the same message starts or offers the next one. Above all, when step 5.1 is done (the contract layer applied, check R, the contract check and the first health check passed), fill the Test Cases tab and **start the text run in the same turn** (`nfb-test`). **Do not ask the user to test by phone before the automatic runs are at 80%**; the first listen is an offer, not a test.
 - Praise a finished step in a few words. At a new stage, show the six stages in six lines, with "done" and "we are here", and the steps of **this** stage only. The table with all steps stays in the sheet; draw it in the chat only when the user asks.
 - A link to the Flight Book opens the tab you talk about (`.../edit#gid=<sheetId>`, with `&range=A15` for a row), never the file's first tab.
 - End with the two-line memo:

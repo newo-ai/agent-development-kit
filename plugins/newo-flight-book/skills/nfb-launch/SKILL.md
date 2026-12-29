@@ -28,7 +28,7 @@ Use the ADK skills `prepare-go-live`, `run-uat` and `collect-signoff` when they 
 - [ ] The business owner approved it (record who and when).
 - [ ] The testers' numbers and e-mails are replaced by the real ones, and every value is read back.
 - [ ] The payment methods are attached to both accounts (step 5.1a): without them the agent stops answering real callers when the free units end.
-- [ ] The log has the line `Health check, before the launch: ...`, newer than the last change of the agent, without an open RED.
+- [ ] The log has the line `Health check, before the launch: 0 RED`, newer than the last change of the agent; or `No health check, before the launch: <reason>`, and the user knows it.
 - [ ] Test mode is off, and Newo enabled call transfer on the account.
 - [ ] Phase 1 starts with a soft start where possible: only unanswered or after-hours calls.
 
