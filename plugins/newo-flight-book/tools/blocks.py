@@ -12,8 +12,8 @@ The blocks stand in skills/nfb-contract-forge/blocks/blocks.json. You give the f
    does not know: write it in the agent's language.
 3. layer   puts them into the account layer, after contract_forge.py layer (or on the live layer of the agent)
      python3 blocks.py layer blocks.json --contract contract.json --layer layer.json -o layer.json
-   The rules become one text of their own, "The usual moments", in every scenario; the message to the team fills the
-   template's step that has the tool. A second time replaces the first: nothing is there twice.
+   The rules become one text of their own, "The usual moments", in every scenario; the template's own steps stay as they
+   are. A second time replaces the first: nothing is there twice.
 4. settings   what the blocks need switched on, as a list for update_attributes
      python3 blocks.py settings blocks.json --settings settings.json -o updates.json
 5. tests   the blocks' own test conversations, for chat_run.py
@@ -29,7 +29,7 @@ import pathlib
 import re
 import sys
 
-from contract_forge import Contract, finish, listed, load, load_object, objects, objects_lists
+from contract_forge import Contract, finish, listed, load, load_object, objects
 
 LIBRARY = pathlib.Path(__file__).resolve().parent.parent / "skills" / "nfb-contract-forge" / "blocks" / "blocks.json"
 NAME, TITLE, MOST = "usual_moments", "# The usual moments", 3600  # characters
@@ -72,14 +72,12 @@ def facts_of(name, chosen):
     for key in block.get("phrases", {}):  # a phrase may name a fact
         facts[key] = fill(facts[key], facts)
     if name == "message":
-        facts["about"] = " (and %s, when it fits)" % facts["about"].rstrip(".") if facts.get("about") else ""
+        facts["about"] = ", with %s when it fits" % facts["about"].rstrip(".") if facts.get("about") else ""
         facts["answer"] = ", and that %s" % facts["answer"].rstrip(".") if facts.get("answer") else ""
     if name == "emergency":
         facts["crisis"] = " and %s" % facts["crisis"] if facts.get("crisis") else ""
     if name == "text_link":
         facts["spoken"] = "say the short address \"%s\" slowly, or " % facts["spoken"] if facts.get("spoken") else ""
-    if name == "languages":
-        facts["others"] = library()[name]["others_text"].replace("{others}", facts["others"]) if facts.get("others") else ""
     return facts
 
 
@@ -89,6 +87,8 @@ def fill(text, facts):
 
 def one_text(name, chosen, channel):
     block, facts = library()[name], facts_of(name, chosen)
+    if name == "languages" and not facts.get("others"):
+        return ""  # one language: the platform's own rule says it
     text = block.get(channel, "")
     text = block["voice"] if text == "same as voice" else text
     if name == "name_email" and facts.get("email_for"):
@@ -108,12 +108,24 @@ def text_of(chosen):
     return TITLE + "\n\n" + "\n".join("- " + p for p in parts if p)
 
 
+def wrong_commit(chosen, contract):
+    """An action that starts on the agent's words starts only on the words of the contract."""
+    found, known = [], library()
+    for name, block in chosen["blocks"].items():
+        for key, tool in known[name].get("commit", {}).items() if chosen["channel"] != "chat" else ():
+            commit = (objects(contract.data, "platform_tools").get(tool) or {}).get("commit")
+            phrases = commit.get("phrases") if isinstance(commit, dict) and isinstance(commit.get("phrases"), dict) else {}
+            if phrases and block["phrases"].get(key) not in phrases.values():
+                found.append("%s.%s must be the commit phrase of %s in the contract, word for word: %s" % (name, key, tool, phrases.get(chosen["language"]) or phrases))
+    return found
+
+
 def into_layer(chosen, contract, live):
     """The live layer with the blocks in it, and what a person has to look at."""
     left = undecided(chosen)
     if left:
         sys.exit("Still open:\n  " + "\n  ".join(left))
-    layer, problems, known = json.loads(json.dumps(live or {})), [], library()
+    layer, problems = json.loads(json.dumps(live or {})), []
     text = text_of(chosen)
     most = MOST * (2 if chosen["channel"] == "both" else 1)
     if len(text) > most:
@@ -130,17 +142,7 @@ def into_layer(chosen, contract, live):
         rows = [b for b in (own.get("blocks") or layout["blocks"]) if b != NAME]
         rows.insert(rows.index("scenario_text") + 1 if "scenario_text" in rows else len(rows), NAME)
         layer.setdefault("layouts", {})[name] = {"_merge": True, **own, "blocks": rows}
-    if "message" in chosen["blocks"]:
-        slot, step = known["message"]["slot"], fill(known["message"]["step"], facts_of("message", chosen))
-        homes = {"%s.%s" % (name, slot): [{k: v for k, v in phase.items() if k not in ("slot", "enabled_when")}]
-                 for name, scenario in contract.scenarios.items() for phase in listed(scenario.get("phases"))
-                 if isinstance(phase, dict) and phase.get("slot") == slot}
-        # a slot that the layer has filled is gone from the installed contract: then the layer knows it
-        homes.update({key: steps for key, steps in objects_lists(layer.get("slots")).items() if key.endswith("." + slot) and steps})
-        if not homes:
-            problems.append("No step with the slot %s in the contract: write the message to the team by hand" % slot)
-        for key, steps in homes.items():
-            layer.setdefault("slots", {})[key] = steps[:-1] + [{**steps[-1], "step": step}]  # the last one is the template's: its tool stays
+    problems += wrong_commit(chosen, contract)
     return layer, problems
 
 
@@ -151,14 +153,22 @@ def wanted_settings(chosen, settings):
         block = known[name]
         if block.get("settings_for") == "voice" and chosen["channel"] == "chat":
             continue
-        for idn, value in block.get("settings", {}).items():
+        facts = facts_of(name, chosen)
+        if name == "languages" and not facts.get("others"):
+            continue
+        fixed = {**block.get("settings", {}), **{fill(k, facts): fill(v, facts) for k, v in block.get("sets", {}).items()}}
+        fixed.update({k: json.dumps([x.strip() for x in facts[v].split(",") if x.strip()], ensure_ascii=False) for k, v in block.get("list", {}).items()})
+        for idn, value in fixed.items():
             if str(settings.get(idn)) != value:
                 change.append((idn, settings.get(idn), value))
+        for idn, why in block.get("not_with", {}).items():
+            if str(settings.get(idn) or "").strip(' []{}"'):
+                ask.append((name, idn, why))
         for idn, what in block.get("filled", {}).items():
             if not str(settings.get(idn) or "").strip(' []{}"'):
                 ask.append((name, idn, what))
         for idn, value in block.get("contains", {}).items():
-            value, old = fill(value, facts_of(name, chosen)), str(settings.get(idn) or "")
+            value, old = fill(value, facts), str(settings.get(idn) or "")
             if value not in old:
                 change.append((idn, old, (old + "\n" + value).strip()))
     return change, ask
@@ -191,13 +201,10 @@ def check(chosen, contract, settings):
     for scenario, layout in (contract.data.get("scenario_layouts") or {}).items():
         if scenario in contract.scenarios and NAME not in listed((objects(contract.data, "layouts").get(str(layout)) or {}).get("blocks")):
             found.append(("RED", "scenario %s does not show the blocks (layout %s)" % (scenario, layout)))
-    if "message" in chosen["blocks"]:
-        step = fill(library()["message"]["step"], facts_of("message", chosen))
-        if step not in json.dumps(contract.data, ensure_ascii=False).replace('\\"', '"'):
-            found.append(("RED", "the step of the message to the team is not installed"))
+    found += [("RED", text) for text in wrong_commit(chosen, contract)]
     change, ask = wanted_settings(chosen, settings)
     found += [("RED", "%s is %r, the block needs %r" % (idn, old if old is None or len(str(old)) < 60 else "another text", new[-80:])) for idn, old, new in change]
-    found += [("RED", "%s is empty: %s (block %s)" % (idn, what, name)) for name, idn, what in ask]
+    found += [("RED", "%s is %s: %s (block %s)" % (idn, "filled" if idn in library()[name].get("not_with", {}) else "empty", what, name)) for name, idn, what in ask]
     return found
 
 
@@ -234,7 +241,7 @@ def main():
         elif args.command == "settings":
             change, ask = wanted_settings(chosen, settings)
             result = {"updates": [{"idn": idn, "value": new} for idn, _, new in change]}
-            print("\n".join(["%s: %r -> %r" % row for row in change] + ["ask for: %s (%s)" % (what, idn) for _, idn, what in ask]) or "Nothing to change.")
+            print("\n".join(["%s: %r -> %r" % row for row in change] + ["for a person: %s (%s)" % (what, idn) for _, idn, what in ask]) or "Nothing to change.")
         else:
             return finish(check(chosen, Contract(load_object(args.contract, "a contract", "scenarios")), settings), ". The blocks are installed.")
     if args.out:

@@ -7,7 +7,7 @@ from contract_forge import Contract
 CONTRACT = {
     "scenarios": {"care": {"phases": [{"step": "Listen."}, {"native": "relay_message", "slot": "take_details", "step": "Take the details."}]},
                   "finish": {"phases": [{"step": "Say goodbye."}]}},
-    "native_tools": {"relay_message": {"target": "tool_relay"}}, "platform_tools": {"tool_relay": {}}, "fields": {}, "gates": {},
+    "native_tools": {"relay_message": {"target": "tool_relay"}}, "platform_tools": {"tool_relay": {}, "tool_transfer_call": {"commit": {"phrases": {"English": "I'm connecting you with a co-worker now."}}}}, "fields": {}, "gates": {},
     "layouts": {"standard": {"blocks": ["role", "scenario_text", "turn_rules"]}, "unused": {"blocks": ["role"]}},
     "scenario_layouts": {"care": "standard", "finish": "standard"}}
 
@@ -37,33 +37,43 @@ class BlocksTest(unittest.TestCase):
     def test_nothing_open_reaches_the_layer(self):
         with self.assertRaises(SystemExit) as stop:
             blocks.into_layer(blocks.pick(["phone"], "voice", "German"), Contract(CONTRACT), {})
-        self.assertIn("phone.who", str(stop.exception))
+        self.assertIn("emergency.number", str(stop.exception))
         self.assertIn("in German", str(stop.exception))
 
-    def test_the_layer_keeps_the_tool_and_is_the_same_the_second_time(self):
-        live = {"fields": {"company": {}}, "slots": {"care.take_details": [{"step": "Ask for the company."}, {"native": "relay_message", "step": "old"}]}}
+    def test_the_layer_keeps_the_steps_and_is_the_same_the_second_time(self):
+        live = {"fields": {"company": {}}, "slots": {"care.take_details": [{"step": "Ask for the company."}, {"native": "relay_message", "step": "the template's"}]}}
         once, problems = blocks.into_layer(chosen(), Contract(CONTRACT), live)
         twice, _ = blocks.into_layer(chosen(), Contract(CONTRACT), once)
         self.assertEqual((problems, once), ([], twice))
         self.assertEqual(once["layouts"], {"standard": {"_merge": True, "blocks": ["role", "scenario_text", "usual_moments", "turn_rules"]}})
-        steps = once["slots"]["care.take_details"]
-        self.assertEqual((steps[0]["step"], steps[1]["native"], once["fields"]), ("Ask for the company.", "relay_message", {"company": {}}))
-        self.assertIn("MESSAGE FOR THE TEAM", steps[1]["step"])
+        self.assertEqual((once["slots"], once["fields"]), (live["slots"], live["fields"]))
+        self.assertIn("MESSAGE FOR THE TEAM", once["blocks"]["usual_moments"]["text"])
 
-    def test_a_filled_slot_is_found_again(self):
-        once, _ = blocks.into_layer(chosen(), Contract(CONTRACT), {})
-        installed = json.loads(json.dumps(CONTRACT))
-        installed["scenarios"]["care"]["phases"][1:] = once["slots"]["care.take_details"]
-        self.assertEqual(blocks.into_layer(chosen(), Contract(installed), once), (once, []))
+    def test_a_transfer_starts_on_the_words_of_the_contract(self):
+        pack = chosen(["transfer"])
+        self.assertIn("I'm connecting you with a co-worker now.", blocks.text_of(pack))
+        self.assertEqual(blocks.into_layer(pack, Contract(CONTRACT), {})[1], [])
+        pack["blocks"]["transfer"]["phrases"]["go"] = "One moment, please."
+        self.assertIn("word for word", blocks.into_layer(pack, Contract(CONTRACT), {})[1][0])
+        self.assertEqual(blocks.wrong_commit({**pack, "channel": "chat"}, Contract(CONTRACT)), [])
+
+    def test_no_transfer_block_next_to_a_routing_directory(self):
+        _, ask = blocks.wanted_settings(chosen(["transfer"]), {"project_attributes_setting_routing_directory": '[{"code": "sales"}]'})
+        self.assertIn("leave this block out", " ".join(what for _, _, what in ask))
+
+    def test_facts_that_are_also_settings(self):
+        pack = chosen(["text_link", "languages"], text_link_kind="appointment", text_link_link="https://example.com/book", languages_others="Spanish, French")
+        change = {idn: new for idn, _, new in blocks.wanted_settings(pack, {})[0]}
+        self.assertEqual(change["project_attributes_general_appointment_url"], "https://example.com/book")
+        self.assertEqual(json.loads(change["project_representative_agent_secondary_languages"]), ["Spanish", "French"])
 
     def test_an_empty_fact_leaves_no_trace(self):
-        text = blocks.text_of(chosen(languages_others="", languages_primary="English"))
-        self.assertIn("LANGUAGE. Start in English. Another language:", text)
-        step = blocks.fill(blocks.library()["message"]["step"], blocks.facts_of("message", chosen(message_answer="")))
-        self.assertIn("say so once, and ask", step)
-
-    def test_a_chat_reads_no_number_back(self):
-        self.assertNotIn("say ALL its digits back", blocks.text_of(chosen(channel="chat")))
+        pack = chosen(languages_others="", message_answer="", message_about="")
+        text = blocks.text_of(pack)
+        self.assertNotIn("LANGUAGE.", text)
+        self.assertNotIn("languages", " ".join(idn for idn, _, _ in blocks.wanted_settings(pack, {})[0]))
+        self.assertIn("is enough: do not dig", text)
+        self.assertIn("say so once. It failed", text)
 
     def test_the_conversations_fit_the_agent(self):
         ids = {c["id"] for c in blocks.tests(chosen(languages_others="", emergency_number="112"))}
@@ -79,7 +89,6 @@ class BlocksTest(unittest.TestCase):
         layer, _ = blocks.into_layer(pack, Contract(CONTRACT), {})
         done = json.loads(json.dumps(CONTRACT))
         done["blocks"], done["layouts"]["standard"]["blocks"] = layer["blocks"], layer["layouts"]["standard"]["blocks"]
-        done["scenarios"]["care"]["phases"][1:] = layer["slots"]["care.take_details"]
         settings = {"project_attributes_setting_transfer_call_enabled": "True", "project_attributes_setting_transfer_call_phone_numbers": "+16505550100",
                     "project_attributes_setting_emergency_services_number": "911"}
         self.assertEqual(blocks.check(pack, Contract(done), settings), [])
