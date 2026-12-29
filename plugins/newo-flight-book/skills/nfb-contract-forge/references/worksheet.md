@@ -12,6 +12,7 @@
 |---|---|
 | `[contract fields] is not a tool` | The dialog was written before the agent existed. Take the real tool of the contract that carries this value |
 | `no tool X in the installed contract` | Same tool, other name: write the real name in the dialog, or `"real"` in the plan. Really missing: step 4 below |
+| `X is called without a word to the caller` | Add the agent's line before the call: `step-text.md`, "Words before every tool". Silent on purpose: `"silent": "<the reason>"` at this action in the plan |
 | `the closing gate opens before the questions ...` | The agent would be free to say goodbye before it asked them. Move the gate |
 | `X runs 2 times with other data` | `repeating-actions.md` |
 | `the second time is said before the first ran` | Reorder the dialog, or give the waiting value a field of its own |
@@ -45,7 +46,7 @@ One row for each value in `plan.json`, `fields`. The script guesses the level an
 For each action answer in the plan or in `build-notes.md`:
 
 1. **Before it:** which values and which consent. Consent counts only when it answers the final question, after all details were said, and it travels in the call itself.
-2. **How it starts:** the model says the commit phrase and calls the tool in the same turn. Which step holds both? On a phone line an action that has only a phrase and no tool of the model does not start.
+2. **How it starts:** the model says the commit phrase and calls the tool in the same turn; a tool without a commit phrase gets its words from the step (`step-text.md`, "Words before every tool"). Which step holds both? On a phone line an action that has only a phrase and no tool of the model does not start.
 3. **After it:** one line for each result: done, refused, nothing found, too slow, partly done. A result with no line is a silence or an invention.
 4. **Twice by mistake:** the same request again must not run twice; a request with other data must run.
 5. **The exits:** the caller declines, says goodbye, or wants something else. Each closing gate must open for them too.

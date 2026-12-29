@@ -36,6 +36,32 @@ Before and after:
 
 The second one is what `contract_forge.py layer` writes. With it the agent asks all three in this order, and a caller who refuses the third still gets the request sent with the first two (checked in the chat).
 
+## Words before every tool
+
+**THE DEFAULT, FOR EVERY TOOL: first the agent says that it heard the request, then it calls the tool, in the same turn.** A lookup, a booking, a routing tool, a message to the team, a transfer: the caller must not wait in silence and wonder whether anybody understood.
+
+> Caller: "Dental department, please."
+> Agent: "Got it, Dental. One moment, please." → the call
+
+| The words | Example |
+|---|---|
+| their need in two or three words, then the wait (the best form) | "Got it, Dental. One moment, please." |
+| the need alone, when the answer comes at once | "Got it, Dental." |
+| the commit phrase of the template, which already does it | "Friday at seven - one moment, I'm checking the open tables now." |
+| the wait alone, only when the need is not clear yet | "One moment, please." |
+
+- **Where it stands.** An action has its commit phrase: use it, add no second line before it. **A tool without one, most often the routing tool, gets the words in its step** (its slot in the template's scenario): "When they say what they need, say it back in a few words with a short "one moment, please", and call ... in the same turn. Then do what the result says." Write the words in the agent's language, and as a form to fill, not as one fixed sentence: callers name different things.
+- **Say only what is true now.** "One moment" and the need, never "I'm transferring you" or "It's booked" before the result.
+- **Once per wait.** Two tools in one turn: one line. The result comes: go on with its line, do not say the need again.
+- **No other text may forbid it.** "Wait silently", "call it at once without a word", "the only words before it are ..." in the template's step, a standing rule or the tool's description beat your sentence. Fill the slot of that step, and send the contradiction to Newo when it stands in the template (`../../nfb-debug/references/mine-or-the-template.md`).
+
+**Silent only when it is said so, with the reason:**
+- a tool that only notes a value (`record_...`, `note_...`): the agent goes on speaking in the same turn, so there is no silence;
+- an emergency, when the template orders the call before any words;
+- a case that the owner wants silent. Write `"silent": "<the reason>"` at this action in the plan.
+
+The dialogs show it too: an `Agent` row stands between the caller's words and the `Tool call` row. `contract_forge.py read` and `check` name every call without it, every tool without a commit phrase and a step that orders silence. An agent that takes calls already is not changed for this rule alone.
+
 ## Reactions
 
 The dialogs show how the agent reacts to the person: a congratulation, joy about a guest, regret (`../../nfb-sample-dialogs/references/warm-speech.md`). In the contract a reaction is **a moment with its condition, not a sentence to repeat**. It is the one exception to "word for word": a fixed "Happy birthday!" is said to the caller whose mother has the birthday, and a fixed "Wonderful!" to the one who cancels.
