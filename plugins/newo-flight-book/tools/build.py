@@ -13,7 +13,7 @@ The state is worked out from files in the project folder, not from memory, so it
   python3 build.py result SDU-01 --grade "Success A" --session <ID> --build <install time> [--result-channel chat|voice] [--kind smoke|full] [--run-id <run column>]   one graded case
   python3 build.py aside "<start of a RED line>" --why "<the place that disproves it>"
   python3 build.py open install|test|full --why "<reason>"  opens a closed gate for one hour, with its reason
-  python3 build.py no-assessor --why "<reason>"  record the same decision as the Implementation Log
+  python3 build.py no-test-caller --why "<reason>"  record the same decision as the Implementation Log
   python3 build.py handover           six lines for the next session, in HANDOVER.md
   Another folder than the current one: --dir projects/<business name>
 
@@ -290,6 +290,11 @@ def results(p, every_build=False):
     return list(newest.values())
 
 
+def no_caller(p):
+    """Why the automatic test caller cannot run, as recorded; projects from before 3.29 have the older name."""
+    return p.state.get("no_test_caller") or p.state.get("no_assessor")
+
+
 def step_smoke(p):
     """After the first install a few conversations and a call; after a fix only what was broken."""
     rows, here = {}, {}
@@ -305,11 +310,11 @@ def step_smoke(p):
     cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
     if len(chat) < min(SMOKE, len(cases)) or not any(r["grade"] in GOOD + ("Fail",) for r in here.values()):
         return bad + ["%d graded text conversations; %d results on this build" % (len(chat), len(here))], run
-    if p.state.get("channel") != "chat" and not p.state.get("no_assessor") and not any(
+    if p.state.get("channel") != "chat" and not no_caller(p) and not any(
             r["channel"] == "voice" and r["grade"] in GOOD + ("Fail",) for r in rows.values()):
         return bad + ["no call yet: transfer, text message, the read-back of a number and a second language show only by voice"], (
-            'start_assessor_run, then build.py result <case> --grade ... --session ... --build "%s" --kind smoke '
-            '(no test caller: build.py no-assessor --why "...")' % install)
+            'start_assessor_run (Knowledge Studio plays the caller), then build.py result <case> --grade ... --session ... --build "%s" --kind smoke '
+            '(it cannot run: build.py no-test-caller --why "...")' % install)
     return bad, "nfb-debug for the Fail, fix it, install, then retest the affected cases"
 
 
@@ -347,7 +352,7 @@ def step_full(p):
             if good * 100 < TARGET * len(done):
                 missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
     p.rate = ", ".join(rates)
-    if p.state.get("no_assessor") and text_ready and not any(line == "voice" for line, _ in rows):
+    if no_caller(p) and text_ready and not any(line == "voice" for line, _ in rows):
         return missing, "invite the user's own calls under nfb-test §8.3 and record the voice results with build.py result"
     return missing, ('chat_run.py run cases.json --customer %s --build "%s" -o runs/full.json; then the voice run, '
                      "declared full when recording its grades" % (p.state.get("idn"), install))
@@ -491,7 +496,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="status", choices=(
-        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover", "no-assessor"))
+        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover", "no-test-caller"))
     parser.add_argument("words", nargs="*")
     parser.add_argument("--dir", default=".")
     parser.add_argument("--before", action="store_true")
@@ -540,10 +545,10 @@ def main():
         p.state.setdefault("results", []).append({"case": args.words[0], "grade": args.grade, "session": args.session,
                                                   "channel": args.result_channel, "customer": p.state["idn"], "build": installed,
                                                   "kind": args.kind, "run_id": args.run_id, "reason": args.why or "", "at": now().isoformat(timespec="seconds")})
-    elif args.command == "no-assessor":
+    elif args.command == "no-test-caller":
         if not args.why or not args.why.strip():
-            parser.error("no-assessor --why <reason>")
-        p.state["no_assessor"] = args.why.strip()
+            parser.error("no-test-caller --why <reason>")
+        p.state["no_test_caller"] = args.why.strip()
     else:
         if len(args.words) != 1 or not args.why:
             parser.error("%s <what> --why \"<reason>\"" % args.command)

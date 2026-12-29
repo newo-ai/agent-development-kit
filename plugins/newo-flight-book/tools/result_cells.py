@@ -11,7 +11,7 @@ A session nobody knows any more (older books): "session unknown" in place of the
 BLOCKED and RETEST: "RETEST: the reason", and the link on line 2 when there was a call. NOT RUN stands alone on
 line 1, its reason on line 2.
 The session ID of every result is in the cell's note, one line per result, the newest on top, with the details that
-do not fit the cell: "Fail · session <ID> · v26 · phone · assessor <ID>".
+do not fit the cell: "Fail · session <ID> · v26 · WebRTC".
 
 A plain value write leaves the link as dead text, so "add" gives one request with text, link and note.
 
@@ -246,7 +246,7 @@ def main():
     one.add_argument("--session", default="")
     one.add_argument("--recording", default="")
     one.add_argument("--comment", default="")
-    one.add_argument("--detail", default="", help="for the note: contract version, line, the assessor's session")
+    one.add_argument("--detail", default="", help="for the note: contract version, line")
     one.add_argument("--regrade", action="store_true")
     one.set_defaults(run=add)
     for name_of, command in (("check", check), ("fix", fix)):

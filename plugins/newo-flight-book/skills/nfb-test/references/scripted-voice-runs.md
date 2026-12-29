@@ -1,35 +1,24 @@
-# Scripted voice runs
+# Voice runs: what holds for every one
 
-### 5A.6 The scripted run
-- Automatic voice runs go through the user's AI assessor (§8.2b), in every project; only when it cannot run or the user refused it, run the cases through the sandbox chat and the user's own calls (§8). The notes below are how the assessor and Newo's own scripted callers behave. Newo's tools turn each dialog into a scripted-caller scenario: before each caller line, one `wait_agent_done` per agent line expected (45 s after a lookup, search or knowledge call), then `silence 4`, then `say`; at the end waits and `hangup`. A dialog the platform caller cannot play is `supported: false` (BLOCKED).
-- **Whole seconds only** in `silence` and `timeout`: the platform timer never fires on 1.5, and the caller stays mute.
-- **Pause 4 s** before each caller line: transcript chunks of one agent line arrive up to 4-5 s apart, and a shorter pause makes the caller cut the agent mid-sentence and the script fall out of step.
-- One runner per caller org; the same caller waits 90 s before calling the same agent again, with the target's timeout at 60 s (G9).
-- **Never kill a runner in the middle of a call**: the platform call goes on without it, and the same caller's next call becomes a reconnect to that session ("I'm still here"), which is not a test. Stop between calls.
-- The called number accepts only a few calls: `make_call` comes back `result_error` `active-call-by-number-limit`, even when no session of the target is open. The runner reads the refusal from the caller's timeline, stops at once (`dial refused`), and the queue redials after 90 s, up to 4 times; a refused dial is never graded. Do not let the runner wait out its whole budget.
-- **Check the test data before the run.** A dialog built on a live listing breaks when the listing leaves the backend. Probe each address or ID the dialogs use right before the run; a case whose data is gone is graded on the agent's behaviour with what the backend did answer, and the dialog is updated to a listing that exists.
+### 5A.6 The voice run
+- Automatic voice runs are played by the test caller of Knowledge Studio (`test-caller.md`), in every project, several calls at once. It cannot run: the text run, then the user's own calls (§8).
+- **Check the test data before the run,** by script and as its first line, not by hand (C5). A dialog built on a live listing breaks when the listing leaves the backend. Probe each address or ID that the dialogs use; a case whose data is gone is graded on the agent's behaviour with what the backend did answer, and the dialog gets a listing that exists.
+- **Never cut a call that is open.** Let it end, then stop the run.
+- A call whose transcript shows the caller answering another question is RETEST, not Fail.
 
-- G4. Outbound agents. 5A.6 is inbound only: the caller org calls the agent. The scripted caller cannot answer a call the agent places; the AI assessor will do it over the ordinary phone **(planned, §8.2b)**. These cases have `(out)` in their ID. For an agent whose main function is outbound (reminders, pre-collection, callbacks): run the outbound cases as web or sandbox sessions started with the outbound test attributes, plus calls to a tester's own phone; mark the scripted-voice part of those cases BLOCKED, never Fail; the inbound cases (the customer calls back) run as in 5A.6.
+- G4. Outbound agents. Cases in which the agent places the call have `(out)` in their ID. The test caller plays them without dialling (`test-caller.md`, "A call that the agent makes"). For an agent whose main function is outbound (reminders, pre-collection, callbacks) add some calls to a tester's own phone: only they test the dialling, the busy line and voicemail. The inbound cases (the customer calls back) run like all others.
 
-- C1. Text before voice. After step 5, run every dialog once through the sandbox chat connector (§8.2 Run 1). It finds contract defects (scenarios, gates, tools, slots) in minutes. Scripted voice runs start only when the Fail rate of the text run is below 15%, and voice runs cover first the cases where voice matters: timing, interruptions, silence, spelled values, transfers. Voice first costs more calls and finds less.
+- C1. Text before voice. After step 5, run every dialog once through the sandbox chat connector (§8.2 Run 1). It finds contract defects (scenarios, gates, tools, slots) in minutes. Voice runs start only when the Fail rate of the text run is below 15%, and cover first the cases where voice matters: timing, interruptions, silence, spelled values, transfers. Voice first costs more calls and finds less.
 
 - C5. Probe the test data by script, as the first line of every run, not by hand.
 
-- G9. Session timeout before a scripted run: 60 s for the run, the old value after it (`run.md`, §8.2, "Session timeouts"). Write it when no call is open. With 300 s (the default of older template versions), the next case from the same caller is a reconnect, and open sessions hit `active-call-by-number-limit`. The 90 s wait in 5A.6 is safe only with 60 s.
-  - _One call at a time._ A number may take only one call at a time. Gap between cases (Newo, 22.12.2026): 90 s after the previous call ends, with the target's timeout at 60 s; the caller's runner stops its own session at once.
-  - _Target state._ For every agent: a voice session that ends with a normal goodbye cuts every call timer and closes within a few seconds (10-15 s at most); a call dropped without a goodbye closes after 60-90 s; no timer or technical event after the end of the conversation (persona reset, silence controller, notification timer) may open a new session.
-  - _For a run._ Every test run sets the timeouts that `run.md`, §8.2 names to 60 s before the first case and restores them at the end. On the current template a call closes after 60 s by itself: leave that setting.
-  - Runner note: after the caller hangs up, the target may open a 3-s session 'Persona attributes have been reset' for the same number; match a case to the oldest target session since the case started, not the newest.
+- G9. The sessions close. The timeouts for a run and the way back: `run.md`, §8.2, "Session timeouts". A voice session that ends with a normal goodbye cuts every call timer and closes within a few seconds (10-15 s at most); a call dropped without a goodbye closes after 60-90 s; no timer or technical event after the end of the conversation (persona reset, silence controller, notification timer) may open a new session. After a call the agent may open a session of about 3 s, 'Persona attributes have been reset', for the same number: match a case to the session that the run names, not to the newest one.
 
-- G10. Callers checked before each run. Each caller org closes its session about 1 s after hang-up, and one probe call shows each caller really reaches the target; a caller whose `make_call` succeeds but no conversation starts is dropped.
+- G11. One caller number, many names. The agent remembers the number's previous call ("Is it still Sam?"). The test caller has a new number in every case; a person who plays several cases from one phone waits as column B says. A line caused by the memory of another case is RETEST, not Fail.
 
-- G11. One caller number, many names. The agent remembers the number's previous call ("Is it still Sam?"). Give each case a fresh caller persona or reset it; a line caused by the previous case's memory is RETEST, not Fail.
-
-- G14. Compare with a baseline. Run the same cases against the previous build too, as a test agent, never the live production agent (3 callers, a third of the cases each, every case to both agents), and grade a sample of its past calls ("Live calls" in §0.1) before calling the new build better or worse.
+- G14. Compare with a baseline. Run the same cases against the previous build too, as a test agent, never the live production agent, and grade a sample of its past calls ("Live calls" in §0.1) before calling the new build better or worse.
 
 ---
 Where the § references lead (open one only when the step needs it):
-- §2.1a: `../../nfb-discovery/references/materials-and-secrets.md`
 - §8: `../SKILL.md`
 - §8.2: `run.md`
-- §8.2b: `ai-assessor.md`

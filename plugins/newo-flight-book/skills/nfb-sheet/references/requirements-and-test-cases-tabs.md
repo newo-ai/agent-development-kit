@@ -42,7 +42,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | 1 | Start Date-Time | two lines in one cell: `2026-12-18 17:00 UTC`, a line break, `2026-12-18 09:00 PST` (see Run time below) |
      | 2 | Agent IDN | `C_NE_…` |
      | 3 | Agent phone | `'+<country> <number>` (leading apostrophe) |
-     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name); in an assessor run also the assessor's IDN and the line: `<name>'s Claude Code · AI assessor C_NE_… · WebRTC` |
+     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name); in an automatic voice run also the caller, the line and how many calls at once: `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 3 at once` |
      | 5 | Success rate (A + B), % (count) | computed, e.g. `73% (8)` |
      | 6 | Success A, Success B, % (count) | computed, both in one cell, e.g. `A = 18% (2), B = 55% (6)` |
      | 7 | Fail, % (count) | computed, e.g. `27% (3)` |
@@ -73,7 +73,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | `SDA-12(w)` | the web-call variant |
      | `SDA-12(t)` | the text-chat variant |
      | `SDU-21(out)` | outbound: the agent places the call (a reminder, a callback). No `(out)`: inbound, the caller calls the agent |
-     `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides the line of an assessor run (§8.2b): an inbound case goes over WebRTC, or by phone when it checks an SMS, the caller ID or the number itself; an outbound one goes over the ordinary phone (not available yet). There is no Direction column.
+     `(out)` is the direction of the case. It is written on every outbound dialog, in the Sample Dialogs tab too, and it decides how the test caller plays the case (§8.2b): in an inbound case it calls the agent, in an outbound one it picks up. There is no Direction column.
      Without a channel in brackets the case is channel-free. The channel of a run stands in its Tester row, never in the result cell.
    - **Grades** (the result cell starts with one of them):
      | grade | definition |
@@ -89,11 +89,11 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      Also used, without a grade and in no rate (put them into the legend in A3 too):
      | mark | when | the reason |
      |---|---|---|
-     | `NOT RUN` | nobody played the case | what is missing. A case in which the caller has to press keys, in an assessor run: always the sentence `The AI assessor cannot press keys on the phone's tone keypad.` A live tester plays it |
+     | `NOT RUN` | nobody played the case | what is missing. A case in which the caller has to press keys, in a run of the test caller: always the sentence `The test caller cannot press keys on the phone's tone keypad.` A live tester plays it |
      | `BLOCKED` | it cannot run yet | what blocks it |
      | `RETEST` | it ran, but the run could not judge it | what went wrong with the caller, the script, the data or the platform |
    - **What the result cell holds**:
-     The same layout in every graded cell, for the assessor's calls, your own runs and the calls of people alike, one item per line:
+     The same layout in every graded cell, for the calls of the test caller, your own runs and the calls of people alike, one item per line:
      ```text
      Fail
      https://portal.newo.ai/customer/<agent IDN>/recording/<recording ID>
@@ -106,10 +106,10 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      - **Line 2: the link to the recording, clickable**, so that anyone can listen at once. It opens after a sign-in to the Newo portal with access to this agent (that a person hears the call there: **to confirm**). **The recording has an ID of its own; it is not the session ID.** It is the last part of `recordingUrl` in the event `conversation_ended` of that call. Two ways to read it (both checked): `newo_request` `GET /api/v1/analytics/logs` with `session_id`, `message=api/v1/recordings`, `from_datetime`, `to_datetime`, `page=1`, `per=5` (the address `…/api/v1/recordings/newo-voice/<recording ID>` stands in the messages); or `search_conversations` of the Newo MCP with `session_id` and `event_names: ["conversation_ended"]`. Never build the link from the session ID. No audio (a text chat, or a call without a recording): the line is `No recording · <full session ID>`.
      - **Line 3, only for Success B and Fail: why it got this grade.** Short, clear, formal and useful for the fix: what the agent did, what it should have done, the defect ID. One to three sentences, no empty line inside. **Success A has nothing after the link.**
      - **Several calls in one cell: the newest on top**, then **one empty line**, then the call before it in the same layout, and so on for any number of calls. The cell colour and rows 5–7 follow the first words, so a new result never goes below an old one: the cell would stay red although the case now passes. The number of attempts is the number of different graded calls in the cell: a `RETEST`, or a new grade for the same call, is not one more. A new column is only for a full regression run (§8.2a).
-     - **The session ID goes into the note of the cell** (Insert → Note), one line per result, the newest on top: `Fail · session <full session ID>`. You and Newo need it for the logs, and the recording does not lead back to it. For an assessor's call it is the tested agent's session. Behind it in the same line, `--detail` of the tool: the version of the contract (it shows later which results come from the same build), the line (`WebRTC`, `phone`, `chat`) when the Tester row names more than one, the assessor's own session ID: `Fail · session <ID> · v26 · phone · assessor <ID>`.
+     - **The session ID goes into the note of the cell** (Insert → Note), one line per result, the newest on top: `Fail · session <full session ID>`. You and Newo need it for the logs, and the recording does not lead back to it. It is always the session of the tested agent. Behind it in the same line, `--detail` of the tool: the version of the contract (it shows later which results come from the same build), the line (`WebRTC`, `phone`, `chat`) when the Tester row names more than one: `Fail · session <ID> · v26 · WebRTC`.
      - `NOT RUN`, `BLOCKED` and `RETEST` stand first in the cell too, with the reason in the same line: `RETEST: the caller spoke over the agent`. When there was a call, its link is on line 2. `NOT RUN` stands alone on line 1, its reason on line 2.
      - **How to write it:** a plain value write leaves the address as dead text. `python3 <plugin folder>/tools/result_cells.py add <file> G12 --grade … --session … --recording … --comment …` prints one request for `update_spreadsheet` with the text, the link and the note, and keeps the earlier results below, also for `RETEST`, `BLOCKED` and `NOT RUN`; `result_cells.py check <file>` finds every cell with another form, and `fix <file>` makes the links of cells written by hand clickable. The first lines of the tool show the read it needs. No Python: write text, `textFormatRuns` with `link.uri` on the address, and `note` in one `updateCells` request.
-     - **Older books** (before version 3.15): bring the cells of the newest run column into this form. Write text and note in one `updateCells` request, then `result_cells.py fix`. The grade and the comment stay as they are, the recording is found through the session ID in the cell. **Nothing is lost:** what the new form has no place for goes into the note, in the line of its result: the comment of a Success A, the channel, the attempt, the version, the assessor's session. No session ID, or no recording for it any more: `No recording · <full session ID>`, or `No recording · session unknown` with `session unknown` in the note. Earlier columns stay.
+     - **Older books** (before version 3.15): bring the cells of the newest run column into this form. Write text and note in one `updateCells` request, then `result_cells.py fix`. The grade and the comment stay as they are, the recording is found through the session ID in the cell. **Nothing is lost:** what the new form has no place for goes into the note, in the line of its result: the comment of a Success A, the channel, the attempt, the version, the caller's session. No session ID, or no recording for it any more: `No recording · <full session ID>`, or `No recording · session unknown` with `session unknown` in the note. Earlier columns stay.
 3. **Defects** (always created, all twelve columns): `ID | Case | Run | What happened | In sample dialog (R2)? | Derived into fields, tools, gates, scenarios? | Transferred to instruction? | In model context at that turn? | Root cause | Layer (core / industry / account / platform) | Fix | Status` (the middle columns are the chain of §5A.9).
 Write the results **while the run is going**: grade and write each case as soon as it ends. A case not yet run or not yet graded stays empty; never write a guess.
 Share the sheet with the user and the business's contacts they name (comment or view access), and tell them in one
@@ -118,4 +118,4 @@ message: "This is where you see the requirements we agreed and every test run's 
 ---
 Where the § references lead (open one only when the step needs it):
 - §0.5: welcome message `../../nfb-discovery/references/website-and-connectors.md`, Flight Book, header, version `create-and-share.md`, the look `look.md`, Log, Working Group, Agents `project-tabs.md`, plan stages `../../nfb-harness/references/plan-stages.md`, materials, NDA, secrets `../../nfb-discovery/references/materials-and-secrets.md`, memo, congratulations, tone `../../nfb-harness/references/how-to-ask.md`
-- §8.2b: `../../nfb-test/references/ai-assessor.md`
+- §8.2b: `../../nfb-test/references/test-caller.md`

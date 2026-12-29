@@ -20,7 +20,7 @@ The order is fixed: **requirements (R1) → sample dialogs (R2) → contract lay
 
 ## Step 4.2: sample dialogs (the most important step)
 
-**The dialogs are written with the skill `nfb-sample-dialogs`.** Load it now. It takes the calls as the business sees them, compares them with the template dialogs of this industry and similar ones, adds the usual defaults (no texts on this number, a second language, a rough day, a caller who calls again), has the user approve both, and writes the tab in four passes. The agent and the test caller are created inside this step, after the first pass.
+**The dialogs are written with the skill `nfb-sample-dialogs`.** Load it now. It takes the calls as the business sees them, compares them with the template dialogs of this industry and similar ones, adds the usual defaults (no texts on this number, a second language, a rough day, a caller who calls again), has the user approve both, and writes the tab in four passes. The agent is created inside this step, after the first pass.
 
 Read `references/method-checklist.md` once for the project.
 

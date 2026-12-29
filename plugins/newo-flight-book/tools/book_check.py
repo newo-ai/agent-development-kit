@@ -10,7 +10,7 @@
    Design that is older than the installed contract, and an install after which nobody wrote a row in the
    Implementation Log. Only before the agent exists the check runs without it; later it is a FIX of Contract Design.
 A demo agent (Executive Summary, "Agent type" starts with "Demo") needs only the demo's tabs
-(skill nfb-demo) and no automatic test caller.
+(skill nfb-demo).
 
 It prints one line for each tab (OK, NOT YET, or FIX with every reason) and ends with exit code 0 only
 when nothing is left to fix. Only then does the sheet get the current Harness version. A LOOK line does not count.
@@ -594,10 +594,9 @@ def check(sheets, report):
             old = outdated(cells, grids.get("Test Cases", {}), runs_from)
             if old:
                 wrong.append(old)
-            status = next((text(tab, r, 2).lower() for (r, c), v in body.items() if c == 1 and v.lower() == "assessor status"), "")
-            refused = any(re.search(r"no test caller:\s*[^\s<]", t, re.I) for t, f in grids.get("Implementation Log", {}).values())
-            if status not in ("ready", "creating") and not refused:
-                wrong.append("no automatic test caller (Assessor status is '%s'): take the one the user has, or ask for the 'yes' and create it, or log 'No test caller: <reason>'" % (status or "empty"))
+            old = [t for (r, c), t in sorted(body.items()) if c == 1 and re.match(r"assessor\b", t, re.I)]
+            if old:
+                wrong.append("rows of the separate caller agent, which is not used any more: %s; delete them (nfb-sheet/references/summary-and-contract-tabs.md)" % some(old))
         if tab == "Implementation Log" and foreign(body):
             looks.append("Implementation Log: not in English: %s. Write the next rows in English, whatever language you speak with the user" % some(foreign(body)))
         if tab == "Implementation Log" and report and not demo:

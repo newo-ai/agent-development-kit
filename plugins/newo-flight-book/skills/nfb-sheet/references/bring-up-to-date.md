@@ -27,14 +27,14 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 | Tab | Must show | Source |
 |---|---|---|
-| Executive Summary | every row a value or `N/A`, the current step and rates, the five assessor rows | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
+| Executive Summary | every row a value or `N/A`, the current step and rates; the five `Assessor …` rows of an older book are deleted | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
 | Implementation Plan | every step with its true status, percent and date, in the current list of steps; an older book gets row 5.1a (below) | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
 | Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the link `CLICK HERE TO CALL` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
-| Agents | every agent and the assessor, with IDN, phone, version | the platform |
+| Agents | every agent, with IDN, phone, version; an assessor row of an older book gets the status Retired | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
 | **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |

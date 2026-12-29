@@ -154,13 +154,16 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.p.json("platform/live_layer.json"), {"blocks": {"old": {}}})
         self.assertEqual(self.step()[0], 5)
 
-    def test_a_voice_agent_needs_a_call_unless_the_assessor_is_unavailable(self):
+    def test_a_voice_agent_needs_a_call_unless_the_test_caller_cannot_run(self):
         self.ready()
         install = "2026-01-01T00:00:00"
         self.account(install, LAYER)
         self.chat("full", install, "2026-01-03T00:00:00Z", {"SDU-01": "Success A"})
         self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
-        self.p.state["no_assessor"] = "declined"
+        self.p.state["no_assessor"] = "declined"  # the name of older projects
+        self.assertEqual(build.step_smoke(self.p)[0], [])
+        del self.p.state["no_assessor"]
+        self.p.state["no_test_caller"] = "not open for this organization"
         self.assertEqual(build.step_smoke(self.p)[0], [])
         self.assertIn("invite the user's own calls", build.step_full(self.p)[1])
         self.assertTrue(build.step_full(self.p)[0])

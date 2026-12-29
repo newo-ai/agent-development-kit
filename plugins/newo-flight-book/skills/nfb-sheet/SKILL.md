@@ -59,10 +59,10 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] Every case that ran is in the Test Cases tab, with its grade and the link to its recording (`tools/result_cells.py check` passes), and every run is in the Implementation Log.
 - [ ] Every defect found is in the Defects tab, with its requirement, dialog line and case.
 - [ ] Every dialog of Test Cases (column C) written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets, the link `CLICK HERE TO CALL` with the same dialog). So does every dialog that somebody else changed: `tools/book_check.py` names the black ones.
-- [ ] The units used on the agent's and the assessor's accounts are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
+- [ ] The units used are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
 - [ ] The last Implementation Log row is not older than the user's last message. The rows are in English, and yours says what was done, what came out and what failed (`references/project-tabs.md`).
 - [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
-- [ ] The assessor fields on the Executive Summary match its row on the Agents tab. Status `none` once the agent exists: ask for the "yes" and set the test caller up now, or the log has `No test caller: <reason>`.
+- [ ] No `Assessor …` rows of an older book are left on the Executive Summary. No automatic voice run is possible: the log has `No test caller: <reason>`.
 - [ ] **Contract Design shows the contract that is installed now:** the install time in its line 2 is the `ran` time of the last install report.
 - [ ] No tab whose step is done is empty or still has template text (`<...>`).
 - [ ] The Executive Summary formulas show values, not errors.

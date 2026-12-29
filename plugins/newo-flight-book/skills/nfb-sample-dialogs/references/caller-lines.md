@@ -19,7 +19,7 @@ The same lines stand in Sample Dialogs, column E. Write them there first: the ca
 | Speaks while the agent works | `U: [while the agent is still checking] Is it done?` |
 | Stays on the line | `U: [says goodbye and does not hang up]` |
 | A sound in the background | `U: [0.5 s of noise]` |
-| The phone's keypad | `U: [types 5412 7534 8891 0015 on the keypad]` (a live tester only: `../../nfb-test/references/ai-assessor.md`) |
+| The phone's keypad | `U: [types 5412 7534 8891 0015 on the keypad]` (a live tester only: `../../nfb-test/references/test-caller.md`) |
 | A second call in the same case | a line of its own, without `U:` or `A:`: `[call 1 ends; call 2 starts 60 s later from the same number, +1 650 555 0102]`. Nobody speaks it |
 | An agent line that is cut short | `A: Thank you for calling. (rest as above)`, never a bare `…` at its end: that reads as an interruption |
 
