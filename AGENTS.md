@@ -143,6 +143,7 @@ start" when there is no agent and no folder in `work/` yet.
    - "The agent does not know X", Knowledge Studio does not work: [docs/debugging/search-debug.md](docs/debugging/search-debug.md),
      [docs/debugging/studio-troubleshooting.md](docs/debugging/studio-troubleshooting.md).
    - "Check my agent", "why does it say X", "how do I make it do Y": [docs/07-health-check.md](docs/07-health-check.md).
+     "Check my agent" when it has a Flight Book: [nfb-health-check](plugins/newo-flight-book/skills/nfb-health-check/SKILL.md).
    - "Test it" outside a delivery: [docs/testing](docs/testing/README.md).
    - "Change the voice model / voice / speech recognizer", any connector setting: [docs/08](docs/08-connector-settings.md).
      Every setting the portal can change, the API can change. Never say "not possible through the API" before reading that page.
@@ -176,7 +177,9 @@ start" when there is no agent and no folder in `work/` yet.
    never paste it into an issue, a pull request or this repository. Health data (PHI) needs
    extra care: see [docs/integrations/README.md](docs/integrations/README.md#health-data).
    Read logs narrowly: one conversation (`newo logs --session-id <id>`) or errors only
-   (`--level error`), not wide time windows.
+   (`--level error`), not wide time windows. The conversations of the agent the person chose may
+   be read without asking each time, as many as the task needs (the NFB
+   [health check](plugins/newo-flight-book/skills/nfb-health-check/SKILL.md) reads 50 to 100).
 6. **Customize the agent, not the framework.** Every change happens at the level of this agent's
    customization: settings, knowledge, conversation tools, scenarios, or a separate project. Change
    the shared framework code (NAF) only in an absolutely exceptional case, when there is no other

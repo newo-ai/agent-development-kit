@@ -6,7 +6,7 @@ import unittest
 import health_check as h
 
 SET, PRIVATE = h.SET, h.PRIVATE
-VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "genai_v2v_voice": "Alnilam",
+VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "followup_enabled": "False", "genai_v2v_voice": "Alnilam",
          "background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100.0"}
 CONTRACT = {
     "scenarios": {"scenario_main": {"phases": [{"step": "Ask for the day."}]}},
@@ -84,6 +84,12 @@ class HealthTest(unittest.TestCase):
         self.assertIn("this agent's layer", self.red("H5", change={PRIVATE + "cv2_contract": contract, SET + "cv2_contract_org_layer": layer})[0])
         contract["scenarios"]["scenario_main"]["phases"][0]["step"] = "Say nothing about the price."
         self.assertEqual(self.red("H5", change={PRIVATE + "cv2_contract": contract}), [])
+        for step in ("Never stay silent while a tool works.", "Do not remain silent: say what you do.", "You must not just stay quiet."):
+            contract["scenarios"]["scenario_main"]["phases"][0]["step"] = step
+            self.assertEqual(self.red("H5", change={PRIVATE + "cv2_contract": contract}), [], step)
+        for step in ("Do not say anything.", "Do not greet, stay silent."):
+            contract["scenarios"]["scenario_main"]["phases"][0]["step"] = step
+            self.assertTrue(self.red("H5", change={PRIVATE + "cv2_contract": contract}), step)
 
     def test_an_empty_placeholder(self):
         self.assertTrue(self.red("H6", change={"emergency": " "}))
@@ -100,7 +106,10 @@ class HealthTest(unittest.TestCase):
 
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
-        self.assertTrue(self.red("H11", calls=[call(*late)]))
+        self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))
+        self.assertIn("a text", self.look("H11", calls=[call(*late)])[0])  # a text that still waits keeps the session open, 300 s at most
+        self.assertEqual(self.red("H11", calls=[call(*late)]), [])
+        self.assertTrue(self.red("H11", calls=[call(*(TALK[:-1] + [(400, "agent", "System log: Session ended.")]))]))
         again = TALK[:-1] + [(150, "agent", "System log: The call ended because the user terminated it."), (200, "agent", "System log: Session ended.")]
         self.assertEqual(self.red("H11", calls=[call(*again)]), [])
 
@@ -151,12 +160,56 @@ class HealthTest(unittest.TestCase):
 
     def test_what_a_call_shows(self):
         slow = TALK[:4] + [(30, "agent", "Saturday is free.")]
-        self.assertIn("Saturday.", self.look("H4", calls=[call(*slow)])[0])
+        self.assertIn("before the agent's line at 10:00:30", self.look("H4", calls=[call(*slow)])[0])
         self.assertEqual(self.look("H4"), [])
         self.assertTrue(self.red("H6", calls=[call((0, "agent", "Call [[emergency]] now."))]))
         self.assertTrue(self.red("H5", calls=[call((0, "agent", "..."))]))
         self.assertTrue(self.red("H14", calls=[call((0, "agent", "Hello."), (4, "agent", "Hello?"), (9, "agent", "Are you there?"))]))
         self.assertTrue(self.look("H19", calls=[]))
+
+    def test_silence_before_any_line(self):
+        for rows, line in (([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Saturday, let me look."), (47, "agent", "It is free.")], "agent's line at 10:00:47"),
+                           ([(0, "agent", "Hi."), (9, "user", "Saturday."), (30, "user", "Hello? Are you there?"), (32, "agent", "Yes.")], "caller's line at 10:00:30"),
+                           ([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Let me look."), (40, "user", "Hello?")], "caller's line at 10:00:40"),
+                           ([(0, "agent", "Hi."), (5, "user", "Saturday."), (6, "agent", "THOUGHTS: a table"), (35, "agent", "It is free.")], "agent's line at 10:00:35")):
+            self.assertIn(line, " ".join(self.look("H4", calls=[call(*rows)])))
+            newest_first = dict(call(*rows), messages=call(*rows)["messages"][::-1])
+            self.assertIn(line, " ".join(self.look("H4", calls=[newest_first])))
+        thinks = [(0, "agent", "Hi."), (5, "user", "A table."), (7, "agent", "For which day?"), (40, "user", "Saturday."), (42, "agent", "For how many?"), (70, "agent", "Are you there?")]
+        self.assertEqual(self.look("H4", calls=[call(*thinks)]), [])  # the caller thinks
+
+    def test_what_was_not_read_is_said(self):
+        for bad in ({"error": "not found"}, {"id": "x", "messages": []}, ["x"]):
+            self.assertIn("1 of 1 files hold no conversation", " ".join(self.look("H19", calls=[bad])))
+        settings = {k: v for k, v in GOOD.items()}
+        empty = h.Health(settings, {"voice": {n: {} for n in h.VOICE}, "all": None}, [call(*TALK)]).run()
+        text = " ".join("%s %s" % f for f in empty)
+        for part in ("newo_voice_connector: not read: v2v_mode", "newo_voice_connector_web: not read: v2v_mode", "H3  the list of all connectors was not given"):
+            self.assertIn(part, text)
+        self.assertEqual([f for f in self.look("H14") if "not read" in f], [])
+
+    def test_a_hidden_value_is_not_an_empty_one(self):
+        greeting = PRIVATE + "voice_greeting_phrase"
+        self.assertEqual(self.red("H15", change={greeting: "***"}), [])
+        self.assertIn("not read", self.look("H15", change={greeting: "***"})[0])
+        self.assertIn("not read", self.look("H15", drop=[greeting])[0])
+        spanish = dict(self.SPANISH, **{h.TRANSLATED: "***"})
+        self.assertEqual([f for f in self.red("H29", change=spanish) if "phrase" not in f], [])
+        self.assertIn("not read", " ".join(self.look("H29", change=spanish)))
+        self.assertEqual(self.red("H6", change={"emergency": "***"}), [])
+
+    def test_a_row_without_a_time(self):
+        rows = call(*TALK)
+        rows["messages"][-1]["datetime"] = None
+        self.assertEqual([f for f in self.found(calls=[rows]) if f.startswith("RED")], [])
+
+    def test_nothing_that_was_said_is_printed(self):
+        said = "I have 650 555 0142 for John Smith, is that right?"
+        rows = [(0, "agent", said), (2, "user", "It's John Smith, 650 555 0142"), (40, "agent", said), (41, "agent", "<no speech> John Smith")]
+        out = " ".join(self.found(calls=[call(*rows)]))
+        self.assertIn("the same line twice", out)
+        for private in ("John", "555"):
+            self.assertNotIn(private, out)
 
     def test_no_address_is_printed(self):
         self.assertNotIn("sam@example.com", " ".join(self.found(change={"project_business_manager_email": "sam@example.com"})))

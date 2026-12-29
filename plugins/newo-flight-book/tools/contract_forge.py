@@ -55,6 +55,7 @@ UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) 
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
+NEGATED = re.compile(r"\b(never|not|don['’]t|mustn['’]t)( just| simply| ever)?\s+$", re.I)  # "never stay silent" orders the opposite
 SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone": "user_phone",
            "email": "user_email", "user_email": "user_email", "name": "user_name", "full_name": "user_name",
            "first_name": "user_name", "last_name": "user_name", "caller_name": "user_name"}
@@ -121,6 +122,11 @@ def load_object(path, what, *keys):
     if path and not (isinstance(data, dict) and any(k in data for k in keys)):
         sys.exit("%s does not hold %s (none of: %s). Read the attribute again." % (path, what, ", ".join(keys)))
     return data
+
+
+def silences(text):
+    """The orders of silence in a text, without those that a "never" or a "not" turns round."""
+    return [m for m in SILENCE.finditer(text) if not NEGATED.search(text[max(0, m.start() - 20):m.start()])]
 
 
 def objects(source, key):
@@ -947,7 +953,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if native and not action.get("silent"):
             for place, data in contract.scenarios.items():
                 for order in [m.group(0) for p in listed(data.get("phases")) if isinstance(p, dict) and p.get("native") == name
-                              for m in SILENCE.finditer(str(p.get("step", "")))][:1]:
+                              for m in silences(str(p.get("step", "")))][:1]:
                     look("%s: the step of %s orders silence (\"%s\"). Fill its slot with the words before the call (step-text.md, "
                          "\"Words before every tool\")" % (name, place, order))
         if action["kind"] != "action":
@@ -1101,7 +1107,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
-    for match in list(SILENCE.finditer(own))[:5]:
+    for match in silences(own)[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
     for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):
         look("the layer says \"%s\": what the caller must hear stands in the step word for word, or it is left out (step-text.md)" % said)
