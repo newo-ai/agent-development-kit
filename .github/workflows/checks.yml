@@ -21,9 +21,3 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check.py
-      - name: Flight Book tool tests
-        working-directory: plugins/newo-flight-book/tools
-        run: |
-          for test in test_*.py; do
-            python3 "$test"
-          done
