@@ -219,7 +219,7 @@ def step_installed(p):
     found = p.reds(lines) or ([] if any(re.match(r"\d+ RED", line) for line in lines) else ["the contract check did not run: " + line for line in lines[-2:]])
     _, lines = p.tool("blocks.py", "check", p.path("contract/blocks.json"), "--contract", files["contract"], "--settings", files["settings"])
     found += p.reds(lines)
-    connectors = ["--connectors", p.path("platform/connectors.json")] if p.path("platform/connectors.json").exists() else []
+    connectors = ["--connectors", p.path("platform/connectors.json")] if p.path("platform/connectors.json").exists() and p.state.get("channel") != "chat" else []
     _, lines = p.tool("health_check.py", files["settings"], *connectors)
     found += p.reds(lines)
     return found, "repair each line (nfb-contract-forge, nfb-health-check), or disprove it: build.py aside; then build.py read"

@@ -137,6 +137,14 @@ class ActionTest(unittest.TestCase):
                 mock.patch.object(chat_run.subprocess, "run", return_value=mock.Mock(stdout=log)):
             self.assertEqual(chat_run.ran("C_NE_EXAMPLE", [{"id": "A", "session": "s1"}, {"id": "B", "session": "s2"}], 0, 1), {"A": ["tool_relay_to_manager"], "B": []})
 
+    def test_a_question_that_the_dialog_does_not_have(self):
+        caller = chat_run.Caller({"id": "A", "lines": [{"after": "", "say": "Call me"}, {"after": "What is your name?", "say": "Sam"}], "facts": {"detail": "About my bill."}})
+        caller.turns = [{"user": caller.next_line(), "agent": "What is it about?", "seconds": 1}]
+        self.assertEqual(caller.next_line(), "About my bill.")
+        caller.turns.append({"user": "", "agent": "And your name?", "seconds": 1})
+        self.assertEqual(caller.next_line(), "Sam")
+        self.assertFalse(caller.result()["play_again"])
+
     def test_what_must_be_said_at_once(self):
         caller = chat_run.Caller({"id": "A", "lines": [{"after": "", "say": "Help"}], "expect": ["911"], "first": True})
         caller.turns = [{"user": "Help", "agent": "What happened?", "seconds": 1}, {"user": "x", "agent": "Call 911.", "seconds": 1}]

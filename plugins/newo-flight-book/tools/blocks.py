@@ -72,6 +72,7 @@ def facts_of(name, chosen):
     for key in block.get("phrases", {}):  # a phrase may name a fact
         facts[key] = fill(facts[key], facts)
     if name == "message":
+        facts["about"] = " (and %s, when it fits)" % facts["about"].rstrip(".") if facts.get("about") else ""
         facts["answer"] = ", and that %s" % facts["answer"].rstrip(".") if facts.get("answer") else ""
     if name == "emergency":
         facts["crisis"] = " and %s" % facts["crisis"] if facts.get("crisis") else ""
@@ -175,8 +176,8 @@ def tests(chosen):
             words = {k: re.escape(v) for k, v in {**facts, **sos}.items()}
             cases.append({"id": test["id"], "title": test["title"], "tools": test.get("tools", []), "no_action": bool(test.get("no_action")), "alone": False,
                           "lines": [{"after": x["after"], "say": fill(x["say"], facts)} for x in test["lines"]],
-                          "facts": {"name": "Jordan Ellis", "phone": "650 555 0142", "email": "jordan.ellis@example.com"},
-                          "end": "No, that's all, thank you.", "expect": [fill(p, words) for p in test["expect"]],
+                          "facts": {"name": "Jordan Ellis", "phone": "650 555 0142", "email": "jordan.ellis@example.com", "detail": test.get("detail", "It is about last week, nothing more.")},
+                          "end": test.get("end", "No, that's all, thank you."), "expect": [fill(p, words) for p in test["expect"]],
                           "never": [fill(p, words) for p in test["never"]], "first": bool(test.get("first"))})
     return cases
 

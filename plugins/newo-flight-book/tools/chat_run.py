@@ -7,7 +7,7 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
      python3 chat_run.py cases dialogs.json -o cases.json
    dialogs.json is the answer of get_values for Sample Dialogs!A1:J. A case: {"id", "title", "tools", "alone",
    "lines": [{"after": "<the agent's question in the dialog>", "say": "<the caller's words>"}],
-   "facts": {"phone": ..., "name": ..., "email": ...}, "end": "No, that's all, thank you.",
+   "facts": {"phone": ..., "name": ..., "email": ..., "detail": "<what the caller says to any other question>"}, "end": "No, that's all, thank you.",
    "expect": ["<regular expression the agent must have said>"], "never": ["<... must not have said>"]}.
    Read the draft once: "end" in the caller's language, "expect" and "never" where words prove something. "first": true
    looks for "expect" in the agent's first reply alone (an emergency number). "no_action": true: no tool may run.
@@ -166,6 +166,10 @@ class Caller:
                     value = self.case["facts"][fact]
                     self.left = [line for line in self.left if value.lower() not in line["say"].lower()]
                     return self.keep(question, value)
+            detail = self.case.get("facts", {}).get("detail")
+            if detail and not topic(question) and list(self.said.values()).count(detail) < 2:
+                self.marks.append("a question that is not in the dialog: %s" % question[:80])
+                return self.keep(question, detail)
         elif not self.left:
             return self.finish()
         if self.left:

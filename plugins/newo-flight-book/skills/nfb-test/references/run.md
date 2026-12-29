@@ -41,7 +41,7 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 - _One after another, at the end:_ a case that continues another one, the same table, slot or record, a time window, the cold line. Mark it `"alone": true`. Different test users and different days make most cases independent: prefer that.
 - _Three sizes._ Right after the first install `--smoke 4` and one call. After a fix only what it touched: `--failed runs/<last>.json`, and `--tool <the tool that was changed>`. Once at the end, on one build, everything.
 - _Units._ Side by side costs the same units as one after another: count them before the run (`free-units.md`).
-- _After a Fail_ the other chats go on. Install the fix when no chat is open.
+- _After a Fail_ the other chats go on. Install the fix when no chat is open. A chat that did not end with a goodbye stays open until its timeout, three minutes at most: prepare the next fix meanwhile.
 - _No CLI:_ play groups of four by hand through `newo_request`: the first line of the four cases in one message, read all answers, 25 seconds later the second lines, and so on. Not more than four.
 
 **Use the sandbox connector `convo_agent_sandbox`:** on the new template `test_agent_sandbox` gives no answer and no error. The four requests of a chat through `newo_request`: `../../nfb-demo/references/recipe.md`, part 4. While one session closes, write the grade of the last one.
