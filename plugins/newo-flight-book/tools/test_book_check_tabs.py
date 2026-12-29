@@ -373,8 +373,25 @@ class Tabs(unittest.TestCase):
         cases[11, 3] = dialog
         self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
         self.assertFix("Test Cases", 'C11 (no "CLICK HERE TO START A CALL", other cases have it)')
-        linked(11, "SDU-01", "C_NE_XXXXXXXX")
+        linked(11, "SDU-01", "C_NE_OTHER")
         self.assertFix("Test Cases", "C11 (the link is for case SDU-01; the link calls an agent that row 2 does not name)")
+
+    def test_a_link_to_an_agent_that_does_not_exist_and_a_missing_pass(self):
+        cases, dialog, key = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi.", "tcp_" + "k" * 43
+        role = {"title": "Book a table", "name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
+        for row, case in ((9, "SDU-01"), (10, "SDA-02"), (11, "SDU-03(p)")):
+            cases[row, 1], cases[row, 3] = case, "CLICK HERE TO START A CALL\n\n" + dialog
+            self.book.runs["Test Cases", row, 3] = runs_for(cases[row, 3], call_link(IDN, case, "16505550101", dialog, {**role, "pass": key}))
+        self.assertPasses()
+        good = self.book.runs["Test Cases", 11, 3]
+        self.book.runs["Test Cases", 11, 3] = runs_for(cases[11, 3], call_link(IDN, "SDU-03(p)", "16505550101", dialog, role))
+        self.assertFix("Test Cases", "C11 (no pass, other cases have one)")
+        self.book.runs["Test Cases", 10, 3] = runs_for(cases[10, 3], call_link(IDN, "SDA-02", "16505550101", dialog, role))
+        self.assertFix("Test Cases", "C9 (a pass, the other cases have none)")
+        self.book.runs["Test Cases", 10, 3] = runs_for(cases[10, 3], call_link(IDN, "SDA-02", "16505550101", dialog, {**role, "pass": key}))
+        self.book.runs["Test Cases", 11, 3] = runs_for(cases[11, 3], good[0]["format"]["link"]["uri"].replace(IDN, "C_NE_XXXXXXXX"))
+        self.assertFix("Test Cases", "C11 (the link calls an agent that does not exist (a placeholder): write the links after the agent is created)")
+        self.assertNotIn(key, self.book.check()[2])
 
     def test_a_book_without_one_call_link(self):
         cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."

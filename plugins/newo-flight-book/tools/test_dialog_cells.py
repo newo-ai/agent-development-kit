@@ -111,7 +111,7 @@ class Check(unittest.TestCase):
 
 
 class CallLink(unittest.TestCase):
-    CASE = {"case": "SDU-01", "phone": "+1 650 555 0101", "date": "2026-12-28", "time": "19:00", "name": "Maya Carter",
+    CASE = {"case": "SDU-01", "title": "Book a table", "phone": "+1 650 555 0101", "date": "2026-12-28", "time": "19:00", "name": "Maya Carter",
             "situation": "You are a guest. You have no booking yet.", "goal": "Book a table & a chair"}
     NEW = {"sheetId": 7, "agent": "C_NE_EXAMPLE", "org": "Olive Bistro, a restaurant", "zone": "America/New_York"}
 
@@ -138,7 +138,7 @@ class CallLink(unittest.TestCase):
                 self.assertEqual(run("check", answer((text, runs)))[0], 0)
         link = self.written()[1][0]["format"]["link"]["uri"]
         self.assertTrue(link.startswith("https://app.knowledge.newo.ai/test-call?agent=C_NE_EXAMPLE&case=SDU-01&phone=16505550101"
-                                        "&date=2026-12-28&time=19%3A00&zone=America%2FNew_York#name=Maya%20Carter&org="), link)
+                                        "&date=2026-12-28&time=19%3A00&zone=America%2FNew_York#title=Book%20a%20table&name=Maya%20Carter&org="), link)
 
     def test_the_dialog_of_the_sheet_gets_a_link_and_a_second_write_keeps_one(self):
         there = answer((DIALOG, []), column=2)
@@ -182,7 +182,7 @@ class CallLink(unittest.TestCase):
         before, behind = dc.link_of(runs).split("#")
         self.assertNotIn("lines", before)
         self.assertNotIn("Maya", before)
-        self.assertTrue(behind.startswith("name=Maya%20Carter&org=Olive%20Bistro%2C%20a%20restaurant&situation=You%20are%20a%20guest."), behind)
+        self.assertTrue(behind.startswith("title=Book%20a%20table&name=Maya%20Carter&org=Olive%20Bistro%2C%20a%20restaurant&situation=You%20are%20a%20guest."), behind)
         self.assertEqual(dc.link_parts(dc.link_of(runs))["goal"], "Book a table & a chair")
         self.assertEqual(run("check", answer((text, runs)))[0], 0)
         code, out = run("check", answer((text.replace("two", "six"), runs)))
@@ -206,10 +206,85 @@ class CallLink(unittest.TestCase):
         self.assertEqual(run("check", answer((text, runs)))[0], 0)
 
     def test_a_link_that_does_not_say_who_the_person_plays_is_refused(self):
-        for wrong, said in (({"goal": ""}, "needs goal"), ({"name": "", "goal": ""}, "needs name, goal"), ({"situation": "A guest."}, "You are ..."), ({"goal": "x" * 301}, "longer than 300")):
+        for wrong, said in (({"goal": ""}, "needs goal"), ({"name": "", "goal": ""}, "needs name, goal"), ({"title": ""}, "needs title"), ({"email": "maya+1@example.com"}, "email"), ({"pass": "short"}, "pass"),
+                            ({"goal": "x" * 301}, "longer than 300")):
             with self.subTest(said):
                 new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, **wrong}}}
                 self.assertIn(said, run("write", new)[0])
+
+    def test_the_words_may_be_in_the_language_of_the_client(self):
+        text, runs = self.written(title="Reservar una mesa", situation="Usted es cliente del restaurante.", goal="Reservar una mesa")
+        self.assertEqual(run("check", answer((text, runs)))[0], 0)
+        self.assertEqual(dc.link_parts(dc.link_of(runs))["title"], "Reservar una mesa")
+
+    def test_an_agent_that_does_not_exist_gets_no_link(self):
+        for agent in ("C_NE_XXXXXXXX", "<C_NE_...>"):
+            new = {**self.NEW, "agent": agent, "cells": {"C9": {**self.CASE, "text": DIALOG}}}
+            self.assertIn("does not exist", run("write", new)[0])
+        text, runs = self.written()
+        code, out = run("check", answer((text, dc.runs_for(text, dc.link_of(runs).replace("C_NE_EXAMPLE", "C_NE_XXXXXXXX")))))
+        self.assertEqual((code, "does not exist" in out), (1, True))
+
+    def test_the_pass_stays_with_its_agent_and_is_never_printed(self):
+        key = "tcp_" + "k" * 43
+        def write(link_agent, read=None, **more):
+            with tempfile.TemporaryDirectory() as folder:
+                file = pathlib.Path(folder) / "old.json"
+                file.write_text(json.dumps(read), encoding="utf-8")
+                case = {**self.CASE, "email": "maya@example.com"} if read is None else {}
+                code, out = run("write", {**self.NEW, **more, "agent": link_agent, "cells": {"C9": {**case, "text": DIALOG}}}, *([str(file)] if read else []))
+            self.assertEqual(code, 0)
+            cell = json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]
+            return answer((cell["userEnteredValue"]["stringValue"], cell["textFormatRuns"]), column=2), dc.link_parts(dc.link_of(cell["textFormatRuns"])), dc.link_of(cell["textFormatRuns"])
+        book, said, link = write("C_NE_EXAMPLE", **{"pass": key})
+        self.assertEqual((said["pass"], said["email"]), (key, "maya@example.com"))
+        self.assertNotIn(key, link.split("#")[0])  # what stands before "#" reaches a server's log
+        self.assertEqual(write("C_NE_EXAMPLE", book)[1], said)
+        self.assertNotIn("pass", write("C_NE_OTHER", book)[1])
+        broken = json.loads(json.dumps(book).replace("two", "six", 1))
+        code, out = run("check", broken)
+        self.assertEqual((code, key in out), (1, False))
+
+    def rewritten(self, there, **new):
+        """The parts of each written link, or the message. there: the case of each cell of the sheet, by its row."""
+        runs = {}
+        for row, case in there.items():
+            text, look = self.written(**case)
+            runs[row] = {"formattedValue": text, "textFormatRuns": look}
+        read = {"sheets": [{"properties": {"title": "Test Cases", "sheetId": 7}, "data": [
+            {"startRow": row - 1, "startColumn": 2, "rowData": [{"values": [cell]}]} for row, cell in runs.items()]}]}
+        with tempfile.TemporaryDirectory() as folder:
+            file = pathlib.Path(folder) / "read.json"
+            file.write_text(json.dumps(read), encoding="utf-8")
+            code, out = run("write", {**self.NEW, **new}, str(file))
+        if code:
+            return code
+        return [dc.link_parts(dc.link_of(r["updateCells"]["rows"][0]["values"][0]["textFormatRuns"])) for r in json.loads(out)]
+
+    def test_an_empty_pass_takes_the_old_one_out_of_the_links(self):
+        key = "tcp_" + "k" * 43
+        for none in ("", None):
+            with self.subTest(none=none):
+                part, = self.rewritten({9: {"pass": key}}, cells={"C9": {}}, **{"pass": none})
+                self.assertNotIn("pass", part)
+                self.assertEqual(part["title"], "Book a table")
+
+    def test_a_new_case_takes_the_pass_of_the_other_cases(self):
+        key, other = "tcp_" + "k" * 43, "tcp_" + "o" * 43
+        new = {"C11": {**self.CASE, "case": "SDU-03", "text": DIALOG}}
+        self.assertEqual(self.rewritten({9: {"pass": key}, 10: {"case": "SDU-02", "pass": key}}, cells=new)[0]["pass"], key)
+        self.assertNotIn("pass", self.rewritten({9: {}}, cells=new)[0])
+        self.assertNotIn("pass", self.rewritten({9: {"pass": key}}, cells=new, agent="C_NE_OTHER")[0])
+        self.assertNotIn("pass", self.rewritten({9: {"pass": key}}, cells=new, **{"pass": ""})[0])
+        said = self.rewritten({9: {"pass": key}, 10: {"case": "SDU-02", "pass": other}}, cells=new)
+        self.assertIn("different passes", said)
+        self.assertNotIn(key, said)
+        self.assertNotIn(other, said)
+
+    def test_a_title_without_words_is_refused(self):
+        for title in ("  ", "+"):
+            new = {**self.NEW, "cells": {"C9": {**self.CASE, "text": DIALOG, "title": title}}}
+            self.assertIn("needs title", str(run("write", new)[0]))
 
     def test_a_link_of_an_older_book_is_named(self):
         text, _ = self.written()

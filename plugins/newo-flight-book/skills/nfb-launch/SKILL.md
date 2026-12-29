@@ -29,6 +29,7 @@ Use the ADK skills `prepare-go-live`, `run-uat` and `collect-signoff` when they 
 - [ ] The testers' numbers and e-mails are replaced by the real ones, and every value is read back.
 - [ ] The payment methods are attached to both accounts (step 5.1a): without them the agent stops answering real callers when the free units end.
 - [ ] The log has the line `Health check, before the launch: 0 RED`, newer than the last change of the agent; or `No health check, before the launch: <reason>`, and the user knows it.
+- [ ] No test-call pass is left: `list_test_call_passes`, asked by an owner or editor of the agent's organization, shows none for this agent. One is left: its links open calls for everybody who has the book. Revoke it, then write all links again without it (`../nfb-sheet/references/call-link.md`, "The pass", steps 6 and 7).
 - [ ] Test mode is off, and Newo enabled call transfer on the account.
 - [ ] Phase 1 starts with a soft start where possible: only unanswered or after-hours calls.
 
