@@ -21,7 +21,7 @@
   "needs": {},
   "phrases": {"right": {"English": "Is that right?", "Spanish": "¿Es correcto?"}},
   "voice": "PHONE NUMBER. Ask for it and read it back the way your steps say, from user_phone in FIELD STATE; say only digits that stand there or that they told you. New digits are too few or too many: say so and ask for the whole number once more, never fill one in. They correct a digit: say the whole corrected number back and ask \"{right}\" A yes to another question never confirms a number.",
-  "chat": "PHONE NUMBER. A number that is typed in full is complete: do not repeat it and do not ask whether it is right, also where your steps ask for a read-back. Digits are missing or too many: say so and ask for the whole number once more, never fill one in.",
+  "chat": "PHONE NUMBER. A number that is typed in full is complete: do not repeat it or ask for confirmation by default. Follow the approved steps when the business requires confirmation. Digits are missing or too many: say so and ask for the whole number once more, never fill one in.",
   "settings": {},
   "tests": [
    {"id": "B-PHONE-1", "title": "a new number is taken", "tools": ["relay_message"], "lines": [

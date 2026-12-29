@@ -168,8 +168,11 @@ class Session(unittest.TestCase):
     def install(self, kind="PostToolUse"):
         return self.send(kind, "mcp__newo-knowledge__reinstall_agent", {"organization_id": "o-1"})
 
-    def write_contract(self, **data):
-        self.send("PostToolUse", "mcp__sheets__update_values", dict({"spreadsheetId": BOOK, "range": "'Contract Design'!A1:H", "values": [["x"]]}, **data))
+    def write_contract(self, response=None, **data):
+        stamp = "Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"
+        args = {"spreadsheetId": BOOK, "range": "'Contract Design'!A2", "values": [[stamp]], **data}
+        result = {"updatedRange": args["range"], "updatedRows": 1} if response is None else response
+        self.send("PostToolUse", "mcp__sheets__update_values", args, tool_response=result)
 
     def test_an_install_needs_the_contract_tab_in_the_same_turn(self):
         self.load("nfb-change")
@@ -196,7 +199,34 @@ class Session(unittest.TestCase):
         self.write_log()
         self.assertIsNone(self.send("Stop"))
         self.send("PostToolUse", "mcp__newo-knowledge__newo_request", {"method": "POST", "path": "/api/v1/events/connector", "body": {"event_idn": "cv2_install"}})
-        self.write_contract(range="A2", values=[["Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"]])
+        self.write_contract(range="Contract Design!A2", values=[["Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"]])
+        self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_only_a_successful_write_to_the_installed_agents_book_counts(self):
+        self.load("nfb-change")
+        self.read_log()
+        self.install()
+        self.send("PostToolUse", "mcp__sheets__append_values", {
+            "spreadsheetId": BOOK, "range": "Implementation Log!A:D",
+            "values": [["2026-12-29 10:00", "", "", "Contract Design still needs updating."]]})
+        self.write_contract(spreadsheetId="another-book")
+        self.write_contract(response={"isError": True})
+        self.assertIn("Contract Design", self.send("Stop")["reason"])
+
+    def test_a_successful_numeric_sheet_write_uses_metadata_for_that_book(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.install()
+        sheets = {"sheets": [{"properties": {"title": "Contract Design", "sheetId": 2}}]}
+        self.send("PostToolUse", "mcp__sheets__get_spreadsheet", {"spreadsheetId": BOOK},
+                  tool_response={"content": [{"type": "text", "text": json.dumps(sheets)}]})
+        stamp = "Read back on 2026-12-29 from the contract installed on the agent at 2026-12-29 10:00 UTC"
+        request = {"updateCells": {"start": {"sheetId": 2, "rowIndex": 1, "columnIndex": 0},
+                                   "rows": [{"values": [{"userEnteredValue": {"stringValue": stamp}}]}],
+                                   "fields": "userEnteredValue"}}
+        self.send("PostToolUse", "mcp__sheets__update_spreadsheet", {"spreadsheetId": BOOK, "requests": [request]},
+                  tool_response={"replies": [{}]})
         self.write_log()
         self.assertIsNone(self.send("Stop"))
 

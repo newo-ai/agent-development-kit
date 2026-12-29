@@ -18,7 +18,7 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
    In each round every caller says one line, the one that answers what the agent has just asked. The next round starts when
    all have an answer AND what they said is stored: about 75 seconds for 20 callers, 25 for four, because an account stores
    one line after another. Faster rounds look fine and are worthless: the agent says "I'm passing it on", and nothing goes out.
-   At the end the log is asked which tools really ran. NO ACTION: the dialog has a tool, and none ran, whatever the agent said.
+   At the end each session log is checked for the actions expected by that dialog. An invocation is evidence of a start; read its result to grade success.
    Cases marked "alone": true run at the end, one by one (a second call, the same table, a cold line).
 3. show    what was said, short, to be graded by reading
      python3 chat_run.py show runs/<time>.json [--only SDU-01]
@@ -41,7 +41,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from contract_forge import load, parse_dialogs
+from contract_forge import Contract, load, load_object, parse_dialogs
 
 CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
@@ -132,8 +132,16 @@ def problems(cases):
 
 # ---------------------------------------------------------------- one caller
 
-# "Is that the best number?" after the caller gave it: a yes, not the number once more.
-CONFIRM = re.compile(r"\b(?<!what )(?<!which )is (?:that|this|it)\b|\b(?:es|está) (?:ese|este|correcto|bien)\b", re.I)
+# Only explicit data confirmation can get a yes outside the approved dialog.
+CONFIRM = re.compile(
+    r"(?:^|[,;:]\s*|[0-9]\s+)(?:is (?:that|this|it) (?:right|correct|your (?:phone number|e-?mail(?: address)?)|"
+    r"the (?:best |right |correct )?(?:phone )?number(?: to reach you)?)|(?:es|está) (?:correcto|bien))\s*[?？؟]$",
+    re.I)
+PERMISSION = re.compile(
+    r"\b(?:(?:may|can|could|should|shall) (?:i|we)|would you like (?:me|us) to|"
+    r"is it (?:ok(?:ay)?|all right) (?:if (?:i|we)|to)) (?:send|text|e-?mail|share|transfer|connect|book|"
+    r"cancel|change|charge|confirm|proceed|submit|save|place|pass|give|call|use|record)\b"
+    r"|\b(?:puedo|podemos|quiere que) (?:envi\w+|compart\w+|transfer\w+|reserv\w+|cancel\w+)\b", re.I)
 
 
 class Caller:
@@ -150,14 +158,22 @@ class Caller:
         question = asked(reply)
         if not question:
             return self.left.pop(0)["say"] if self.left else self.finish()
+        if PERMISSION.search(question):
+            agreed = next((line for line in self.left if line["after"].strip().casefold() == question.casefold()), None)
+            if agreed is None:
+                self.marks.append("OFF SCRIPT: no approved answer to the permission question %r" % question)
+                self.over = True
+                return self.case.get("decline") or "No, thank you."
+            self.left = self.left[self.left.index(agreed) + 1:]
+            return self.keep(question, agreed["say"])
         best = max(self.left, key=lambda line: alike(line["after"], question), default=None)
+        if self.read_back(question) and (not best or not CONFIRM.search(best["after"])):
+            return self.keep(question, self.case.get("yes") or "Yes, that's right.")
         if best and alike(best["after"], question) >= 0.5:
             for line in self.left[:self.left.index(best)]:
                 self.marks.append("left out, the agent did not ask: %s" % line["say"][:60])
             self.left = self.left[self.left.index(best) + 1:]
             return self.keep(question, best["say"])
-        if self.read_back(question):
-            return self.keep(question, self.case.get("yes") or "Yes, that's right.")
         for earlier, answer in self.said.items():
             if alike(earlier, question) >= 0.6 and not STILL.search(question):
                 self.again[earlier] = self.again.get(earlier, 0) + 1
@@ -191,12 +207,18 @@ class Caller:
 
     def read_back(self, question):
         """The agent says the caller's own number or address and asks whether it is right."""
-        facts, digits = self.case.get("facts", {}), re.sub(r"\D", "", question)
-        phone, email = re.sub(r"\D", "", str(facts.get("phone") or "")), str(facts.get("email") or "").lower()
-        given = " ".join(turn["user"] for turn in self.turns).lower()
-        if CONFIRM.search(question) and (re.search(FACTS["phone"], question, re.I) and phone and phone in re.sub(r"\D", "", given)):
-            return True
-        return bool(len(phone) >= 7 and phone in digits) or bool(email and email in question.lower())
+        if not CONFIRM.search(question):
+            return False
+        facts = self.case.get("facts", {})
+        phone = re.sub(r"\D", "", str(facts.get("phone") or ""))
+        email = str(facts.get("email") or "").lower()
+        digits = re.sub(r"\D", "", question)
+        given = [turn["user"].lower() for turn in self.turns]
+        return bool(
+            (len(phone) >= 7 and any(phone in re.sub(r"\D", "", line) for line in given)
+             and (phone in digits or not digits and re.search(FACTS["phone"], question, re.I)))
+            or (email and email in question.lower() and any(email in line for line in given))
+        )
 
     def keep(self, question, answer):
         self.said[question] = answer
@@ -264,24 +286,31 @@ def play(cases, customer, at_once, round_s, tell=print, speak=say, sleep=time.sl
     return [results[c["id"]] for c in cases]
 
 
-def ran(customer, results, start, end):
-    """{case: [tools that really ran]} from the log of the account: one request for all callers. Nothing when the log is silent."""
-    def persona(result):
-        return result["id"], ((newo(["session", str(result["session"]), "--customer", customer, "--json"]).get("personas") or [{}])[0]).get("id")
-    with ThreadPoolExecutor(max(1, len(results))) as pool:
-        people = {who: case for case, who in pool.map(persona, results) if who}
-    stamp = [time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)) for t in (start, end)]
-    try:
-        done = subprocess.run([shutil.which("newo") or "newo", "logs", "--customer", customer, "--from", stamp[0], "--to", stamp[1], "--type", "call",
-                               "--message", "ev=invoked", "--raw", "--max", "1000"], capture_output=True, text=True, encoding="utf-8", timeout=60)
-    except (OSError, subprocess.SubprocessError):
-        return {}
-    found = re.findall(r"log_add\(user_id=([0-9a-f-]{36}), ev=invoked, detail=(\w+)", done.stdout)
-    out = {case: [] for case in people.values()} if found else {}
-    for who, tool in found:  # only the name: the values are the caller's
-        if who in people and tool not in out[people[who]] + ["tool_session_report"]:
-            out[people[who]].append(tool)
-    return out
+def ran(customer, results):
+    """Actions observed in each test session. Missing sessions or failed reads have no evidence."""
+    def read(result):
+        if not result["session"]:
+            return result["id"], None
+        try:
+            done = subprocess.run([shutil.which("newo") or "newo", "logs", "--customer", customer,
+                                   "--session-id", result["session"], "--type", "call", "--message", "ev=invoked",
+                                   "--raw", "--max", "1000"], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return result["id"], None
+        if done.returncode:
+            return result["id"], None
+        found = re.findall(r"log_add\(user_id=[0-9a-f-]{36}, ev=invoked, detail=(\w+)", done.stdout)
+        return result["id"], list(dict.fromkeys(t for t in found if t != "tool_session_report"))
+
+    with ThreadPoolExecutor(min(8, max(1, len(results)))) as pool:
+        return dict(pool.map(read, results))
+
+
+def missing_tools(case, observed, contract):
+    if observed is None:
+        return list(case.get("tools", []))
+    return [tool for tool in case.get("tools", []) if tool not in observed
+            and contract.native.get(tool, {}).get("target") not in observed]
 
 
 def chosen(cases, args):
@@ -317,24 +346,33 @@ def run(args):
     if not newo(["auth", "status", "--json"]).get("signed_in"):
         sys.exit("The Newo CLI is not signed in. The user signs in once in the browser (newo login); without it the text run goes "
                  "through newo_request in groups of four (nfb-test, references/run.md, 8.2).")
+    path = args.contract or ("platform/contract.json" if pathlib.Path("platform/contract.json").is_file() else None)
+    contract = Contract(load_object(path, "the installed contract", "scenarios", "native_tools", "platform_tools") or {})
     at_once = max(1, min(args.at_once, MOST))
     started = time.time()
     results = play(cases, args.customer, at_once, args.round, tell=lambda line: print(line, flush=True))
-    need, waited = {c["id"] for c in cases if c.get("tools")}, 0
-    while True:  # an action starts when the last words are stored
+    by_id = {case["id"]: case for case in cases}
+    for _ in range(3):  # a tool can start after the last reply is already visible
         time.sleep(FIRST_S)
-        actions, waited = ran(args.customer, results, started - 5, time.time() + 5), waited + 1
-        idle = sorted(i for i in need if i in actions and not set(actions[i]) - {"tool_end_conversation"})
-        if not idle or waited == 3:
+        actions = ran(args.customer, results)
+        if not any(missing_tools(case, actions[case["id"]], contract) or
+                   (case.get("no_action") and not set(actions[case["id"]] or []) - {"tool_end_conversation"}) for case in cases):
             break
     for result in results:
-        result["ran"] = actions.get(result["id"])
-        if result["id"] in idle and not result["play_again"]:
-            result["failed"].append("NO ACTION: the dialog has a tool, none ran")
-        if result["id"] in {c["id"] for c in cases if c.get("no_action")} and set(result["ran"] or []) - {"tool_end_conversation"}:
-            result["failed"].append("AN ACTION TOO MANY: %s" % ", ".join(result["ran"]))
-    data = {"customer": args.customer, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)), "at_once": at_once,
-            "seconds": round(time.time() - started), "build": args.build, "kind": "smoke" if args.smoke else "part" if len(cases) < len(load(args.file)) else "full",
+        case = by_id[result["id"]]
+        observed = result["ran"] = actions[result["id"]]
+        missing = missing_tools(case, observed, contract)
+        if observed is None and (missing or case.get("no_action")):
+            result["marks"].append("No session log evidence: verify the expected actions from this session before grading.")
+            result["play_again"] = True
+        elif missing and not result["play_again"]:
+            result["failed"].append("ACTION NOT OBSERVED: %s" % ", ".join(missing))
+        if case.get("no_action") and set(observed or []) - {"tool_end_conversation"}:
+            result["failed"].append("AN ACTION TOO MANY: %s" % ", ".join(observed))
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started))
+    kind = "smoke" if args.smoke else "part" if any((args.only, args.failed, args.tool)) else "full"
+    data = {"customer": args.customer, "started": stamp, "at_once": at_once,
+            "seconds": round(time.time() - started), "build": args.build, "run_id": args.run_id or stamp, "kind": kind,
             "channel": "chat", "results": results}
     out = pathlib.Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -343,7 +381,7 @@ def run(args):
     print("%d cases in %d min %02d s, up to %d side by side -> %s" % (len(results), data["seconds"] // 60, data["seconds"] % 60, at_once, out))
     print("PLAY AGAIN, alone: %s" % (", ".join(again) or "none"))
     print("Words missing or forbidden, or no action: %s" % (", ".join(failed) or "none"))
-    if not actions:
+    if any(value is None for value in actions.values()):
         print("The log did not answer: prove each message, text and booking yourself before a Success.")
     print("Now read them (show) and grade each one: this script does not grade.")
     return 0
@@ -384,7 +422,8 @@ def cells(args):
             sys.exit("%s: the grade is one of %s" % (name, ", ".join(GRADES + STATES)))
         requests += add_request(found, sheet, "%s%d" % (args.column, rows[name] + 1), grade["grade"], sessions[name] or "",
                                 "none" if sessions[name] else "", grade.get("comment", ""), " · ".join(filter(None, [data.get("build"), "chat"])))
-        next(r for r in data["results"] if r["id"] == name)["grade"] = grade["grade"]
+        result = next(r for r in data["results"] if r["id"] == name)
+        result.update(grade=grade["grade"], reason=grade.get("comment", ""))
     pathlib.Path(args.file).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(requests, ensure_ascii=False))
     return 0
@@ -408,7 +447,9 @@ def main():
     two.add_argument("--smoke", type=int, default=0)
     two.add_argument("--at-once", type=int, default=MOST)
     two.add_argument("--round", type=float, help="seconds; without it: worked out from the number of callers")
-    two.add_argument("--build", default="")
+    two.add_argument("--build", default="", help="ran timestamp of the install being tested")
+    two.add_argument("--run-id", help="run column ID, shared with any manually recorded grades from this regression")
+    two.add_argument("--contract", help="installed contract for mapping native tools to their platform actions")
     three = commands.add_parser("show")
     three.add_argument("file")
     three.add_argument("--only")

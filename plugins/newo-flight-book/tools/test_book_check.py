@@ -17,8 +17,8 @@ def sheet(title, rows):
 
 
 def book(line, cell, step="Done"):
-    dialogs = [["Sample Dialogs (0) · Example"], [""], ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"],
-               ["SDA-01.01", "0", "2", "Caller", line], ["SDA-01.02", "2", "4", "Agent", "Thank you, [name]."],
+    dialogs = [["Sample Dialogs (1) · Example"], [""], ["Line ID", "Start, s", "End, s", "Speaker", "Line", "Platform only", "Tools, fields", "Gates"],
+               ["SDA-01 · Example"], ["SDA-01.01", "0", "2", "Caller", line], ["SDA-01.02", "2", "4", "Agent", "Thank you, [name]."],
                ["SDA-01.03", "4", "4", "Tool call", "", "", "[contract fields]"]]
     cases = [["Test Cases (1) · Example"]] + [[""]] * 6 + [["ID", "Caller / User Dialog", "Expected behaviour", "Failure criteria", "Requirement IDs"],
                                                       ["SDA-01", cell, "x", "x", "R-01"]]
@@ -41,7 +41,7 @@ class Placeholders(unittest.TestCase):
     def test_a_placeholder_in_the_callers_words_is_found(self):
         for said in ("It is [16 digits, ending in 1234].", "My name is [name].", "It is **** 1234.", "It is <card number>.", "xxx-xx-6083"):
             found = findings(said, "A: Your name, [name]?\nU: " + said)
-            self.assertIn("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): E4 (", found["Sample Dialogs"], said)
+            self.assertIn("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): E5 (", found["Sample Dialogs"], said)
             self.assertIn("a placeholder in the caller's words, write the test user's exact value (an action starts with what the caller does: [says nothing for 8 s]): B9 (", found["Test Cases"], said)
 
     def test_a_second_line_of_the_caller_counts_too(self):
@@ -91,7 +91,7 @@ class Placeholders(unittest.TestCase):
             self.assertIn(what, out)
             self.assertEqual(out.count("LOOK     "), 1, out)
             self.assertNotIn("placeholder", out)
-        self.assertIn("E4 (a pause without its length)", everything("5412… 7534", "U: Hello"))
+        self.assertIn("E5 (a pause without its length)", everything("5412… 7534", "U: Hello"))
 
     def test_what_can_be_played_is_no_look(self):
         for cell in ("A: Hi.\nU: Bye.\n[call 1 ends; call 2 starts 60 s later from the same number]\nA: Hi.\nU: Me again.",

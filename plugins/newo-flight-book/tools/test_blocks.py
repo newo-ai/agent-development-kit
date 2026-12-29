@@ -57,6 +57,12 @@ class BlocksTest(unittest.TestCase):
         self.assertIn("word for word", blocks.into_layer(pack, Contract(CONTRACT), {})[1][0])
         self.assertEqual(blocks.wrong_commit({**pack, "channel": "chat"}, Contract(CONTRACT)), [])
 
+    def test_a_transfer_requires_the_commit_for_the_agent_language(self):
+        pack = chosen(["transfer"], language="Spanish")
+        pack["blocks"]["transfer"]["phrases"]["go"] = "I'm connecting you with a co-worker now."
+        self.assertTrue(blocks.wrong_commit(pack, Contract(CONTRACT)))
+        self.assertTrue(blocks.wrong_commit(pack, Contract({})))
+
     def test_no_transfer_block_next_to_a_routing_directory(self):
         _, ask = blocks.wanted_settings(chosen(["transfer"]), {"project_attributes_setting_routing_directory": '[{"code": "sales"}]'})
         self.assertIn("leave this block out", " ".join(what for _, _, what in ask))

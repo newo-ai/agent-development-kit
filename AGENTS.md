@@ -156,7 +156,11 @@ start" when there is no agent and no folder in `work/` yet.
 
 1. **Ask before every change.** Show the person what will change (old value, new value) in plain
    words and wait for a clear "yes". Reading needs no permission.
-   One exception: a fix may be tried on the agent's test copy without asking, when every condition in
+   For a new Flight Book test agent, one explicit creation approval may also cover the first contract
+   install and fixes that restore approved requirements through 90% passing, under the limits in
+   [the Flight Book test rules](plugins/newo-flight-book/skills/nfb-test/references/run.md#before-the-run-say-it-start-it).
+   Describe that scope before the approval. Before each install, tell the person what the install will change.
+   Separately, a fix may be tried on the agent's test copy without asking, when every condition in
    [test-copy.md](plugins/newo-flight-book/skills/nfb-change/references/test-copy.md) is met. A change
    of the framework code (rule 6) and every change of the live agent still need the "yes".
 2. **Never delete** agents, projects, flows, skills, attributes, connectors or webhooks. If

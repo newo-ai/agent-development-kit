@@ -27,7 +27,7 @@ A Flight Book that was only filled from the finished agent, without approved dia
 | 4 | **The contract** from the approved dialogs, first from the ready blocks and known steps, on a new test agent | `../../nfb-contract-forge/SKILL.md`, `tools/blocks.py` |
 | 5 | **The test cases,** one for each dialog, and the old agent's worst calls | `../../nfb-sheet/references/requirements-and-test-cases-tabs.md` |
 | 6 | **The first run is the text run:** 10 to 20 callers at the same time, results after minutes, written straight into the run column. Fix, and run what the fix touched | `../../nfb-test/references/run.md`, "All text cases side by side" |
-| 7 | **Voice runs,** then the same cases on the old agent, the comparison, and the user's "yes" to the change | `../../nfb-test/SKILL.md`, `../../nfb-launch/SKILL.md` |
+| 7 | **Voice runs on the new test agent.** Compare with the old agent's settings and existing conversations, or replay the cases on its isolated test copy. If a live check is needed, agree the window and get the user's explicit approval for each action that would reach real people or systems before the first call. Ask for the separate "yes" to the cutover. | `../../nfb-test/SKILL.md`, `../../nfb-launch/SKILL.md` |
 
 **Take the content over, not the texts.** Facts, rules, routes, numbers, and what callers really say. Not the old prompt, and **never a whole contract or layer of another agent or an older core:** the new core does not read some of its keys and says so only in the install report (`ignored_layer_keys`), and the old mistakes come with it. A step that worked well is written anew as a dialog, and from the dialog into the contract.
 

@@ -41,7 +41,9 @@ CHANGES = {  # tools that change an agent, by their last name: the name of the c
 NOT_A_CHANGE = re.compile(r"/(?:events?|analytics|chat|sessions?|logs?|search)\b", re.I)  # a POST that tests or reads
 SHEET_READS = {"get_values", "get_spreadsheet"}
 SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spreadsheet", "batch_clear_values"}
-CONTRACT = re.compile(r"Contract Design|Read back on \d{4}-\d\d-\d\d from the contract installed")  # the tab, or its line 2
+CONTRACT = "Contract Design"
+CONTRACT_RANGE = re.compile(r"^(?:'Contract Design'|Contract Design)!A(\d+)(?::[A-Z]+\d*)?$")
+CONTRACT_STAMP = re.compile(r"^Read back on \d{4}-\d\d-\d\d from the contract installed on the agent at \d{4}-\d\d-\d\d \d\d:\d\d UTC\b")
 STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
 
 
@@ -79,22 +81,99 @@ def is_install(tool, data):
     return tool == "reinstall_agent" or (tool == "Bash" and is_change(tool, data) and "install" in str(data.get("command", "")))
 
 
-def after_tool(tool, data):
-    """What a finished tool call adds to the session's file: ['read', 'book <id>'], ..."""
+def response_objects(response):
+    """The Sheets API result, including when MCP wraps it in a text block."""
+    if isinstance(response, dict):
+        yield response
+        for key in ("content", "structuredContent", "result", "response", "data", "text"):
+            if key in response:
+                yield from response_objects(response[key])
+    elif isinstance(response, list):
+        for item in response:
+            yield from response_objects(item)
+    elif isinstance(response, str) and response.lstrip().startswith(("{", "[")):
+        try:
+            yield from response_objects(json.loads(response))
+        except ValueError:
+            pass
+
+
+def contract_stamp(rows, offset):
+    return 0 <= offset < len(rows) and bool(rows[offset]) and bool(CONTRACT_STAMP.match(str(rows[offset][0])))
+
+
+def wrote_contract(tool, data, responses, book, events):
+    """Recognize a successful write of the read-back line to A2 of the correct tab."""
+    if not book:
+        return False
+    if tool == "update_values":
+        target = CONTRACT_RANGE.fullmatch(str(data.get("range", "")))
+        confirmed = any(CONTRACT_RANGE.fullmatch(str(r.get("updatedRange", ""))) and r.get("updatedRows", 0) >= 1 for r in responses)
+        return bool(target and confirmed and contract_stamp(data.get("values", []), 2 - int(target[1])))
+    if tool == "update_spreadsheet":
+        sheet = next((e.split()[-1] for e in reversed(events) if e.startswith("contract tab %s " % book)), None)
+        requests = data.get("requests", [])
+        if sheet is None or not any(isinstance(r.get("replies"), list) and len(r["replies"]) == len(requests) for r in responses):
+            return False
+        for request in requests:
+            update = request.get("updateCells", {})
+            start = update.get("start") or update.get("range") or {}
+            if str(start.get("sheetId")) != sheet or start.get("columnIndex", start.get("startColumnIndex", 0)) != 0:
+                continue
+            if not ({"*", "userEnteredValue", "userEnteredValue.stringValue"} & set(update.get("fields", "").split(","))):
+                continue
+            values = [[cell.get("userEnteredValue", {}).get("stringValue", "") for cell in row.get("values", [])] for row in update.get("rows", [])]
+            if contract_stamp(values, 1 - start.get("rowIndex", start.get("startRowIndex", 0))):
+                return True
+    return False
+
+
+def project_book(data, events, folder):
+    """Use the target agent's bound book, or the one Flight Book read in a legacy session."""
+    from build_gate import projects
+    org = data.get("organization_id")
+    builds = []
+    for path in projects(folder):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(state, dict):
+            builds.append(state)
+    matches = [state.get("book") for state in builds if org and org == state.get("org")]
+    if matches:
+        return matches[0] or ""
+    if org and any(state.get("book") for state in builds):
+        return ""
+    books = {e[5:] for e in events if e.startswith("book ") and e[5:] not in ("", "None")}
+    return next(iter(books)) if len(books) == 1 else ""
+
+
+def after_tool(tool, data, response, events, folder):
+    """What a finished tool call adds to the session's file."""
     if tool == "Skill":
         name = str(data.get("skill", "")).split(":")[-1]
         return ["skill " + name] if name.startswith("nfb-") else []
+    responses = list(response_objects(response))
+    if any(r.get("isError") or r.get("is_error") or r.get("error") or r.get("success") is False for r in responses):
+        return []
     if is_install(tool, data):
-        return ["change", "install"]
+        return ["change", "install", "install book " + project_book(data, events, folder)]
     if is_change(tool, data):
         return ["change"]
     book, sent = data.get("spreadsheetId") or data.get("spreadsheet_id"), json.dumps(data, ensure_ascii=False)
-    wrote = ["contract"] if tool in SHEET_WRITES and tool != "batch_clear_values" and CONTRACT.search(sent) else []
+    notes = ["contract %s" % book] if wrote_contract(tool, data, responses, book, events) else []
+    if tool == "get_spreadsheet" and book:
+        for response in responses:
+            for entry in response.get("sheets", []):
+                props = entry.get("properties", {})
+                if props.get("title") == CONTRACT and isinstance(props.get("sheetId"), int):
+                    notes.append("contract tab %s %s" % (book, props["sheetId"]))
     if tool in SHEET_READS and LOG in sent:
-        return ["read", "book %s" % book]
+        return ["read", "book %s" % book] + notes
     if tool in SHEET_WRITES and tool != "batch_clear_values" and STAMP.search(sent) and (LOG in sent or tool == "update_spreadsheet"):
-        return ["row", "book %s" % book] + wrote
-    return (["sheet %s" % book] if tool in SHEET_WRITES and book else []) + wrote
+        return ["row", "book %s" % book] + notes
+    return (["sheet %s" % book] if tool in SHEET_WRITES and book else []) + notes
 
 
 def last(events, name):
@@ -127,9 +206,14 @@ def unlogged(events):
     return "quiet" if books and quiet and last(events, "quiet") <= last(events, "row") else ""
 
 
-def old_contract(events):
-    """Is Contract Design older than the last install? A demo has no such tab."""
-    return last(events, "install") > last(events, "contract") and "skill nfb-demo" not in events
+def old_contract(events, book=None):
+    """The latest install's book still needs a successful Contract Design write."""
+    at = last(events, "install")
+    if at < 0 or "skill nfb-demo" in events:
+        return False
+    note = next(iter(events[at + 1:at + 2]), "")
+    target = note[len("install book "):] if note.startswith("install book ") else ""
+    return (book is None or book == target) and (not target or last(events, "contract " + target) < at)
 
 
 TAB = ("Contract Design of the Flight Book does not show the contract that is installed now. Read the contract, its texts and the install "
@@ -140,7 +224,7 @@ def answer(event, events, folder):
     """(the reply for Claude Code or None, what to remember)"""
     kind, tool, data = event.get("hook_event_name"), str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
     if kind == "PostToolUse":
-        return None, after_tool(tool, data)
+        return None, after_tool(tool, data, event.get("tool_response"), events, folder)
     if kind == "SessionStart":
         # after a compaction the log is no longer in the context
         return None, ["compact"] if events and event.get("source", "compact") == "compact" else []
@@ -156,7 +240,7 @@ def answer(event, events, folder):
         why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
                "must not undo theirs. Then repeat the call. The agent has no Flight Book: repeat the call as it is." % (first, LOG))
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused"]
-    if kind == "PreToolUse" and is_install(tool, data) and old_contract(events) and last(events, "asked-tab") > max(last(events, "install"), last(events, "refused-tab")):
+    if kind == "PreToolUse" and is_install(tool, data) and old_contract(events, project_book(data, events, folder)) and last(events, "asked-tab") > max(last(events, "install"), last(events, "refused-tab")):
         why = TAB + "Then install. The sheet cannot be written now: say so to the user, log it, and repeat the call as it is."
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused-tab"]
     if kind == "Stop" and not event.get("stop_hook_active"):

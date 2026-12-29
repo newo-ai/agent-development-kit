@@ -29,7 +29,7 @@ def asks_for(tool, data):
         return "install", org
     if tool == "update_attributes" and any(LAYER in str(u.get("idn")) for u in data.get("updates") or [] if isinstance(u, dict)):
         return "install", org
-    if tool == "newo_request" and "project_publish_finish" in json.dumps(data.get("body")):
+    if tool == "newo_request" and re.search(r"\b(?:project_publish_finish|cv2_install)\b", json.dumps(data.get("body"))):
         return "install", org
     if tool == "start_assessor_run" and not data.get("check_only"):
         target = data.get("target_organization_id") or data.get("target_customer_idn") or data.get("confirm_target") or ""
@@ -48,8 +48,11 @@ def refusal(tool, data, folder):
     if not what or not target:
         return ""
     for path in projects(folder):
-        state = json.loads(path.read_text(encoding="utf-8"))
-        if target not in (state.get("org"), state.get("idn")):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(state, dict) or target not in (state.get("org"), state.get("idn")):
             continue
         sys.path.insert(0, str(TOOLS))
         import build

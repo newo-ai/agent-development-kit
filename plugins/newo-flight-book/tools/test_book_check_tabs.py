@@ -50,7 +50,9 @@ class Book:
             del cases[4, c], cases[5, c]
             cases.update({(8, c): column, (9, c): "x"})
         cases.update({(1, 1): "Test Cases (3) · Olive Bistro", (9, 1): "SDU-01", (10, 1): "SDA-02 (out)", (11, 1): "SDU-03"})  # SDU-03: a short question
-        cases.update({(2, 7): IDN, (9, 7): "Success A\n" + TAPE})
+        cases.update({(2, 7): IDN, (8, 7): "Run 1", (9, 7): "Success A\n" + TAPE})
+        self.tabs["Executive Summary"].update({(14, 1): "Last test run: Success rate (A + B)", (14, 2): "100%", (14, 3): "Run 1",
+                                               (15, 1): "Last test run: Fail rate", (15, 2): "0%", (15, 3): "Run 1"})
         cases.update({(r, 2): BEFORE for r in (9, 10, 11)})
         self.look["Test Cases", 8, 1] = DARK
         self.tabs["Implementation Log"][5, 1] = "2026-12-24 09:00"
@@ -128,6 +130,9 @@ class Tabs(unittest.TestCase):
 
     def test_with_an_agent_the_install_report_is_needed(self):
         self.assertFix("Contract Design", "run the check again with --report", None)
+        self.assertFix("Contract Design", "valid install time", {})
+        self.assertFix("Contract Design", "valid install time", {"ran": "2026-12-23"})
+        self.assertFix("Contract Design", "older than the installed contract", {"ran": "2026-12-24T08:00:42Z"})
 
     def test_a_fill_in_the_cells_of_a_case(self):
         green = dict(PLAIN, backgroundColorStyle={"rgbColor": {"red": 0.2, "green": 0.8, "blue": 0.3}})
@@ -142,11 +147,16 @@ class Tabs(unittest.TestCase):
         cases.update({(8, 7): "Run 1", (8, 8): "Run 12 · text", (2, 8): IDN})
         summary.update({(14, 1): "Last test run: Success rate (A + B)", (14, 2): "N/A"})
         self.assertFix("Executive Summary", "the last test run has no rates")
-        summary.update({(14, 2): "80%", (14, 3): "Run 1, 24.12.2026"})
+        summary.update({(14, 2): "100%", (14, 3): "Run 1, 24.12.2026"})
         self.assertPasses()
         cases[9, 8] = "Success A\n" + TAPE
         self.assertFix("Executive Summary", "not the newest one of Test Cases ('Run 12 · text')")
         summary[14, 3] = "run 12, 24.12.2026, https://docs.google.com/x"
+        self.assertFix("Executive Summary", "name it in column C of both rate rows")
+        summary[15, 3] = "Run 12, 24.12.2026"
+        summary[14, 2] = "80%"
+        self.assertFix("Executive Summary", "success rate for 'Run 12 · text' should be 100%")
+        summary[14, 2] = "100%"
         self.assertPasses()
 
     def test_most_cases_need_a_dialog(self):
@@ -285,6 +295,7 @@ class Tabs(unittest.TestCase):
                 self.book.tabs["Defects"][r, c] = self.book.tabs["Defects"][r, c] if r == 4 else ""
         self.assertPasses()
         self.book.tabs["Test Cases"][9, 7] = "Fail\n%s\nNo greeting" % TAPE
+        self.book.tabs["Executive Summary"].update({(14, 2): "0%", (15, 2): "100%"})
         self.assertFix("Defects", "EMPTY")
 
     def test_a_step_that_is_done_before_the_step_it_needs(self):
@@ -342,6 +353,15 @@ class Tabs(unittest.TestCase):
         """One case with its results for each argument: {column: text}"""
         cases = self.book.tabs["Test Cases"]
         cases[1, 1] = "Test Cases (%d) · Olive Bistro" % len(cells)
+        column = max(c for runs in cells for c in runs)
+        run = "Run %d" % (column - 6)
+        cases[8, column] = run
+        grades = [runs.get(column) for runs in cells if runs.get(column) in ("Success A", "Success B", "Fail")]
+        if grades:
+            fails = grades.count("Fail")
+            rates = [(200 * count + len(grades)) // (2 * len(grades)) for count in (len(grades) - fails, fails)]
+            self.book.tabs["Executive Summary"].update({(14, 2): "%d%%" % rates[0], (14, 3): run,
+                                                       (15, 2): "%d%%" % rates[1], (15, 3): run})
         for r, runs in enumerate(cells, 9):
             cases.update({(r, 1): {9: "SDU-01", 10: "SDA-02 (out)"}.get(r, "SDU-%02d" % (r - 8)), (2, 7): IDN, (2, 8): IDN, (r, 2): BEFORE})
             for c in (7, 8):
@@ -503,6 +523,7 @@ class Tabs(unittest.TestCase):
         fail, good = "Fail\n%s\nwhy" % TAPE, "Success B\n%s\nwhy" % TAPE
         cases = self.book.tabs["Test Cases"]
         cases.update({(9, 8): "RETEST: the caller spoke over the agent\n\n" + fail, (10, 8): good + "\n\n" + fail})
+        self.book.tabs["Executive Summary"].update({(14, 2): "100%", (15, 2): "0%"})
         self.assertPasses()
         self.assertIn(said % "SDU-01", self.book.check()[2])
 

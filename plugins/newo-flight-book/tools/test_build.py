@@ -98,35 +98,81 @@ class BuildTest(unittest.TestCase):
         build.step_reset(self.p)
         self.assertEqual(self.p.json("platform/restore.json"), {"updates": [{"idn": name, "value": "True"}]})
 
-    def test_only_one_build_counts(self):
-        self.ready()
-        self.account("2026-01-02T00:00:00", LAYER)
-        old = {"channel": "chat", "started": "2026-01-01T00:00:00Z", "results": [{"id": "SDU-01", "grade": "Success A"}]}
-        self.p.write("runs/old.json", old)
-        self.assertEqual(build.results(self.p), [])
-        self.assertIn("not graded on this build: SDU-01", build.step_full(self.p)[0])
-        self.p.write("runs/new.json", {**old, "started": "2026-01-03T00:00:00Z"})
-        self.assertEqual(build.step_full(self.p)[0], ["no case was played by voice yet"])
-        self.p.state["results"] = [{"case": "SDU-01", "grade": "Success B", "session": "s", "channel": "voice", "kind": "full", "at": "2026-01-03T01:00:00Z"}]
-        self.assertEqual(build.step_full(self.p)[0], [])
-        self.assertIn("100%", self.p.rate)
+    def chat(self, file, install, started, grades, **more):
+        self.p.write("runs/%s.json" % file, {"customer": IDN, "channel": "chat", "kind": "full", "build": install,
+                                             "started": started, "results": [{"id": case, "grade": grade} for case, grade in grades.items()], **more})
 
-    def test_a_voice_agent_needs_a_call(self):
+    def test_only_full_results_from_the_target_build_count_and_rates_stay_separate(self):
         self.ready()
-        self.account("2026-01-01T00:00:00", LAYER)
-        self.p.write("runs/a.json", {"channel": "chat", "started": "2026-01-03T00:00:00Z", "results": [{"id": "C%d" % i, "grade": "Success A"} for i in range(4)]})
-        self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
+        installed, old, after = "2026-01-02T00:00:00Z", "2026-01-01T00:00:00Z", "2026-01-03T00:00:00Z"
+        self.account(installed, LAYER)
+        self.chat("old", old, after, {"SDU-01": "Success A"})
+        self.chat("wrong-agent", installed, after, {"SDU-01": "Success A"}, customer="C_NE_OTHER")
+        self.chat("smoke", installed, after, {"SDU-01": "Success A"}, kind="smoke")
+        self.assertIn("chat cases without a full-run grade on this build: SDU-01", build.step_full(self.p)[0])
+        self.chat("full", installed, after, {"SDU-01": "Fail"})
+        voice = {"case": "SDU-01", "grade": "Success B", "session": "s", "customer": IDN, "build": installed,
+                 "channel": "voice", "kind": "full", "run_id": "voice 1", "at": after}
+        self.p.state["results"] = [{**voice, "kind": "smoke"}]
+        self.assertIn("voice cases without a full-run grade on this build: SDU-01", build.step_full(self.p)[0])
+        self.p.state["results"] = [voice]
+        self.assertTrue(build.step_full(self.p)[0])
+        self.assertEqual(self.p.rate, "chat: 0% (0 of 1), voice: 100% (1 of 1)")
+        self.chat("full", installed, after, {"SDU-01": "Success A"})
+        self.assertEqual(build.step_full(self.p)[0], [])
+
+    def test_two_incomplete_runs_cannot_complete_one_regression(self):
+        self.ready()
         self.p.state["channel"] = "chat"
+        dialogs = {"values": DIALOGS["values"] + [["SDU-02 · hours"], ["SDU-02.1", "", "", "User", "Are you open?"]]}
+        self.p.write("contract/dialogs.json", dialogs)
+        installed = "2026-01-02T00:00:00Z"
+        self.account(installed, LAYER)
+        self.chat("older", installed, "2026-01-03T00:00:00Z", {"SDU-01": "Success A"}, run_id="one")
+        self.chat("newer", installed, "2026-01-04T00:00:00Z", {"SDU-02": "Success A"}, run_id="two")
+        self.assertIn("chat cases without a full-run grade on this build: SDU-01", build.step_full(self.p)[0])
+
+    def test_a_failed_check_process_keeps_the_install_step_open(self):
+        self.ready()
+        self.account("2026-01-01T10:00:00", name="settings.before")
+        self.account("2026-01-01T11:00:00", LAYER)
+        results = [(0, ["0 RED, 0 LOOK"]), (1, ["Traceback"]), (1, ["Error"])]
+        with mock.patch.object(build.Project, "tool", side_effect=results):
+            self.assertEqual(self.step()[:2], (5, ["blocks.py did not complete: Traceback", "health_check.py did not complete: Error"]))
+
+    def test_mcp_snapshot_keeps_the_unmasked_report_and_layer(self):
+        self.ready()
+        self.p.write("platform/settings.json", {"attributes": [
+            {"idn": build.HIDDEN["report"], "value": "***"},
+            {"idn": build.LAYER, "value": '{"blocks":{"old":{}}}'},
+        ]})
+        ran = "2026-01-01T10:00:00"
+        self.p.write("platform/report.json", {"ran": ran, "installed": True})
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.read_account(self.p, True, from_files=True), 0)
+        self.assertEqual(self.p.report(self.p.settings("platform/settings.before.json"))["ran"], ran)
+        self.assertEqual(self.p.json("platform/live_layer.json"), {"blocks": {"old": {}}})
+        self.assertEqual(self.step()[0], 5)
+
+    def test_a_voice_agent_needs_a_call_unless_the_assessor_is_unavailable(self):
+        self.ready()
+        install = "2026-01-01T00:00:00"
+        self.account(install, LAYER)
+        self.chat("full", install, "2026-01-03T00:00:00Z", {"SDU-01": "Success A"})
+        self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
+        self.p.state["no_assessor"] = "declined"
         self.assertEqual(build.step_smoke(self.p)[0], [])
+        self.assertIn("invite the user's own calls", build.step_full(self.p)[1])
+        self.assertTrue(build.step_full(self.p)[0])
 
     def test_after_a_fix_only_what_was_broken(self):
         self.ready()
-        self.account("2026-01-04T00:00:00", LAYER)
+        old, new = "2026-01-02T00:00:00Z", "2026-01-04T00:00:00Z"
+        self.account(new, LAYER)
         self.p.state["channel"] = "chat"
-        self.p.write("runs/a.json", {"channel": "chat", "started": "2026-01-03T00:00:00Z", "results": [
-            {"id": "C%d" % i, "grade": "Success A" if i else "Fail"} for i in range(4)]})
+        self.chat("a", old, "2026-01-03T00:00:00Z", {"SDU-01": "Fail", "SDU-02": "Success A"})
         self.assertEqual(len(build.step_smoke(self.p)[0]), 2)
-        self.p.write("runs/b.json", {"channel": "chat", "started": "2026-01-05T00:00:00Z", "results": [{"id": "C0", "grade": "Success A"}]})
+        self.chat("b", new, "2026-01-05T00:00:00Z", {"SDU-01": "Success A"}, kind="smoke")
         self.assertEqual(build.step_smoke(self.p)[0], [])
 
     def test_a_gate_opened_with_a_reason(self):

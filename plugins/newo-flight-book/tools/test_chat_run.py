@@ -132,10 +132,29 @@ class ChatRunTest(unittest.TestCase):
 class ActionTest(unittest.TestCase):
     def test_the_log_says_what_ran_and_keeps_no_value(self):
         a, b = "1" * 8 + "-1111-1111-1111-" + "1" * 12, "2" * 8 + "-2222-2222-2222-" + "2" * 12
-        log = "log_add(user_id=%s, ev=invoked, detail=tool_relay_to_manager key=Anna|+1650)\nlog_add(user_id=%s, ev=invoked, detail=tool_session_report key=true)" % (a, b)
-        with mock.patch.object(chat_run, "newo", side_effect=lambda words: {"personas": [{"id": a if words[1] == "s1" else b}]}), \
-                mock.patch.object(chat_run.subprocess, "run", return_value=mock.Mock(stdout=log)):
-            self.assertEqual(chat_run.ran("C_NE_EXAMPLE", [{"id": "A", "session": "s1"}, {"id": "B", "session": "s2"}], 0, 1), {"A": ["tool_relay_to_manager"], "B": []})
+        logs = {"s1": "log_add(user_id=%s, ev=invoked, detail=tool_relay_to_manager key=synthetic)" % a,
+                "s2": "log_add(user_id=%s, ev=invoked, detail=tool_session_report key=true)" % b}
+
+        def scoped(command, **kwargs):
+            session = command[command.index("--session-id") + 1]
+            self.assertNotIn("--from", command)
+            return mock.Mock(stdout=logs.get(session, ""), returncode=int(session not in logs))
+
+        with mock.patch.object(chat_run.subprocess, "run", side_effect=scoped):
+            sessions = [{"id": "A", "session": "s1"}, {"id": "B", "session": "s2"}, {"id": "C", "session": "s3"}]
+            self.assertEqual(chat_run.ran("C_NE_EXAMPLE", sessions), {"A": ["tool_relay_to_manager"], "B": [], "C": None})
+
+    def test_the_log_must_show_the_expected_tool_or_its_target(self):
+        contract = chat_run.Contract({"native_tools": {"booking": {"target": "tool_create_booking"}}})
+        case = {"tools": ["booking"]}
+        self.assertEqual(chat_run.missing_tools(case, ["tool_relay_to_manager"], contract), ["booking"])
+        self.assertEqual(chat_run.missing_tools(case, ["tool_create_booking"], contract), [])
+
+    def test_the_caller_does_not_grant_unscripted_permission(self):
+        caller = chat_run.Caller(case(facts={"phone": "650 555 0142"}))
+        said = talk(caller, "What is your phone number?", "May I text a link to 650-555-0142?")
+        self.assertEqual(said[-1], "No, thank you.")
+        self.assertTrue(caller.result()["play_again"])
 
     def test_a_question_that_the_dialog_does_not_have(self):
         caller = chat_run.Caller({"id": "A", "lines": [{"after": "", "say": "Call me"}, {"after": "What is your name?", "say": "Sam"}], "facts": {"detail": "About my bill."}})

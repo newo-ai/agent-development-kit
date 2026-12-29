@@ -30,6 +30,7 @@ import re
 import sys
 
 from contract_forge import Contract, finish, listed, load, load_object, objects
+from health_check import values
 
 LIBRARY = pathlib.Path(__file__).resolve().parent.parent / "skills" / "nfb-contract-forge" / "blocks" / "blocks.json"
 NAME, TITLE, MOST = "usual_moments", "# The usual moments", 3600  # characters
@@ -113,10 +114,12 @@ def wrong_commit(chosen, contract):
     found, known = [], library()
     for name, block in chosen["blocks"].items():
         for key, tool in known[name].get("commit", {}).items() if chosen["channel"] != "chat" else ():
-            commit = (objects(contract.data, "platform_tools").get(tool) or {}).get("commit")
+            commit = (contract.platform.get(tool) or {}).get("commit")
             phrases = commit.get("phrases") if isinstance(commit, dict) and isinstance(commit.get("phrases"), dict) else {}
-            if phrases and block["phrases"].get(key) not in phrases.values():
-                found.append("%s.%s must be the commit phrase of %s in the contract, word for word: %s" % (name, key, tool, phrases.get(chosen["language"]) or phrases))
+            phrase = next((v for lang, v in phrases.items() if lang.casefold() == chosen["language"].casefold()), None)
+            if not phrase or block.get("phrases", {}).get(key) != phrase:
+                found.append("%s.%s needs the installed %s commit phrase for %s, word for word: %s" %
+                             (name, key, tool, chosen["language"], phrase or "missing from the contract"))
     return found
 
 
@@ -231,10 +234,12 @@ def main():
         print("Fill in:\n  " + "\n  ".join(undecided(result)))
     else:
         chosen = load_object(args.file, "chosen blocks", "blocks")
-        settings = load(args.settings) if args.settings else {}
+        settings = values(load(args.settings)) if args.settings else {}
         if args.command == "layer":
             result, problems = into_layer(chosen, Contract(load_object(args.contract, "a contract", "scenarios")), load(args.layer) or {})
-            print("\n".join(problems) or "The blocks are in the layer: %s" % ", ".join(chosen["blocks"]))
+            if problems:
+                sys.exit("\n".join(problems))
+            print("The blocks are in the layer: %s" % ", ".join(chosen["blocks"]))
         elif args.command == "tests":
             result = tests(chosen)
             print("%d conversations: %s" % (len(result), ", ".join(c["id"] for c in result)))

@@ -43,7 +43,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 8 | **Requirements that no line shows:** reports, webhooks, the first message of an outbound call, time limits. | `references/two-sides.md` |
 | 9 | **Walk through the known pitfalls** with your draft in hand. | `references/pitfalls.md` |
 | 10 | **Build the layer** with `tools/build.py layer`: it puts the plan (`contract_forge.py layer`) and the blocks together. Add by hand only what it names. | `references/layer-rules.md` |
-| 11 | Tell the user in plain words what changes, and install (`nfb-build`, row 11). On a test agent the creation "yes" covers it; on every other agent ask first. | `../nfb-build/references/apply-rules.md` |
+| 11 | Tell the user in plain words what changes, and install (`nfb-build`, row 11). On a new test agent an explicit creation "yes" that named this install covers it. Otherwise ask first. | `../nfb-build/references/apply-rules.md` |
 | 12 | **`contract_forge.py check` on the installed contract, its texts, its report and the calendar setting. RED: no test run.** Then `walk` SDU-01 and every dialog with a repeated action or a refusal. | `references/worksheet.md`, "Check and walk" |
 
 The passes use the dialogs as they stand in the sheet. A dialog that turns out to be impossible or unnatural is corrected there, in the same cells, and shown to the user: the contract is never bent around a wrong dialog.

@@ -6,13 +6,14 @@ The state is worked out from files in the project folder, not from memory, so it
   python3 build.py start --idn <IDN> --org <organization_id> --name "Mia" --phone "+1 ..." --channel voice --language English \\
                          --yes "<the user's words>"       once, right after the agent was created
   python3 build.py                    the nine steps, what is missing, the next command (the same as "status")
-  python3 build.py read [--before]    reads the account: all settings, the installed contract, the voice connectors.
+  python3 build.py read [--before] [--from-files]    reads the account: all settings, the installed contract, the voice connectors.
                                       --before also keeps this reading as the state before the install
   python3 build.py layer              the layer from contract/plan.json and contract/blocks.json
   python3 build.py plan-setting <idn> <value>      a setting that this install changes on purpose (a file: @path)
-  python3 build.py result SDU-01 --grade "Success A" --session <ID> [--kind smoke|full]     a graded phone or web call
+  python3 build.py result SDU-01 --grade "Success A" --session <ID> --build <install time> [--result-channel chat|voice] [--kind smoke|full] [--run-id <run column>]   one graded case
   python3 build.py aside "<start of a RED line>" --why "<the place that disproves it>"
   python3 build.py open install|test|full --why "<reason>"  opens a closed gate for one hour, with its reason
+  python3 build.py no-assessor --why "<reason>"  record the same decision as the Implementation Log
   python3 build.py handover           six lines for the next session, in HANDOVER.md
   Another folder than the current one: --dir projects/<business name>
 
@@ -37,6 +38,7 @@ import subprocess
 import sys
 import tempfile
 
+from book_check import CASE, content, grid
 from chat_run import newo
 from contract_forge import load, parse_dialogs, plan_errors, undecided
 from health_check import AGENT, PRIVATE, SET, VOICE, values
@@ -214,14 +216,22 @@ def step_installed(p):
     p.write("platform/texts.json", settings.get(HIDDEN["texts"]))
     p.write("platform/report.json", settings.get(HIDDEN["report"]))
     files = {n: p.path("platform/%s.json" % n) for n in ("contract", "texts", "report", "settings")}
-    _, lines = p.tool("contract_forge.py", "check", p.path("contract/plan.json"), "--dialogs", p.path("contract/dialogs.json"), "--layer",
-                      p.path("contract/layer.json"), *[x for n, f in files.items() for x in ("--" + n, f)])
-    found = p.reds(lines) or ([] if any(re.match(r"\d+ RED", line) for line in lines) else ["the contract check did not run: " + line for line in lines[-2:]])
-    _, lines = p.tool("blocks.py", "check", p.path("contract/blocks.json"), "--contract", files["contract"], "--settings", files["settings"])
-    found += p.reds(lines)
     connectors = ["--connectors", p.path("platform/connectors.json")] if p.path("platform/connectors.json").exists() and p.state.get("channel") != "chat" else []
-    _, lines = p.tool("health_check.py", files["settings"], *connectors)
-    found += p.reds(lines)
+    checks = (
+        ("contract_forge.py", ("check", p.path("contract/plan.json"), "--dialogs", p.path("contract/dialogs.json"),
+                               "--layer", p.path("contract/layer.json"), *[x for n, f in files.items() for x in ("--" + n, f)])),
+        ("blocks.py", ("check", p.path("contract/blocks.json"), "--contract", files["contract"], "--settings", files["settings"])),
+        ("health_check.py", (files["settings"], *connectors)),
+    )
+    found = []
+    for script, args in checks:
+        code, lines = p.tool(script, *args)
+        summary = next((match for line in lines for match in [re.match(r"(\d+) RED, \d+ LOOK", line)] if match), None)
+        reds = sum(line.startswith("RED ") for line in lines)
+        if not summary or int(summary[1]) != reds or code != int(bool(reds)):
+            found.append("%s did not complete: %s" % (script, " / ".join(lines[-2:]) or "no result"))
+        else:
+            found.extend(p.reds(lines))
     return found, "repair each line (nfb-contract-forge, nfb-health-check), or disprove it: build.py aside; then build.py read"
 
 
@@ -264,48 +274,83 @@ def step_book(p):
 def results(p, every_build=False):
     """The newest graded result of each case and channel: of the installed build, or of all builds."""
     ran, out = when(None if every_build else p.report(p.settings()).get("ran")), []
-    for path in sorted((p.folder / "runs").glob("*.json")) if (p.folder / "runs").is_dir() else []:
-        run = json.loads(path.read_text(encoding="utf-8"))
-        out += [{"case": r["id"], "grade": r.get("grade"), "session": r.get("session"), "channel": run.get("channel", "chat"), "kind": run.get("kind"),
-                 "at": run["started"]} for r in run.get("results", [])]
+    for path in sorted(p.path("runs").glob("*.json")):
+        run = load(str(path))
+        out += [{"case": r["id"], "grade": r.get("grade"), "session": r.get("session"), "channel": run.get("channel", "chat"),
+                 "kind": run.get("kind"), "customer": run.get("customer"), "build": run.get("build"), "at": run["started"],
+                 "run_id": run.get("run_id") or run["started"], "reason": r.get("reason", "")}
+                for r in run.get("results", [])]
     out += p.state.get("results", [])
     newest = {}
     for row in sorted(out, key=lambda r: when(r["at"])):
-        if when(row["at"]) > ran:
-            newest[row["case"], row["channel"]] = row
+        if row.get("customer") != p.state.get("idn") or not row.get("customer") or not row.get("grade"):
+            continue
+        if every_build or (row.get("build") and when(row.get("build")) == ran and when(row["at"]) >= ran):
+            newest[row["case"], row["channel"], row.get("kind"), row.get("run_id")] = row
     return list(newest.values())
 
 
 def step_smoke(p):
     """After the first install a few conversations and a call; after a fix only what was broken."""
-    rows, here = [r for r in results(p, True) if r["grade"]], [r for r in results(p) if r["grade"]]
-    bad = ["%s (%s): Fail, and not played again since" % (r["case"], r["channel"]) for r in rows if r["grade"] == "Fail"]
-    run = "chat_run.py run cases.json --customer %s --smoke 4 -o runs/smoke.json, then show, grades, cells" % p.state.get("idn")
-    if len(rows) < SMOKE or not here:
-        return bad + ["%d graded conversations, %d of them on this build" % (len(rows), len(here))], run
-    if p.state.get("channel") != "chat" and not any(r["channel"] != "chat" for r in rows):
+    rows, here = {}, {}
+    for row in sorted(results(p, True), key=lambda r: when(r["at"])):
+        rows[row["case"], row["channel"]] = row
+    for row in sorted(results(p), key=lambda r: when(r["at"])):
+        here[row["case"], row["channel"]] = row
+    bad = ["%s (%s): Fail, and not played again since" % key for key, row in rows.items() if row["grade"] == "Fail"]
+    chat = [r for r in rows.values() if r["channel"] == "chat" and r["grade"] in GOOD + ("Fail",)]
+    install = p.report(p.settings()).get("ran", "")
+    run = ('chat_run.py run cases.json --customer %s --build "%s" --smoke 4 -o runs/smoke.json, or record the manual chats with '
+           'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install))
+    cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
+    if len(chat) < min(SMOKE, len(cases)) or not any(r["grade"] in GOOD + ("Fail",) for r in here.values()):
+        return bad + ["%d graded text conversations; %d results on this build" % (len(chat), len(here))], run
+    if p.state.get("channel") != "chat" and not p.state.get("no_assessor") and not any(
+            r["channel"] == "voice" and r["grade"] in GOOD + ("Fail",) for r in rows.values()):
         return bad + ["no call yet: transfer, text message, the read-back of a number and a second language show only by voice"], (
-            "start_assessor_run with one or two cases, then build.py result <case> --grade ... --session ... --kind smoke")
-    return bad, "nfb-debug for the Fail, fix it, build.py read --before, install, then only these cases: chat_run.py run ... --failed <run>"
+            'start_assessor_run, then build.py result <case> --grade ... --session ... --build "%s" --kind smoke '
+            '(no test caller: build.py no-assessor --why "...")' % install)
+    return bad, "nfb-debug for the Fail, fix it, install, then retest the affected cases"
 
 
 def step_full(p):
-    known = [d["id"] for d in parse_dialogs(load(str(p.path("contract/dialogs.json"))))]
-    rows = {}
-    for row in results(p):  # voice counts before text
-        if row["grade"] and (row["case"] not in rows or row["channel"] != "chat"):
-            rows[row["case"]] = row
-    left = [i for i in known if i not in rows]
-    run = "chat_run.py run cases.json --customer %s -o runs/full.json; then the voice run" % p.state.get("idn")
-    if left:
-        return ["not graded on this build: %s" % ", ".join(left)], run
-    counted = [r for r in rows.values() if r["grade"] in GOOD + ("Fail",)]
-    good = sum(r["grade"] in GOOD for r in counted)
-    rate = 100 * good // max(1, len(counted))
-    text = "" if any(r["channel"] != "chat" for r in counted) or p.state.get("channel") == "chat" else ", text only"
-    p.rate = "%d%% (%d of %d cases on one build%s)" % (rate, good, len(counted), text)
-    missing = [] if rate >= TARGET else ["%s, the target is %d%%" % (p.rate, TARGET)]
-    return missing + (["no case was played by voice yet"] if text else []), "fix the Fails by class (nfb-debug), then one more full run"
+    known = {d["id"] for d in parse_dialogs(load(str(p.path("contract/dialogs.json"))))}
+    if p.path("sheet/text.json").is_file():
+        sheet = next((s for s in content(str(p.path("sheet/text.json"))) if s["properties"]["title"] == "Test Cases"), None)
+        if sheet:
+            cells = {}
+            grid(sheet, cells)
+            known = {re.sub(r"\s+(?=\()", "", match[0]) for (row, col), (text, _) in cells.items()
+                     if row >= 9 and col == 1 for match in [CASE.match(text)] if match}
+    if not known:
+        return ["the Flight Book has no approved test case IDs"], "save the current Test Cases tab again"
+    install = p.report(p.settings()).get("ran", "")
+    missing, rates, text_ready = [], [], False
+    full = [row for row in sorted(results(p), key=lambda r: when(r["at"])) if row.get("kind") == "full" and row.get("run_id")]
+    latest = {row["channel"]: row["run_id"] for row in full}
+    rows = {(r["channel"], re.sub(r"\s+(?=\()", "", r["case"])): r for r in full if r["run_id"] == latest[r["channel"]]}
+    for channel in ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
+        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(t)",))}
+        done = {case: row["grade"] for (line, case), row in rows.items() if line == channel and case in required and row["grade"] in GOOD + ("Fail",)}
+        needs_voice = {case for (line, case), row in rows.items() if line == channel == "chat" and p.state.get("channel") != "chat"
+                       and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not case.endswith("(t)")}
+        ungraded = required - done.keys() - needs_voice
+        if ungraded:
+            missing.append("%s cases without a full-run grade on this build: %s" % (channel, ", ".join(sorted(ungraded))))
+        elif not done:
+            missing.append("%s has no graded result on this build" % channel)
+        if done:
+            good = sum(grade in GOOD for grade in done.values())
+            if channel == "chat":
+                text_ready = not ungraded and (len(done) - good) * 100 < 15 * len(done)
+            rates.append("%s: %d%% (%d of %d)" % (channel, 100 * good // len(done), good, len(done)))
+            if good * 100 < TARGET * len(done):
+                missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
+    p.rate = ", ".join(rates)
+    if p.state.get("no_assessor") and text_ready and not any(line == "voice" for line, _ in rows):
+        return missing, "invite the user's own calls under nfb-test §8.3 and record the voice results with build.py result"
+    return missing, ('chat_run.py run cases.json --customer %s --build "%s" -o runs/full.json; then the voice run, '
+                     "declared full when recording its grades" % (p.state.get("idn"), install))
 
 
 CHECKS = (step_agent, step_dialogs, step_plan, step_layer, step_installed, step_reset, step_smoke, step_book, step_full)
@@ -319,6 +364,8 @@ def look(p):
             missing, then = check(p)
         except SystemExit as error:  # a file that cannot be read says so itself
             missing, then = [str(error)], "save this file again"
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+            missing, then = ["%s could not validate the project files (%s)" % (STEPS[number - 1], type(error).__name__)], "read the current inputs again"
         if missing:
             return number, missing, then
     return len(CHECKS) + 1, [], "hand over (nfb-launch), or the next phase"
@@ -353,15 +400,20 @@ def status(p):
 
 # ---------------------------------------------------------------- the commands
 
-def read_account(p, before):
+def read_account(p, before, from_files=False):
     idn, cli = p.state.get("idn"), shutil.which("newo")
+    if from_files:
+        settings = p.settings()
+        if not settings or str(settings.get(HIDDEN["report"], "***")).strip() == "***":
+            sys.exit("Read the current settings and the unmasked install report into platform/ first.")
+        return save_account(p, settings, before)
     if not cli or not newo(["auth", "status", "--json"]).get("signed_in"):
         print("""The Newo CLI is not signed in. Save these answers as they come, then run build.py again:
   platform/settings.json   newo_request GET /api/v1/bff/customer/attributes?include_hidden=true   (organization_id %s)
   platform/contract.json, texts.json, report.json, translation.json, greeting.json   Newo MCP get_customer_attribute, one each:
     %s
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
-  before an install also: copy platform/settings.json to platform/settings.before.json""" % (p.state.get("org"), "\n    ".join(HIDDEN.values())))
+  then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % (p.state.get("org"), "\n    ".join(HIDDEN.values())))
         return 1
     with tempfile.TemporaryDirectory() as folder:  # the pulled files hold secrets: they go away with it
         for what in (["pull", "--only", "attributes"], ["pull-integrations"]):
@@ -377,15 +429,25 @@ def read_account(p, before):
                                   if s["idn"] in ASKED_CONNECTOR or re.fullmatch(r"\w+_v2v_voice", s["idn"])}
              for c in data[1:] if c.get("connector_idn") in VOICE}
     p.write("platform/connectors.json", {"voice": voice, "all": ["%s/%s" % (c.get("integration_idn"), c.get("connector_idn")) for c in data[1:]]})
+    return save_account(p, settings, before)
+
+
+def save_account(p, settings, before):
+    settings = {idn: "***" if SECRET.search(idn) and value else value for idn, value in settings.items()}
     p.write("platform/settings.json", settings)
     p.write("platform/contract.json", settings.get(HIDDEN["contract"]))
-    p.write("platform/live_layer.json", json.loads(settings.get(LAYER) or "{}") if str(settings.get(LAYER) or "").strip()[:1] in ("{", "") else {})
+    layer = settings.get(LAYER) or {}
+    if isinstance(layer, str) and layer.lstrip().startswith("{"):
+        layer = json.loads(layer)
+    if not isinstance(layer, dict):
+        sys.exit("Read the unmasked account layer before building its replacement.")
+    p.write("platform/live_layer.json", layer)
     if before:
         p.write("platform/settings.before.json", settings)
         p.state["planned"] = {}
         p.save()
     print("%d settings and %d voice connectors of %s read%s; last install %s" % (
-        len(settings), len(voice), idn, ", kept as the state before" if before else "", p.report(settings).get("ran") or "unknown"))
+        len(settings), len((p.json("platform/connectors.json") or {}).get("voice", {})), p.state.get("idn"), ", kept as the state before" if before else "", p.report(settings).get("ran") or "unknown"))
     return 0
 
 
@@ -393,13 +455,19 @@ def make_layer(p):
     contract, live, out = p.path("platform/contract.json"), p.path("platform/live_layer.json"), p.path("contract/layer.json")
     if not contract.exists():
         sys.exit("platform/contract.json is missing: build.py read")
-    code, lines = p.tool("contract_forge.py", "layer", p.path("contract/plan.json"), "--contract", contract, *(["--layer", live] if live.exists() else []), "-o", out)
-    print("\n".join(lines))
-    if not out.exists() or code:
-        return 1
-    code, lines = p.tool("blocks.py", "layer", p.path("contract/blocks.json"), "--contract", contract, "--layer", out, "-o", out)
-    print("\n".join(lines))
-    return code
+    with tempfile.TemporaryDirectory() as folder:
+        candidate = pathlib.Path(folder) / out.name
+        code, lines = p.tool("contract_forge.py", "layer", p.path("contract/plan.json"), "--contract", contract,
+                             *(["--layer", live] if live.exists() else []), "-o", candidate)
+        print("\n".join(lines))
+        if code or not candidate.is_file():
+            return 1
+        code, lines = p.tool("blocks.py", "layer", p.path("contract/blocks.json"), "--contract", contract, "--layer", candidate, "-o", candidate)
+        print("\n".join(lines))
+        if code:
+            return code
+        p.write("contract/layer.json", load(str(candidate)))
+    return 0
 
 
 def handover(p):
@@ -423,11 +491,15 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="status", choices=(
-        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover"))
+        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover", "no-assessor"))
     parser.add_argument("words", nargs="*")
     parser.add_argument("--dir", default=".")
     parser.add_argument("--before", action="store_true")
-    for name in ("idn", "org", "name", "phone", "language", "yes", "why", "session"):
+    parser.add_argument("--from-files", action="store_true")
+    parser.add_argument("--build", help="ran timestamp of the install tested")
+    parser.add_argument("--result-channel", choices=("chat", "voice"), default="voice")
+    parser.add_argument("--run-id", help="one shared run column ID for manually recorded full-run results")
+    for name in ("idn", "org", "name", "phone", "language", "yes", "why", "session", "book"):
         parser.add_argument("--" + name)
     parser.add_argument("--channel", choices=("voice", "chat", "both"))
     parser.add_argument("--grade", choices=GOOD + ("Fail", "NOT RUN", "BLOCKED", "RETEST"))
@@ -435,7 +507,7 @@ def main():
     args = parser.parse_args()
     p = Project(args.dir)
     if args.command == "start":
-        for key in ("idn", "org", "name", "phone", "language", "channel"):
+        for key in ("idn", "org", "name", "phone", "language", "channel", "book"):
             if getattr(args, key):
                 p.state[key] = getattr(args, key)
         if args.yes:
@@ -447,7 +519,7 @@ def main():
     if not p.state:
         sys.exit("No %s here: build.py start ..." % STATE)
     if args.command == "read":
-        return read_account(p, args.before) or (status(p) and 0)
+        return read_account(p, args.before, args.from_files) or (status(p) and 0)
     if args.command == "layer":
         return make_layer(p) or (status(p) and 0)
     if args.command == "handover":
@@ -458,10 +530,20 @@ def main():
         idn, value = args.words
         p.state.setdefault("planned", {})[idn] = pathlib.Path(value[1:]).read_text(encoding="utf-8") if value.startswith("@") else value
     elif args.command == "result":
-        if len(args.words) != 1 or not args.grade or not args.session:
-            parser.error("result <case> --grade ... --session <session ID>")
-        p.state.setdefault("results", []).append({"case": args.words[0], "grade": args.grade, "session": args.session, "channel": "voice",
-                                                  "kind": args.kind, "at": now().isoformat(timespec="seconds")})
+        if len(args.words) != 1 or not args.grade or not args.session or not args.build:
+            parser.error("result <case> --grade ... --session <session ID> --build <install time>")
+        if args.kind == "full" and not (args.run_id or "").strip():
+            parser.error("a full-run grade needs --run-id <run column>")
+        installed = p.report(p.settings()).get("ran")
+        if not installed or when(args.build) != when(installed):
+            parser.error("--build must match the ran timestamp of the current install report")
+        p.state.setdefault("results", []).append({"case": args.words[0], "grade": args.grade, "session": args.session,
+                                                  "channel": args.result_channel, "customer": p.state["idn"], "build": installed,
+                                                  "kind": args.kind, "run_id": args.run_id, "reason": args.why or "", "at": now().isoformat(timespec="seconds")})
+    elif args.command == "no-assessor":
+        if not args.why or not args.why.strip():
+            parser.error("no-assessor --why <reason>")
+        p.state["no_assessor"] = args.why.strip()
     else:
         if len(args.words) != 1 or not args.why:
             parser.error("%s <what> --why \"<reason>\"" % args.command)

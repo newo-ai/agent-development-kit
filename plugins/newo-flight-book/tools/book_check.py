@@ -17,6 +17,7 @@ when nothing is left to fix. Only then does the sheet get the current Harness ve
 Use the printed "fields" as they are: without the formulas in the text read, every formula looks typed over.
 Standard library only. Python 3.8 or newer.
 """
+import datetime
 import json
 import pathlib
 import re
@@ -73,7 +74,7 @@ LENGTH = re.compile(r"\[[^\[\]]*\d[^\[\]]*\]")
 FORMULAS = {"Implementation Plan": ("Overall progress", "Current step"),
             "Executive Summary": ("Current stage and step", "Overall progress", "Open decisions (OPEN requirements)", "Harness version")}
 NEEDS = (("4.2", "4.1"), ("4.3", "4.2"), ("5.2", "4.2"), ("5.3", "5.1"), ("5.3", "5.2"), ("5.4", "5.3"), ("6.3", "6.2"), ("6.4", "6.2"), ("6.5", "6.2"))
-READ_BACK = re.compile(r"Read back on \d{4}-\d\d-\d\d from the contract installed on the agent")  # contract_tab.py writes it
+READ_BACK = re.compile(r"Read back on \d{4}-\d\d-\d\d from the contract installed on the agent at (\d{4}-\d\d-\d\d \d\d:\d\d) UTC")  # contract_tab.py writes it
 UNFILLED = re.compile(r"not filled|to be filled|headers only|has not been read back|coming soon", re.I)
 
 
@@ -179,19 +180,45 @@ def coloured(cells, runs_from):
 
 def outdated(summary, cases, runs_from):
     """What the Executive Summary says about the last test run, compared with the newest graded column of Test Cases."""
-    graded = [c for (r, c), (t, _) in cases.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
-    if not graded:
+    grades = {}
+    for (r, c), (text, _) in cases.items():
+        grade = text.partition("\n")[0].strip()
+        if r > 8 and c >= runs_from and grade in ("Fail", "Success A", "Success B"):
+            grades.setdefault(c, []).append(grade)
+    if not grades:
         return ""
-    newest = cases.get((8, max(graded)), ("",))[0].split("\n")[0].strip()
-    newest = newest[:40] + ("..." if len(newest) > 40 else "")
-    rows = [r for (r, c), (t, _) in summary.items() if c == 1 and t.lower().startswith("last test run")]
-    said = " ".join(summary.get((r, c), ("",))[0] for r in rows for c in (2, 3))
-    if rows and any(summary.get((r, 2), ("N/A",))[0].upper() in ("", "N/A") for r in rows):
-        return "the last test run has no rates, and Test Cases has grades in '%s'" % newest
+    column = max(grades)
+    newest = cases.get((8, column), ("",))[0].partition("\n")[0].strip()
+    rows = {r: t.lower() for (r, c), (t, _) in summary.items() if c == 1 and t.lower().startswith("last test run")}
+    failed = grades[column].count("Fail")
+    total = len(grades[column])
     number = re.match(r"(?:Run|R) ?(\d+)\b", newest, re.I)
-    if rows and number and not re.search(r"\b(?:Run|R) ?%s\b" % number.group(1), said, re.I):
-        return "the last test run is not the newest one of Test Cases ('%s'): write its rates, and name it in column C" % newest
+    for label, count in (("success", total - failed), ("fail", failed)):
+        row = next((r for r, title in rows.items() if label in title), None)
+        value, source = (summary.get((row, c), ("",))[0] for c in (2, 3))
+        rate = re.search(r"(\d+(?:[.,]\d+)?)\s*%", value)
+        if not rate:
+            return "the last test run has no rates for '%s': write the Success and Fail rates" % newest
+        if number and not re.search(r"\b(?:Run|R) ?%s\b" % number[1], source, re.I):
+            return "the last test run is not the newest one of Test Cases ('%s'): name it in column C of both rate rows" % newest
+        displayed = rate[1].replace(",", ".")
+        precision = len(displayed.partition(".")[2])
+        scale = 10 ** precision
+        rounded = (200 * scale * count + total) // (2 * total)
+        if int(displayed.replace(".", "")) != rounded:
+            return "the last test run %s rate for '%s' should be %s%% (%d of %d)" % (label, newest, ("%.*f" % (precision, rounded / scale)), count, total)
     return ""
+
+
+def install_minute(report):
+    raw = report.get("ran") if isinstance(report, dict) else None
+    if not isinstance(raw, str) or not re.match(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d", raw):
+        return ""
+    try:
+        ran = datetime.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    return (ran.astimezone(datetime.timezone.utc) if ran.tzinfo else ran).strftime("%Y-%m-%d %H:%M")
 
 
 def foreign(body):
@@ -555,13 +582,14 @@ def check(sheets, report):
             empty = [name for name, prefix in SECTIONS.items() if not any(i.startswith(prefix) for i in ids)]
             if empty:
                 wrong.append("sections without a row: " + ", ".join(empty))
-            ran = str((report or {}).get("ran", ""))[:16].replace("T", " ").split()
-            if report is None:
-                wrong.append("not compared with the installed contract: run the check again with --report, the agent's install report (the head of this script)")
-            if not READ_BACK.match(text(tab, 2, 1)):
-                wrong.append("not read from the installed contract (line 2 does not say 'Read back on <date> from the contract installed on the agent'): write the tab with tools/contract_tab.py")
-            elif ran and not all(part in head for part in ran):
-                wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % " ".join(ran))
+            ran = install_minute(report)
+            if not ran:
+                wrong.append("not compared with the installed contract: run the check again with --report holding a valid install time")
+            read_back = READ_BACK.match(text(tab, 2, 1))
+            if not read_back:
+                wrong.append("not read from the installed contract (line 2 has no install time): write the tab with tools/contract_tab.py")
+            elif ran and read_back[1] != ran:
+                wrong.append("older than the installed contract (installed %s UTC, line 2 says something else)" % ran)
         if tab == "Executive Summary" and agent and not demo:
             old = outdated(cells, grids.get("Test Cases", {}), runs_from)
             if old:

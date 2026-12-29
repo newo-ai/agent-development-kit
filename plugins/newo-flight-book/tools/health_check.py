@@ -445,10 +445,10 @@ def main():
     health = Health(settings, connectors, [load(p) for p in args.calls])
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
+    print(OWED + "\n")
     if args.calls and not health.heard_calls:
         print("Not one of the given calls was checked, so there is no line for the log: take newer calls")
         return 1
-    print(OWED + "\n")
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     print("For the Implementation Log: Health check, <moment>: %d RED%s" % (sum(1 for level, _ in found if level == "RED"), "; not checked: " + ", ".join(gaps) if gaps else ""))
     return code
