@@ -30,6 +30,10 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 - _The cold case first._ A case that needs a cold line (`../../nfb-sheet/references/before-you-call.md`, "Warm line, cold line") is played before all others, or it waits for the next quiet two hours.
 - Name it in the creation message, with the tests, or in the start message, in plain words ("for the tests I let the agent close a finished chat after one minute, and put it back afterwards"): the "yes" to the tests covers these changes. No such "yes" yet: ask with the start message and run with the old values until the answer comes.
 
+**Test mode does not hold back the session reports.** With `project_attributes_setting_session_ended_report_enabled` = `True` a report of every test conversation goes to its usual recipients, by e-mail or text. Before the first case look who they are:
+- _Only the project's own test addresses:_ leave it on. The delivery is part of the test.
+- _Anybody else:_ set it to `False` for the run, with the old value next to the timeouts ("to restore"). Put it back only after the last test session has **closed**: a report goes out at the close. The cases that check the report itself run with a test address as the recipient.
+
 **An agent that works by the clock** (day, evening, closed) gets its cases in groups, one group for each time window. You set the window for the test, as a setting of the agent (never by asking the user to edit it), note the old value next to the timeouts ("to restore"), and tell the user which window is on while it is on. When the user wants to try another window by hand, you switch it.
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its result cell in the tab (§5.2).
