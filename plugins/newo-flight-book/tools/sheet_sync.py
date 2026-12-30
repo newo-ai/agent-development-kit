@@ -24,7 +24,7 @@ The sheet is the only truth. Read the tab right before the write, always the who
    contract_tab.py as it is (Contract Design). It clears the old rows below, keeps what people wrote in their columns, and marks
    the tab as filled. --replace: also over rows that hold something else; it names them first.
 Both print the requests when the change is small. Otherwise they write a carrier file and print the steps: it goes to Drive by its
-file reference, its tab is copied into the book, and
+file reference (only a file in the session's folder can be sent), its tab is copied into the book, and
      ... the same command again with --carrier-sheet-id N     prints the requests for one update_spreadsheet call.
 No file references in your program: --no-carrier prints the same change as requests to type, one line for each call.
 3. check   python3 sheet_sync.py check read_after.json wanted.json     every wanted cell holds its text
