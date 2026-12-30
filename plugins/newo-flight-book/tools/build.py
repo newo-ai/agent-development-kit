@@ -8,12 +8,13 @@ The state is worked out from files in the project folder, not from memory, so it
   python3 build.py                    the nine steps, what is missing, the next command (the same as "status")
   python3 build.py read [--before] [--from-files]    reads the account: all settings, the installed contract, the voice connectors.
                                       --before also keeps this reading as the state before the install
+                                      an agent without a build.json (a health check): --idn <IDN> --dir <private folder>
   python3 build.py layer              the layer from contract/plan.json and contract/blocks.json
   python3 build.py plan-setting <idn> <value>      a setting that this install changes on purpose (a file: @path)
   python3 build.py result SDU-01 --grade "Success A" --session <ID> --build <install time> [--result-channel chat|voice] [--kind smoke|full] [--run-id <run column>]   one graded case
   python3 build.py aside "<start of a RED line>" --why "<the place that disproves it>"
   python3 build.py open install|test|full --why "<reason>"  opens a closed gate for one hour, with its reason
-  python3 build.py no-assessor --why "<reason>"  record the same decision as the Implementation Log
+  python3 build.py no-test-caller --why "<reason>"  record the same decision as the Implementation Log
   python3 build.py handover           six lines for the next session, in HANDOVER.md
   Another folder than the current one: --dir projects/<business name>
 
@@ -40,8 +41,8 @@ import tempfile
 
 from book_check import CASE, content, grid
 from chat_run import newo
-from contract_forge import load, parse_dialogs, plan_errors, undecided
-from health_check import AGENT, PRIVATE, SET, VOICE, values
+from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, undecided, values
+from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
@@ -119,7 +120,7 @@ class Project:
 
     def settings(self, name="platform/settings.json"):
         found = dict(values(load(str(self.path(name))))) if self.path(name).exists() else {}
-        for key, idn in HIDDEN.items():  # read one by one with the Newo MCP, when Knowledge Studio hides them
+        for key, idn in HIDDEN.items():  # saved one by one: newo_request shows them as ***
             file = "platform/%s.json" % key
             if found and name == "platform/settings.json" and str(found.get(idn, "***")).strip() in ("***", "") and self.path(file).exists():
                 found[idn] = load(str(self.path(file)))
@@ -266,7 +267,7 @@ def step_book(p):
     old = [n for n in ("sheet/text.json", "sheet/look.json") if not p.changed(n) or p.changed(n) < ran]
     if old:
         return ["%s: the Flight Book, read after the install" % ", ".join(old)], (
-            "fill Contract Design (contract_tab.py), then the two reads of book_check.py into sheet/")
+            "fill Contract Design (contract_tab.py, sheet_sync.py whole), then the two reads of book_check.py into sheet/")
     code, lines = p.tool("book_check.py", "check", p.path("sheet/text.json"), p.path("sheet/look.json"), "--report", p.path("platform/report.json"))
     return [] if code == 0 else [line for line in lines if line.startswith("FIX")] or lines[-3:], "repair the tabs, read them again"
 
@@ -286,8 +287,22 @@ def results(p, every_build=False):
         if row.get("customer") != p.state.get("idn") or not row.get("customer") or not row.get("grade"):
             continue
         if every_build or (row.get("build") and when(row.get("build")) == ran and when(row["at"]) >= ran):
-            newest[row["case"], row["channel"], row.get("kind"), row.get("run_id")] = row
+            name = case_id(row["case"])
+            newest[name, row["channel"], row.get("kind"), row.get("run_id")] = {**row, "case": name}
     return list(newest.values())
+
+
+def no_caller(p):
+    """Why the automatic test caller cannot run, as recorded; projects from before 3.29 have the older name."""
+    return p.state.get("no_test_caller") or p.state.get("no_assessor")
+
+
+def versions_on(p):
+    """The sandbox reads the words of a chat: the text run plays the (T) cases alone."""
+    return p.state.get("channel") != "chat" and str(p.settings().get(CHAT_VERSION)).strip().lower() == "true"
+
+
+NO_T = "the chat version is on and the book has no (T) dialog. No chat for customers: switch %s off, install, read the account again. A chat: write its (T) dialogs" % CHAT_VERSION
 
 
 def step_smoke(p):
@@ -300,16 +315,22 @@ def step_smoke(p):
     bad = ["%s (%s): Fail, and not played again since" % key for key, row in rows.items() if row["grade"] == "Fail"]
     chat = [r for r in rows.values() if r["channel"] == "chat" and r["grade"] in GOOD + ("Fail",)]
     install = p.report(p.settings()).get("ran", "")
-    run = ('chat_run.py run cases.json --customer %s --build "%s" --smoke 4 -o runs/smoke.json, or record the manual chats with '
-           'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install))
+    chat_flag = " --chat-agent" if p.state.get("channel") == "chat" else ""
+    run = ('chat_run.py run cases.json --customer %s --build "%s"%s --smoke 4 -o runs/smoke.json, or record the manual chats with '
+           'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install, chat_flag))
     cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
+    if versions_on(p):
+        cases = [case for case in cases if chat_only(case["id"])]
+        chat = [r for r in chat if chat_only(r["case"])]
+        if not cases:
+            return bad + [NO_T], "nfb-build, references/settings.md"
     if len(chat) < min(SMOKE, len(cases)) or not any(r["grade"] in GOOD + ("Fail",) for r in here.values()):
         return bad + ["%d graded text conversations; %d results on this build" % (len(chat), len(here))], run
-    if p.state.get("channel") != "chat" and not p.state.get("no_assessor") and not any(
+    if p.state.get("channel") != "chat" and not no_caller(p) and not any(
             r["channel"] == "voice" and r["grade"] in GOOD + ("Fail",) for r in rows.values()):
         return bad + ["no call yet: transfer, text message, the read-back of a number and a second language show only by voice"], (
-            'start_assessor_run, then build.py result <case> --grade ... --session ... --build "%s" --kind smoke '
-            '(no test caller: build.py no-assessor --why "...")' % install)
+            'start_assessor_run (Knowledge Studio plays the caller), then build.py result <case> --grade ... --session ... --build "%s" --kind smoke '
+            '(it cannot run: build.py no-test-caller --why "...")' % install)
     return bad, "nfb-debug for the Fail, fix it, install, then retest the affected cases"
 
 
@@ -320,7 +341,7 @@ def step_full(p):
         if sheet:
             cells = {}
             grid(sheet, cells)
-            known = {re.sub(r"\s+(?=\()", "", match[0]) for (row, col), (text, _) in cells.items()
+            known = {case_id(match[0]) for (row, col), (text, _) in cells.items()
                      if row >= 9 and col == 1 for match in [CASE.match(text)] if match}
     if not known:
         return ["the Flight Book has no approved test case IDs"], "save the current Test Cases tab again"
@@ -328,12 +349,17 @@ def step_full(p):
     missing, rates, text_ready = [], [], False
     full = [row for row in sorted(results(p), key=lambda r: when(r["at"])) if row.get("kind") == "full" and row.get("run_id")]
     latest = {row["channel"]: row["run_id"] for row in full}
-    rows = {(r["channel"], re.sub(r"\s+(?=\()", "", r["case"])): r for r in full if r["run_id"] == latest[r["channel"]]}
+    rows = {(r["channel"], r["case"]): r for r in full if r["run_id"] == latest[r["channel"]]}
     for channel in ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
-        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(t)",))}
+        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(T)",))}
+        if channel == "chat" and versions_on(p):  # the sandbox reads the words of a chat
+            required = {case for case in required if chat_only(case)}
+            if not required:
+                missing.append(NO_T)
+                continue
         done = {case: row["grade"] for (line, case), row in rows.items() if line == channel and case in required and row["grade"] in GOOD + ("Fail",)}
         needs_voice = {case for (line, case), row in rows.items() if line == channel == "chat" and p.state.get("channel") != "chat"
-                       and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not case.endswith("(t)")}
+                       and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not chat_only(case)}
         ungraded = required - done.keys() - needs_voice
         if ungraded:
             missing.append("%s cases without a full-run grade on this build: %s" % (channel, ", ".join(sorted(ungraded))))
@@ -347,7 +373,9 @@ def step_full(p):
             if good * 100 < TARGET * len(done):
                 missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
     p.rate = ", ".join(rates)
-    if p.state.get("no_assessor") and text_ready and not any(line == "voice" for line, _ in rows):
+    if p.state.get("channel") == "chat":
+        return missing, 'chat_run.py run cases.json --customer %s --build "%s" --chat-agent -o runs/full.json' % (p.state.get("idn"), install)
+    if no_caller(p) and text_ready and not any(line == "voice" for line, _ in rows):
         return missing, "invite the user's own calls under nfb-test §8.3 and record the voice results with build.py result"
     return missing, ('chat_run.py run cases.json --customer %s --build "%s" -o runs/full.json; then the voice run, '
                      "declared full when recording its grades" % (p.state.get("idn"), install))
@@ -409,11 +437,13 @@ def read_account(p, before, from_files=False):
         return save_account(p, settings, before)
     if not cli or not newo(["auth", "status", "--json"]).get("signed_in"):
         print("""The Newo CLI is not signed in. Save these answers as they come, then run build.py again:
-  platform/settings.json   newo_request GET /api/v1/bff/customer/attributes?include_hidden=true   (organization_id %s)
-  platform/contract.json, texts.json, report.json, translation.json, greeting.json   Newo MCP get_customer_attribute, one each:
-    %s
+  platform/settings.json   newo_request GET /api/v1/bff/customer/attributes, query {"include_hidden": true},
+                           max_chars 200000 (organization_id %s).
+                           If paged, save the combined attributes as {"attributes": [...]}.
+  platform/contract.json, texts.json, report.json   get_agent_contract of Knowledge Studio, max_chars 200000,
+                           part contract, scenario_texts and install_report
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
-  then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % (p.state.get("org"), "\n    ".join(HIDDEN.values())))
+  then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % p.state.get("org"))
         return 1
     with tempfile.TemporaryDirectory() as folder:  # the pulled files hold secrets: they go away with it
         for what in (["pull", "--only", "attributes"], ["pull-integrations"]):
@@ -428,7 +458,9 @@ def read_account(p, before, from_files=False):
     voice = {c["connector_idn"]: {s["idn"]: s.get("value") for s in c.get("settings") or []
                                   if s["idn"] in ASKED_CONNECTOR or re.fullmatch(r"\w+_v2v_voice", s["idn"])}
              for c in data[1:] if c.get("connector_idn") in VOICE}
-    p.write("platform/connectors.json", {"voice": voice, "all": ["%s/%s" % (c.get("integration_idn"), c.get("connector_idn")) for c in data[1:]]})
+    chat = {c["connector_idn"]: {s["idn"]: s.get("value") for s in c.get("settings") or [] if s["idn"] in CHAT}
+            for c in data[1:] if c.get("integration_idn") == "newo_chat" and c.get("connector_idn")}
+    p.write("platform/connectors.json", {"voice": voice, "chat": chat, "all": ["%s/%s" % (c.get("integration_idn"), c.get("connector_idn")) for c in data[1:]]})
     return save_account(p, settings, before)
 
 
@@ -491,7 +523,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", nargs="?", default="status", choices=(
-        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover", "no-assessor"))
+        "start", "status", "read", "layer", "plan-setting", "result", "aside", "open", "handover", "no-test-caller"))
     parser.add_argument("words", nargs="*")
     parser.add_argument("--dir", default=".")
     parser.add_argument("--before", action="store_true")
@@ -516,6 +548,11 @@ def main():
         return status(p) and 0
     if args.command == "status":
         return status(p)
+    if args.command == "read" and args.idn and not p.state:  # a health check: read this agent, start no build
+        p.state = {"idn": args.idn, "org": args.org}
+        return read_account(p, False, args.from_files)
+    if args.command == "read" and args.idn and args.idn != p.state.get("idn"):
+        sys.exit("This folder belongs to %s. Read %s into a folder of its own: --dir" % (p.state.get("idn"), args.idn))
     if not p.state:
         sys.exit("No %s here: build.py start ..." % STATE)
     if args.command == "read":
@@ -537,13 +574,13 @@ def main():
         installed = p.report(p.settings()).get("ran")
         if not installed or when(args.build) != when(installed):
             parser.error("--build must match the ran timestamp of the current install report")
-        p.state.setdefault("results", []).append({"case": args.words[0], "grade": args.grade, "session": args.session,
+        p.state.setdefault("results", []).append({"case": case_id(args.words[0]), "grade": args.grade, "session": args.session,
                                                   "channel": args.result_channel, "customer": p.state["idn"], "build": installed,
                                                   "kind": args.kind, "run_id": args.run_id, "reason": args.why or "", "at": now().isoformat(timespec="seconds")})
-    elif args.command == "no-assessor":
+    elif args.command == "no-test-caller":
         if not args.why or not args.why.strip():
-            parser.error("no-assessor --why <reason>")
-        p.state["no_assessor"] = args.why.strip()
+            parser.error("no-test-caller --why <reason>")
+        p.state["no_test_caller"] = args.why.strip()
     else:
         if len(args.words) != 1 or not args.why:
             parser.error("%s <what> --why \"<reason>\"" % args.command)

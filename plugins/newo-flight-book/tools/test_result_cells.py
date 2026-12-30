@@ -147,10 +147,27 @@ class Add(Sheet):
         self.assertIn("already in this cell", done.stderr)
 
     def test_the_user_accepts_a_fail(self):
-        self.add("Fail", 0, "--comment", "why")
+        self.add("Fail", 0, "--comment", "why", "--detail", "v26")
+        self.add("Fail", 1, "--comment", "newer")
         self.add("Success B", 0, "--comment", "accepted by the user", "--regrade")
-        self.assertEqual([lines[0] for lines in tool.results(self.text())], ["Success B", "Fail"])
+        self.assertEqual(self.text(), "Fail\n%s\nnewer\n\nSuccess B\n%s\nChanged from Fail: accepted by the user" % (link(1), link(0)))
+        self.assertEqual(self.cells[11, 5]["note"], "Fail · session %s\nSuccess B · session %s · v26 · was Fail why" % (CALL[1], CALL[0]))
         self.assertRight()
+
+    def test_a_changed_grade_takes_the_place_of_the_first_one(self):
+        self.add("Success B", 0, "--comment", "asked twice")
+        self.add("Success A", 0, "--comment", "the caller had not answered", "--regrade")
+        self.assertEqual(self.text(), "Success A\n%s\nChanged from Success B: the caller had not answered" % link(0))
+        self.assertRight()
+        self.add("RETEST", 0, "--comment", "the caller spoke over the agent", "--regrade")
+        self.assertEqual(self.text(), "RETEST: Changed from Success A: the caller spoke over the agent\n" + link(0))
+        self.assertRight()
+
+    def test_a_change_needs_its_reason_and_its_call(self):
+        self.add("Fail", 0, "--comment", "why")
+        change = ("add", "F12", "--grade", "Success A", "--regrade", "--session")
+        self.assertIn("needs the reason", self.run_tool(*change, CALL[0], "--recording", TAPE[0]).stderr)
+        self.assertIn("not in this cell", self.run_tool(*change, CALL[1], "--recording", TAPE[1], "--comment", "why").stderr)
 
     def test_details_go_into_the_note_and_not_into_the_cell(self):
         self.add("Success A", 0, "--detail", "v26 · phone · assessor " + CALL[5])

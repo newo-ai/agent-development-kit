@@ -16,7 +16,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 1. **Check.** `python3 <plugin folder>/tools/book_check.py` (the plugin folder is the one that holds `skills/` and `tools/`: `../../tools/` from the folder of any skill): its first lines show the two reads it needs. It prints OK, NOT YET (the project has not reached that step) or FIX with the reasons, for each tab. `--report` with the install report is needed once the agent exists: only so it finds a Contract Design that is older than the installed contract, and without it that tab stays at FIX. It reads only the text of the result cells: their links and notes are checked with `tools/result_cells.py check`, once a run has started. Your client does not save long answers to files, or cannot run Python: read A1:J15 of each tab and go through the table below by eye.
 2. **Form and look.** Add missing tabs, columns and rows from the template, in the standard order; give a tab its current name; repair the title, header row, fonts and colours (`look.md`).
-3. **Content.** Fill every tab that the project has reached from the source in the table. Example rows and `<...>` texts are replaced or removed.
+3. **Content.** Fill every tab that the project has reached from the source in the table: an empty or generated tab whole, in a filled one only the cells that change, in one batch (`tools/sheet_sync.py`). Example rows and `<...>` texts are replaced or removed.
 4. **Check again** until nothing is left to FIX.
 5. **Then, and only then, write the `Harness version`.** The tool names the version row until you do. Run it a last time.
 6. **Log it:** from which version to which, which tabs were filled, from what source. Tell the user in one or two lines, with links to the tabs that changed.
@@ -27,14 +27,14 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 | Tab | Must show | Source |
 |---|---|---|
-| Executive Summary | every row a value or `N/A`, the current step and rates, the five assessor rows | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
+| Executive Summary | every row a value or `N/A`, the current step and rates; the five `Assessor …` rows of an older book are deleted | the plan, the last run, the platform; `summary-and-contract-tabs.md` |
 | Implementation Plan | every step with its true status, percent and date, in the current list of steps; an older book gets row 5.1a (below) | the log and the other tabs; `../../nfb-harness/references/plan-stages.md` |
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
-| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the link `CLICK HERE TO CALL` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the voice cases' link `CLICK HERE TO CALL` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
-| Agents | every agent and the assessor, with IDN, phone, version | the platform |
+| Agents | every agent, with IDN, phone, version; an assessor row of an older book gets the status Retired | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
 | **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |
@@ -44,8 +44,8 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 
 ## What never happens in an update
 
-- **A formula is never overwritten.** Before you write a block of cells read them with `valueRenderOption: FORMULA`; a cell that starts with `=` is left out of your write. Write single cells, not a whole column of the Executive Summary. It happened: copy the formula from the same cell of the template.
-- Nothing the user or a colleague wrote is deleted or shortened. You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
+- **A formula is never overwritten.** `sheet_sync.py` refuses such a cell. Writing by hand: read the cells with `valueRenderOption: FORMULA` first and leave out every one that starts with `=`. It happened: copy the formula from the same cell of the template.
+- Nothing the user or a colleague wrote is deleted, shortened or written over, also not what they changed a minute ago (a CONFLICT of `sheet_sync.py`). You may move it into the new form. A text that is out of date is corrected from its source, and the log says so.
 - What the user agreed (a requirement, a sample dialog, an approval) does not change in an update. The source says something else: mark it OPEN and ask.
   - _The one exception, in books from before version 3.16:_ a placeholder in a caller's line (`[16 digits, ending in 1234]`, `[name]`) becomes the exact value of the test user that the dialog names. That changes the form, not what was agreed. Write the same value into Sample Dialogs and Test Cases, colour the cells again (`tools/dialog_cells.py fix`), and log the old and the new text.
   - _Ask first_ when the dialog names no test user, the Test Users tab lacks the value, or the value does not fit the rest of the dialog (the last digits that the agent says, the data of the mock): propose one and wait for the answer. Until then the old version number stays.

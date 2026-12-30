@@ -12,7 +12,7 @@ Create the sheet as always (`../../nfb-sheet/SKILL.md`). The kit fills these tab
 
 **Scenario Blocks has no tool.** One row for each block of the installed layout, in the order the model gets them: read `layouts`, `blocks`, `scenarios`, `native_tools` in the installed contract and the rendered text in `..._cv2_scenario_texts`; one row for each step, one for the fixed lines, one for the tool, with the place in the contract and the number of characters. A row for what the program sends back (`interview_next`, `interview_listen`) needs the first call.
 
-`tools/contract_tab.py` reads files. When the client gives the answer of the platform in the chat and not as a file, save it to the private folder first, unchanged.
+`tools/contract_tab.py` reads files. When the client gives the answer of the platform in the chat and not as a file, save it to the private folder first, unchanged. The parts of `interview_book.py` are for the first filling only: later changes go in with `tools/sheet_sync.py plan`, which never writes over somebody else's change.
 
 A helper task in the background can send the parts while you prepare the build. It is about 100 KB of text, so start it early. What each file is for:
 
@@ -22,7 +22,7 @@ A helper task in the background can send the parts while you prepare the build. 
 | `dialogs.json` | Sample Dialogs | title row, note, then the lines. The column with the tool shows the status that the model sends |
 | `cases.json` | Test Cases, columns A to F | columns A, B, D, E, F as values. Column C only with `tools/dialog_cells.py` |
 | `cells.json` | Test Cases, column C | the input of `dialog_cells.py write`: put `sheetId`, `agent`, `org` around it and change each key from the case ID to its cell. Write it when the agent exists: the link needs its ID |
-| `contract.json` | Contract Design | the design before the build. After the install write the tab again from the installed contract (`tools/contract_tab.py`) |
+| `contract.json` | Contract Design | the design before the build. After the install write the tab again from the installed contract: read it with `get_agent_contract`, then `tools/contract_tab.py` and `tools/sheet_sync.py whole` |
 | `run.json` | none | the `cases` of `start_assessor_run` for Studio's own test caller, each with its `caller_phone` |
 | `callers.json` | none | the `brief` of each case for another automatic caller |
 

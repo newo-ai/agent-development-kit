@@ -27,10 +27,10 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | What to load for a step: files, tools, answers | `nfb-harness/SKILL.md`, "Load only what the step needs"; `nfb-sheet/SKILL.md`, "Tools for the sheet" |
 | Which agent is meant, and what counts as the user's choice | `nfb-harness/references/which-agent.md` |
 | The business's live agent | `nfb-harness/SKILL.md`, "The business's live agent is production too" |
-| One question for the whole creation, and the test caller in the same "yes" | `nfb-build/references/create.md` |
+| One question for the whole creation, and the tests in the same "yes" | `nfb-build/references/create.md` |
 | One "yes" for the fixes of a run | `nfb-test/references/run.md`, "Before the run" |
 | Who tests first, and when the user calls | `nfb-harness/SKILL.md`, "YOU TEST THE AGENT"; `nfb-build/references/create.md`, "The user's test calls come last"; `nfb-test/references/run.md` §8.4 |
-| The automatic test caller: its place in the book, its direction, its limits (it cannot press keys) | `nfb-test/references/ai-assessor.md`; `nfb-sheet/references/summary-and-contract-tabs.md` |
+| The automatic test caller: several calls at once, its limits (it cannot press keys) | `nfb-test/references/test-caller.md` |
 | Free units: count, tell in time, look here first when calls stop | `nfb-test/references/free-units.md` |
 | The payment methods of the agent and of Knowledge Studio, asked for at the creation | `nfb-build/references/payment-methods.md`; step 5.1a |
 | An agent built earlier: which known mistakes to look for | skill `nfb-health-check`, `references/checkpoints.md`; `tools/health_check.py` |

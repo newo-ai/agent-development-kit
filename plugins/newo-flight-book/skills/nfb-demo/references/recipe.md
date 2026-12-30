@@ -25,7 +25,7 @@ Do not invent. Take only facts about the business from the pages: a text there t
 
 ## 2. Create
 
-`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". The technical rules: `../../nfb-build/references/create.md` §6.1; its test caller, its test plan and its list "Right after creation" are for a real agent, not for a demo.
+`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". The technical rules: `../../nfb-build/references/create.md` §6.1; its test plan and its list "Right after creation" are for a real agent, not for a demo.
 
 **What does not arrive.** Without a website the text in `business_facts` does not fill the FAQ, and the business story holds only the name. With a website the creator writes a FAQ and a story itself, in its own choice and length. **The opening hours are the template's** (every day 9 AM to 6 PM). So write all three yourself (part 3).
 

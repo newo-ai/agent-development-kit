@@ -11,7 +11,7 @@ The voice standard applies to every new agent, at creation and at every migratio
 ### 6.9 Languages on the voice connectors
 When the business has a primary language, and also when it has other languages (§4.1), write them into the voice connectors' language settings. Which languages these are, and the account's own settings with the multilingual switch: `../../nfb-design/references/languages.md`. Without them the native model guesses the caller's language on every call; a caller in the second language gets misheard as the first.
 
-_Where._ Set them on **both** voice connectors (`newo_voice_connector`, phone, and `newo_voice_connector_web`) with `update_connector_settings` of the Knowledge Studio connector, only the language settings (or `update_connector` of the Newo MCP), and read them back. This is part of "Right after creation" and is not a question for the user.
+_Where._ Set them on **both** voice connectors (`newo_voice_connector`, phone, and `newo_voice_connector_web`) with `update_connector_settings` of the Knowledge Studio connector, only the language settings, and read them back. This is part of "Right after creation" and is not a question for the user.
 
 | Voice model (`v2v_mode`) | Setting | Value |
 |---|---|---|
@@ -50,10 +50,10 @@ For the values: take the languages from the interview, not from the country alon
 
 **When the write fails.** If your project's log or `build-notes.md` says that the language codes were not written, write them now with `update_connector_settings`.
 
-**A phone number of the real business comes first.** When the value that did not write replaces such a number (bypass, emergency, shared numbers; check N), try steps 1 and 2. If the number is still in the connector, stop: no test call, by you, the user or the assessor, until a read-back shows it is gone. Tell the user in one plain line that the test calls wait, and draft the request to Newo support for them to send. Step 4 is for the languages only.
+**A phone number of the real business comes first.** When the value that did not write replaces such a number (bypass, emergency, shared numbers; check N), try steps 1 and 2. If the number is still in the connector, stop: no test call, by you, the user or the test caller, until a read-back shows it is gone. Tell the user in one plain line that the test calls wait, and draft the request to Newo support for them to send. Step 4 is for the languages only.
 
 1. Read the connector: the value may be there. Then try once more, with only the settings you change.
-2. Still not there, and the user's session has the Newo MCP connected, with access to this account: write with its `update_connector`. It is made to keep the other settings, but that is proven on a chat connector only **(to confirm on voice)**: save the non-secret settings in `build-notes.md` first, and after the write compare all of them, not only yours. Never ask the user to connect it for this.
+2. Still not there, and the user's session happens to have the Newo MCP connected, with access to this account: write with its `update_connector`. It is made to keep the other settings, but that is proven on a chat connector only **(to confirm on voice)**: save the non-secret settings in `build-notes.md` first, and after the write compare all of them, not only yours. Never ask the user to connect it for this.
 3. **Never** send a list of settings yourself with `newo_request`. A list that is not complete can be accepted, and every setting missing from it falls back to its default: the prompts, the model, the voice.
 4. Only languages are missing: go on with the build. Write "For Newo: language codes not written" and the tool's exact error in `build-notes.md`, and do not send the user to the portal for it.
 

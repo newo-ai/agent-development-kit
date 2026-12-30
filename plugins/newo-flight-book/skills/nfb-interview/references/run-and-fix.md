@@ -4,7 +4,7 @@
 
 1. **Three calls:** SDU-17 (the interview is closed: proves that the caller gets its own plan), SDU-01 (the whole interview), SDU-05 (a stop). One is wrong because of the set-up: stop and repair the set-up. It is not a run yet.
 2. **All cases once, on one build.** No fix, no setting and no second person's change in between. A share from calls of two builds says nothing.
-3. Grade every call (`../../nfb-test/references/run.md`), from the recording and the log of the session. The transcript alone is not enough: it misses words, puts them late and does not show a pause.
+3. **One grade for each call, from a separate helper that has not seen the build** (`../../nfb-test/references/run.md`, §8.2, step 4). Give it the times of the pauses from the recording and the log of the session too: the transcript alone misses words, puts them late and does not show a pause.
 4. Write each grade when its call ends, and the share when all are graded. Compare the opening of all calls once more at the end: a line that is missing in some of them ("Great, let's begin.") is easy to miss call by call.
 5. The health check with the calls of the run (`tools/health_check.py --calls`), and its line in the Implementation Log.
 
@@ -13,7 +13,7 @@
 **What the share does not say.** 24 calls are a small sample: 22 of 24 fits an agent that does well in 74% of calls, and one that does well in 98% (Wilson interval, 95%). So:
 - **RETEST at most one in ten.** More, and the run is not finished: repair the caller lines and play those cases again. Never leave them out quietly.
 - **The cases that cost a candidate the interview three times each** on the last build: SDU-01, 02, 05, 14, 18, 24 and 27 to 29, as far as the kit has them. One Fail in three is a Fail.
-- **A person grades five cases again** without seeing your grades. Two different grades or more: grade all again together.
+- **A person checks five grades** against the recordings and changes the ones they disagree with, in the same cell and with the reason. Two or more changed: check all.
 
 | Grade | When |
 |---|---|
@@ -26,7 +26,7 @@
 
 **Lines that the automatic caller cannot play** cost a RETEST each time, so write them in the form of `../../nfb-sample-dialogs/references/caller-lines.md`:
 - **A pause and what follows it stand in one `U:` line:** `Our supplier closed and [says nothing for 6 s] we had to find a new one.` Split over two lines with "Take your time." between them, the caller waits for the agent, asks "Are you still there?" again and again and never says the rest.
-- **A dropped call** has the direction `[hangs up in the middle of the sentence]`, and below it a line of its own: `[call 1 ends; call 2 starts 90 s later from the same number, +1 650 555 0114]`. Without it the caller stays on the line for minutes.
+- **A dropped call** breaks off in the caller's line, and below it stands a line of its own: `[The line drops. The caller calls back 90 s later from the same number, +1 650 555 0114.]`. Without it the caller stays on the line for minutes.
 - **An interruption** begins with `[interrupts the agent 3 s after it starts to speak]`. "While the agent is speaking" alone was not played.
 
 The kit writes these forms. Check new texts with `check_only`: it makes no call, and it does not prove that the caller plays a direction. Hear that in the first call.

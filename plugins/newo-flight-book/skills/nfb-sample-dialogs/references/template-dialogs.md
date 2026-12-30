@@ -224,7 +224,7 @@ A change is not a yes to the number: the question comes again.
 
 ```
 A: Friday, January eighth, at eight, for two people. Is the number ending in 0111 right for the text?
-[call 1 drops; call 2 starts about 20 seconds later from the same number, +1 650 555 0111]
+[The line drops. The caller calls back 20 s later from the same number, +1 650 555 0111.]
 A: Welcome back. You wanted to come on Friday at eight, with two people. Are you calling about that?
 U: Yes.
 A: Is the number ending in 0111 right for the text?

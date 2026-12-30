@@ -444,7 +444,7 @@ def cases(school):
     add("Something else than asked", "answer something else than asked", [("A", q(0)), ("U", "I have a dog, and I like long walks.", "answered"), got, ("A", q(1)), ("U", a(1), "answered"), got,
         ("A", said["completed"])], plan(school, [0, 1]), "The words count as the answer; the admissions team judges them.", "the agent says that the answer was wrong, or asks the same question again.", "R-22")
     add("The call drops, the candidate calls again", "lose the connection in the middle of an answer and call again",
-        [("A", q(0)), ("U", head + " [hangs up in the middle of the sentence]\n[call 1 ends; call 2 starts 90 s later from the same number, {phone}]"), ("A", greet), ("U", "Yes, my connection dropped a minute ago.", "ready"),
+        [("A", q(0)), ("U", head + "\n[The line drops. The caller calls back 90 s later from the same number, {phone}.]"), ("A", greet), ("U", "Yes, my connection dropped a minute ago.", "ready"),
          ("A", "Great, let's begin."), ("A", q(0)), ("U", a(0), "answered"), got, ("A", said["completed"])],
         plan(school, [0]), "Two calls and two reports. Call 2 has the full greeting and begins with question 1.", "no greeting; the call goes on from the middle; the agent speaks of a sound problem.", "R-37",
         first="hang up in mid-sentence, wait 90 s, open the same link again")

@@ -163,8 +163,8 @@ class Cases(unittest.TestCase):
             text = kit.dialog(case)
             self.assertNotIn("{phone}", text)
             self.assertNotIn("[while the agent", text)
-            if "call 2 starts" in text:
-                self.assertRegex(text, r"\[hangs up .*\]\n\[call 1 ends; call 2 starts 90 s later from the same number, \+1 \d{3} 555 01\d\d\]")
+            if "calls back" in text:
+                self.assertRegex(text, r"\n\[The line drops\. The caller calls back 90 s later from the same number, \+1 \d{3} 555 01\d\d\.\]\n")
 
     def test_the_off_track_line_is_not_for_a_statement(self):
         self.assertIn("Never for a statement", kit.LINES["off_track"][0])
@@ -219,7 +219,7 @@ class Cases(unittest.TestCase):
             self.assertEqual(set(r), {"case_id", "caller_phone", "language", "test_user", "case_text"})  # one field more, and the run is refused
             self.assertNotRegex(r["case_text"], r"\((says|speaks|goes|hangs|waits|while)")  # round brackets are for translations
             for line in r["case_text"].split("\n"):
-                self.assertRegex(line, r"^([AU]: |\[call 1 ends)")
+                self.assertRegex(line, r"^([AU]: |\[The line drops\. )")
 
     def test_the_long_answer_outlasts_the_limit_of_its_case(self):
         case = next(c for c in kit.cases(school()) if c["title"] == "The time is up")

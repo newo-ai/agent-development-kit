@@ -21,7 +21,7 @@ From weak to strong. Use the weakest one that works:
 3. **Bold** on the two or three words that matter.
 4. CAPITALS for the condition: `ONLY AFTER THE CALLER SAID YES`, `BEFORE relay_message`.
 5. `**CRITICAL STEP**` at the start of the step.
-6. The commit phrase: the exact words that go together with the call. The platform adds this block itself for a step with a tool.
+6. The commit phrase: the exact words that go together with the call. **It names its action:** "I'm asking our team to help you right now", never "One moment" alone, which the agent also says at any pause. The platform adds this block itself for a step with a tool.
 
 **When everything is critical, nothing is.** One or two such steps in a scenario. If you need a fourth, the scenario does too much.
 
@@ -38,7 +38,9 @@ The second one is what `contract_forge.py layer` writes. With it the agent asks 
 
 ## Words before every tool
 
-**THE DEFAULT, FOR EVERY TOOL: first the agent says that it heard the request, then it calls the tool, in the same turn.** A lookup, a booking, a routing tool, a message to the team, a transfer: the caller must not wait in silence and wonder whether anybody understood.
+**ON A CALL, THE DEFAULT FOR EVERY TOOL: first the agent says that it heard the request, then it calls the tool, in the same turn.** A lookup, a booking, a routing tool, a message to the team, a transfer: the caller must not wait in silence and wonder whether anybody understood.
+
+In a website chat a lookup runs first and the agent gives one complete reply. Chat actions start with their own commit phrase. See `voice-and-chat.md`, part 2.
 
 > Caller: "Dental department, please."
 > Agent: "Got it, Dental. One moment, please." → the call

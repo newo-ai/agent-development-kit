@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """Write the Contract Design tab of a Flight Book from the contract installed on the agent.
 
-Read three attributes of the agent (Newo MCP, get_customer_attribute; Knowledge Studio shows them as ***) and save each answer to a file:
+Read three attributes of the agent (get_agent_contract of Knowledge Studio: part contract, scenario_texts, install_report) and save each answer to a file:
   project_attributes_private_dynamic_cv2_contract         the contract
   project_attributes_private_dynamic_cv2_scenario_texts   the full text of each scenario
   project_attributes_private_dynamic_cv2_install_report   when it was installed
 
-  python3 contract_tab.py contract.json --texts texts.json --report report.json --business "Name" --sheet-id 2005 > tab.json
+  python3 contract_tab.py contract.json --texts texts.json --report report.json --connectors connectors.json --business "Name" --sheet-id 2005 > tab.json
 
---sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Clear A3:H first,
-then use tab.json: "parts", one update_values call for each, "range" and "values" as they are; then
-"requests", one update_spreadsheet call (font sizes, and more rows when the tab is too short: send that one,
-appendDimension, before the values). The colours come from the tab's own conditional formatting rules. It fills sections 0 to 7 from the contract. Section 8, the self-check, is your own reading: the
+--connectors: the file of health_check.py. Its web chat goes into section 5: the colour, the website, the name. Write the source of the colour
+(the page, the brand guide) into the Notes; the tool keeps it.
+
+--sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Give tab.json to
+  python3 sheet_sync.py whole read.json tab.json
+as it is: it writes the whole tab in one batch, clears the old rows and keeps what people wrote into the Notes.
+Its first lines show the read. tab.json holds "parts" (values, "'" in front of a text that looks like a formula)
+and "requests" (font sizes, more rows). The colours come from the tab's own conditional formatting rules. It fills sections 0 to 7 from the contract. Section 8, the self-check, is your own reading: the
 script writes its three rows with <...> in them, and book_check.py fails until you replace those.
 Values of settings are not copied, only their names: a setting may hold a secret.
 Standard library only. Python 3.8 or newer.
@@ -24,6 +28,7 @@ import sys
 
 PART = 20000  # characters in one write
 LIMIT = 49000  # a Google Sheets cell takes 50,000 characters
+OWN_NOTES = re.compile(r"-?|Part of: .*|No scenario of this agent uses it")  # in a Notes column: every other line is a person's
 
 
 def load(path):
@@ -32,11 +37,15 @@ def load(path):
         data = json.load(handle)
     for _ in range(8):
         if isinstance(data, str) and data.strip() == "***":
-            sys.exit("%s holds ***: Knowledge Studio hides this value. Read it with the Newo MCP (get_customer_attribute)." % path)
+            sys.exit("%s holds ***: this value is hidden. Read it with get_agent_contract of Knowledge Studio (part contract, scenario_texts or install_report)." % path)
         if isinstance(data, str):
             data = json.loads(data)
         elif isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict) and data[0].get("type") == "text":
             data = data[0].get("text", "")  # an answer of a connector, as the app saves it
+        elif isinstance(data, dict) and "part" in data and "body" in data:  # get_agent_contract of Knowledge Studio
+            if data.get("next_offset") or data.get("offset"):
+                sys.exit("%s holds only a part of the answer. Read it again with max_chars 200000." % path)
+            data = data["body"]
         elif isinstance(data, dict) and "value" in data and "idn" in data:
             data = data["value"]
         elif isinstance(data, dict) and len(data) <= 4 and any(k in data for k in ("data", "result", "body", "response")):
@@ -78,7 +87,7 @@ def scenario_text(name, scenario, texts):
     return "\n\n".join(parts) or "No text in the contract"
 
 
-def build(contract, texts, report, business, today):
+def build(contract, texts, report, business, today, chat=None):
     scenarios, fields, gates = (objects(contract, k) for k in ("scenarios", "fields", "gates"))
     platform = objects(contract, "platform_tools") or objects(contract, "tools")
     native, blocks, layouts = (objects(contract, k) for k in ("native_tools", "blocks", "layouts"))
@@ -254,6 +263,10 @@ def build(contract, texts, report, business, today):
     done = {k[0] for k in known}
     body += [[idn, "A setting the contract reads", "a setting of the account", "the setup of the agent", names(who), "-"]
              for idn, who in sorted(readers.items()) if idn not in done]
+    body += [["%s: %s" % (connector, key), what, str(got.get(key) or "").strip() or "EMPTY", "this project", "the chat on the website", "-"]
+             for connector, got in sorted((chat or {}).items()) if isinstance(got, dict)
+             for key, what in (("color", "Chat widget: the brand colour of the business"), ("client_website_url", "Chat widget: the website it stands on"),
+                               ("agent_name", "Chat widget: the name at its top"))]
     body = [["AT-%02d" % i] + row for i, row in enumerate(body, 1)]
     section("5 · Attributes", ["ID", "Attribute", "What it holds", "Value or where it is set", "Written by", "Read by", "Notes"], body)
 
@@ -282,6 +295,7 @@ def main():
     parser.add_argument("contract")
     parser.add_argument("--texts")
     parser.add_argument("--report")
+    parser.add_argument("--connectors")
     parser.add_argument("--business", required=True)
     parser.add_argument("--sheet-id", type=int, required=True)
     parser.add_argument("--row-count", type=int, default=300, help="rows the tab has now (gridProperties.rowCount)")
@@ -290,7 +304,8 @@ def main():
     contract = load(args.contract)
     if not isinstance(contract, dict) or not contract.get("scenarios"):
         sys.exit("No scenarios in this file: it is not the installed contract. Read the attribute again.")
-    rows, sections = build(contract, load(args.texts) if args.texts else {}, load(args.report) if args.report else {}, args.business, args.date)
+    rows, sections = build(contract, load(args.texts) if args.texts else {}, load(args.report) if args.report else {}, args.business, args.date,
+                           (load(args.connectors) or {}).get("chat") if args.connectors else None)
     rows = [row + [""] * (8 - len(row)) for row in rows]
     parts, size = [], PART
     for number, row in enumerate(rows, 1):
