@@ -43,7 +43,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 **Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place, for its number, or for its second try (a case with its own `caller_phone` waits two minutes before it): leave it, do not start it a second time. `assessor_busy` at a start: the same cases were sent twice within a minute, and the answer names the first run; follow that one.
 
 **Each call gets its grade as soon as it ends,** while the others go on (§8.2, step 4):
-- `replayed: true`: the caller spoiled the first call, and Studio played the case once more by itself. Grade the second call: the status, the session and the recording are those of the second one, the first is in `first_try`. What the first call saved at the agent (a booking, a contact) is still there: look whether it changed the second one. Both calls use units of the agent.
+- `replayed: true`: the caller spoiled the first call, and Studio played the case once more by itself. Grade the second call: the status, the session and the recording are those of the second one, the first is in `first_try`. What the first call saved at the agent (a booking, a contact) is still there: look whether it changed the second one. Both calls use units of the agent and count in the daily limit.
 - `invalid`: the caller or the line failed, not the agent. Not graded: `RETEST`. Studio has already repeated it once, or `not_replayed` says why not. **Look at the case first** (the dialog, the test data, a line that nobody could say), correct it, then play it again.
 - `not_run`: nobody played it (the keypad, below).
 - Lines that were not said are named in the result: do not grade what they test. Look first whether the agent never asked for them, which can be its own defect.
@@ -67,6 +67,8 @@ Set `direction`: `outbound`. Nobody dials: the agent plays the call as its own, 
 
 ## Check the caller, too
 Listen to or read the caller's side regularly. A Fail or a Success B that the caller caused (an unnatural or wrong line, a cut-off, another language, one question behind) is RETEST, not a defect of the agent.
+
+**A value that the agent reads back wrong:** Studio compares codes, dates, e-mails and spelled names itself, but the caller may still say yes to an e-mail with one wrong digit. So compare what the agent read back with the test data in every case about an e-mail. The mistake is the agent's, even when the caller agreed.
 
 **What the sheet shows.** Row 4 of the run column (Tester): `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 5 at once`. The cells as for every call (§5.2). The start of the run goes into the Implementation Log.
 
