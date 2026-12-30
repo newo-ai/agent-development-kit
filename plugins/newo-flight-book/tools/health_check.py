@@ -12,6 +12,8 @@
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
                    followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level
+                   The web chat, when there is a connector newo_chat/...: "chat": {"<connector>": {"color", "client_website_url", "agent_name",
+                   "greeting_phrase"}}, only these four: its other settings hold a secret
   calls            answers of get_session (Newo MCP), one file for each conversation. They stay on this computer
   events           voice calls only: does the agent really speak before it calls a tool? Two answers of search_conversations (Newo MCP), both
                    with turn_type custom, connector "newo_voice/*", flow_idn CAFollowUpFlow and the time of these calls:
@@ -50,6 +52,8 @@ SAID, FEW = 0.9, 5  # this share of the tool calls has words before it; fewer ca
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
+CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
+CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
 BOOK = "project_attributes_agent_flight_book_url"
 TRANSLATED = PRIVATE + "cv2_translation_report"
 # The voices of the platform; a voice that is not here is judged by ear
@@ -99,7 +103,7 @@ class Health:
     def __init__(self, settings, connectors, calls, events=None, silent=()):
         self.settings, self.calls, self.events, self.silent = settings, calls, events, set(silent)
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
-        self.all = (connectors or {}).get("all")
+        self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
         self.out, self.gaps, self.heard_calls = [], [], 0
         self.nameless, self.tools, self.waits = 0, {}, []
         self.layer = self.json(SET + "cv2_contract_org_layer")
@@ -266,6 +270,30 @@ class Health:
             other = sorted(k for k in set(phone) & set(web) if re.search("v2v|language|krisp|background", k) and phone[k] != web[k])
             if other:
                 self.red("H14", "phone and web differ, so a web test proves nothing for the phone: %s" % ", ".join(other))
+
+    def chat_widget(self):
+        if not self.chat:
+            if any(str(n).startswith("newo_chat/") for n in self.all or []):
+                self.unseen("H39", "the web chat was not read: its colour, website, name and greeting")
+            return
+        site = self.get("project_business_website_url")
+        for name, got in self.chat.items():
+            missing = [key for key in CHAT if key not in got]
+            if missing:
+                self.unseen("H39", "%s: not read: %s" % (name, ", ".join(missing)))
+            color, there = str(got.get("color") or "").strip(), str(got.get("client_website_url") or "").strip()
+            if "color" in got and not color:
+                (self.red if site or there else self.look)("H39", "%s has no colour, so the chat shows the standard blue and not the colour of the business" % name)
+            elif color and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+                self.red("H39", "%s: the colour \"%s\" is not of the form #RRGGBB" % (name, color[:20]))
+            elif color and contrast(color) < CONTRAST:
+                self.look("H39", "%s: white letters on %s are hard to read (%.1f to 1, at least %.1f): take the darker brand colour" % (name, color, contrast(color), CONTRAST))
+            if site and there and not same_site(site, there):
+                self.red("H39", "%s stands on the website %s, and the business has %s" % (name, host(there), host(site)))
+            for key, setting in (("agent_name", AGENT + "name"), ("greeting_phrase", AGENT + "chat_greeting_phrase")):
+                own = self.get(setting)
+                if own and str(got.get(key) or "").strip() and " ".join(str(got[key]).split()) != " ".join(own.split()):
+                    self.red("H39", "%s: %s is another one than in the settings (%s): run the account setup" % (name, key, setting))
 
     def facts(self):
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
@@ -478,7 +506,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts,
+        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
@@ -490,6 +518,22 @@ def when(text):
         return datetime.datetime.strptime(str(text)[:19], "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return None
+
+
+def contrast(color):
+    """White on this colour, 1 to 21 (the WCAG formula)."""
+    parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    red, green, blue = (p / 12.92 if p <= 0.04045 else ((p + 0.055) / 1.055) ** 2.4 for p in parts)
+    return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05)
+
+
+def host(url):
+    return re.sub(r"^www\.", "", re.split(r"[/?#:]", re.sub(r"^\s*\w+://", "", url.strip()))[0].lower())
+
+
+def same_site(one, other):
+    a, b = host(one), host(other)
+    return a == b or a.endswith("." + b) or b.endswith("." + a)
 
 
 def moment(text):
@@ -537,7 +581,7 @@ def main():
     settings = values(load(args.settings))
     if not settings:
         sys.exit("%s holds no settings" % args.settings)
-    connectors = load_object(args.connectors, "the connectors", "voice", "all")
+    connectors = load_object(args.connectors, "the connectors", "voice", "all", "chat")
     health = Health(settings, connectors, [load(p) for p in args.calls],
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent)
     found = health.run()

@@ -195,14 +195,19 @@ class BuildTest(unittest.TestCase):
         attributes = {"attributes": [{"idn": "project_attributes_setting_test_mode", "value": "True"}, {"idn": "weather_api_key", "value": "k-1"}]}
         connector = {"connector_idn": "newo_voice_connector", "integration_idn": "newo_voice", "settings": [
             {"idn": "v2v_mode", "value": "genai"}, {"idn": "websocket_api_key", "value": "k-2"}]}
-        done = mock.Mock(returncode=0, stdout=json.dumps([attributes, connector]), stderr="")
+        chat = {"connector_idn": "chat", "integration_idn": "newo_chat", "settings": [
+            {"idn": "color", "value": "#A01020"}, {"idn": "client_secret", "value": "k-3"}, {"idn": "showcase_url", "value": "k-4"}]}
+        done = mock.Mock(returncode=0, stdout=json.dumps([attributes, connector, chat]), stderr="")
         with mock.patch.object(build.shutil, "which", return_value="newo"), mock.patch.object(build, "newo", return_value={"signed_in": True}), \
                 mock.patch.object(build.subprocess, "run", return_value=done), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.read_account(self.p, True), 0)
         kept = "".join(f.read_text(encoding="utf-8") for f in pathlib.Path(self.temp.name).rglob("*.json"))
         self.assertNotIn("k-1", kept)
         self.assertNotIn("k-2", kept)
+        self.assertNotIn("k-3", kept)
+        self.assertNotIn("k-4", kept)
         self.assertIn("genai", kept)
+        self.assertIn("#A01020", kept)
 
 
 if __name__ == "__main__":

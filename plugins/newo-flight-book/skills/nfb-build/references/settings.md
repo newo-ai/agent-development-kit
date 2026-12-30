@@ -25,6 +25,16 @@ them in the same step (§7, check B).
 - **No transfer**: if phase 1 has no transfer, turn the transfer tool off in settings; the template adds the "no
   transfer" rule itself (check `install_report.no_transfer_rule = true`). Do not write your own rule into prompts.
 
+### 6.5 The web chat in the colours of the business
+Do this by yourself for every agent with a web chat, without a question, and tell the user in one line which colour you took. It is one setting of the connector `newo_chat`: `color`, one value of the form `#RRGGBB`. The chat's header, the caller's bubbles and the open button take it. Empty: the chat comes up in the standard blue.
+1. **Find the colour:** the brand guide when there is one, else the CSS of the website: the colour of the main buttons and the header. A count of the HEX values in the CSS is a first guess. **Take the accent, not the colour of the text or the background,** which is often the most frequent one.
+2. **White letters stand on it.** The contrast to white is at least 4.5 to 1 (`tools/health_check.py` counts it). Too light: the darker brand colour.
+3. **Write only what changes** with `update_connector_settings` of the Knowledge Studio connector; it keeps the other settings. Also `client_website_url`, when it is not this business's website. The name and the greeting of the chat come from the agent's settings through the account setup: change them there. No website and no brand guide: ask for the colour once, or leave it empty and say so.
+4. **Contract Design** shows the colour (section 5, `tools/contract_tab.py --connectors`); write its source into Notes: the page and the CSS value.
+5. **Look at it.** `showcase_url` shows the chat on the website, with `showcase_enabled` = `enable` and `showcase_site` = the business's website. **Anybody with the link can then open it:** only on a test agent or with the owner's "yes", and put it back afterwards. The settings of this connector hold a secret, also inside the script and the links: never print them.
+
+A chat that already stands on a live website changes its look at once: that needs the owner's "yes" first.
+
 ### 6.6 Test mode and test addresses
 Set `project_attributes_setting_test_mode` to `True`. In test mode the agent goes up to the transfer, tells the caller it is a
 test call and it will not transfer, and ends the call (the `test_mode` line of `route_call`). A case that expects a transfer

@@ -30,7 +30,7 @@ _When it is filled._ Right after the first install of step 5.1, also when only t
 
 _How: `tools/contract_tab.py`, never by hand._
 1. Read three attributes of the agent with `get_customer_attribute` of the Newo MCP, each into its own file (Knowledge Studio shows them as `***`: `../../nfb-harness/references/platform-tools.md`, "Reading the installed contract"): `project_attributes_private_dynamic_cv2_contract`, `project_attributes_private_dynamic_cv2_scenario_texts`, `project_attributes_private_dynamic_cv2_install_report`.
-2. Run the tool; its first lines show the call. It writes sections 0 to 7 with the full scenario texts, and the install time in line 2. It copies names of settings, never their values.
+2. Run the tool; its first lines show the call. It writes sections 0 to 7 with the full scenario texts, and the install time in line 2. It copies names of settings, never their values; only the web chat's colour, website and name stand there with their values (`--connectors`, section 5). Write where the colour comes from into its Notes cell.
 3. Read the tab, then give the output as it is to `tools/sheet_sync.py whole`: one batch writes the whole tab, clears the old rows, and puts what a person wrote in a Notes column back into the row of the same item. A note whose item is gone is printed: find its new place.
 4. Section 8 is your own work: answer the three angles from the contract you just read (§5A.3c) and replace the `<...>` texts (`sheet_sync.py plan`, rows `CK-1` to `CK-3`).
 5. Agent texts not in English get the English translation in brackets where the tab is read by people: titles, commit phrases, questions. The full scenario text stays as installed.

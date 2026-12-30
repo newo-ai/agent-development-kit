@@ -41,11 +41,11 @@ def saved(value, folder, name="file.json"):
     return str(path)
 
 
-def run(contract, *options, texts=None, report=None):
+def run(contract, *options, texts=None, report=None, connectors=None):
     """(answer or the message it stopped with)"""
     with tempfile.TemporaryDirectory() as folder:
         argv = ["contract_tab.py", saved(contract, folder), "--business", "Olive Bistro", "--sheet-id", "2005", "--date", "2026-12-24", *options]
-        for name, value in (("--texts", texts), ("--report", report)):
+        for name, value in (("--texts", texts), ("--report", report), ("--connectors", connectors)):
             if value is not None:
                 argv += [name, saved(value, folder, name[2:] + ".json")]
         out = io.StringIO()
@@ -129,6 +129,16 @@ class Tab(unittest.TestCase):
     def test_settings_are_listed_by_name_with_their_reader(self):
         self.assertEqual(self.named["project_attributes_setting_faq"][5], "faq")
         self.assertEqual(self.named["project_attributes_business_hours"][5], "block hours")
+
+    def test_the_web_chat_stands_with_its_colour_and_no_other_setting(self):
+        chat = {"chat": {"color": "#A01020", "client_website_url": "https://bistro.example", "client_secret": "k-3"}}
+        answer = run(CONTRACT, connectors={"voice": {}, "all": [], "chat": chat})
+        named = {row[1]: row for row in rows_of(answer) if re.match(r"AT-\d", row[0])}
+        self.assertEqual(named["chat: color"][3], "#A01020")
+        self.assertEqual(named["chat: client_website_url"][3], "https://bistro.example")
+        self.assertEqual(named["chat: agent_name"][3], "EMPTY")
+        self.assertNotIn("k-3", json.dumps(answer))
+        self.assertFalse(any(name.startswith("chat: ") for name in self.named))
 
     def test_a_field_text_is_no_formula(self):
         self.assertEqual(self.named["guest_name"][2], "'=who books")

@@ -6,7 +6,10 @@ Read three attributes of the agent (Newo MCP, get_customer_attribute; Knowledge 
   project_attributes_private_dynamic_cv2_scenario_texts   the full text of each scenario
   project_attributes_private_dynamic_cv2_install_report   when it was installed
 
-  python3 contract_tab.py contract.json --texts texts.json --report report.json --business "Name" --sheet-id 2005 > tab.json
+  python3 contract_tab.py contract.json --texts texts.json --report report.json --connectors connectors.json --business "Name" --sheet-id 2005 > tab.json
+
+--connectors: the file of health_check.py. Its web chat goes into section 5: the colour, the website, the name. Write the source of the colour
+(the page, the brand guide) into the Notes; the tool keeps it.
 
 --sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Give tab.json to
   python3 sheet_sync.py whole read.json tab.json
@@ -80,7 +83,7 @@ def scenario_text(name, scenario, texts):
     return "\n\n".join(parts) or "No text in the contract"
 
 
-def build(contract, texts, report, business, today):
+def build(contract, texts, report, business, today, chat=None):
     scenarios, fields, gates = (objects(contract, k) for k in ("scenarios", "fields", "gates"))
     platform = objects(contract, "platform_tools") or objects(contract, "tools")
     native, blocks, layouts = (objects(contract, k) for k in ("native_tools", "blocks", "layouts"))
@@ -256,6 +259,10 @@ def build(contract, texts, report, business, today):
     done = {k[0] for k in known}
     body += [[idn, "A setting the contract reads", "a setting of the account", "the setup of the agent", names(who), "-"]
              for idn, who in sorted(readers.items()) if idn not in done]
+    body += [["%s: %s" % (connector, key), what, str(got.get(key) or "").strip() or "EMPTY", "this project", "the chat on the website", "-"]
+             for connector, got in sorted((chat or {}).items()) if isinstance(got, dict)
+             for key, what in (("color", "Chat widget: the brand colour of the business"), ("client_website_url", "Chat widget: the website it stands on"),
+                               ("agent_name", "Chat widget: the name at its top"))]
     body = [["AT-%02d" % i] + row for i, row in enumerate(body, 1)]
     section("5 · Attributes", ["ID", "Attribute", "What it holds", "Value or where it is set", "Written by", "Read by", "Notes"], body)
 
@@ -284,6 +291,7 @@ def main():
     parser.add_argument("contract")
     parser.add_argument("--texts")
     parser.add_argument("--report")
+    parser.add_argument("--connectors")
     parser.add_argument("--business", required=True)
     parser.add_argument("--sheet-id", type=int, required=True)
     parser.add_argument("--row-count", type=int, default=300, help="rows the tab has now (gridProperties.rowCount)")
@@ -292,7 +300,8 @@ def main():
     contract = load(args.contract)
     if not isinstance(contract, dict) or not contract.get("scenarios"):
         sys.exit("No scenarios in this file: it is not the installed contract. Read the attribute again.")
-    rows, sections = build(contract, load(args.texts) if args.texts else {}, load(args.report) if args.report else {}, args.business, args.date)
+    rows, sections = build(contract, load(args.texts) if args.texts else {}, load(args.report) if args.report else {}, args.business, args.date,
+                           (load(args.connectors) or {}).get("chat") if args.connectors else None)
     rows = [row + [""] * (8 - len(row)) for row in rows]
     parts, size = [], PART
     for number, row in enumerate(rows, 1):

@@ -41,7 +41,7 @@ import tempfile
 from book_check import CASE, content, grid
 from chat_run import newo
 from contract_forge import load, parse_dialogs, plan_errors, undecided
-from health_check import AGENT, PRIVATE, SET, VOICE, values
+from health_check import AGENT, CHAT, PRIVATE, SET, VOICE, values
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
@@ -433,7 +433,9 @@ def read_account(p, before, from_files=False):
     voice = {c["connector_idn"]: {s["idn"]: s.get("value") for s in c.get("settings") or []
                                   if s["idn"] in ASKED_CONNECTOR or re.fullmatch(r"\w+_v2v_voice", s["idn"])}
              for c in data[1:] if c.get("connector_idn") in VOICE}
-    p.write("platform/connectors.json", {"voice": voice, "all": ["%s/%s" % (c.get("integration_idn"), c.get("connector_idn")) for c in data[1:]]})
+    chat = {c["connector_idn"]: {s["idn"]: s.get("value") for s in c.get("settings") or [] if s["idn"] in CHAT}
+            for c in data[1:] if c.get("integration_idn") == "newo_chat" and c.get("connector_idn")}
+    p.write("platform/connectors.json", {"voice": voice, "chat": chat, "all": ["%s/%s" % (c.get("integration_idn"), c.get("connector_idn")) for c in data[1:]]})
     return save_account(p, settings, before)
 
 

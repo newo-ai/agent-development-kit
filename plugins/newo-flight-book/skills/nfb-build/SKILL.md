@@ -19,7 +19,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 | 3a | **Step 5.1a, in the same turn:** links to both accounts into row 5.1a of the plan, and one short message: please attach a payment method to the agent **and** to Knowledge Studio. Explain more only when asked. Do not wait for it. | `references/payment-methods.md` |
 | 3b | **The user gave an account with a past for another agent:** empty it first, before row 4, with the user's "yes" for exactly this account. The agent on it stays and only changes: empty nothing (`references/create.md`, "On an existing account"). | `references/clean-account.md` |
 | 3c | **`tools/build.py start ... --book <spreadsheet ID>`**, with the user's "yes" in their own words. From here on it names the next step, and keeps the install and the tests closed until everything before them is ready. | `../nfb-harness/SKILL.md`, "The build" |
-| 4 | Business form, persona, functions, test mode, test addresses. | `references/settings.md` |
+| 4 | Business form, persona, functions, **the web chat in the brand colour of the business (§6.5)**, test mode, test addresses. | `references/settings.md` |
 | 5 | Voice standard. Languages from the languages row (`../nfb-design/references/languages.md`): the account's primary and secondary languages, multilingual `False`, and the codes on **both** voice connectors, read back at once; a failed write has its own steps. Dialect rules when they apply. | `references/voice-and-languages.md` |
 | 6 | Primary language not English: set `project_attributes_setting_cv2_translate_directives` to `True` (check G). | `references/checks-a-r.md` |
 | 7 | Routing directory, when calls go to several departments, lines or people. | `references/routing-directory.md` |
@@ -55,6 +55,7 @@ Read the value back. Report the value you read, not the value you meant to write
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
 - [ ] Check AU is OK, 9 of 9, on a new account too, and its line stands in the Implementation Log (`references/clean-account.md`).
 - [ ] Every phone number and e-mail in the settings and connectors is a tester's or the agent's own.
+- [ ] The web chat has the brand colour and this business's website, and Contract Design names the source of the colour; or the user knows why not.
 - [ ] Every function in the notes is a scenario or a tool in the installed contract (check R).
 - [ ] At level 3: found, not found and error are proven: the log shows each request to the mock project and its answer, and the agent said it; no test records are in the knowledge base.
 - [ ] `tools/contract_forge.py check` on the installed contract prints 0 RED, and SDU-01 was walked; or the Implementation Log says why not, as `../nfb-contract-forge/references/worksheet.md` allows.

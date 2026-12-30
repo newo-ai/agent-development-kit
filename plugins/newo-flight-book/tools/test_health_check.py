@@ -265,6 +265,30 @@ class HealthTest(unittest.TestCase):
         used = call(*TALK[:4], (10, "agent", "System log: Tool called - check_table"), *TALK[4:])
         self.assertIn("--events", self.look("H4", calls=[used])[0])
 
+    def test_the_web_chat_looks_like_the_business(self):
+        site = {"project_business_website_url": "https://www.harbor.example/menu", h.AGENT + "chat_greeting_phrase": "Hello, how can I help?"}
+        good = {"color": "#A01020", "client_website_url": "harbor.example", "agent_name": "Sam", "greeting_phrase": "Hello,  how can I help?"}
+
+        def out(change=None, settings=site, every=("newo_chat/chat",)):
+            chat = None if change is None else {"chat": {k: v for k, v in dict(good, **change).items() if v is not None}}
+            health = h.Health(dict(GOOD, **settings), {"all": list(every), "chat": chat}, [])
+            health.chat_widget()
+            return [" ".join(f) for f in health.out]
+        self.assertEqual(out({}), [])
+        self.assertEqual(out({"client_website_url": "https://order.harbor.example"}), [])
+        for change, level, text in (({"color": ""}, "RED", "has no colour"), ({"color": "red"}, "RED", "#RRGGBB"), ({"color": "#FFCC00"}, "LOOK", "hard to read"),
+                                    ({"client_website_url": "https://other.example"}, "RED", "other.example"), ({"agent_name": "Mia"}, "RED", "agent_name"),
+                                    ({"greeting_phrase": "Welcome to the other one"}, "RED", "greeting_phrase"), ({"color": None}, "LOOK", "not read: color")):
+            found = out(change)
+            self.assertEqual(len(found), 1, change)
+            self.assertTrue(found[0].startswith(level + " H39") and text in found[0], found)
+        self.assertNotIn("Welcome", out({"greeting_phrase": "Welcome to the other one"})[0])
+        self.assertIn("was not read", out()[0])
+        self.assertEqual(out(every=("program_timer/notification_timer",)), [])
+        self.assertTrue(out({"color": "", "client_website_url": ""}, settings={})[0].startswith("LOOK"))
+        self.assertAlmostEqual(h.contrast("#000000"), 21, 1)
+        self.assertAlmostEqual(h.contrast("#FFFFFF"), 1, 2)
+
     def test_silence_before_any_line(self):
         for rows, line in (([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Saturday, let me look."), (47, "agent", "It is free.")], "agent's line at 10:00:47"),
                            ([(0, "agent", "Hi."), (9, "user", "Saturday."), (30, "user", "Hello? Are you there?"), (32, "agent", "Yes.")], "caller's line at 10:00:30"),
