@@ -19,6 +19,8 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | F11 | Must something be counted ("at most three")? | The number is named, and nothing counts | Count in the contract, not in the text |
 | F12 | Does the template collect something this business does not want? | The agent asks for it | Remove the field **and** its tool |
 | F13 | Is something the agent already has, such as the caller's number, in the list of what is still to be collected? | It is asked for, in spite of a rule against it | Out of the list; a last question of its own, word for word (`known-steps.md`, "The number the agent already has") |
+| F14 | Is an e-mail address asked by voice where a phone number is enough? | A long spelling that is often misheard | The number only; the e-mail address when an action really needs it, or when the caller wishes it |
+| F15 | Do people the business already knows get the questions for new ones? | An existing customer is led through a new customer's intake | Ask early whether they are new; the fields for new people wait for that answer |
 
 ## Gates
 
@@ -47,7 +49,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T4 | What does an empty, long or broken answer look like? | Empty entries read aloud; the best option cut off | Short, best first; a line for "nothing" |
 | T5 | Is the phrase said without the call? | "I'm sending it now" with no action behind it | Phrase and call in one step |
 | T6 | Must the model look something up in a table in its text? | Wrong row | A tool, or data the platform reads |
-| T7 | Does the dialog promise what no tool can do? | "I'll check your order" | Take it out of the dialog, or build it |
+| T7 | Does the dialog promise what no tool can do, or what is switched off? | "I'll check your order"; "I'm connecting you" while transfers are off | Take it out of all texts, or build it or switch it on |
 | T8 | Is something noted in the closing turn? | The agent says goodbye twice | Nothing to record in the last turn |
 | T9 | Does one tool serve several purposes with one phrase? | A complaint gets the phrase of an order | A phrase that fits all, or one for each purpose |
 | T10 | Does an action that uses a phone number right away (a text, a message to the team) get that number itself? | The caller gives another number, and the text goes to the one they call from | The number is an argument of the action, next to the yes. The template's tool has no place for it: `../../nfb-debug/references/mine-or-the-template.md` |
