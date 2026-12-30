@@ -378,7 +378,12 @@ class Health:
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
         if self.unread(PRIVATE + "voice_greeting_phrase"):
             self.unseen("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase): listen to the first words of a test call" % PRIVATE)
-        if said and ready and said not in ready:
+        elif not ready:
+            (self.red if self.voice else self.look)("H15", "the phone has no greeting, so a call opens in silence%s: fill %svoice_greeting_phrase "
+                                                           "if it is empty, then run the account setup" % ("" if self.voice else " (does the agent take calls?)", AGENT))
+        business, phonetic = self.get("project_business_name"), self.get("project_business_name_phonetic")
+        spoken = said.replace(business, phonetic) if business and phonetic else said  # the account setup puts the phonetic name in
+        if said and ready and spoken not in ready:
             self.red("H15", "the phone speaks an older greeting than the one in the settings: run the account setup")
         if RECORDED.search(said):
             self.look("H15", "the greeting itself speaks of recording, and the platform says it too: the caller hears it twice")
