@@ -266,7 +266,7 @@ def step_book(p):
     old = [n for n in ("sheet/text.json", "sheet/look.json") if not p.changed(n) or p.changed(n) < ran]
     if old:
         return ["%s: the Flight Book, read after the install" % ", ".join(old)], (
-            "fill Contract Design (contract_tab.py), then the two reads of book_check.py into sheet/")
+            "fill Contract Design (contract_tab.py, sheet_sync.py whole), then the two reads of book_check.py into sheet/")
     code, lines = p.tool("book_check.py", "check", p.path("sheet/text.json"), p.path("sheet/look.json"), "--report", p.path("platform/report.json"))
     return [] if code == 0 else [line for line in lines if line.startswith("FIX")] or lines[-3:], "repair the tabs, read them again"
 

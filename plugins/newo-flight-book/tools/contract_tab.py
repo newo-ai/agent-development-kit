@@ -8,10 +8,11 @@ Read three attributes of the agent (Newo MCP, get_customer_attribute; Knowledge 
 
   python3 contract_tab.py contract.json --texts texts.json --report report.json --business "Name" --sheet-id 2005 > tab.json
 
---sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Clear A3:H first,
-then use tab.json: "parts", one update_values call for each, "range" and "values" as they are; then
-"requests", one update_spreadsheet call (font sizes, and more rows when the tab is too short: send that one,
-appendDimension, before the values). The colours come from the tab's own conditional formatting rules. It fills sections 0 to 7 from the contract. Section 8, the self-check, is your own reading: the
+--sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Give tab.json to
+  python3 sheet_sync.py whole read.json tab.json
+as it is: it writes the whole tab in one batch, clears the old rows and keeps what people wrote into the Notes.
+Its first lines show the read. tab.json holds "parts" (values, "'" in front of a text that looks like a formula)
+and "requests" (font sizes, more rows). The colours come from the tab's own conditional formatting rules. It fills sections 0 to 7 from the contract. Section 8, the self-check, is your own reading: the
 script writes its three rows with <...> in them, and book_check.py fails until you replace those.
 Values of settings are not copied, only their names: a setting may hold a secret.
 Standard library only. Python 3.8 or newer.
@@ -24,6 +25,7 @@ import sys
 
 PART = 20000  # characters in one write
 LIMIT = 49000  # a Google Sheets cell takes 50,000 characters
+OWN_NOTES = re.compile(r"-?|Part of: .*|No scenario of this agent uses it")  # in a Notes column: every other line is a person's
 
 
 def load(path):

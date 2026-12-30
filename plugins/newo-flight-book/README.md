@@ -86,7 +86,8 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
 | `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
 | `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
-| `tools/contract_tab.py` | writes the Contract Design tab from the contract installed on the agent |
+| `tools/sheet_sync.py` | writes into a tab: a new or generated tab whole, later only the changed cells in one batch, found by row ID and column header; never over a change of somebody else; the text travels in a carrier file, so the model does not type it; tests in `tools/test_sheet_sync.py` |
+| `tools/contract_tab.py` | makes the Contract Design tab from the contract installed on the agent; `sheet_sync.py whole` writes it |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |
 

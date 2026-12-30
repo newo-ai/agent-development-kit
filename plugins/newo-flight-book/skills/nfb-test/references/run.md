@@ -79,7 +79,7 @@ _The caller_ below is whoever plays the cases: the test caller, or you in the sa
 Each column should end more reliable than the one before it. Fails come first; a Success B rate above 50% is also a bad sign: generalise the causes of the Success B grades and fix those classes. Step 5.4 is Done at 95%, with the keypad cases played by a live tester (§8.3).
 
 Always: re-read the dialogues of the agent and the automatic caller regularly, and make sure a Fail or a Success B was not caused by a wrong, unnatural or broken caller. Such a case is RETEST (a harness problem), not an agent defect.
-Who grades, and when: §8.2, step 4. The chats of `chat_run.py` end together: their grades go into the sheet in one write, `chat_run.py cells`, right after the run.
+Who grades, and when: §8.2, step 4. The chats of `chat_run.py` end together: their grades go into the sheet in one write, `chat_run.py cells`, right after the run. Read the tab right before it: the result that stands in a cell by then stays below the new one.
 When you tell the user about a part of the sheet or a doc (a tab, a run column, a row, a cell range, a heading), give a link straight to it: `.../edit#gid=<sheetId>&range=G1:G40` for a run column, `&range=A15:D15` for a row, a heading link for a section of a doc. Never name a column or a tab without its link.
 ### 8.3 The bars
 The creation approval covers the automatic build and fix cycle through 90% passing. Step 5.4 still requires the full 95% regression and keypad checks below. Get approval for any further changes after the agreed cycle.
