@@ -93,6 +93,8 @@ start" when there is no agent and no folder in `work/` yet.
        [plan-project](skills/plan-project/SKILL.md) (01).
      - "Are we ready to build", "is the SOW complete":
        [check-discovery-gate](skills/check-discovery-gate/SKILL.md) (01).
+     - "Share the requirements with Newo", "stop sharing them", "what was this agent supposed to do":
+       [share-requirements](skills/share-requirements/SKILL.md) (01, any).
      - "Build it", "set up the agent from the SOW": [build-agent](skills/build-agent/SKILL.md) (02).
      - "The agent should ask X before booking", "add a flow":
        [adjust-scenarios](skills/adjust-scenarios/SKILL.md) (02).

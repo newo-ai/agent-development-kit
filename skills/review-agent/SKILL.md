@@ -15,6 +15,8 @@ grouped report in the chat and, on request, the "Missed steps by reason" and "Is
 - **The tool** is the Newo Customer MCP. Find the agent with `get_customers` and say its name back.
 - **The period.** The same week as [agent-session-audit](../agent-session-audit/SKILL.md) (by default
   the last 7 full days, UTC), or what the partner asks.
+- **What was agreed.** `acceptance-criteria.yaml` in `work/<agent-name>/`; without it, the
+  [shared requirements](../share-requirements/SKILL.md#read-it), if there are any.
 - **Callers' data.** Dialogue, summaries, events and logs hold names, numbers and sometimes health
   data ([health data](../../docs/integrations/README.md#health-data)). Read only the conversations
   this review needs, and describe patterns. No names, numbers or transcripts in the chat or a file.

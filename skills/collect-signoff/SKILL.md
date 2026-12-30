@@ -44,6 +44,8 @@ business, the partner writes everything and the customer only replies "approved"
 6. **Hand over** with template 8, written for the customer's real role. Attach the final
    `call-flow.md`, updated for anything that changed during testing, so the customer keeps a
    one-page picture of what the agent does.
+7. **Refresh what Newo knows.** Only if a summary is shared with Newo: offer to
+   [refresh it](../share-requirements/SKILL.md#refresh-it) with the known limitations.
 
 ## Done when
 

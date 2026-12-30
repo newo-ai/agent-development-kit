@@ -39,4 +39,6 @@ passed on your own.
 
 ## Next
 
-When approved: [02-build](../../delivery/02-build/README.md).
+When approved, offer [share-requirements](../share-requirements/SKILL.md) once: a short summary for
+the Newo team, saved only with the partner's consent. Whatever they answer, go on to
+[02-build](../../delivery/02-build/README.md).
