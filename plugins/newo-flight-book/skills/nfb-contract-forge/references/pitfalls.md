@@ -91,6 +91,8 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | X12 | Was a setting taken over because it is the template's? | Something the dialogs need is switched off | `known-steps.md`, part 2a |
 | X13 | Is the multilingual switch on, or is there a second language that nobody asked for? | Callers are understood worse; dialogs and tests for calls that never come | One row with a source for each language; the switch off (`../../nfb-design/references/languages.md`) |
 | X14 | Does a rule for every caller of this industry stand only in the FAQ of one business? | The next agent does not have it | Into the step, and as a proposal for the template (`../../nfb-debug/references/mine-or-the-template.md`) |
+| X15 | Does the agent have a chat, and is a step written for the phone only? | A typed number is read back, "Is that right?" | Each such step names both channels (`voice-and-chat.md`, part 2) |
+| X16 | Does the contract name words for some letters only ("B as in boy")? | The model makes up the others, another word each time | One table with all 26 (`voice-and-chat.md`, part 1) |
 
 ## What nobody hears
 

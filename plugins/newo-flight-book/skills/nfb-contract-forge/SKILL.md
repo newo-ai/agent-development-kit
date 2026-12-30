@@ -39,7 +39,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
 | 5 | **Scenarios: the fewest that work.** Start from one. Each further one needs a reason. | `references/scenarios-and-seams.md` |
 | 6 | **Seams and silences.** At each line ask: who gives the agent its next turn? At each scenario change: what is carried over, what is said meanwhile? | `references/scenarios-and-seams.md` |
-| 7 | **Step texts.** One step for one thing; what must never be skipped stands out. | `references/step-text.md` |
+| 7 | **Step texts.** One step for one thing; what must never be skipped stands out. **An e-mail address by voice, or a chat next to the phone: `references/voice-and-chat.md`.** | `references/step-text.md` |
 | 8 | **Requirements that no line shows:** reports, webhooks, the first message of an outbound call, time limits. | `references/two-sides.md` |
 | 9 | **Walk through the known pitfalls** with your draft in hand. | `references/pitfalls.md` |
 | 10 | **Build the layer** with `tools/build.py layer`: it puts the plan (`contract_forge.py layer`) and the blocks together. Add by hand only what it names. | `references/layer-rules.md` |
@@ -71,6 +71,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **A whole contract or layer copied from another agent or an older core.** Keys the installed core does not read do nothing (`ignored_layer_keys` in the install report), and the old mistakes come along. Take over what the business requires, through the dialogs; the shape comes from the template and the blocks.
 - **A `[[placeholder|with a second text]]`.** Only `[[setting]]` is filled in; everything else is read to the caller.
 - **A day in a dialog, and no calendar in the contract.** The dialog says "Friday", the agent asks for the date. Setting, block and rule: `references/known-steps.md`, "A day or a time".
+- **A read-back written for the phone, in an agent that also has a chat.** The step says what happens by voice and what in a chat; a general rule at the top is not enough. And letters are read with one table of all 26: `references/voice-and-chat.md`.
 - **"Say so" in a step.** What must be said stands there word for word (`references/step-text.md`).
 - **The reactions are lost on the way.** The dialogs congratulate, the contract only asks. Give each its place: `references/step-text.md`, "Reactions".
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.

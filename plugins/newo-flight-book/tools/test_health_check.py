@@ -120,6 +120,47 @@ class HealthTest(unittest.TestCase):
             self.assertIn("was not read", self.look("H40", **unread)[0])
         self.assertEqual(self.red("H40", change={h.OWN_QUEUE: ""}), [])
 
+    def spelling(self, text, calls=()):
+        health = h.Health(dict(GOOD, **{PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": text}}}), CONNECTORS, list(calls), [])
+        health.heard()
+        health.letter_table()
+        return [" ".join(f) for f in health.out if "H41" in f[1]]
+
+    def test_the_letter_table(self):
+        words = "apple boy cat dog Edward Frank George hotel India John king Larry Mary Nancy Oscar Peter queen Robert Sam Tom umbrella Victor William X-ray yellow zebra"
+        table = ", ".join("%s as in %s" % (w[0].upper(), w) for w in words.split())
+        self.assertEqual(self.spelling(table), [])
+        self.assertEqual(self.spelling("Ask for the day."), [])
+        self.assertIn("for 2 of 26", self.spelling("B as in boy, C as in \"cat\".")[0])
+        self.assertIn("several words: boy, bravo", self.spelling(table + " B as in Bravo")[0])
+        self.assertIn("does not begin", self.spelling(table.replace("yellow", "Victor"))[0])
+        self.assertTrue(self.spelling("Read the address back letter by letter.")[0].startswith("LOOK"))
+        said = [call(*(TALK[:2] + [(7, "agent", "Y as in yes, B as in boy. Is that right?")] + TALK[3:]))]
+        self.assertEqual(len(self.spelling(table, said)), 1)
+        self.assertIn("letter Y was read with other words", self.spelling(table, said)[0])
+
+    def test_a_step_says_what_happens_in_a_chat(self):
+        def out(step, every=("newo_chat/chat",), layer=True, calls=()):
+            data = {"scenarios": {"main": {"phases": [{"step": step}]}}}
+            settings = dict(GOOD, **{SET + "cv2_contract_org_layer": data if layer else {}, PRIVATE + "cv2_contract": data})
+            health = h.Health(settings, {"all": None if every is None else list(every)}, list(calls), [])
+            health.heard()
+            health.two_channels()
+            return [" ".join(f) for f in health.out if "H42" in f[1]]
+        order = "Ask for the phone number. Read the number back and ask \"Is that right?\""
+        self.assertTrue(out(order)[0].startswith("RED"))
+        self.assertTrue(out("Ask: \"Is the number you're calling from right?\"")[0].startswith("RED"))
+        self.assertTrue(out(order, layer=False)[0].startswith("LOOK"))
+        self.assertIn("not read", out(order, every=None)[0])
+        for fine in ("BY VOICE: read the number back. IN A CHAT: go on.", "Do not read the number back.", "Repeat the request back in one sentence."):
+            self.assertEqual(out(fine), [], fine)
+        self.assertEqual(out(order, every=["newo_voice/x"]), [])
+        rows = [(0, "agent", "What is your number?"), (5, "user", "650 555 0142"), (7, "agent", "I have 650 555 0142. Is that right?")]
+        chat = dict(call(*rows), channel="text")
+        self.assertIn("typed value", out("Hello.", calls=[chat])[0])
+        self.assertNotIn("555", out("Hello.", calls=[chat])[0])
+        self.assertEqual(out("Hello.", calls=[dict(chat, channel="voice")]), [])
+
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
         self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))
@@ -221,7 +262,7 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK)), (0, line))
             self.assertEqual(run(old, call(*TALK)), (0, line))
             self.assertEqual(run(), (0, line + "; not checked: H19"))
-            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42"))
             for nothing in (old, {"id": "x", "messages": []}):
                 code, said = run(nothing)
                 self.assertEqual(code, 1)

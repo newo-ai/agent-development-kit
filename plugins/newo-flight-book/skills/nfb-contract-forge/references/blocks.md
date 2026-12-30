@@ -32,4 +32,4 @@ The exact wording and facts: `../blocks/blocks.json`. `tools/blocks.py list` pri
 - **The blocks are texts in the account's layer**, so they work with the template as it is. A check on the first reply alone, and pressing keys, are not covered.
 - **A transfer starts on the commit phrase of the contract, word for word.** Another sentence sounds the same to the caller, and nothing happens. `blocks.py layer` and `check` compare it.
 - `text_link` and `languages` fill settings too: the platform sends the link that stands in the account's setting, not the one in a text, and it answers in a second language only when the setting names it.
-- Where voice and chat differ, `--channel both` gives both texts, each with its channel named.
+- Where voice and chat differ, `--channel both` gives both texts, each with its channel named. **An agent with a chat for customers takes `both`;** the steps of your plan do the same (`voice-and-chat.md`).

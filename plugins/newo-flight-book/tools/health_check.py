@@ -51,6 +51,15 @@ EMERGENCY = re.compile(r"emergenc|crisis|suicid", re.I)  # the template may orde
 SAID, FEW = 0.9, 5  # this share of the tool calls has words before it; fewer calls than this prove no share
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
+LETTER = re.compile(r"\b([A-Za-z]) as in [\"'“‘*]*([A-Za-z]+)")  # the letter table of voice-and-chat.md, English
+SPELLED = re.compile(r"letter by letter|character by character|\bspell\w* (it|them|the \w+|[\w-]+ address) back", re.I)
+CONFIRMS = re.compile(r"\b(read|say|repeat|spell)\w*\b.{0,60}\bback\b|\bread-back\b|(letter|digit) by (letter|digit)|one digit at a time|"
+                      r"number (you're|you are|they're|they are) calling from", re.I)
+VALUE = re.compile(r"number|phone|e-?mail|address|digit|letter|\bcode\b", re.I)
+NO_ORDER = re.compile(r"\b(do not|don't|never|without|not|no)\b.{0,30}\b(read|say|repeat|spell)", re.I)
+WRITTEN = re.compile(r"\b(chats?|typed|typing|in writing|text channel)\b", re.I)  # the step knows that there is another channel
+TYPED = re.compile(r"[\w.+-]+@[\w-]+\.\w+|(?:\d[\s().-]*){7,}")
+IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it) right|\bes correcto", re.I)
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
@@ -111,6 +120,8 @@ class Health:
         self.contract = Contract(self.json(PRIVATE + "cv2_contract"))
         self.texts = self.json(PRIVATE + "cv2_scenario_texts")
         self.report = self.json(PRIVATE + "cv2_install_report")
+
+        self.letters, self.typed = {}, []  # letter -> its words in the calls; chats that ask whether a typed value is right
 
     def red(self, point, text):
         self.out.append(("RED", "%s  %s" % (point, text)))
@@ -210,6 +221,53 @@ class Health:
             self.look("H7", "the layer says \"%s\": the sentence itself is missing, so it is left out" % said)
         if DAY.search(own) and self.get(CALENDAR).lower() not in ("true", "1"):
             self.look("H10", "the layer speaks of days, and the calendar of the instruction is not switched on (%s)" % CALENDAR)
+
+    def letter_table(self):
+        """One word for each of the 26 letters, everywhere the same (voice-and-chat.md, part 1)."""
+        seen = "\n".join(strings([self.texts, self.contract.data])) + "\n" + self.get(AGENT + "voice_speaking_style")
+        table = {}
+        for letter, word in LETTER.findall(seen):
+            table.setdefault(letter.upper(), set()).add(word.lower())
+        if table:
+            for letter, words in sorted(table.items()):
+                if len(words) > 1:
+                    self.red("H41", "the letter %s has several words: %s" % (letter, ", ".join(sorted(words))))
+                self.table_word(letter, words)
+            missing = [c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if c not in table]
+            if missing:
+                self.red("H41", "addresses are spelled with words for %d of 26 letters; the model makes up the others: %s" % (len(table), " ".join(missing)))
+        elif SPELLED.search(seen):
+            self.look("H41", "a value is read back letter by letter, and there is no table \"B as in ...\" in English. By voice: add one, or read the table of the other language")
+        for letter, words in sorted(self.letters.items()):
+            if len(words | table.get(letter, set())) > 1 and not len(table.get(letter, ())) > 1:
+                self.look("H41", "in the calls the letter %s was read with other words than one: %s" % (letter, ", ".join(sorted(words | table.get(letter, set())))))
+
+    def table_word(self, letter, words):
+        for word in sorted(words):
+            if letter != "X" and word[0].upper() != letter:
+                self.red("H41", "\"%s as in %s\": the word does not begin with the letter" % (letter, word))
+
+    def two_channels(self):
+        """A step that orders a read-back says what happens in a chat (voice-and-chat.md, part 2)."""
+        if self.typed:
+            self.look("H42", "chats that ask whether a typed value is right: %s" % ", ".join(self.typed[:5]))
+        if self.all is None:
+            return self.unseen("H42", "the connectors were not read: has the agent a chat?")
+        if not any(str(name).startswith("newo_chat/") for name in self.all):
+            return
+        own, template = [], set()
+        for text in orders(self.layer):
+            if not WRITTEN.search(text):
+                own += read_backs(text)
+        mine = "\n".join(orders(self.layer))
+        for text in orders(self.contract.data):
+            if not WRITTEN.search(text):
+                template.update(order for order in read_backs(text) if order not in mine)
+        if own:
+            self.red("H42", "there is a web chat, and %d places of the layer order a read-back without a word about the chat, the first: \"%s\". "
+                            "No chat for customers: write that" % (len(own), own[0][:120]))
+        if template:
+            self.look("H42", "%d places of the template order a read-back without a word about the chat. Read the chats: does the agent repeat typed values?" % len(template))
 
     def actions(self):
         for name, tool in self.contract.platform.items():
@@ -395,11 +453,12 @@ class Health:
 
     def heard(self):
         ran = when(self.report.get("ran"))
-        calls = []
+        calls, channels = [], {}
         for call in self.calls:
             rows = [(when(m.get("datetime")), m.get("role"), str(m.get("text") or "")) for m in listed(call.get("messages") if isinstance(call, dict) else None)
                     if isinstance(m, dict)]
             if rows:
+                channels[str(call.get("id") or "a call")[:8]] = call.get("channel")
                 calls.append((str(call.get("id") or "a call")[:8], sorted(rows, key=lambda r: r[0] or datetime.datetime.max)))
         if len(calls) < len(self.calls):
             self.look("H19", "%d of %d files hold no conversation: not checked" % (len(self.calls) - len(calls), len(self.calls)))
@@ -411,6 +470,8 @@ class Health:
         for name, rows in (c for c in calls if c not in old):
             self.heard_calls += 1
             self.one_call(name, rows)
+            if channels.get(name) == "text":
+                self.one_chat(name, rows)
         if not self.heard_calls:
             self.gaps.append("H19")
 
@@ -427,6 +488,8 @@ class Health:
             words = NO_DIGITS.search(text)
             if words and not DIGITS.search(text[words.end():]):
                 self.red("H20", "call %s: at %s the agent said \"the last four digits\" and not the digits" % (name, clock(at)))
+            for letter, word in LETTER.findall(text):
+                self.letters.setdefault(letter.upper(), set()).add(word.lower())
         said = [t for _, t in agent]
         there = sum(1 for t in said if STILL_THERE.search(t))
         if there > 1:
@@ -446,6 +509,12 @@ class Health:
             self.red("H11", "call %s closed %.0f s after it ended" % (name, late))
         elif late > 75:
             self.look("H11", "call %s closed %.0f s after it ended. Right only when a text was still waiting to go out" % (name, late))
+
+    def one_chat(self, name, rows):
+        for (_, asked, value), (at, role, answer) in zip(rows, rows[1:]):
+            if asked == "user" and role == "agent" and TYPED.search(value) and TYPED.search(answer) and IS_RIGHT.search(answer):
+                self.typed.append("%s at %s" % (name, clock(at)))
+                return
 
     def spoken(self):
         """Words before a tool, counted in the calls: the text of the contract only says that they are planned."""
@@ -515,7 +584,7 @@ class Health:
 
     def run(self):
         for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
-                     self.heard, self.spoken):
+                     self.heard, self.letter_table, self.two_channels, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
@@ -526,6 +595,24 @@ def when(text):
         return datetime.datetime.strptime(str(text)[:19], "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return None
+
+
+def strings(data, but=()):
+    """Every text in a value, however deep, without the comments of the contract and the keys that are named."""
+    if isinstance(data, str):
+        return [data]
+    parts = [v for k, v in data.items() if not str(k).startswith("_") and k not in but] if isinstance(data, dict) else data if isinstance(data, list) else ()
+    return [s for part in parts for s in strings(part, but)]
+
+
+def orders(data):
+    """What the agent is told to do: the steps and questions, not the descriptions of values."""
+    return dict.fromkeys(strings(data, ("description", "schema")))
+
+
+def read_backs(text):
+    """The sentences that order to read a value back."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", text) if CONFIRMS.search(s) and VALUE.search(s) and not NO_ORDER.search(s)]
 
 
 def contrast(color):
