@@ -25,6 +25,8 @@ them in the same step (§7, check B).
 - **No transfer**: if phase 1 has no transfer, turn the transfer tool off in settings; the template adds the "no
   transfer" rule itself (check `install_report.no_transfer_rule = true`). Do not write your own rule into prompts.
 
+**Each person has their own queue:** `project_attributes_setting_contract_queue_per_caller_enabled` = `True` on every new agent (core 2.1.25 or newer). A support or sales agent gets it at its first contract installation; on any other (dental, restaurant) set it yourself, and make one round with several calls at once before the agent goes live. Why: health check H40.
+
 ### 6.5 The web chat in the colours of the business
 Do this by yourself for every agent with a web chat, without a question, and tell the user in one line which colour you took. It is one setting of the connector `newo_chat`: `color`, one value of the form `#RRGGBB`. The chat's header, the caller's bubbles and the open button take it. Empty: the chat comes up in the standard blue.
 1. **Find the colour:** the brand guide when there is one, else the CSS of the website: the colour of the main buttons and the header. A count of the HEX values in the CSS is a first guess. **Take the accent, not the colour of the text or the background,** which is often the most frequent one.
