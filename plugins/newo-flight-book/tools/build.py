@@ -8,6 +8,7 @@ The state is worked out from files in the project folder, not from memory, so it
   python3 build.py                    the nine steps, what is missing, the next command (the same as "status")
   python3 build.py read [--before] [--from-files]    reads the account: all settings, the installed contract, the voice connectors.
                                       --before also keeps this reading as the state before the install
+                                      an agent without a build.json (a health check): --idn <IDN> --dir <private folder>
   python3 build.py layer              the layer from contract/plan.json and contract/blocks.json
   python3 build.py plan-setting <idn> <value>      a setting that this install changes on purpose (a file: @path)
   python3 build.py result SDU-01 --grade "Success A" --session <ID> --build <install time> [--result-channel chat|voice] [--kind smoke|full] [--run-id <run column>]   one graded case
@@ -119,7 +120,7 @@ class Project:
 
     def settings(self, name="platform/settings.json"):
         found = dict(values(load(str(self.path(name))))) if self.path(name).exists() else {}
-        for key, idn in HIDDEN.items():  # read one by one with the Newo MCP, when Knowledge Studio hides them
+        for key, idn in HIDDEN.items():  # saved one by one: newo_request shows them as ***
             file = "platform/%s.json" % key
             if found and name == "platform/settings.json" and str(found.get(idn, "***")).strip() in ("***", "") and self.path(file).exists():
                 found[idn] = load(str(self.path(file)))
@@ -415,10 +416,10 @@ def read_account(p, before, from_files=False):
     if not cli or not newo(["auth", "status", "--json"]).get("signed_in"):
         print("""The Newo CLI is not signed in. Save these answers as they come, then run build.py again:
   platform/settings.json   newo_request GET /api/v1/bff/customer/attributes?include_hidden=true   (organization_id %s)
-  platform/contract.json, texts.json, report.json, translation.json, greeting.json   Newo MCP get_customer_attribute, one each:
-    %s
+  platform/contract.json, texts.json, report.json   get_agent_contract of Knowledge Studio, max_chars 200000,
+                           part contract, scenario_texts and install_report
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
-  then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % (p.state.get("org"), "\n    ".join(HIDDEN.values())))
+  then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % p.state.get("org"))
         return 1
     with tempfile.TemporaryDirectory() as folder:  # the pulled files hold secrets: they go away with it
         for what in (["pull", "--only", "attributes"], ["pull-integrations"]):
@@ -523,6 +524,11 @@ def main():
         return status(p) and 0
     if args.command == "status":
         return status(p)
+    if args.command == "read" and args.idn and not p.state:  # a health check: read this agent, start no build
+        p.state = {"idn": args.idn, "org": args.org}
+        return read_account(p, False, args.from_files)
+    if args.command == "read" and args.idn and args.idn != p.state.get("idn"):
+        sys.exit("This folder belongs to %s. Read %s into a folder of its own: --dir" % (p.state.get("idn"), args.idn))
     if not p.state:
         sys.exit("No %s here: build.py start ..." % STATE)
     if args.command == "read":

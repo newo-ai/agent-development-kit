@@ -5,17 +5,22 @@
                           [--events events1.json events2.json ...] [--silent <tool> ...]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
-                   Knowledge Studio hides (***) every project_attributes_private_dynamic_ value. Read these five with the Newo MCP
-                   (get_customer_attribute): ..._cv2_contract, ..._cv2_scenario_texts, ..._cv2_install_report,
-                   ..._cv2_translation_report, ..._voice_greeting_phrase
+                   newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
+                   Knowledge Studio gives in "body": part contract -> ..._cv2_contract, scenario_texts -> ..._cv2_scenario_texts,
+                   install_report -> ..._cv2_install_report. ..._cv2_translation_report and ..._voice_greeting_phrase stay hidden:
+                   the tool says what to listen to instead.
+                   build.py read --from-files --idn <IDN> --dir <private folder> puts the saved answers together into this file
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
                    followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level
                    The web chat, when there is a connector newo_chat/...: "chat": {"<connector>": {"color", "client_website_url", "agent_name",
                    "greeting_phrase"}}, only these four: its other settings hold a secret
-  calls            answers of get_session (Newo MCP), one file for each conversation. They stay on this computer
-  events           voice calls only: does the agent really speak before it calls a tool? Two answers of search_conversations (Newo MCP), both
+  calls            one file for each conversation: {"id": "<session>", "channel": "voice" or "text", "messages": [{"datetime": "2026-12-30T10:00:00",
+                   "role": "user" or "agent", "text": "..."}]}, from GET /api/v1/chat/history through newo_request (an answer of
+                   get_session has this form already). They stay on this computer
+  events           voice calls only: does the agent really speak before it calls a tool? Only when the Newo MCP is connected already; never ask
+                   the user for it, listen to five calls instead. Two answers of search_conversations, both
                    with turn_type custom, connector "newo_voice/*", flow_idn CAFollowUpFlow and the time of these calls:
                    1. event_names ["user_speech_ended", "agent_speech_started", "agent_speech_ended"], limit 400
                    2. event_names ["tool_called"], limit 100 (alone: a large answer leaves the names of the tools out)
@@ -35,7 +40,7 @@ import re
 import sys
 
 from contract_forge import (CALENDAR, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
-                            objects, silences, unread_keys)
+                            objects, silences, unread_keys, unwrap)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
@@ -144,8 +149,10 @@ class Health:
 
     def json(self, name):
         if str(self.settings.get(name)).strip() == "***":
-            sys.exit("%s is hidden (***). Read it with the Newo MCP (get_customer_attribute)." % name)
+            sys.exit("%s is hidden (***). Read it with get_agent_contract of Knowledge Studio." % name)
         found = parsed(self.settings.get(name))
+        if isinstance(found, dict) and "part" in found and "body" in found:  # the whole answer of get_agent_contract
+            found = unwrap(found, name)
         return found if isinstance(found, dict) else {}
 
     def seconds(self, name, default):
@@ -364,7 +371,7 @@ class Health:
     def facts(self):
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
         if self.unread(PRIVATE + "voice_greeting_phrase"):
-            self.unseen("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase, with the Newo MCP)" % PRIVATE)
+            self.unseen("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase): listen to the first words of a test call" % PRIVATE)
         if said and ready and said not in ready:
             self.red("H15", "the phone speaks an older greeting than the one in the settings: run the account setup")
         if RECORDED.search(said):
@@ -409,7 +416,7 @@ class Health:
             if switch != "true":
                 self.red("H29", "the agent speaks %s, and its instructions and waiting phrases reach it in English (cv2_translate_directives is %s)" % (primary, switch or "empty"))
             elif self.unread(TRANSLATED):
-                self.unseen("H29", "the translation report was not read (%s, with the Newo MCP)" % TRANSLATED)
+                self.unseen("H29", "the translation report was not read (%s): listen in a test call whether a fixed line comes in another language" % TRANSLATED)
             elif not done:
                 self.red("H29", "there is no translation report: nobody knows whether the instructions are in %s" % primary)
             elif str(done.get("lang") or "").lower() != primary.lower():
@@ -521,7 +528,7 @@ class Health:
         if self.events is None:
             if any(m.get("text", "").startswith("System log: Tool called") for c in self.calls if isinstance(c, dict)
                    for m in listed(c.get("messages")) if isinstance(m, dict) and isinstance(m.get("text"), str)):
-                self.unseen("H4", "tools were called, and nobody counted whether the agent spoke before them: give the events of the voice calls (--events). "
+                self.unseen("H4", "tools were called, and nobody counted whether the agent spoke before them: give the events of the voice calls (--events), or listen to five calls and write the count. "
                                   "Only chats: write that")
             return
         ran, calls = when(self.report.get("ran")), {}

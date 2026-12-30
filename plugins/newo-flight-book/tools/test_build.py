@@ -154,6 +154,23 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.p.json("platform/live_layer.json"), {"blocks": {"old": {}}})
         self.assertEqual(self.step()[0], 5)
 
+    def test_another_agent_is_read_from_the_answers_of_studio_without_starting_a_build(self):
+        answer = {"part": "install_report", "body": json.dumps({"ran": "2026-01-01T10:00:00"}), "offset": 0, "total_chars": 30, "next_offset": None,
+                  "organization_id": "o"}
+        self.p.write("platform/settings.json", {"attributes": [{"idn": build.HIDDEN["report"], "value": "***"}, {"idn": build.HIDDEN["contract"], "value": "***"}]})
+        self.p.write("platform/report.json", answer)
+        self.p.write("platform/contract.json", {**answer, "part": "contract", "body": json.dumps({"fields": {"x": {}}})})
+        words = ["build.py", "read", "--from-files", "--idn", "C_NE_OTHER", "--dir", self.temp.name]
+        with mock.patch.object(build.sys, "argv", words), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.main(), 0)
+        self.assertFalse(self.p.path(build.STATE).exists())
+        self.assertEqual(self.p.json("platform/contract.json"), {"fields": {"x": {}}})
+        self.assertEqual(self.p.report(self.p.settings())["ran"], "2026-01-01T10:00:00")
+        self.start()
+        with mock.patch.object(build.sys, "argv", words), self.assertRaises(SystemExit) as stop:
+            build.main()
+        self.assertIn(IDN, str(stop.exception))
+
     def test_a_voice_agent_needs_a_call_unless_the_test_caller_cannot_run(self):
         self.ready()
         install = "2026-01-01T00:00:00"

@@ -402,10 +402,18 @@ class Layer(unittest.TestCase):
         self.assertEqual(self.loaded(attribute), {"fields": {}})
         self.assertEqual(self.loaded([{"type": "text", "text": json.dumps(attribute)}]), {"fields": {}})
 
+    def test_an_answer_of_get_agent_contract_is_read_and_a_cut_one_refused(self):
+        answer = {"part": "contract", "body": json.dumps({"fields": {}}), "offset": 0, "total_chars": 14, "next_offset": None, "organization_id": "o"}
+        self.assertEqual(self.loaded(answer), {"fields": {}})
+        for cut in ({"next_offset": 700}, {"offset": 700}):
+            with self.assertRaises(SystemExit) as stop:
+                self.loaded({**answer, **cut})
+            self.assertIn("max_chars", str(stop.exception))
+
     def test_a_hidden_value_is_named(self):
         with self.assertRaises(SystemExit) as stop:
             self.loaded({"idn": "x", "value": "***"})
-        self.assertIn("Newo MCP", str(stop.exception))
+        self.assertIn("get_agent_contract", str(stop.exception))
 
 
 class FalseGreen(unittest.TestCase):

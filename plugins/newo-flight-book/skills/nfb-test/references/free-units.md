@@ -15,8 +15,8 @@ The payment methods were asked for right after the creation (step 5.1a, `../../n
 | A chat or text conversation | 0.5 for up to 15 turns, +0.5 for every further 15 messages of the agent |
 
 Source: [Understand units and usage](https://help.newo.ai/en/articles/15303077-understand-units-and-usage), read on 23.12.2026. It makes no exception for tests: count test calls, test chats, web calls and the user's own calls too.
-- With the Newo MCP: `get_customer_usage` gives `unit_balance`, `units_spent` and `subscription`. "No current billing cycle": call it again with `start_at` and `end_at`.
-- Without it: Knowledge Studio does not show the balance. Count it from the sessions of the account since it was created (`list_sessions` or `newo_request`; type and length of each), and say "about".
+- The Newo MCP is connected already: `get_customer_usage` gives `unit_balance`, `units_spent` and `subscription`. "No current billing cycle": call it again with `start_at` and `end_at`.
+- Otherwise (do not ask for it): Knowledge Studio does not show the balance. Count it from the sessions of the account since it was created (`GET /api/v1/bff/sessions` with `newo_request`; type and length of each), and say "about".
 - Write the count into `build-notes.md` after each run, or after every ten calls: `units: about 22 of 50, no card`.
 
 ## Warn: at 20 calls, not at 50

@@ -70,10 +70,17 @@ class Load(unittest.TestCase):
                 with self.subTest(form=str(form)[:30]):
                     self.assertEqual(ct.load(saved(form, folder)), CONTRACT)
 
+    def test_an_answer_of_get_agent_contract_is_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            answer = {"part": "contract", "body": json.dumps(CONTRACT), "offset": 0, "total_chars": 9, "next_offset": None, "organization_id": "o"}
+            self.assertEqual(ct.load(saved(answer, folder)), CONTRACT)
+            with self.assertRaises(SystemExit):
+                ct.load(saved(dict(answer, next_offset=5), folder))
+
     def test_a_hidden_value_is_refused_with_the_way_out(self):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(SystemExit) as stop:
             ct.load(saved({"idn": "x", "value": "***"}, folder))
-        self.assertIn("get_customer_attribute", str(stop.exception))
+        self.assertIn("get_agent_contract", str(stop.exception))
 
 
 class Cell(unittest.TestCase):

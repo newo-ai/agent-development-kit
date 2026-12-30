@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the Contract Design tab of a Flight Book from the contract installed on the agent.
 
-Read three attributes of the agent (Newo MCP, get_customer_attribute; Knowledge Studio shows them as ***) and save each answer to a file:
+Read three attributes of the agent (get_agent_contract of Knowledge Studio: part contract, scenario_texts, install_report) and save each answer to a file:
   project_attributes_private_dynamic_cv2_contract         the contract
   project_attributes_private_dynamic_cv2_scenario_texts   the full text of each scenario
   project_attributes_private_dynamic_cv2_install_report   when it was installed
@@ -37,11 +37,15 @@ def load(path):
         data = json.load(handle)
     for _ in range(8):
         if isinstance(data, str) and data.strip() == "***":
-            sys.exit("%s holds ***: Knowledge Studio hides this value. Read it with the Newo MCP (get_customer_attribute)." % path)
+            sys.exit("%s holds ***: this value is hidden. Read it with get_agent_contract of Knowledge Studio (part contract, scenario_texts or install_report)." % path)
         if isinstance(data, str):
             data = json.loads(data)
         elif isinstance(data, list) and len(data) == 1 and isinstance(data[0], dict) and data[0].get("type") == "text":
             data = data[0].get("text", "")  # an answer of a connector, as the app saves it
+        elif isinstance(data, dict) and "part" in data and "body" in data:  # get_agent_contract of Knowledge Studio
+            if data.get("next_offset") or data.get("offset"):
+                sys.exit("%s holds only a part of the answer. Read it again with max_chars 200000." % path)
+            data = data["body"]
         elif isinstance(data, dict) and "value" in data and "idn" in data:
             data = data["value"]
         elif isinstance(data, dict) and len(data) <= 4 and any(k in data for k in ("data", "result", "body", "response")):
