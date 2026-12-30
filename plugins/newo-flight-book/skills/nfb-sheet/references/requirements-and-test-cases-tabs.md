@@ -42,7 +42,7 @@ Use the project sheet created in §0.5, `<Business Name> - Newo Flight Book [NFB
      | 1 | Start Date-Time | two lines in one cell: `2026-12-18 17:00 UTC`, a line break, `2026-12-18 09:00 PST` (see Run time below) |
      | 2 | Agent IDN | `C_NE_…` |
      | 3 | Agent phone | `'+<country> <number>` (leading apostrophe) |
-     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name); in an automatic voice run also the caller, the line and how many calls at once: `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 3 at once` |
+     | 4 | Tester | who ran it (`<name>'s Claude Code`, a person's name); in an automatic voice run also the caller, the line and how many calls at once: `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 5 at once` |
      | 5 | Success rate (A + B), % (count) | computed, e.g. `73% (8)` |
      | 6 | Success A, Success B, % (count) | computed, both in one cell, e.g. `A = 18% (2), B = 55% (6)` |
      | 7 | Fail, % (count) | computed, e.g. `27% (3)` |

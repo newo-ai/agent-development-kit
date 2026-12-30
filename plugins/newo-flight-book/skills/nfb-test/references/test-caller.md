@@ -6,8 +6,8 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 **An older Flight Book or an older session speaks of an "assessor"**, a separate caller agent with a number of its own. It is not used any more: create none, look for none, ask for none. The tool is still named `start_assessor_run`; never pass `assessor_organization_id`. An assessor account that the user already has stays as it is: it is theirs to keep or to close.
 
 ## Several calls at once
-**Pass `calls_at_once`: `3` in every run with more than one case.** Without it Studio plays one call at a time, and a run of twelve cases takes three to four times as long. Studio takes up to `5` in one run and has ten places for all people together; a higher value is refused before any call. Several runs may go on together, but on one agent count their calls as one number: three.
-- **Longer pauses of the agent may come from the run, not from the agent:** an agent can work through its calls in one queue. A case that is slow, or where an action came late, is played once more alone (`calls_at_once`: `1`) before you call it a defect. Good alone: Studio's run was too dense, go down to 2 and note it in the run header.
+**Pass `calls_at_once`: `5` in every run with more than one case.** Without it Studio plays one call at a time, and a run of twelve cases takes several times as long. Five is the most for one run; a higher value is refused before any call. Studio has ten places for all people together, and a call above that waits by itself. Several runs may go on together, but on one agent count their calls as one number: five.
+- **A long pause may come from the run, not from the agent.** A first measurement showed no slower answers with five calls, but an agent can work through its calls in one queue. So a case with a long pause, or where an action came late, is played once more alone (`calls_at_once`: `1`) before you grade it as the agent's defect. Good alone, and it happens again in the run: go down to 3 and note it in the run header.
 - **Every case gets its own caller number from Studio.** So the agent does not mix the callers up, and no pause between the cases is needed. Give `caller_phone` only when the agent must know the caller by the number: a fictional one, `+1`, area code, `555`, `0100` to `0199`. Cases with the same number are played one after another, two minutes apart; Studio keeps the pause.
 - **One after another, in runs of their own:** cases that use the same table, slot or record, a case with a time window, the cold line (played first).
 
@@ -25,7 +25,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 |---|---|
 | `target_organization_id` | the Studio organization of the tested agent; `environment` `staging` for its Staging agent, else Production |
 | `transport` | `webrtc` |
-| `calls_at_once` | `3`, see above |
+| `calls_at_once` | `5`, see above |
 | `confirm_target` | the IDN of the tested agent, read from the account and never from memory. The first start without it calls nobody: it answers with the name of the agent and the number of calls. The creation "yes" that named the tests, or the "yes" to this run, covers it (`run.md`, "Before the run"); Production and Staging are two confirmations |
 | `cases[].case_id` | only letters, digits, `_`, `.`, `-`: `SDU-12(p)` becomes `SDU-12-p` |
 | `cases[].case_text` | the cell "Before you call" and below it the dialog, as they stand in the Flight Book, without the line `CLICK HERE TO CALL` and without a line of `First` that is your work (a reset, a warm line) |
@@ -67,7 +67,7 @@ Set `direction`: `outbound`. Nobody dials: the agent plays the call as its own, 
 ## Check the caller, too
 Listen to or read the caller's side regularly. A Fail or a Success B that the caller caused (an unnatural or wrong line, a cut-off, another language, one question behind) is RETEST, not a defect of the agent.
 
-**What the sheet shows.** Row 4 of the run column (Tester): `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 3 at once`. The cells as for every call (§5.2). The start of the run goes into the Implementation Log.
+**What the sheet shows.** Row 4 of the run column (Tester): `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 5 at once`. The cells as for every call (§5.2). The start of the run goes into the Implementation Log.
 
 ---
 Where the § references lead (open one only when the step needs it):
