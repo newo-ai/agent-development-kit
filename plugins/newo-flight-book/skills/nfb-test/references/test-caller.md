@@ -36,7 +36,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 
 - **Every value stands literally in the case,** digit by digit, also the wrong or incomplete one of a case about a mistake. A caller who gets "a card number" makes one up, and the run cannot be repeated.
 - **The case never says that the call is a test,** automated or from Newo: an agent that guards against bots ends such a call, and the case tests nothing (RETEST).
-- **A second call** of the same caller is a line of its own in square brackets: `[call 1 ends; call 2 starts 3 minutes later from the same number]` or `[The line drops. The caller calls back 1 minute later.]`. At most three calls, 5 seconds to 15 minutes apart. The agent meets the caller anew only after two minutes or more.
+- **A second call** of the same caller is a line of its own in square brackets: `[call 1 ends; call 2 starts 3 minutes later from the same number]` for a call that ends normally, `[The line drops. The caller calls back 90 s later.]` for one that breaks off. At most three calls, 5 seconds to 15 minutes apart. The agent meets the caller anew only after two minutes or more.
 - **A call is cut at six minutes.** A longer dialog is a call of a person.
 - **Units:** count the calls of the tested agent as in `free-units.md`. The answer names `max_cost_usd`: this run costs money in Knowledge Studio, so ask first, with that amount.
 
