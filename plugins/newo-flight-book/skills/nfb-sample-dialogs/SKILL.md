@@ -60,6 +60,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 
 - **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
 - What no caller hears (a report, a webhook, the first message of an outbound call) goes in as a service row: `../nfb-contract-forge/references/two-sides.md`.
+- **Everything that is sent out is one of two kinds, and you explain them to the user here:** what the caller asked for (a booking, a ticket) happens inside the call, and they hear the result; a silent record for the business (a lead, a CRM entry, a summary) goes out after the conversation ends and has no spoken line. Never the same information twice without the business's own "yes". Read `../nfb-contract-forge/references/two-kinds-of-sends.md` before pass (b).
 - **Every person in a dialog comes from the Test Users tab,** also a caller who only gives a name. For an SDA dialog (an identified caller) fill it before the dialog, with the data the mock knows (`../nfb-data/references/test-users-and-mock.md`).
 
 ## References
@@ -100,6 +101,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] Callers name a day or a time: G-13, G-19 and G-20 each have a dialog that names the template in its source row, or a line `No rough day G-NN: <reason>` in the log.
 - [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.
 - [ ] The reactions fit the business: one dialog with a happy event (hospitality), one with trouble; the user agreed to the tone.
+- [ ] Every send has its kind, inside the call or after it, agreed with the user; no information goes out twice without a row in Requirements; a caller who refuses the record has a dialog when callers of this business say so.
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] Every line that is not in English has its English translation in brackets; the caller's values stand there literally.
 - [ ] `tools/book_check.py` has no `FIX` for the tab.

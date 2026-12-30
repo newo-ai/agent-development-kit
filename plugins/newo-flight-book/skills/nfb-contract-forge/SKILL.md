@@ -35,7 +35,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 1a | **FIND WHAT EXISTS, BEFORE YOU WRITE.** For each small step of the dialogs (a booking, a text, a phone number, a message to the team, a transfer, the ending) look how the template and other industries do it, and fill the comparison table. A contract starts from what was already learned. **The same for its settings:** each one you take from the template is compared with what the dialogs need (part 2a there). | `references/known-steps.md` |
 | 1b | **Languages.** Take the answer from the languages row of the Requirements tab, never from an earlier agent: primary, secondary, multilingual yes or no, each with its source. The dialogs show the same languages. Differences go to the owner before you go on. | `../nfb-design/references/languages.md` |
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
-| 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. | `references/worksheet.md` |
+| 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. **For everything that is sent out: which of the two kinds is it, does the same information go out twice, what does a refusal stop?** Tell the user once more, with your recommendation. | `references/worksheet.md`, `references/two-kinds-of-sends.md` |
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
 | 5 | **Scenarios: the fewest that work.** Start from one. Each further one needs a reason. | `references/scenarios-and-seams.md` |
 | 6 | **Seams and silences.** At each line ask: who gives the agent its next turn? At each scenario change: what is carried over, what is said meanwhile? | `references/scenarios-and-seams.md` |
@@ -86,6 +86,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] Before every tool the agent says that it heard the request, in the dialogs and in the contract; each silent one has its reason in the plan.
 - [ ] Every action done twice in a call has a decision: second, list or message.
+- [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.
 - [ ] The number of scenarios is written down with the reason for each one after the first.
 - [ ] Every row of `references/pitfalls.md` was answered: no, or fixed.
 - [ ] Requirements, dialogs, contract and test cases say the same (`references/two-sides.md`).

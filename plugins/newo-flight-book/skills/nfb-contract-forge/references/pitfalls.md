@@ -99,6 +99,9 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | N1 | Has every report and webhook a row in a dialog and a value for each field? | The receiver misses it | `two-sides.md` |
 | N2 | Did it arrive? | The log says "sent", and a condition keeps it back | Check at the receiver |
 | N3 | Do dialogs, contract and cases have the same age? | They stop fitting together | All of them in one go |
+| N4 | Does a silent record (a lead, a CRM entry) depend on the model in the middle of the call? | It is forgotten, or sent before the caller corrects or refuses it | After the conversation (`two-kinds-of-sends.md`) |
+| N5 | Does the same information go to two places? | Two records for one caller, and nobody knows which one counts | One place; a copy only with the business's own "yes" in Requirements |
+| N6 | Do "do not call me" and "do not pass on my data" share a field? | One of the two wishes is lost | Two fields; the second one stops the send |
 
 ## What holds in every project
 

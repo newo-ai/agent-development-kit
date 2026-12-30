@@ -26,6 +26,9 @@
 | H21 | Every answer of a tool has a way on: found, nothing found, refused, no answer | "I'm sorry, I can't", and the end | read | pitfalls T4, T14, T15; check AB |
 | H22 | **The agent promises only what happens.** "I'm passing it on" is said together with the action; "sent" only after the result; nothing is said about what the team will do | a message that nobody got | read the calls: each promise has its tool | pitfalls T5, T7, T12 |
 | H23 | A link by text: the agent knows that the first text to a new number comes later, and waits with the goodbye | the caller waits for a text, or hangs up before it | read | `../../nfb-contract-forge/references/known-steps.md`, "After the link" |
+| H36 | **Every send is in its right place:** what the caller asked for goes out inside the call, and they hear the result; a silent record for the business goes out after the conversation. No silent record depends on the model in the middle of the call; where the core has no other way yet, the user knows it, and the share that arrived was counted | a booking without an answer; nobody hears that a lead was lost | read: a list of all sends with their kind, then the last ten calls | `../../nfb-contract-forge/references/two-kinds-of-sends.md` |
+| H37 | **No information goes out twice** without the business's own "yes" in the Requirements | two records, two people call back | read: the receivers of each send, and the Requirements | the same |
+| H38 | The gate of each silent record asks: does it apply, was it sent already, was it refused? "Do not call me" and "do not pass on my data" are two fields | data goes out although the caller said no | read the contract, then one call with a refusal | the same |
 | H26 | A second person or a second request in one call gets its own record | the second replaces the first | read | `../../nfb-contract-forge/references/repeating-actions.md` |
 | H27 | Only the last scenario says goodbye; the agent hangs up; a caller who declines or changes the topic gets out | two goodbyes, a loop | read | checks U, AF; pitfall G6 |
 
@@ -37,6 +40,8 @@
 | H12 | No value of a test run is left: an unfinished chat closes after 580 seconds, not 60 | a chat visitor who thinks for a minute starts anew | tool | `../../nfb-test/references/run.md` §8.2 |
 
 **The settings of H11:** `project_attributes_setting_voice_session_close_after_goodbye_s` (10) and `project_attributes_setting_voice_session_close_after_call_s` (60). `0` is right for a line on which every call is a new conversation. An agent without them: an older template, or the account setup has not run since the update. There `project_attributes_setting_conversation_session_timeout_unfinished_voice` decides (new agents 90, older ones 300). With the two settings present this older one is not used, whatever it says. One exception to 60 seconds is right: a text that still waits to go out keeps the session open until it is sent, 300 seconds at most.
+
+**A tool that runs at the end of the conversation (planned)** needs a longer pause than 10 seconds: at least 15, and more for a slow one (`../../nfb-contract-forge/references/two-kinds-of-sends.md`, last part). It counts from the core version that brings this function; until then 10 and 60 are right.
 
 ## D. Voice, language, facts
 
@@ -77,7 +82,7 @@ A conversation from before the last install shows the agent of that day: it is n
 | H35 | **Every connection works:** for each action (booking, message, transfer, text, report, search) you know where it ends, that it is the real system or knowingly a mock, when it last succeeded, and what the agent says when it fails. The search finds an article for the five most frequent questions | read: the connectors' state, the log of the last ten actions, the knowledge base | `../../nfb-launch/SKILL.md`; `../../nfb-data/SKILL.md` |
 | H28 | After a fix, on the test copy: the touched cases side by side and one phone call | `../../nfb-test/references/run.md`, "All text cases side by side" | |
 
-**In this order when time is short:** H0, H4, H22, H13, H29, H20, H11, H8, H35, H19. These are what callers notice first.
+**In this order when time is short:** H0, H4, H22, H36, H13, H29, H20, H11, H8, H35, H19. These are what callers notice first.
 
 The letters are the checks of `nfb-build` (`../../nfb-build/references/checks-a-r.md`, `checks-s-ak.md`, `checks-from-runs.md`), the pitfalls stand in `../../nfb-contract-forge/references/pitfalls.md`.
 
