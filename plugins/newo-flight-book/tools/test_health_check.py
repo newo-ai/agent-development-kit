@@ -21,7 +21,7 @@ CONTRACT = {
 GOOD = {
     PRIVATE + "cv2_contract": CONTRACT, PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": "Call [[emergency]]."}}, "emergency": "911",
     PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
-    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True",
+    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
     h.BOOK: "https://docs.google.com/spreadsheets/d/x", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
     h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
@@ -111,6 +111,14 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.look("H11", drop=[h.AFTER_CALL], change={old: "90"}))
         self.assertEqual(self.red("H11", change={old: "300"}), [])  # not read when the new setting is there
         self.assertTrue(self.look("H12", change={SET + "conversation_session_timeout_unfinished_chat": "60"}))
+
+    def test_people_who_talk_at_the_same_time_do_not_wait_for_each_other(self):
+        self.assertEqual(self.look("H40"), [])
+        for value in ("", "False"):
+            self.assertIn("share one queue", self.look("H40", change={h.OWN_QUEUE: value})[0])
+        for unread in ({"drop": [h.OWN_QUEUE]}, {"change": {h.OWN_QUEUE: "***"}}):
+            self.assertIn("was not read", self.look("H40", **unread)[0])
+        self.assertEqual(self.red("H40", change={h.OWN_QUEUE: ""}), [])
 
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]

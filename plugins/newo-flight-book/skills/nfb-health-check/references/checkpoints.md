@@ -38,8 +38,11 @@
 |---|---|---|---|---|
 | H11 | **The session closes soon after the call: 10 seconds after a goodbye, 60 after a call that broke off.** These values are for real life, in production, and not only for tests. Empty settings mean these values. Older agents waited 300 seconds | whoever calls again lands in the old conversation; reports come late | tool: the settings, and the time from "The call ended" to "Session ended" in the calls | below |
 | H12 | No value of a test run is left: an unfinished chat closes after 580 seconds, not 60 | a chat visitor who thinks for a minute starts anew | tool | `../../nfb-test/references/run.md` §8.2 |
+| H40 | **People who talk to the agent at the same time do not wait for each other:** `project_attributes_setting_contract_queue_per_caller_enabled` is `True`. Newer support and sales agents get it at their first contract installation, older ones do not have it | with several conversations at once the agent works late with what a person said: it asks again, or an action comes late | tool | below |
 
 **The settings of H11:** `project_attributes_setting_voice_session_close_after_goodbye_s` (10) and `project_attributes_setting_voice_session_close_after_call_s` (60). `0` is right for a line on which every call is a new conversation. An agent without them: an older template, or the account setup has not run since the update. There `project_attributes_setting_conversation_session_timeout_unfinished_voice` decides (new agents 90, older ones 300). With the two settings present this older one is not used, whatever it says. One exception to 60 seconds is right: a text that still waits to go out keeps the session open until it is sent, 300 seconds at most.
+
+**The setting of H40** works from core 2.1.25 on and needs no new contract installation. On a test agent switch it on by yourself, best before a run with several calls at once. On an agent that real people call it is a recommendation: only with the owner's "yes" for this agent. An older core: update it first, by the same rule.
 
 **A tool that runs at the end of the conversation (planned)** needs a longer pause than 10 seconds: at least 15, and more for a slow one (`../../nfb-contract-forge/references/two-kinds-of-sends.md`, last part). It counts from the core version that brings this function; until then 10 and 60 are right.
 

@@ -51,6 +51,7 @@ EMERGENCY = re.compile(r"emergenc|crisis|suicid", re.I)  # the template may orde
 SAID, FEW = 0.9, 5  # this share of the tool calls has words before it; fewer calls than this prove no share
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
+OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
@@ -232,6 +233,13 @@ class Health:
         chat = self.seconds(SET + "conversation_session_timeout_unfinished_chat", 580)
         if chat < 580:
             self.look("H12", "an unfinished chat closes after %.0f s, the default is 580: a value of a test run that nobody put back?" % chat)
+
+    def own_queue(self):
+        if self.unread(OWN_QUEUE):
+            self.unseen("H40", "%s was not read. Read it by its name; if the account does not have it, its core is older than 2.1.25" % OWN_QUEUE)
+        elif self.get(OWN_QUEUE).lower() != "true":
+            self.look("H40", "all conversations of the account share one queue: with several at once the agent works late with what a person said. "
+                             "Recommend True for %s (core 2.1.25 or newer)" % OWN_QUEUE)
 
     def sound(self):
         if not self.voice:
@@ -506,7 +514,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
