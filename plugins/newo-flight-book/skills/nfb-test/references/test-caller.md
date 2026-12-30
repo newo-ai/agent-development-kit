@@ -72,7 +72,7 @@ Set `direction`: `outbound`. Nobody dials: the agent plays the call as its own, 
 ## Check the caller, too
 Listen to or read the caller's side regularly. A Fail or a Success B that the caller caused (an unnatural or wrong line, a cut-off, another language, one question behind) is RETEST, not a defect of the agent.
 
-**A value that the agent reads back wrong:** Studio compares codes, dates, e-mails and spelled names itself, but the caller may still say yes to an e-mail with one wrong digit. So compare what the agent read back with the test data in every case about an e-mail. The mistake is the agent's, even when the caller agreed.
+**A value that the agent reads back wrong:** Studio compares codes, dates, e-mails and spelled names itself, but the caller may still say yes to an e-mail with one wrong digit. So compare **two** things with the test data in every case about an e-mail or a spelled name: what the agent read back, and what the tool saved (a right read-back may be followed by a wrong value). The mistake is the agent's, even when the caller agreed.
 
 **What the sheet shows.** Row 4 of the run column (Tester): `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 5 at once`. The cells as for every call (§5.2). The start of the run goes into the Implementation Log.
 

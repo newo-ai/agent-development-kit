@@ -2,7 +2,7 @@
 
 Two standards for every agent that takes an e-mail address by voice, or that answers calls **and** chats.
 
-**The letter table is being tested:** it comes from work on a bench and is not yet proven in complete conversations. Use both parts for a new agent, and look for them in its first calls and chats. An agent that already takes calls gets them only as a recommendation.
+**The letter table is being tested.** In recorded test calls it ended the invented letter words. Still open: some letters come without their word, and a rare doubled letter. Use both parts for a new agent, and look for them in its first calls and chats. An agent that already takes calls gets them only as a recommendation.
 
 ## 1. An e-mail address is read back with one table
 
@@ -17,6 +17,8 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 
 - **Two complete samples,** one of them with letters that stand alone (Y, U, W). The samples use the words of the table and no others.
 - **The question ends the turn.** Only a clear yes is a yes. An unclear answer, or "again": the whole address once more. A correction is taken without an argument, and then the whole address is read again.
+- **A right read-back does not prove the saved value.** The model writes the value into the tool a second time, and there it may write the usual spelling of a name instead of the confirmed one. So the description of each such argument says: "exactly the letters you read back and they confirmed, never the usual spelling". A back end of your own takes the letters in an argument of their own, separated by spaces, and builds the address or the name from them. Look at the saved value in every test of an address or a spelled name.
+- **First and last name are asked or read back as two values** when the back end keeps them apart: a double name is easily split in the wrong place.
 - **Nothing is sent, looked up or checked before the yes.** The yes is a condition of the gate, not a sentence in the step.
 - **Every language needs its own table,** with words that its callers use for spelling, and letters of its own (ñ, ä, é). Do not translate the English one.
 - The ready block `name_email` says that the address is read back letter by letter. It has no table yet: put the table next to it, and change nothing in the block.
