@@ -34,5 +34,5 @@ Checked on a live agent.
 - **The phone copy.** The last setting is a ready text: disclaimer + space + voice greeting, with the phonetic business name if there is one. The platform builds it at the account setup. A changed greeting and `reinstall_agent` do **not** rebuild it. The opening hours have such a copy too.
 - **What to do with it:**
   1. After any change of the greeting, the disclaimer, the business name or the hours, run the account setup (`../../nfb-harness/references/platform-tools.md`, "The account setup"), under the same "yes" as the change. Never write the ready text by hand: the platform overwrites it.
-  2. The value reads back as `***`. Confirm it with a new phone call.
+  2. `newo_request` gives `***` for the ready text. Read it with `get_agent_contract` of Knowledge Studio, `part: "greeting"`, then confirm it with a new phone call.
   3. Do not publish the project only to rebuild it: a publish can replace other settings.

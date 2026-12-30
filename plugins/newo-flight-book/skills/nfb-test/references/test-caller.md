@@ -27,7 +27,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 | `transport` | `webrtc` |
 | `calls_at_once` | `5`, see above |
 | `confirm_target` | the IDN of the tested agent, read from the account and never from memory. The first start without it calls nobody: it answers with the name of the agent and the number of calls. The creation "yes" that named the tests, or the "yes" to this run, covers it (`run.md`, "Before the run"); Production and Staging are two confirmations |
-| `cases` | all cases **without `(T)`** in the ID: those are chats, `tools/chat_run.py` plays them |
+| `cases` | all cases **without `(T)`** in the ID: those are chats, `tools/chat_run.py` plays them. Studio refuses a run that holds one |
 | `cases[].case_id` | only letters, digits, `_`, `.`, `-`: `SDU-12(p)` becomes `SDU-12-p` |
 | `cases[].case_text` | the cell "Before you call" and below it the dialog, as they stand in the Flight Book, without the line `CLICK HERE TO CALL` and without a line of `First` that is your work (a reset, a warm line) |
 | `cases[].test_user` | the facts of the test user: name, phone, e-mail, date of birth, card. They win when the text says something else |
@@ -39,9 +39,12 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 - **The case never says that the call is a test,** automated or from Newo: an agent that guards against bots ends such a call, and the case tests nothing (RETEST).
 - **A second call** of the same caller is a line of its own in square brackets: `[call 1 ends; call 2 starts 3 minutes later from the same number]` for a call that ends normally, `[The line drops. The caller calls back 90 s later.]` for one that breaks off. At most three calls, 5 seconds to 15 minutes apart. The agent meets the caller anew only after two minutes or more.
 - **A call is cut at six minutes.** A longer dialog is a call of a person.
+- **The same case again within a day** is cheaper: Studio uses the caller's recordings that it has checked once more. Changed words are recorded anew.
 - **Units:** count the calls of the tested agent as in `free-units.md`. The answer names `max_cost_usd`: this run costs money in Knowledge Studio, so ask first, with that amount.
 
 **Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place, for its number, or for its second try (a case with its own `caller_phone` waits two minutes before it): leave it, do not start it a second time. `assessor_busy` at a start: the same cases were sent twice within a minute, and the answer names the first run; follow that one.
+
+`model_requests` in a case counts what the **test caller** asked of its own model. It says nothing about the agent.
 
 **Each call gets its grade as soon as it ends,** while the others go on (§8.2, step 4):
 - `replayed: true`: the caller spoiled the first call, and Studio played the case once more by itself. Grade the second call: the status, the session and the recording are those of the second one, the first is in `first_try`. What the first call saved at the agent (a booking, a contact) is still there: look whether it changed the second one. Both calls use units of the agent and count in the daily limit.
@@ -69,7 +72,7 @@ Set `direction`: `outbound`. Nobody dials: the agent plays the call as its own, 
 ## Check the caller, too
 Listen to or read the caller's side regularly. A Fail or a Success B that the caller caused (an unnatural or wrong line, a cut-off, another language, one question behind) is RETEST, not a defect of the agent.
 
-**A value that the agent reads back wrong:** Studio compares codes, dates, e-mails and spelled names itself, but the caller may still say yes to an e-mail with one wrong digit. So compare what the agent read back with the test data in every case about an e-mail. The mistake is the agent's, even when the caller agreed.
+**A value that the agent reads back wrong:** Studio compares codes, dates, e-mails and spelled names itself, but the caller may still say yes to an e-mail with one wrong digit. So compare **two** things with the test data in every case about an e-mail or a spelled name: what the agent read back, and what the tool saved (a right read-back may be followed by a wrong value). The mistake is the agent's, even when the caller agreed.
 
 **What the sheet shows.** Row 4 of the run column (Tester): `<name>'s Claude Code · Knowledge Studio test caller · WebRTC · 5 at once`. The cells as for every call (§5.2). The start of the run goes into the Implementation Log.
 

@@ -373,10 +373,33 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(self.red("H15", change={greeting: "***"}), [])
         self.assertIn("not read", self.look("H15", change={greeting: "***"})[0])
         self.assertIn("not read", self.look("H15", drop=[greeting])[0])
+        studio = {"part": "greeting", "body": json.dumps({"text": "Welcome to an older name."}), "offset": 0, "next_offset": None}
+        self.assertIn("older greeting", self.red("H15", change={greeting: studio, h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."})[0])
+        self.assertEqual(self.red("H15", change={greeting: dict(studio, body=json.dumps({"text": "Welcome to Harbor Grill."})), h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."}), [])
+        none = dict(self.SPANISH, **{h.TRANSLATED: {"error": {"code": "not_found", "message": "none"}}})
+        self.assertIn("no translation report", " ".join(self.red("H29", change=none)))
+        self.assertIn("not read", " ".join(self.look("H29", change=dict(none, **{h.TRANSLATED: {"error": {"code": "busy"}}}))))
         spanish = dict(self.SPANISH, **{h.TRANSLATED: "***"})
         self.assertEqual([f for f in self.red("H29", change=spanish) if "phrase" not in f], [])
         self.assertIn("not read", " ".join(self.look("H29", change=spanish)))
         self.assertEqual(self.red("H6", change={"emergency": "***"}), [])
+
+    def test_the_spoken_greeting_has_the_phonetic_name(self):
+        said, ready = h.AGENT + "voice_greeting_phrase", PRIVATE + "voice_greeting_phrase"
+        names = {"project_business_name": "Harbor Grill", "project_business_name_phonetic": "Harber Gril"}
+        text = "Harbor Grill, this is Sam."
+        spoken = "This call may be recorded. " + text.replace("Harbor Grill", "Harber Gril")
+        self.assertEqual(self.red("H15", change=dict(names, **{said: text, ready: spoken})), [])
+        for old in (text, spoken.replace("Sam", "Max")):  # the setup has not run since the phonetic name, or since the new text
+            self.assertIn("older greeting", self.red("H15", change=dict(names, **{said: text, ready: old}))[0])
+
+    def test_a_phone_without_a_greeting(self):
+        greeting = PRIVATE + "voice_greeting_phrase"
+        for none in ("", {"error": {"code": "not_found", "message": "none"}}):
+            self.assertIn("no greeting", self.red("H15", change={greeting: none})[0])
+        chat = ["%s %s" % f for f in h.Health(dict(GOOD, **{greeting: ""}), None, []).run()]
+        self.assertEqual([f for f in chat if f.startswith("RED H15")], [])
+        self.assertIn("no greeting", " ".join(f for f in chat if f.startswith("LOOK H15")))
 
     def test_a_row_without_a_time(self):
         rows = call(*TALK)
