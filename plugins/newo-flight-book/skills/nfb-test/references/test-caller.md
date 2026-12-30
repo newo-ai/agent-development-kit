@@ -40,10 +40,11 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 - **A call is cut at six minutes.** A longer dialog is a call of a person.
 - **Units:** count the calls of the tested agent as in `free-units.md`. The answer names `max_cost_usd`: this run costs money in Knowledge Studio, so ask first, with that amount.
 
-**Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place or for its number: leave it. `assessor_busy` at a start: the same cases were sent twice within a minute, and the answer names the first run; follow that one.
+**Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place, for its number, or for its second try (a case with its own `caller_phone` waits two minutes before it): leave it, do not start it a second time. `assessor_busy` at a start: the same cases were sent twice within a minute, and the answer names the first run; follow that one.
 
 **Each call gets its grade as soon as it ends,** while the others go on (§8.2, step 4):
-- `invalid`: the caller or the line failed, not the agent. Not graded; play it again.
+- `replayed: true`: the caller spoiled the first call, and Studio played the case once more by itself. Grade the second call: the status, the session and the recording are those of the second one, the first is in `first_try`. What the first call saved at the agent (a booking, a contact) is still there: look whether it changed the second one. Both calls use units of the agent.
+- `invalid`: the caller or the line failed, not the agent. Not graded: `RETEST`. Studio has already repeated it once, or `not_replayed` says why not. **Look at the case first** (the dialog, the test data, a line that nobody could say), correct it, then play it again.
 - `not_run`: nobody played it (the keypad, below).
 - Lines that were not said are named in the result: do not grade what they test. Look first whether the agent never asked for them, which can be its own defect.
 
