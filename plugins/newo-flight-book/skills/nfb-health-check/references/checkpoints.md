@@ -33,7 +33,7 @@
 
 | # | Must be true | What callers notice otherwise | How | Rule |
 |---|---|---|---|---|
-| H11 | **The session closes soon after the call: 10 seconds after a goodbye, 60 after a call that broke off.** Empty settings mean these values. Older agents waited 300 seconds | whoever calls again lands in the old conversation; reports come late | tool: the settings, and the time from "The call ended" to "Session ended" in the calls | below |
+| H11 | **The session closes soon after the call: 10 seconds after a goodbye, 60 after a call that broke off.** These values are for real life, in production, and not only for tests. Empty settings mean these values. Older agents waited 300 seconds | whoever calls again lands in the old conversation; reports come late | tool: the settings, and the time from "The call ended" to "Session ended" in the calls | below |
 | H12 | No value of a test run is left: an unfinished chat closes after 580 seconds, not 60 | a chat visitor who thinks for a minute starts anew | tool | `../../nfb-test/references/run.md` §8.2 |
 
 **The settings of H11:** `project_attributes_setting_voice_session_close_after_goodbye_s` (10) and `project_attributes_setting_voice_session_close_after_call_s` (60). `0` is right for a line on which every call is a new conversation. An agent without them: an older template, or the account setup has not run since the update. There `project_attributes_setting_conversation_session_timeout_unfinished_voice` decides (new agents 90, older ones 300). With the two settings present this older one is not used, whatever it says. One exception to 60 seconds is right: a text that still waits to go out keeps the session open until it is sent, 300 seconds at most.

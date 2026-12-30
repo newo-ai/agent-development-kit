@@ -1,7 +1,7 @@
 # Grade, find the layer, fix the class
 
 ### 5A.7 Grade, find the layer, fix the class
-1. Per call, with `newo_request`: the dialogue, the tool calls and their answers, the mock CRM report, the sequence of `update_session` (which scenario the model had), the caller persona's `cv2_log`.
+1. The grade comes from the separate helper (`../../nfb-test/references/run.md`, §8.2, step 4). For the cause of a Fail or a Success B read, with `newo_request`: the dialogue, the tool calls and their answers, the mock CRM report, the sequence of `update_session` (which scenario the model had), the caller persona's `cv2_log`.
 2. Any misbehaviour: read the model's context at that moment before naming a cause (the session's events and logs: turn messages, orders, tool answers with their `scheduling`). Some causes are visible only there: a continue order after the agent's own question, a route answer without `SILENT`, a slot filled with the wrong kind of value.
 3. Say the layer before changing anything: core (every agent), industry pack, or this account. You fix only the account: the layer or the account settings, applied as soon as no call is open, then a retest in the same cell. A core or industry defect goes to Newo in the Defects tab with the session ID and the model's context at that turn (§8.5); Newo fixes it and publishes a new template version, and you do not work around it in the layer (G6).
 4. Update R2 in the same cells, regenerate R3 from a new call. The next run column opens only for a full regression run (§8.2a, `../../nfb-test/references/run.md`).

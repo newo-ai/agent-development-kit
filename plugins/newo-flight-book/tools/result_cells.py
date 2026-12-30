@@ -5,7 +5,8 @@ One result, always in this order, one item per line:
     Fail
     https://portal.newo.ai/customer/<agent IDN>/recording/<recording ID>
     D-07: why it got this grade
-Success A ends after the link. Several results in one cell: the newest on top, one empty line between two.
+Success A ends after the link, unless its grade was changed (--regrade). Several results in one cell: the newest on
+top, one empty line between two.
 No audio (a text chat, a call without a recording): line 2 is "No recording" + " · " + the full session ID.
 A session nobody knows any more (older books): "session unknown" in place of the ID.
 BLOCKED and RETEST: "RETEST: the reason", and the link on line 2 when there was a call. NOT RUN stands alone on
@@ -21,8 +22,10 @@ A plain value write leaves the link as dead text, so "add" gives one request wit
 2. python3 result_cells.py add read.json G12 --grade Fail --session <session ID> --recording <URL or ID>
        --comment "D-07: ..." --detail "v26 · phone"
    prints the requests for update_spreadsheet. The earlier results of the cell stay below the new one. Send it, and
-   read again before the next "add" to the same cell. --recording none: a chat, or no recording. --regrade: another
-   grade for a call that is already in the cell. NOT RUN, BLOCKED, RETEST need --comment; session and recording if any.
+   read again before the next "add" to the same cell. --recording none: a chat, or no recording. NOT RUN, BLOCKED,
+   RETEST need --comment; session and recording if any.
+   --regrade: whoever tests disagrees with the grade of a call in the cell. The new grade takes its place, with
+   "Changed from Fail: <--comment>" below it; the old reason goes into the note. One call has one grade.
 3. python3 result_cells.py check read.json [--all]
    Exit code 0 when every result of the newest run column (--all: of every run column) has this form.
 4. python3 result_cells.py fix read.json [--all]
@@ -39,6 +42,7 @@ from dialog_cells import name, u16
 
 GRADES = ("Success A", "Success B", "Fail")
 STATES = ("NOT RUN", "BLOCKED", "RETEST")
+CHANGED = "Changed from "
 UUID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
 LINK = re.compile(r"https://portal\.newo\.ai/customer/(\w+)/recording/(%s)" % UUID)
 SILENT = re.compile(r"No recording · (?:%s|session unknown)" % UUID)
@@ -80,7 +84,7 @@ def problems(text, idn=""):
         elif link and idn and link.group(1) != idn:
             found.append(where + "the link belongs to another agent than row 2 of this column")
         comment = " ".join(lines[2:]).strip()
-        if first == "Success A" and comment:
+        if first == "Success A" and comment and not comment.startswith(CHANGED):
             found.append(where + "Success A has text after the link")
         if first != "Success A" and not comment:
             found.append(where + "no explanation of the grade")
@@ -142,7 +146,7 @@ def add(args):
 
 
 def add_request(cells, sheet, cell, grade, session="", recording="", comment="", detail="", regrade=False):
-    """The request that puts one result on top of a cell."""
+    """The request that puts one result on top of a cell, or in place of the earlier grade of the same call."""
     place = re.fullmatch(r"([A-Z]+)(\d+)", cell)
     if not place:
         sys.exit("The cell is a letter and a number, for example G12.")
@@ -179,17 +183,29 @@ def add_request(cells, sheet, cell, grade, session="", recording="", comment="",
             sys.exit("Row 2 of this column has no agent IDN: write the run header first.")
         second = "https://portal.newo.ai/customer/%s/recording/%s" % (idn, audio)
     remarks = [line.strip() for line in comment.split("\n") if line.strip()]
+    parts, notes, at, was = re.split(r"\n(?:[ \t]*\n)+", old), note.split("\n"), None, ""
+    if regrade:
+        at = next((i for i, part in enumerate(parts) if session and (second in part or session in part)), None)
+        if at is None:
+            sys.exit("--regrade: this call is not in this cell. Give the --session and --recording that stand there.")
+        if not remarks:
+            sys.exit("--regrade needs the reason for the change: --comment.")
+        was = " ".join(line.strip() for line in parts[at].split("\n") if line.strip() != second)
+        remarks[0] = CHANGED + next((g for g in GRADES + STATES if was.startswith(g)), "another grade") + ": " + remarks[0]
     new = "\n".join(filter(None, ["%s%s%s" % (grade, "\n" if grade == "NOT RUN" else ": ", " ".join(remarks)), second] if state else [grade, second] + remarks))
     wrong = problems(new, idn)
     if wrong:
         sys.exit("\n".join(wrong))
-    if old and problems(old):
+    if old and not regrade and problems(old):
         print("The results below are in the old form (%s). Bring them into the new one: \"Older books\" in "
               "requirements-and-test-cases-tabs.md." % problems(old)[0], file=sys.stderr)
-    text = new + ("\n\n" + old if old else "")
-    said = [grade] + ["session " + session] * bool(session) + [detail.strip()] * bool(detail.strip())
-    value = {"userEnteredValue": {"stringValue": text}, "textFormatRuns": link_runs(text),
-             "note": "\n".join(filter(None, [" · ".join(said) if len(said) > 1 else "", note]))}
+    line = next((i for i, text in enumerate(notes) if regrade and "session " + session in text), None)
+    if line is not None and not detail.strip():
+        detail = notes[line].partition("session " + session)[2].strip(" ·")
+    said = [grade] + ["session " + session] * bool(session) + [detail.strip()] * bool(detail.strip()) + ["was " + was] * bool(was)
+    text = "\n\n".join(parts[:at] + [new] + parts[at + 1:]) if regrade else new + ("\n\n" + old if old else "")
+    notes[line or 0:0 if line is None else line + 1] = [" · ".join(said) if len(said) > 1 else ""]
+    value = {"userEnteredValue": {"stringValue": text}, "textFormatRuns": link_runs(text), "note": "\n".join(filter(None, notes))}
     return [{"updateCells": {
         "start": {"sheetId": sheet, "rowIndex": row, "columnIndex": column},
         "rows": [{"values": [value]}], "fields": "userEnteredValue,textFormatRuns,note"}}]

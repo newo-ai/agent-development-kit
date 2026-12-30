@@ -20,7 +20,7 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
    one line after another. Faster rounds look fine and are worthless: the agent says "I'm passing it on", and nothing goes out.
    At the end each session log is checked for the actions expected by that dialog. An invocation is evidence of a start; read its result to grade success.
    Cases marked "alone": true run at the end, one by one (a second call, the same table, a cold line).
-3. show    what was said, short, to be graded by reading
+3. show    what was said, short, for the separate helper that grades (nfb-test, references/run.md, 8.2, step 4)
      python3 chat_run.py show runs/<time>.json [--only SDU-01]
 4. cells   the grades as one request list for update_spreadsheet, for all cases of the run
      python3 chat_run.py cells runs/<time>.json grades.json read.json --column G
@@ -383,7 +383,7 @@ def run(args):
     print("Words missing or forbidden, or no action: %s" % (", ".join(failed) or "none"))
     if any(value is None for value in actions.values()):
         print("The log did not answer: prove each message, text and booking yourself before a Success.")
-    print("Now read them (show) and grade each one: this script does not grade.")
+    print("Now give them (show) to the separate helper that grades, with the criteria of their cases: this script does not grade.")
     return 0
 
 

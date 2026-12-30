@@ -1,13 +1,13 @@
 # The automatic test caller of Knowledge Studio
 
 ### 8.2b Automatic test calls
-Knowledge Studio has a test caller of its own. It plays the customer of a test case and speaks with the tested agent over WebRTC, straight into its voice connector. **Nothing is created for it:** no second Newo agent, no second account, no phone number, no plan, no terms to accept. It does not grade: you grade from the tested agent's own sessions (§5A.7), as for any call. In the chat call it "automatic test caller".
+Knowledge Studio has a test caller of its own. It plays the customer of a test case and speaks with the tested agent over WebRTC, straight into its voice connector. **Nothing is created for it:** no second Newo agent, no second account, no phone number, no plan, no terms to accept. It does not grade: a separate helper does, from the tested agent's own session, as for any call (`run.md`, §8.2, step 4). In the chat call it "automatic test caller".
 
 **An older Flight Book or an older session speaks of an "assessor"**, a separate caller agent with a number of its own. It is not used any more: create none, look for none, ask for none. The tool is still named `start_assessor_run`; never pass `assessor_organization_id`. An assessor account that the user already has stays as it is: it is theirs to keep or to close.
 
 ## Several calls at once
 **Pass `calls_at_once`: `5` in every run with more than one case.** Without it Studio plays one call at a time, and a run of twelve cases takes several times as long. Five is the most for one run; a higher value is refused before any call. Studio has ten places for all people together, and a call above that waits by itself. Several runs may go on together, but on one agent count their calls as one number: five.
-- **A long pause may come from the run, not from the agent.** A first measurement showed no slower answers with five calls, but an agent can work through its calls in one queue. So a case with a long pause, or where an action came late, is played once more alone (`calls_at_once`: `1`) before you grade it as the agent's defect. Good alone, and it happens again in the run: go down to 3 and note it in the run header.
+- **A long pause may come from the run, not from the agent.** A first measurement showed no slower answers with five calls, but an agent can work through its calls in one queue. So a case with a long pause, or where an action came late, is played once more alone (`calls_at_once`: `1`) before you fix it as the agent's defect. Good alone, and it happens again in the run: go down to 3 and note it in the run header.
 - **Every case gets its own caller number from Studio.** So the agent does not mix the callers up, and no pause between the cases is needed. Give `caller_phone` only when the agent must know the caller by the number: a fictional one, `+1`, area code, `555`, `0100` to `0199`. Cases with the same number are played one after another, two minutes apart; Studio keeps the pause.
 - **One after another, in runs of their own:** cases that use the same table, slot or record, a case with a time window, the cold line (played first).
 
@@ -42,7 +42,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 
 **Follow it** with `get_assessor_run` (`organization_id` of the tested agent, `run_id`): the state of each case, the session of the tested agent, what the caller did, and a link to Studio's recording that is valid for five minutes. Keep the `run_id` in `build-notes.md`. **Studio deletes everything after two days:** the link in the result cell is the one of the agent's own session (§5.2), never Studio's. A case that is still `preparing` waits for a free place or for its number: leave it. `assessor_busy` at a start: the same cases were sent twice within a minute, and the answer names the first run; follow that one.
 
-**Grade as the calls end,** one by one, while the others go on (§8.2, step 4):
+**Each call gets its grade as soon as it ends,** while the others go on (§8.2, step 4):
 - `invalid`: the caller or the line failed, not the agent. Not graded; play it again.
 - `not_run`: nobody played it (the keypad, below).
 - Lines that were not said are named in the result: do not grade what they test. Look first whether the agent never asked for them, which can be its own defect.
@@ -72,5 +72,4 @@ Listen to or read the caller's side regularly. A Fail or a Success B that the ca
 ---
 Where the § references lead (open one only when the step needs it):
 - §5.2: `../../nfb-sheet/references/requirements-and-test-cases-tabs.md`
-- §5A.7: `../../nfb-debug/references/grade-and-fix.md`
 - §8.2: `run.md`
