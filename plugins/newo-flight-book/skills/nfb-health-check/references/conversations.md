@@ -5,7 +5,7 @@ Settings show what the agent should do. Conversations show what it does. This pa
 ## Which conversations
 
 - **The last 50 to 100 with real people**, calls and chats. Fewer exist: take all, and say how many. No real ones yet: the last test runs, named as tests.
-- `list_sessions` with `is_test: false` (Newo MCP), or `GET /api/v1/bff/sessions` through `newo_request`; the text with `get_session`. The end time and the number of messages in the list can be missing or wrong: judge by the conversation itself.
+- The list: `GET /api/v1/bff/sessions` through `newo_request` of Knowledge Studio (`is_test` stands in each row). The text: `GET /api/v1/chat/history` with the `user_actor_id` of that session; it gives everything this person said, so keep the time of the session only. The end time and the number of messages in the list can be missing or wrong: judge by the conversation itself.
 - Leave out your own tests and the testers' numbers. The agent changed in this time: take the conversations after the change, or count both parts apart.
 - **Health data** (a practice, a pharmacy, HIPAA mode): anonymized transcripts only, "Live calls" in `../../nfb-harness/SKILL.md`. Without them count from the list alone (how many, when, how long, which channel, handed to a person or not) and say that nobody was read.
 

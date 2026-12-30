@@ -67,7 +67,7 @@ The reference files keep the § numbers of the source document. Use this map whe
 | 8.1 | `nfb-test/references/cases.md` |
 | 8.2 | `nfb-test/references/run.md` |
 | 8.2a | `nfb-test/references/run.md` |
-| 8.2b | `nfb-test/references/ai-assessor.md` |
+| 8.2b | `nfb-test/references/test-caller.md` |
 | 8.3 | `nfb-test/references/run.md` |
 | 8.4 | `nfb-test/references/run.md` |
 | 8.5 | `nfb-debug/references/grade-and-fix.md` |
@@ -87,7 +87,6 @@ The reference files keep the § numbers of the source document. Use this map whe
 | G7 | `nfb-build/references/apply-rules.md` |
 | G8 | `nfb-design/references/method-checklist.md` |
 | G9 | `nfb-test/references/scripted-voice-runs.md` |
-| G10 | `nfb-test/references/scripted-voice-runs.md` |
 | G11 | `nfb-test/references/scripted-voice-runs.md` |
 | G12 | `nfb-debug/references/grade-and-fix.md` |
 | G13 | `nfb-design/references/method-checklist.md` |

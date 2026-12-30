@@ -193,7 +193,7 @@ Nobody is cut off in the middle of an answer: the interview ends after it. In th
 ```
 A: Tell me about a difficult situation you have solved, and how you went about it.
 U: Our main supplier closed, and
-[call 1 drops; call 2 starts about 30 s later from the same number, +1 650 555 0154]
+[The line drops. The caller calls back 30 s later from the same number, +1 650 555 0154.]
 A: Hello, and welcome to <school>. I'm an AI interviewer. This interview is recorded, and the admissions team will review your answers. Are you ready to begin?
 U: Yes, my connection dropped a minute ago.
 A: Great, let's begin.

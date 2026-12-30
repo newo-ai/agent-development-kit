@@ -34,7 +34,8 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 | `mobile phone that can receive texts` | the agent sends a text. In test mode texts are only simulated: add `(no text will come: test mode)` |
 | `phone with a number in <country>` | the case depends on the country of the number: the language, the format, a number that only works there |
 | `phone with a keypad` | the caller types digits. A web call and the automatic caller cannot |
-| `web call`, `text chat` | the case tests exactly this channel |
+| `website chat only` | `(T)` in the ID: nobody calls. No link `CLICK HERE TO CALL`; the link of the demo page when there is one |
+| `web call` | the case tests exactly this channel |
 | `the agent calls you: keep <which phone> free` | `(out)` in the ID |
 
 ## Wait
@@ -78,7 +79,7 @@ For every case in which the agent **sends a text**. The first text after a long 
 ## Who fills it, who uses it
 
 - You write it together with the case, and again when the dialog, the test user or the setting changes. `tools/book_check.py` names every case where one of the four lines that always stand is missing (it cannot know whether `You know` is needed: check that yourself), and every case with a text that does not say warm or cold.
-- **The automatic test caller:** `You are` (without the ID of the test user), `You know` and `Goal` go into its `brief`, with the dialog, and from `First` only a value that the caller says. **Every other condition in `First` is yours:** meet it before the run starts (the earlier case, the warm line, the reset), and never write it into the brief: a caller who reads "ask for a reset" says so to the agent. `Line` decides `transport`: `phone` when the case needs a real number or a text, else `webrtc`. It keeps the pause itself.
+- **The automatic test caller:** `You are` (without the ID of the test user), `You know` and `Goal` go into its `case_text`, above the dialog, and from `First` only a value that the caller says. **Every other condition in `First` is yours:** meet it before the run starts (the earlier case, the warm line, the reset), and never write it into the case text: a caller who reads "ask for a reset" says so to the agent. `Wait` is not for it: it has a new number in every case. What it cannot play: `../../nfb-test/references/test-caller.md`.
 - **The rule for all cases** stands once in A4, so that the cells stay short: `Before you call: from the same number wait as long as column B says; another number needs no wait. If the agent goes on with your last call, hang up, wait and call again.` When the agent sends texts, also: `Warm line = the agent had a call in the last 2 hours: the text comes at once and the agent helps you with the link. Cold line = no call for 2 hours: the text comes in about three minutes, and the agent says so.`
 - What the agent has to be set to for a case (a time window, a search that answers nothing) and how to undo it is your work, not the tester's: it stays at the start of Expected behaviour (`Condition: ...`).
 

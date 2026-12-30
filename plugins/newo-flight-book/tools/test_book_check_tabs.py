@@ -40,7 +40,7 @@ class Book:
         plan.update({(10, 1): "5.1a", (10, 2): "Attach your payment method", (10, 3): "In progress",
                      (10, 9): "Agent: https://portal.newo.ai/customer/%s/dashboard\nKnowledge Studio: https://app.knowledge.newo.ai/o/%s/settings/billing" % (IDN, IDN)})
         plan.update({(3, 1): "Overall progress", (3, 2): "60%", (3, 6): "Current step", (3, 7): "5.3  Test runs", (12, 1): "Stage 5", (12, 3): "In progress", (12, 4): "40%"})
-        self.tabs["Executive Summary"].update({(6, 1): "Assessor status", (6, 2): "ready", (9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
+        self.tabs["Executive Summary"].update({(9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
                                                (11, 1): "Open decisions (OPEN requirements)", (11, 2): "0", (12, 1): "Harness version", (12, 2): book_check.current_version()})
         self.runs = {}  # (tab, row, column): textFormatRuns
         self.formulas = {("Implementation Plan", 3, 2), ("Implementation Plan", 3, 7), ("Implementation Plan", 12, 3), ("Implementation Plan", 12, 4)}
@@ -212,6 +212,13 @@ class Tabs(unittest.TestCase):
         self.book.tabs["Implementation Plan"][9, 3] = "In progress"
         self.assertPasses()
 
+    def test_a_chat_dialog_needs_its_own_case(self):
+        dialogs, cases = self.book.tabs["Sample Dialogs"], self.book.tabs["Test Cases"]
+        dialogs.update({(1, 1): "Sample Dialogs (3) · Olive Bistro", (8, 1): "SDU-01 (T) · website chat"})
+        self.assertFix("Test Cases", "sample dialogs without a test case: SDU-01(T)")
+        cases[11, 1] = "SDU-01(t)"
+        self.assertPasses()
+
     def test_the_look(self):
         other = {"textFormat": {"fontFamily": "Arial"}}
         for cell, look, reason in ((1, PLAIN, "not 20 pt bold"), (4, PLAIN, "not the standard colour"), (5, other, "other fonts than Manrope: Arial"),
@@ -277,13 +284,9 @@ class Tabs(unittest.TestCase):
         self.book.formulas -= {("Executive Summary", 11, 2)}
         self.assertPasses()
 
-    def test_the_test_caller(self):
-        self.book.tabs["Executive Summary"][6, 2] = "missing"
-        self.assertFix("Executive Summary", "no automatic test caller")
-        self.book.tabs["Implementation Log"][6, 4] = "No test caller: <reason>"  # the template, not an answer
-        self.assertFix("Executive Summary", "no automatic test caller")
-        self.book.tabs["Implementation Log"][6, 4] = "No test caller: the user tests alone"
-        self.assertPasses()
+    def test_the_rows_of_the_old_caller_agent_go(self):
+        self.book.tabs["Executive Summary"].update({(6, 1): "Assessor status", (6, 2): "none"})
+        self.assertFix("Executive Summary", "the separate caller agent, which is not used any more: Assessor status")
 
     def test_the_version_is_the_one_of_the_harness(self):
         self.book.tabs["Implementation Plan"][2, 10] = "2.1"
@@ -346,7 +349,7 @@ class Tabs(unittest.TestCase):
     def test_the_test_runs_are_done_only_when_every_case_ran(self):
         self.book.tabs["Implementation Plan"].update({(13, 1): "5.3", (13, 3): "Done"})
         self.assertFix("Implementation Plan", "5.3 is Done while nobody ran SDA-02, SDU-03")
-        self.book.tabs["Test Cases"].update({(10, 7): "NOT RUN\nThe AI assessor cannot press keys on the phone's tone keypad.", (11, 7): "Success A\n" + TAPE})
+        self.book.tabs["Test Cases"].update({(10, 7): "NOT RUN\nThe test caller cannot press keys on the phone's tone keypad.", (11, 7): "Success A\n" + TAPE})
         self.assertPasses()
 
     def grades(self, *cells):
@@ -452,6 +455,19 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
         log[6, 3] = "No web calls: the agent only answers chats."
         self.assertPasses()
+
+    def test_chat_dialogs_do_not_need_call_links(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        cases.update({(9, 1): "SDU-01", (9, 3): "CLICK HERE TO CALL\n\n" + dialog,
+                      (11, 1): "SDU-03 (t)", (11, 3): dialog})
+        role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
+        self.book.runs["Test Cases", 9, 3] = runs_for(cases[9, 3], call_link(IDN, "SDU-01", "16505550101", dialog, role))
+        self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
+        self.assertPasses()
+        del cases[9, 3]
+        self.assertPasses()
+        cases[11, 3] = "CLICK HERE TO CALL\n\n" + dialog
+        self.assertFix("Test Cases", "C11 (website chat case has a call link)")
 
     def test_a_new_row_of_the_log_that_is_not_in_english_is_named(self):
         log = self.book.tabs["Implementation Log"]

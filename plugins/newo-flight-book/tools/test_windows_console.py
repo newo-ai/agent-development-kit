@@ -47,6 +47,17 @@ class WindowsConsole(unittest.TestCase):
         self.assertIn("Клиент → ждал", self.json_of(done))
         self.assertNotIn(b"Traceback", run("result_cells.py", old, "check").stderr)
 
+    def test_sheet_sync_shows_both_texts_of_a_conflict(self):
+        read = sheet("Диалоги", "Клиент → ждал", 0, 0)
+        read["sheets"][0]["data"] = [{"rowData": [{"values": [{"userEnteredValue": {"stringValue": t}} for t in row]} for row in (("ID", "Кто"), ("1", "Гость → 🙂"))]}]
+        with tempfile.TemporaryDirectory() as folder:
+            new = pathlib.Path(folder) / "new.json"
+            new.write_text(json.dumps({"tab": "Диалоги", "rows": {"1": {"Кто": "Хозяин →"}}}), encoding="utf-8")
+            done = run("sheet_sync.py", read, "plan", after=(str(new),))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("Гость → 🙂", done.stderr.decode("utf-8"))
+        self.assertIn("Хозяин →", done.stderr.decode("utf-8"))
+
     def test_book_check(self):
         done = run("book_check.py", sheet("Implementation Plan", "Версия →", 1, 9), "check")
         self.assertNotIn(b"Traceback", done.stderr)

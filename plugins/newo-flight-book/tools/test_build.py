@@ -154,16 +154,93 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.p.json("platform/live_layer.json"), {"blocks": {"old": {}}})
         self.assertEqual(self.step()[0], 5)
 
-    def test_a_voice_agent_needs_a_call_unless_the_assessor_is_unavailable(self):
+    def test_another_agent_is_read_from_the_answers_of_studio_without_starting_a_build(self):
+        answer = {"part": "install_report", "body": json.dumps({"ran": "2026-01-01T10:00:00"}), "offset": 0, "total_chars": 30, "next_offset": None,
+                  "organization_id": "o"}
+        body = json.dumps({"data": {"attributes": [
+            {"idn": build.HIDDEN["report"], "value": "***"},
+            {"idn": build.HIDDEN["contract"], "value": "***"},
+            {"idn": build.CHAT_VERSION, "value": "True"},
+            {"idn": build.LAYER, "value": json.dumps(LAYER)},
+        ]}})
+        settings = {"http": "HTTP 200 GET /api/v1/bff/customer/attributes", "status": 200,
+                    "content_type": "application/json", "body": body, "offset": 0,
+                    "total_chars": len(body), "next_offset": None}
+        self.p.write("platform/settings.json", settings)
+        self.p.write("platform/report.json", answer)
+        self.p.write("platform/contract.json", {**answer, "part": "contract", "body": json.dumps({"fields": {"x": {}}})})
+        words = ["build.py", "read", "--from-files", "--idn", "C_NE_OTHER", "--dir", self.temp.name]
+        with mock.patch.object(build.sys, "argv", words), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.main(), 0)
+        self.assertFalse(self.p.path(build.STATE).exists())
+        self.assertEqual(self.p.json("platform/contract.json"), {"fields": {"x": {}}})
+        self.assertEqual(self.p.report(self.p.settings())["ran"], "2026-01-01T10:00:00")
+        self.assertEqual(self.p.settings()[build.CHAT_VERSION], "True")
+        self.assertEqual(self.p.json("platform/live_layer.json"), LAYER)
+        for invalid in ({"next_offset": 10}, {"offset": 10}, {"status": 403}, {"body": "{}"}, {"body": None}):
+            with self.subTest(invalid=invalid):
+                self.p.write("platform/settings.json", {**settings, **invalid})
+                with mock.patch.object(build.sys, "argv", words), self.assertRaises(SystemExit):
+                    build.main()
+                self.assertEqual(self.p.json("platform/live_layer.json"), LAYER)
+        self.start()
+        with mock.patch.object(build.sys, "argv", words), self.assertRaises(SystemExit) as stop:
+            build.main()
+        self.assertIn(IDN, str(stop.exception))
+
+    def test_a_voice_agent_needs_a_call_unless_the_test_caller_cannot_run(self):
         self.ready()
         install = "2026-01-01T00:00:00"
         self.account(install, LAYER)
         self.chat("full", install, "2026-01-03T00:00:00Z", {"SDU-01": "Success A"})
         self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
-        self.p.state["no_assessor"] = "declined"
+        self.p.state["no_assessor"] = "declined"  # the name of older projects
+        self.assertEqual(build.step_smoke(self.p)[0], [])
+        del self.p.state["no_assessor"]
+        self.p.state["no_test_caller"] = "not open for this organization"
         self.assertEqual(build.step_smoke(self.p)[0], [])
         self.assertIn("invite the user's own calls", build.step_full(self.p)[1])
         self.assertTrue(build.step_full(self.p)[0])
+
+    def test_with_the_chat_version_on_the_text_run_plays_the_t_cases(self):
+        self.ready()
+        install, at = "2026-01-01T00:00:00", "2026-01-03T00:00:00Z"
+        self.account(install, LAYER, **{build.CHAT_VERSION: "True"})
+        for step in (build.step_smoke, build.step_full):
+            self.assertIn("no (T) dialog", " ".join(step(self.p)[0]))
+        with mock.patch.object(build, "parse_dialogs", return_value=[{"id": "SDU-01"}, {"id": "SDU-02(T)"}]):
+            self.chat("words", install, at, {"SDU-01": "Success A"})
+            self.assertIn("0 graded text conversations", build.step_smoke(self.p)[0][0])
+            self.chat("full", install, "2026-01-04T00:00:00Z", {"SDU-02 (T)": "Success A"})
+            self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
+            missing = " ".join(build.step_full(self.p)[0])
+            self.assertIn("voice cases without a full-run grade on this build: SDU-01", missing)
+            self.assertNotIn("chat cases", missing)
+            self.assertNotIn("SDU-02", missing)
+
+    def test_a_full_chat_run_matches_the_legacy_id_in_the_book(self):
+        self.ready()
+        install = "2026-01-01T00:00:00"
+        self.account(install, LAYER, **{build.CHAT_VERSION: "True"})
+        self.p.write("sheet/text.json", {"sheets": [{"properties": {"title": "Test Cases"}, "data": [
+            {"startRow": 8, "rowData": [
+                {"values": [{"formattedValue": "SDU-01"}]},
+                {"values": [{"formattedValue": "SDU-02(t)"}]},
+            ]},
+        ]}]})
+        self.chat("full", install, "2026-01-03T00:00:00Z", {"SDU-02(T)": "Success A"})
+        self.assertEqual(build.step_full(self.p)[0], ["voice cases without a full-run grade on this build: SDU-01"])
+
+    def test_chat_only_build_suggests_chat_only_commands(self):
+        self.ready()
+        self.p.state["channel"] = "chat"
+        self.account("2026-01-01T00:00:00", LAYER, **{build.CHAT_VERSION: "True"})
+        for step in (build.step_smoke, build.step_full):
+            with self.subTest(step=step.__name__):
+                missing, command = step(self.p)
+                self.assertTrue(missing)
+                self.assertIn("--chat-agent", command)
+                self.assertNotIn("voice run", command)
 
     def test_after_a_fix_only_what_was_broken(self):
         self.ready()
@@ -192,14 +269,19 @@ class BuildTest(unittest.TestCase):
         attributes = {"attributes": [{"idn": "project_attributes_setting_test_mode", "value": "True"}, {"idn": "weather_api_key", "value": "k-1"}]}
         connector = {"connector_idn": "newo_voice_connector", "integration_idn": "newo_voice", "settings": [
             {"idn": "v2v_mode", "value": "genai"}, {"idn": "websocket_api_key", "value": "k-2"}]}
-        done = mock.Mock(returncode=0, stdout=json.dumps([attributes, connector]), stderr="")
+        chat = {"connector_idn": "chat", "integration_idn": "newo_chat", "settings": [
+            {"idn": "color", "value": "#A01020"}, {"idn": "client_secret", "value": "k-3"}, {"idn": "showcase_url", "value": "k-4"}]}
+        done = mock.Mock(returncode=0, stdout=json.dumps([attributes, connector, chat]), stderr="")
         with mock.patch.object(build.shutil, "which", return_value="newo"), mock.patch.object(build, "newo", return_value={"signed_in": True}), \
                 mock.patch.object(build.subprocess, "run", return_value=done), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.read_account(self.p, True), 0)
         kept = "".join(f.read_text(encoding="utf-8") for f in pathlib.Path(self.temp.name).rglob("*.json"))
         self.assertNotIn("k-1", kept)
         self.assertNotIn("k-2", kept)
+        self.assertNotIn("k-3", kept)
+        self.assertNotIn("k-4", kept)
         self.assertIn("genai", kept)
+        self.assertIn("#A01020", kept)
 
 
 if __name__ == "__main__":

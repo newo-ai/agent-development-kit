@@ -58,8 +58,9 @@ Then one message to the user: "These calls did not come up in our talk, but call
 
 (a) lines and times, (b) tools, results and fields, (c) gates, (d) scenarios. The user reviews after (b) and after (d); you check (a) and (c). Link straight to the Sample Dialogs tab, and to the title row when you name one dialog.
 
-- **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent and the test caller (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
+- **Pass (b) needs the agent:** the tools are taken from its installed contract, never invented. Right after the user agreed to the lines (a), get the creation "yes" and create the agent (`nfb-build`, rows 1 to 3, and row 9 at once when booking is the main target action: that pack has other tools); then go on with (b). No "yes" yet: write the need in words ("sends the request to the team") and mark the pass as not done.
 - What no caller hears (a report, a webhook, the first message of an outbound call) goes in as a service row: `../nfb-contract-forge/references/two-sides.md`.
+- **Everything that is sent out is one of two kinds, and you explain them to the user here:** what the caller asked for (a booking, a ticket) happens inside the call, and they hear the result; a silent record for the business (a lead, a CRM entry, a summary) goes out after the conversation ends and has no spoken line. Never the same information twice without the business's own "yes". **Their description or their example agent sends the lead in the middle of the call? Explain kindly, and strongly recommend the end:** callers correct their number or e-mail later in the call, and some take their consent back in the last sentence. The reasons and the words for the user are in the same file, "Send it as soon as you have it". Read `../nfb-contract-forge/references/two-kinds-of-sends.md` before pass (b).
 - **Every person in a dialog comes from the Test Users tab,** also a caller who only gives a name. For an SDA dialog (an identified caller) fill it before the dialog, with the data the mock knows (`../nfb-data/references/test-users-and-mock.md`).
 
 ## References
@@ -90,6 +91,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
 - **"The link is on its way. Goodbye!"** The caller is left alone with it. Help them open it, or say that it comes in three minutes (`references/situations.md`, part 1a).
 - **Asking for the exact date when the caller said "Friday".** Friday is a complete answer.
+- **The phone dialog used for the chat.** A chat has its own dialogs, `SDU-04 (T) · ...`. In a chat a typed number is not read back, and "the number you're calling from" does not exist.
 - **A sentence such as "says that it cannot".** Write the words the agent says. What is not written out is not said.
 
 ## Done when
@@ -100,6 +102,9 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] Callers name a day or a time: G-13, G-19 and G-20 each have a dialog that names the template in its source row, or a line `No rough day G-NN: <reason>` in the log.
 - [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.
 - [ ] The reactions fit the business: one dialog with a happy event (hospitality), one with trouble; the user agreed to the tone.
+- [ ] No silent record goes out in the middle of a dialog, unless the business decided it after hearing the reasons, and the Requirements name who and why.
+- [ ] Every send has its kind, inside the call or after it, agreed with the user; no information goes out twice without a row in Requirements; a caller who refuses the record has a dialog when callers of this business say so.
+- [ ] An e-mail address by voice: one dialog has an address with letters such as Y, U, W, one a correction, one an unclear answer to the read-back. The client wants a chat (the question was asked; the answer stands in Requirements): every dialog that takes a phone number, an e-mail address or an identity check, or that sends something on a call, has its `(T)` version, and so has "I want to talk to a person". No chat: no `(T)` dialogs (`../nfb-contract-forge/references/voice-and-chat.md`).
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] Every line that is not in English has its English translation in brackets; the caller's values stand there literally.
 - [ ] `tools/book_check.py` has no `FIX` for the tab.

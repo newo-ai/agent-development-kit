@@ -35,7 +35,7 @@ Check in this order; it starts with the frequent and cheap ones.
 - The test caller said what no person says, talked over the agent, or left the script.
 - The judge compared words instead of the result.
 
-Correct the grade and go on. Do not treat a healthy agent.
+Correct the grade in the same cell, with the reason (`../../nfb-test/references/run.md`, §8.2, step 4), and go on. Do not treat a healthy agent.
 
 ## Is it worth a fix?
 
