@@ -169,6 +169,8 @@ class BuildTest(unittest.TestCase):
         self.p.write("platform/settings.json", settings)
         self.p.write("platform/report.json", answer)
         self.p.write("platform/contract.json", {**answer, "part": "contract", "body": json.dumps({"fields": {"x": {}}})})
+        self.p.write("platform/greeting.json", {**answer, "part": "greeting", "body": json.dumps({"text": "Harbor Grill, hello."})})
+        self.p.write("platform/translation.json", {"error": {"code": "not_found", "message": "This agent has no stored translation_report."}})
         words = ["build.py", "read", "--from-files", "--idn", "C_NE_OTHER", "--dir", self.temp.name]
         with mock.patch.object(build.sys, "argv", words), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(build.main(), 0)

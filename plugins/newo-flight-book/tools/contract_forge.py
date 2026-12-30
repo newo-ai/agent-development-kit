@@ -126,6 +126,16 @@ def unwrap(data, path):
     return data
 
 
+def stored(answer):
+    """The value of a hidden setting in an answer of get_agent_contract; "" when the agent has none (not_found)."""
+    error = answer.get("error") if isinstance(answer, dict) else None
+    if isinstance(error, dict):
+        return "" if error.get("code") == "not_found" else "***"
+    if isinstance(answer, dict) and set(answer) == {"text"}:  # part greeting
+        return answer["text"]
+    return answer
+
+
 def values(data):
     """Settings by name, from an answer of the platform or from a file of ours."""
     if isinstance(data, dict) and isinstance(data.get("attributes"), list):

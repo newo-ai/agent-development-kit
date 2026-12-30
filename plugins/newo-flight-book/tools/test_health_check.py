@@ -373,6 +373,12 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(self.red("H15", change={greeting: "***"}), [])
         self.assertIn("not read", self.look("H15", change={greeting: "***"})[0])
         self.assertIn("not read", self.look("H15", drop=[greeting])[0])
+        studio = {"part": "greeting", "body": json.dumps({"text": "Welcome to an older name."}), "offset": 0, "next_offset": None}
+        self.assertIn("older greeting", self.red("H15", change={greeting: studio, h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."})[0])
+        self.assertEqual(self.red("H15", change={greeting: dict(studio, body=json.dumps({"text": "Welcome to Harbor Grill."})), h.AGENT + "voice_greeting_phrase": "Welcome to Harbor Grill."}), [])
+        none = dict(self.SPANISH, **{h.TRANSLATED: {"error": {"code": "not_found", "message": "none"}}})
+        self.assertIn("no translation report", " ".join(self.red("H29", change=none)))
+        self.assertIn("not read", " ".join(self.look("H29", change=dict(none, **{h.TRANSLATED: {"error": {"code": "busy"}}}))))
         spanish = dict(self.SPANISH, **{h.TRANSLATED: "***"})
         self.assertEqual([f for f in self.red("H29", change=spanish) if "phrase" not in f], [])
         self.assertIn("not read", " ".join(self.look("H29", change=spanish)))
