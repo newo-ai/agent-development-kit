@@ -58,6 +58,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | T13 | Must the model compare lists, count or calculate before it answers? | It confirms what is not free | The code writes the finished sentence into a field the model sees (`known-steps.md`, "Book in a system") |
 | T14 | Does the model learn why an action was refused? | It gives up and passes everything to the team | The reason in a field, and a way on for each reason |
 | T15 | What happens when an action gives no answer at all? | It is done twice, or called done | Look it up; not known: say so, and the team checks. Never send it again |
+| T16 | Is a commit phrase only a pause ("One moment, please")? | The words come without the action, or the action at the wrong moment | The phrase names the action (`step-text.md`) |
 
 ## Scenarios and silences
 

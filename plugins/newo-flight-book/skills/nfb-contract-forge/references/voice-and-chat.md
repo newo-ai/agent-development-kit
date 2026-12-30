@@ -43,6 +43,8 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 
 **A step with a transfer phrase needs its chat version too.** Without it the agent writes "I'm connecting you now" in the chat, and nothing happens. The ready block `transfer` holds that text; a step of your own must say the same.
 
+**A commit phrase names its action** (`step-text.md`), in a chat above all. (planned) A later core starts the tool in a chat from this phrase alone; with "One moment." as the phrase every pause would start it.
+
 **The gate must open in both.** A gate that waits for "the number was read back and confirmed" stays closed in a chat where nobody reads it back: a typed value counts as confirmed. Walk one chat dialog through each such gate (`contract_forge.py walk`).
 
 **In the sample dialogs:** for an agent with a chat, a chat version of every dialog that takes a phone number, an e-mail address or an identity check, and one in which the person asks for somebody from the team. It is usually shorter than the call, with the same end.

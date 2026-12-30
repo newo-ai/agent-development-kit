@@ -21,7 +21,7 @@ From weak to strong. Use the weakest one that works:
 3. **Bold** on the two or three words that matter.
 4. CAPITALS for the condition: `ONLY AFTER THE CALLER SAID YES`, `BEFORE relay_message`.
 5. `**CRITICAL STEP**` at the start of the step.
-6. The commit phrase: the exact words that go together with the call. The platform adds this block itself for a step with a tool.
+6. The commit phrase: the exact words that go together with the call. **It names its action:** "I'm asking our team to help you right now", never "One moment" alone, which the agent also says at any pause. The platform adds this block itself for a step with a tool.
 
 **When everything is critical, nothing is.** One or two such steps in a scenario. If you need a fourth, the scenario does too much.
 
