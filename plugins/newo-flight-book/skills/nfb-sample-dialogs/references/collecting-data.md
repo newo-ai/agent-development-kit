@@ -10,7 +10,7 @@ This file makes "one question per turn" (§5A.3b) concrete.
 2. **Short values that belong together can share one question,** two at most: date and amount, day and time of day.
 3. **The greeting asks for one thing at most:** an open question ("How can I help you?") or the first value. Never a list.
 4. **Check a value before you ask for the next one.** If a number has a fixed length, count the digits first. If digits are missing, ask once for the whole number again, in groups of four. Never search with an incomplete number, and never fill in a digit.
-5. **In a chat a typed value is exact:** no read-back, only a question when it cannot be right. By voice an e-mail address is read back letter by letter, with one table of words (`../../nfb-contract-forge/references/voice-and-chat.md`).
+5. **In a chat (`(T)` dialogs) a typed value is exact:** no read-back, only a question when it cannot be right. By voice an e-mail address is read back letter by letter, with one table of words (`../../nfb-contract-forge/references/voice-and-chat.md`).
 6. **Do not ask again for a value that is complete.** If the caller gives several values at once, take them all and ask only for what is missing.
 
 ## Example

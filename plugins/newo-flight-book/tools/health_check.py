@@ -39,8 +39,8 @@ import json
 import re
 import sys
 
-from contract_forge import (CALENDAR, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
-                            objects, silences, unread_keys, unwrap)
+from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
+                            objects, silences, unread_keys, unwrap, values)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
@@ -95,14 +95,6 @@ This was part 2 of 4. The check is not finished without the others (nfb-health-c
   part 4  the sample dialogs against the installed contract (a full check)
 Then the report: for each point the rule, what was seen, what callers notice, and the decision or one question. No bare fact."""
 RECORDED = re.compile(r"(may|will|might) be recorded|call is (being )?recorded", re.I)
-
-
-def values(data):
-    if isinstance(data, dict) and isinstance(data.get("attributes"), list):
-        data = data["attributes"]
-    if isinstance(data, list):
-        data = {r["idn"]: r.get("value") for r in data if isinstance(r, dict) and "idn" in r}
-    return data if isinstance(data, dict) else {}
 
 
 def parsed(value):
@@ -262,6 +254,12 @@ class Health:
             return self.unseen("H42", "the connectors were not read: has the agent a chat?")
         if not any(str(name).startswith("newo_chat/") for name in self.all):
             return
+        if str(self.settings.get(CHAT_VERSION)).strip().lower() == "true":
+            wrong = (self.report.get("channel_versions") or {}).get("conflicts")
+            if wrong:
+                self.red("H42", "the chat version of the contract has conflicts: %s" % ", ".join(map(str, listed(wrong)))[:200])
+            return self.look("H42", "the chat version is on. Read the (T) chats: no read-back of typed values, no \"let me check\", each action starts and answers. "
+                                    "No chat for customers: switch it off and install")
         own, template = [], set()
         for text in orders(self.layer):
             if not WRITTEN.search(text):

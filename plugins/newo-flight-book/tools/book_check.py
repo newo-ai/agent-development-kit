@@ -64,8 +64,8 @@ LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
 MOMENTS = "before the first test|with the first calls|after a change|before the launch|full"  # of a health check
 HEALTH = re.compile(r"\b(No )?health check, (%s):\s*(?(1)[^\s<]|(\d+) RED)" % MOMENTS, re.I)
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
-NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\(out\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
-CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out)
+NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\((?:out|T|t)\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
+CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|T|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out), SDU-04 (T)
 BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A: the template shows it for a step that is not needed
 PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
 BY_DIGIT = re.compile(r"\d\s*(?:…|\.\.\.)(?=.*\w)|(?:…|\.\.\.)\s*\d")  # "5412… 8891"

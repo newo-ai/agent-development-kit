@@ -34,7 +34,8 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 | `mobile phone that can receive texts` | the agent sends a text. In test mode texts are only simulated: add `(no text will come: test mode)` |
 | `phone with a number in <country>` | the case depends on the country of the number: the language, the format, a number that only works there |
 | `phone with a keypad` | the caller types digits. A web call and the automatic caller cannot |
-| `web call`, `text chat` | the case tests exactly this channel |
+| `website chat only` | `(T)` in the ID: nobody calls. No link `CLICK HERE TO CALL`; the link of the demo page when there is one |
+| `web call` | the case tests exactly this channel |
 | `the agent calls you: keep <which phone> free` | `(out)` in the ID |
 
 ## Wait

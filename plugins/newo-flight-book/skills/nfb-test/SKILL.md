@@ -16,7 +16,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 2a. A case that needs a special condition (outside opening hours, a search that answers nothing, a second call from the same phone) starts Expected behaviour with it: `Condition: ...; how to set it: ...; how to undo it: ...`.
 2b. **The links come with the agent:** write every case with its link `CLICK HERE TO CALL` (`../nfb-sheet/references/call-link.md`). No link to a placeholder agent stays in the book. In the message that announces the text run, ask for the "yes" to a test-call pass (the same file, "The pass"), and go on without waiting for it: until then the links have none.
 3. Compare with the list of typical cases. Every requirement has a case.
-4. Set the direction: a case where the agent places the call has `(out)` in its ID, on the Sample Dialogs tab too. All others are inbound.
+4. Set the direction: a case where the agent places the call has `(out)` in its ID, on the Sample Dialogs tab too. All others are inbound. A case with `(T)` is a website chat: the text run plays it, the voice caller does not.
 
 ## Step 5.3: runs
 

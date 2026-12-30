@@ -19,6 +19,8 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
    all have an answer AND what they said is stored: about 75 seconds for 20 callers, 25 for four, because an account stores
    one line after another. Faster rounds look fine and are worthless: the agent says "I'm passing it on", and nothing goes out.
    At the end each session log is checked for the actions expected by that dialog. An invocation is evidence of a start; read its result to grade success.
+   With the chat version on (platform/settings.json, or --settings) only the (T) cases are played: the sandbox then reads the words of a
+   chat, and a dialog of a call would be graded against them. An agent for a chat only: --chat-agent plays all.
    Cases marked "alone": true run at the end, one by one (a second call, the same table, a cold line).
 3. show    what was said, short, for the separate helper that grades (nfb-test, references/run.md, 8.2, step 4)
      python3 chat_run.py show runs/<time>.json [--only SDU-01]
@@ -41,7 +43,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from contract_forge import Contract, load, load_object, parse_dialogs
+from contract_forge import CHAT_VERSION, Contract, load, load_object, parse_dialogs, values
 
 CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
@@ -76,6 +78,16 @@ def alike(a, b):
         return float(topic(a) == topic(b))
     a, b = words(a), words(b)
     return len(a & b) / min(len(a), len(b)) if a and b else 0.0
+
+
+def chat_only(case):
+    """A dialog of the website chat: SDU-04 (T)."""
+    return case.strip().lower().endswith("(t)")
+
+
+def same(case):
+    """One spelling of an ID: "SDU-04 (T)" is SDU-04(T)."""
+    return re.sub(r"\s+(?=\()", "", case.strip()).replace("(t)", "(T)")
 
 
 def asked(text):
@@ -324,7 +336,7 @@ def chosen(cases, args):
                 seen |= new
         first += [c for c in cases if c not in first][:max(0, args.smoke - len(first))]
         return [c for c in cases if c in first]
-    want = set(filter(None, (args.only or "").split(",")))
+    want = {same(name) for name in (args.only or "").split(",") if name.strip()}
     unknown = want - {c["id"] for c in cases}
     if unknown:
         sys.exit("No such case: %s" % ", ".join(sorted(unknown)))
@@ -340,6 +352,14 @@ def run(args):
     wrong = problems(cases)
     if wrong:
         sys.exit("The cases are not ready:\n  " + "\n  ".join(wrong))
+    settings = args.settings or ("platform/settings.json" if pathlib.Path("platform/settings.json").is_file() else None)
+    if not args.chat_agent and str(values(load(settings) if settings else {}).get(CHAT_VERSION)).strip().lower() == "true":
+        calls = [case["id"] for case in cases if not chat_only(case["id"])]
+        cases = [case for case in cases if chat_only(case["id"])]
+        if calls:
+            print("%s is on: the sandbox reads the words of a chat. Left to the voice caller: %s" % (CHAT_VERSION, ", ".join(calls)))
+        if not cases:
+            sys.exit("No (T) case is left. No chat for customers: switch the setting off, install the contract, read the account again.")
     cases = chosen(cases, args)
     if not cases:
         sys.exit("No case is left with these choices.")
@@ -405,12 +425,13 @@ def show(args):
 
 def cells(args):
     from result_cells import HEADER_ROW, FIRST_ROW, GRADES, STATES, add_request, read, text_of
-    data, grades = load(args.file), load(args.grades)
+    data = load(args.file)
+    grades = {same(name): grade for name, grade in load(args.grades).items()}
     found, sheet = read(args.read)
     ids = next((c for (r, c) in sorted(found) if r == HEADER_ROW and text_of(found, r, c).strip() == "ID"), None)
     if ids is None:
         sys.exit("Column ID of Test Cases is not in this read. Read the range Test Cases!A1:Z200.")
-    rows = {text_of(found, r, c).strip(): r for (r, c) in found if c == ids and r >= FIRST_ROW}
+    rows = {same(text_of(found, r, c)): r for (r, c) in found if c == ids and r >= FIRST_ROW}
     requests, sessions = [], {r["id"]: r["session"] for r in data["results"]}
     missing = [i for i in sessions if i not in grades]
     if missing:
@@ -449,6 +470,8 @@ def main():
     two.add_argument("--round", type=float, help="seconds; without it: worked out from the number of callers")
     two.add_argument("--build", default="", help="ran timestamp of the install being tested")
     two.add_argument("--run-id", help="run column ID, shared with any manually recorded grades from this regression")
+    two.add_argument("--settings", help="the settings of the agent, to see whether the chat version is on")
+    two.add_argument("--chat-agent", action="store_true", help="the agent is for a chat only: play every case")
     two.add_argument("--contract", help="installed contract for mapping native tools to their platform actions")
     three = commands.add_parser("show")
     three.add_argument("file")

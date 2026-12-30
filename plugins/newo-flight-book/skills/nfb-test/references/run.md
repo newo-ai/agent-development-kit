@@ -38,6 +38,11 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 
 **Every call or chat that plays a dialog is a test run**, also the "quick check" after the setup or after a fix: it gets its result cell in the tab (§5.2).
 
+**Two versions, two runs.** Read `project_attributes_setting_scenario_channel_versions_enabled` first (`../../nfb-contract-forge/references/voice-and-chat.md`, part 2):
+- _Off, or empty:_ the sandbox reads the words of a call. The text run plays every case, and the caller writes as a person speaks.
+- _On:_ the sandbox reads the words of a chat. The text run plays the `(T)` cases, and the caller writes as people write in a chat. The cases of a call are played by the automatic test caller. `tools/chat_run.py` leaves them out by itself when `platform/settings.json` says that the setting is on, and names them.
+- _On, and there is no chat for customers:_ switch it off and install before the first run.
+
 **All text cases side by side: up to 20 callers.** `tools/chat_run.py` plays every case with a caller of its own, all at the same time: `cases` takes them from the approved dialogs, `run` plays, `show` prints them for the helper that grades (step 4 below), `cells` prepares one sheet write for the graded text run. Pass the exact `ran` timestamp of the install report as `--build`, the run column as `--run-id`, and use the installed contract to map native actions. The time depends on the number of rounds, the answers and the per-session log reads. It needs the Newo CLI, signed in (`../../nfb-harness/references/platform-tools.md`, "The Newo CLI").
 - _The rounds have a pause, and the script keeps it._ In a round every caller says one line; the next one starts when all have their answer and what they said is stored. An account stores one line after another: about 11 seconds and 3.3 more for each caller, so 25 seconds for four callers and 75 for twenty. **Do not shorten it.** Faster runs look perfect and prove nothing: the agent says "I'm passing it on", and the action never starts, because the name and number come too late.
 - _The words are not the proof of an action._ A message, a text, a booking: the script reads each test session’s log after the run and names expected actions that were missing. Check the action result before giving a Success. Missing log evidence means verify or retest.

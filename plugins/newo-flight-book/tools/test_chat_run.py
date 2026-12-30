@@ -105,6 +105,26 @@ class ChatRunTest(unittest.TestCase):
         args = mock.Mock(smoke=0, only="D", failed=None, tool="y")
         self.assertEqual([c["id"] for c in chat_run.chosen(cases, args)], ["A", "B", "D"])
 
+    def test_the_chat_version_leaves_the_voice_cases_to_the_caller(self):
+        def played(value, chat_agent=False, ids=("SDU-01", "SDU-04(T)")):
+            with tempfile.TemporaryDirectory() as folder:
+                at = pathlib.Path(folder)
+                (at / "cases.json").write_text(json.dumps([case(id=name) for name in ids]))
+                (at / "settings.json").write_text(json.dumps({chat_run.CHAT_VERSION: value}))
+                args = mock.Mock(file=str(at / "cases.json"), settings=str(at / "settings.json"), chat_agent=chat_agent, only=None, smoke=0, failed=None, tool=None)
+                with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(chat_run, "chosen", side_effect=lambda cases, _: seen.extend(c["id"] for c in cases)):
+                    seen = []
+                    with self.assertRaises(SystemExit) as stop:
+                        chat_run.run(args)
+                return seen, str(stop.exception)
+        self.assertEqual(played("True")[0], ["SDU-04(T)"])
+        self.assertEqual(played("False")[0], ["SDU-01", "SDU-04(T)"])
+        self.assertEqual(played("True", chat_agent=True)[0], ["SDU-01", "SDU-04(T)"])
+        self.assertIn("No (T) case", played("True", ids=("SDU-01",))[1])
+
+    def test_one_spelling_of_an_id(self):
+        self.assertEqual({chat_run.same(x) for x in ("SDU-04 (T)", "SDU-04(T)", " SDU-04 (t) ")}, {"SDU-04(T)"})
+
     def test_a_file_that_is_not_ready(self):
         self.assertTrue(chat_run.problems([case(facts={"phone": "<number>"})]))
         self.assertTrue(chat_run.problems([case(), case()]))

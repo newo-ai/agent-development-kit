@@ -161,6 +161,15 @@ class HealthTest(unittest.TestCase):
         self.assertNotIn("555", out("Hello.", calls=[chat])[0])
         self.assertEqual(out("Hello.", calls=[dict(chat, channel="voice")]), [])
 
+    def test_the_chat_version_is_on(self):
+        def out(conflicts):
+            settings = dict(GOOD, **{h.CHAT_VERSION: "True", PRIVATE + "cv2_install_report": {"channel_versions": {"on": True, "conflicts": conflicts}}})
+            health = h.Health(settings, {"all": ["newo_chat/chat"]}, [], [])
+            health.two_channels()
+            return [f[0] for f in health.out if "H42" in f[1]]
+        self.assertEqual(out([]), ["LOOK"])
+        self.assertIn("RED", out(["step ask_name"]))
+
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
         self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))

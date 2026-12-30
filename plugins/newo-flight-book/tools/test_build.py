@@ -185,6 +185,22 @@ class BuildTest(unittest.TestCase):
         self.assertIn("invite the user's own calls", build.step_full(self.p)[1])
         self.assertTrue(build.step_full(self.p)[0])
 
+    def test_with_the_chat_version_on_the_text_run_plays_the_t_cases(self):
+        self.ready()
+        install, at = "2026-01-01T00:00:00", "2026-01-03T00:00:00Z"
+        self.account(install, LAYER, **{build.CHAT_VERSION: "True"})
+        for step in (build.step_smoke, build.step_full):
+            self.assertIn("no (T) dialog", " ".join(step(self.p)[0]))
+        with mock.patch.object(build, "parse_dialogs", return_value=[{"id": "SDU-01"}, {"id": "SDU-02(T)"}]):
+            self.chat("words", install, at, {"SDU-01": "Success A"})
+            self.assertIn("0 graded text conversations", build.step_smoke(self.p)[0][0])
+            self.chat("full", install, "2026-01-04T00:00:00Z", {"SDU-02 (T)": "Success A"})
+            self.assertIn("no call yet", build.step_smoke(self.p)[0][0])
+            missing = " ".join(build.step_full(self.p)[0])
+            self.assertIn("voice cases without a full-run grade on this build: SDU-01", missing)
+            self.assertNotIn("chat cases", missing)
+            self.assertNotIn("SDU-02", missing)
+
     def test_after_a_fix_only_what_was_broken(self):
         self.ready()
         old, new = "2026-01-02T00:00:00Z", "2026-01-04T00:00:00Z"

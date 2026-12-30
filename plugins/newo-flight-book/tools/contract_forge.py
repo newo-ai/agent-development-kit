@@ -43,6 +43,7 @@ FAILED = re.compile(r"\s*(fail|error|not |no |reject|refus|unavailable|unsuccess
 QUESTION = re.compile(r"[^.!?？؟]*[?？؟]")
 MUST_ASK, OFFER = "**CRITICAL STEP** ", "ONLY WHEN IT FITS what the caller has just said"  # how the steps of this script begin
 SMALL_TALK = re.compile(r"(anything else|something else|can i help|is that (right|correct)|did i get that right|does that work)", re.I)
+CHAT_VERSION = "project_attributes_setting_scenario_channel_versions_enabled"  # on: the sandbox reads the words of a chat
 CALENDAR = "project_attributes_setting_calendar_injection_is_enabled"
 # A day or a part of the day that somebody has to turn into a date; other languages: the translation in brackets says it.
 DAY = re.compile(
@@ -62,11 +63,11 @@ SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone":
 # What the install reads in the parts of a layer where a wrong key was really lost. A newer template version reports
 # all of them itself (install report, ignored_layer_keys); this list is for the agents that run an older one.
 READ = {
-    "scenario": """applies_when auto_start canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
+    "scenario": """applies_when auto_start channels canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
         global guards handles_first_request idempotency key_field layout no_finish_step number on_enter_line outcomes phases procedures
         render repeat_once requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
-    "phases": "by_fact enabled_when native note ready slot step then tool",
-    "guards": "gate role say scenario when",
+    "phases": "by_fact channels enabled_when native note ready slot step then tool",
+    "guards": "channels gate role say scenario when",
     "top": """fields gates platform_tools tools native_tools scenarios blocks layouts nouns slots tools_when prompt_lean
         disabled_tools standing_rules standing_rules_lean gates_order""",
 }
@@ -108,6 +109,15 @@ def unwrap(data, path):
         else:
             break
     return data
+
+
+def values(data):
+    """Settings by name, from an answer of the platform or from a file of ours."""
+    if isinstance(data, dict) and isinstance(data.get("attributes"), list):
+        data = data["attributes"]
+    if isinstance(data, list):
+        data = {r["idn"]: r.get("value") for r in data if isinstance(r, dict) and "idn" in r}
+    return data if isinstance(data, dict) else {}
 
 
 def load_settings(path):
@@ -172,13 +182,13 @@ def parse_dialogs(data):
     dialogs, current = [], None
     for number, raw in enumerate(rows, 1):
         row = ["" if c is None else str(c) for c in raw] + [""] * (10 - len(raw))
-        title = re.match(r"\s*(SD[UA]?-\d+(?:\(out\))?)\s*·\s*(.+)", row[0])
+        title = re.match(r"\s*(SD[UA]?-\d+)\s*(\((?:out|T|t)\))?\s*·\s*(.+)", row[0])
         if title:
-            current = {"id": title.group(1), "title": title.group(2).strip(), "reqs": row[9], "rows": []}
+            current = {"id": title.group(1) + (title.group(2) or "").replace("(t)", "(T)"), "title": title.group(3).strip(), "reqs": row[9], "rows": []}
             dialogs.append(current)
-        elif re.match(r"\s*SD[UA]?-\d+(?:\(out\))?\.\d+", row[0]):
+        elif re.match(r"\s*SD[UA]?-\d+\s*(?:\((?:out|T|t)\))?\.\d+", row[0]):
             name = row[0].strip().rsplit(".", 1)[0]
-            if not current or current["id"].replace("(out)", "") != name.replace("(out)", ""):
+            if not current or current["id"].partition("(")[0] != name.partition("(")[0].strip():
                 sys.exit("Row %d (%s) has no title row above it. A dialog starts with '%s · <title>' in column A." % (number, row[0].strip(), name))
             current["rows"].append({"id": row[0].strip(), "row": number, "who": row[3].strip().lower(), "text": row[4], "hidden": row[5],
                                     "fields": row[6], "gates": row[7], "scenario": row[8].strip()})

@@ -40,8 +40,8 @@ import sys
 import tempfile
 
 from book_check import CASE, content, grid
-from chat_run import newo
-from contract_forge import load, parse_dialogs, plan_errors, undecided
+from chat_run import chat_only, newo
+from contract_forge import CHAT_VERSION, load, parse_dialogs, plan_errors, undecided
 from health_check import AGENT, CHAT, PRIVATE, SET, VOICE, values
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -296,6 +296,14 @@ def no_caller(p):
     return p.state.get("no_test_caller") or p.state.get("no_assessor")
 
 
+def versions_on(p):
+    """The sandbox reads the words of a chat: the text run plays the (T) cases alone."""
+    return p.state.get("channel") != "chat" and str(p.settings().get(CHAT_VERSION)).strip().lower() == "true"
+
+
+NO_T = "the chat version is on and the book has no (T) dialog. No chat for customers: switch %s off, install, read the account again. A chat: write its (T) dialogs" % CHAT_VERSION
+
+
 def step_smoke(p):
     """After the first install a few conversations and a call; after a fix only what was broken."""
     rows, here = {}, {}
@@ -309,6 +317,11 @@ def step_smoke(p):
     run = ('chat_run.py run cases.json --customer %s --build "%s" --smoke 4 -o runs/smoke.json, or record the manual chats with '
            'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install))
     cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
+    if versions_on(p):
+        cases = [case for case in cases if chat_only(case["id"])]
+        chat = [r for r in chat if chat_only(r["case"])]
+        if not cases:
+            return bad + [NO_T], "nfb-build, references/settings.md"
     if len(chat) < min(SMOKE, len(cases)) or not any(r["grade"] in GOOD + ("Fail",) for r in here.values()):
         return bad + ["%d graded text conversations; %d results on this build" % (len(chat), len(here))], run
     if p.state.get("channel") != "chat" and not no_caller(p) and not any(
@@ -336,10 +349,15 @@ def step_full(p):
     latest = {row["channel"]: row["run_id"] for row in full}
     rows = {(r["channel"], re.sub(r"\s+(?=\()", "", r["case"])): r for r in full if r["run_id"] == latest[r["channel"]]}
     for channel in ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
-        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(t)",))}
+        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(t)", "(T)"))}
+        if channel == "chat" and versions_on(p):  # the sandbox reads the words of a chat
+            required = {case for case in required if chat_only(case)}
+            if not required:
+                missing.append(NO_T)
+                continue
         done = {case: row["grade"] for (line, case), row in rows.items() if line == channel and case in required and row["grade"] in GOOD + ("Fail",)}
         needs_voice = {case for (line, case), row in rows.items() if line == channel == "chat" and p.state.get("channel") != "chat"
-                       and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not case.endswith("(t)")}
+                       and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not chat_only(case)}
         ungraded = required - done.keys() - needs_voice
         if ungraded:
             missing.append("%s cases without a full-run grade on this build: %s" % (channel, ", ".join(sorted(ungraded))))

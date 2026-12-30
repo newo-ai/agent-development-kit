@@ -27,6 +27,7 @@ Knowledge Studio has a test caller of its own. It plays the customer of a test c
 | `transport` | `webrtc` |
 | `calls_at_once` | `5`, see above |
 | `confirm_target` | the IDN of the tested agent, read from the account and never from memory. The first start without it calls nobody: it answers with the name of the agent and the number of calls. The creation "yes" that named the tests, or the "yes" to this run, covers it (`run.md`, "Before the run"); Production and Staging are two confirmations |
+| `cases` | all cases **without `(T)`** in the ID: those are chats, `tools/chat_run.py` plays them |
 | `cases[].case_id` | only letters, digits, `_`, `.`, `-`: `SDU-12(p)` becomes `SDU-12-p` |
 | `cases[].case_text` | the cell "Before you call" and below it the dialog, as they stand in the Flight Book, without the line `CLICK HERE TO CALL` and without a line of `First` that is your work (a reset, a warm line) |
 | `cases[].test_user` | the facts of the test user: name, phone, e-mail, date of birth, card. They win when the text says something else |
