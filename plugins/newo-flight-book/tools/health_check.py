@@ -7,8 +7,8 @@
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
                    Knowledge Studio gives in "body": part contract -> ..._cv2_contract, scenario_texts -> ..._cv2_scenario_texts,
-                   install_report -> ..._cv2_install_report. ..._cv2_translation_report and ..._voice_greeting_phrase stay hidden:
-                   the tool says what to listen to instead.
+                   install_report -> ..._cv2_install_report, translation_report -> ..._cv2_translation_report,
+                   greeting -> ..._voice_greeting_phrase. The answer "not_found": the agent has none.
                    build.py read --from-files --idn <IDN> --dir <private folder> puts the saved answers together into this file
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
@@ -40,7 +40,7 @@ import re
 import sys
 
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
-                            objects, silences, unread_keys, unwrap, values)
+                            objects, silences, stored, unread_keys, unwrap, values)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
@@ -132,12 +132,20 @@ class Health:
         self.look(point, text)
 
     def get(self, name):
-        value = str(self.settings.get(name) or "").strip()
+        value = str(self.value(name) or "").strip()
         return "" if value == "***" else value
+
+    def value(self, name):
+        """The setting, also when the file holds the whole answer of get_agent_contract."""
+        found = self.settings.get(name)
+        answer = parsed(found)
+        if isinstance(answer, dict) and "part" in answer and "body" in answer:
+            return stored(unwrap(answer, name))
+        return stored(answer) if isinstance(answer, dict) and "error" in answer else found
 
     def unread(self, name):
         """Missing in the file, or hidden: nobody knows its value, so it is neither right nor wrong."""
-        return name not in self.settings or str(self.settings[name]).strip() == "***"
+        return name not in self.settings or str(self.value(name)).strip() == "***"
 
     def json(self, name):
         if str(self.settings.get(name)).strip() == "***":
@@ -370,7 +378,12 @@ class Health:
         said, ready = self.get(AGENT + "voice_greeting_phrase"), self.get(PRIVATE + "voice_greeting_phrase")
         if self.unread(PRIVATE + "voice_greeting_phrase"):
             self.unseen("H15", "the greeting that the phone speaks was not read (%svoice_greeting_phrase): listen to the first words of a test call" % PRIVATE)
-        if said and ready and said not in ready:
+        elif not ready:
+            (self.red if self.voice else self.look)("H15", "the phone has no greeting, so a call opens in silence%s: fill %svoice_greeting_phrase "
+                                                           "if it is empty, then run the account setup" % ("" if self.voice else " (does the agent take calls?)", AGENT))
+        business, phonetic = self.get("project_business_name"), self.get("project_business_name_phonetic")
+        spoken = said.replace(business, phonetic) if business and phonetic else said  # the account setup puts the phonetic name in
+        if said and ready and spoken not in ready:
             self.red("H15", "the phone speaks an older greeting than the one in the settings: run the account setup")
         if RECORDED.search(said):
             self.look("H15", "the greeting itself speaks of recording, and the platform says it too: the caller hears it twice")
@@ -409,7 +422,7 @@ class Health:
         if not primary:
             return self.red("H13", "the agent has no primary language (%sprimary_language is empty)" % AGENT)
         if primary.lower() != "english":
-            done, switch = parsed(self.get(TRANSLATED)), self.get(SET + "cv2_translate_directives").lower()
+            done, switch = parsed(self.value(TRANSLATED)), self.get(SET + "cv2_translate_directives").lower()
             parts = [done, done.get("sections") if isinstance(done.get("sections"), dict) else {}]
             if switch != "true":
                 self.red("H29", "the agent speaks %s, and its instructions and waiting phrases reach it in English (cv2_translate_directives is %s)" % (primary, switch or "empty"))

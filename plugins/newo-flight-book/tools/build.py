@@ -41,7 +41,7 @@ import tempfile
 
 from book_check import CASE, content, grid
 from chat_run import newo
-from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, undecided, values
+from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -123,7 +123,7 @@ class Project:
         for key, idn in HIDDEN.items():  # saved one by one: newo_request shows them as ***
             file = "platform/%s.json" % key
             if found and name == "platform/settings.json" and str(found.get(idn, "***")).strip() in ("***", "") and self.path(file).exists():
-                found[idn] = load(str(self.path(file)))
+                found[idn] = stored(load(str(self.path(file))))
         return found
 
     def report(self, settings):
@@ -442,6 +442,8 @@ def read_account(p, before, from_files=False):
                            If paged, save the combined attributes as {"attributes": [...]}.
   platform/contract.json, texts.json, report.json   get_agent_contract of Knowledge Studio, max_chars 200000,
                            part contract, scenario_texts and install_report
+  platform/greeting.json, translation.json   the same tool, part greeting and translation_report. "not_found" is an answer
+                           too: save it, the agent has none
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
   then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % p.state.get("org"))
         return 1

@@ -26,13 +26,13 @@ A test call costs units and a person's time; these checks cost seconds. All gree
 
 | Check | How | Without it |
 |---|---|---|
-| Short health check, no RED open: `tools/health_check.py` with the settings and both voice connectors, and its line in the Implementation Log (`../../nfb-health-check/SKILL.md`, "An agent that this project builds"). On an interview agent two REDs are known false alarms, prove them in the text each time: H5 for "say nothing else", H29 for the end of the call (the closings are its phrases) | the known mistakes of other agents, found by a candidate |
+| Short health check, no RED open: `tools/health_check.py` with the settings (the hidden values from `get_agent_contract`, `../../nfb-harness/references/platform-tools.md`) and both voice connectors, and its line in the Implementation Log (`../../nfb-health-check/SKILL.md`, "An agent that this project builds"). On an interview agent two REDs are known false alarms, prove them in the text each time: H5 for "say nothing else", H29 for the end of the call (the closings are its phrases) | the known mistakes of other agents, found by a candidate |
 | `project_attributes_agent_flight_book_url` holds the link of this Flight Book | settings | the next session makes a second book |
 | The words of a chat are off: `project_attributes_setting_scenario_channel_versions_enabled` is `False` or empty | settings | an interview is only a call; the chat version of a step has not been tried with the pack |
 | Install report `installed: true`, no error in the log of the setup | `create.md`, 6.2 | nothing works, and every call is wasted |
 | `next_interview_line` stands in the start set of **both** voice connectors | read the connectors | the tool reaches the model some seconds after the start; a quick "yes" meets a model that makes up a question |
 | The start instruction names this school, and no name of the creation is left in it | read the compiled start instruction | the agent uses a wrong name |
-| Exactly one notice about the recording | disclaimer setting + greeting | it is said twice; an empty disclaimer lets the platform add its own |
+| Exactly one notice about the recording | disclaimer setting + greeting; what the phone really speaks: `get_agent_contract`, `part: "greeting"` | it is said twice; an empty disclaimer lets the platform add its own |
 | `stop_sensitivity` is `low` on both connectors | read the connectors | pauses are taken for the end of an answer |
 | The contract check: `contract_forge.py check` on the installed contract prints 0 RED | `../../nfb-contract-forge/references/worksheet.md`, "Check and walk" | the calls prove only that the contract is wrong |
 | Final phrases in the installed contract equal `pack.json` of the **last** build | installed contract | the agent does not hang up, or hangs up in the middle |
