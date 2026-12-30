@@ -15,9 +15,27 @@ Everything that leaves the conversation for a back end (a booking, a ticket, a l
 
 What you say to the user: "A booking is made while the caller is still on the line, so they hear that it worked. The note for your sales team goes out after the call: then nobody waits for it, it cannot be forgotten, and it holds what the caller corrected at the end. Is that all right?"
 
+## "Send it as soon as you have it": recommend the end, kindly
+
+People who built agents on other platforms often do not know that a send can wait for the end of the conversation. So their requirements, and the agent they show as an example, send the lead in the middle of the call, at the moment when the number is known. **Do not simply build it that way, and do not argue. Explain it once, with the reasons, and strongly recommend the end.**
+
+First the question that decides: **did the caller ask for this, or is it our own idea to collect it?** A booking, an appointment, a ticket: the caller's request, inside the call. A lead, a CRM entry, a summary: ours, after the conversation. The reasons:
+
+1. **People change what they said.** Later in the call they correct the phone number or the e-mail address, or give another one. What was sent earlier is wrong, or a second record follows it.
+2. **People may take their consent back.** At the very end somebody says "please don't keep my details". A record that is already out cannot be called back; one that waits is simply not sent.
+3. **The picture is complete only at the end:** what they want, when, how it ended. One full record is worth more to the sales team than an early half.
+4. **The agent has its mind on the caller.** A silent send in the middle can be forgotten, or make the caller wait.
+
+What you say, in the user's language and with their example:
+
+> "Your description sends the lead as soon as we have the phone number. I strongly recommend sending it right after the conversation ends. Callers correct their number or e-mail during the call, and some say at the end that they don't want their details stored. If we send early, your CRM holds a wrong number, or data we were asked not to keep. After the call you get one complete, corrected record, moments later. A booking is different: the caller asked for it, so it happens during the call, and they hear that it worked. Shall we do it this way?"
+
+- **They still want it in the middle:** ask what happens with it in that minute. A person who joins the same call, or a screen that opens for them, is a real reason. "Our old agent does it so" is not one: say so kindly, once. Then it is their decision: build it, late rather than early (after the last correction can come, not at the first digit), and write a row in the Requirements: who decided, when, why, and that a later correction and a refusal need a second send or a deletion on their side.
+- **A requirement, a sample dialog or an example agent that says "send when known" is no such decision yet.** It is the reason for this talk. Until the answer is there, write the record as (b).
+
 **(planned) A tool that starts by itself when the conversation ends.** The core does not have this trigger yet. Do not promise it, do not write it into a contract and do not invent a key for it. Until this text names the core version:
 - **The End of Session Report** of the template carries what a person of the business has to read. It goes out after the session, not after each conversation, and its conditions decide who gets it (`two-sides.md`, "Sent is not arrived").
-- **The business wants the record in a system of its own:** write the requirement and the last row of the dialog as (b), and tell the user that it waits for this function. They need it now: a silent action inside the call, once, with its gate. Say openly that the model can miss it, and count in the test runs how often it arrived.
+- **The business wants the record in a system of its own:** write the requirement and the last row of the dialog as (b), and tell the user that it waits for this function. They need it now: a silent action inside the call, once, with its gate, **as late as possible: after the last question, when the caller says that this is all,** never when the value is first said. Say openly that the model can miss it, and count in the test runs how often it arrived.
 
 ## Not the same information twice
 

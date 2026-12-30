@@ -58,7 +58,7 @@ only with consent), what makes a hot lead, the target action for it, what happen
 ### 4.4 When a person is needed, and where results go
 1. **Transfer**: allowed in phase 1? At which hours? (In phase 1 transfers go to the user's own number, §6.6, not a question; real numbers come at go-live.)
 2. **Messages and reports**: to which e-mail (in phase 1: the user's own, §6.6, not a question). Which fields the team needs in the report;
-   what goes out during the call and what after it, and that nothing goes out twice: `../../nfb-contract-forge/references/two-kinds-of-sends.md`;
+   what goes out during the call and what after it, and that nothing goes out twice: `../../nfb-contract-forge/references/two-kinds-of-sends.md`. They want a lead sent the moment the number is known: explain kindly why the end is better (the same file);
    propose the profile's default. The End of Session Report is on for every support agent by default; who gets which report is set in the report criteria attribute, so ask only who gets it and which fields. After the call only what is new since a message already sent goes out, so the team never gets the same request twice; this is the account attribute `project_attributes_setting_session_ended_report_only_new_information_enabled`. Both defaults are written only when a new support agent is created; an existing agent keeps its settings until they are set by hand. **(planned: the support pack's default from 22.12.2026, not yet proven in a live call)**
 3. **After hours**: what the agent says and does.
 4. **Urgent cases**: is there a case where the agent must send the caller elsewhere at once (an emergency number, a

@@ -105,6 +105,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | N4 | Does a silent record (a lead, a CRM entry) depend on the model in the middle of the call? | It is forgotten, or sent before the caller corrects or refuses it | After the conversation (`two-kinds-of-sends.md`) |
 | N5 | Does the same information go to two places? | Two records for one caller, and nobody knows which one counts | One place; a copy only with the business's own "yes" in Requirements |
 | N6 | Do "do not call me" and "do not pass on my data" share a field? | One of the two wishes is lost | Two fields; the second one stops the send |
+| N7 | Does the requirement say "send the lead as soon as the number is known", or does an example agent do it? | A number that is corrected later, data that the caller did not want stored | The talk in `two-kinds-of-sends.md`, "Send it as soon as you have it"; the end, or a decision written down |
 
 ## What holds in every project
 
