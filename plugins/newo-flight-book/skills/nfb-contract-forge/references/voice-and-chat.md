@@ -67,6 +67,8 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 
 **In a chat the agent answers a question in one message and never writes that it will look something up.** A waiting phrase is allowed only as the commit phrase of a contract action. So a commit phrase names its action (`step-text.md`): with "One moment." every pause would start it. **Every such action has a check in the text run: its result arrives without a new message from the person** (being tested for actions that wait for another system).
 
+**Close the transfer in the chat yourself.** The core does not do it: with transfers on, the agent offers one in a chat too. Put `"channels": ["voice"]` on the transfer tool (`tool_transfer_call`), and give the scenario a chat step that takes a phone number or an e-mail address for the team. Then play the `(T)` dialog in which the person asks for somebody: no transfer is announced, and the request reaches the team.
+
 **The gate must open in both.** A gate that waits for "the number was read back and confirmed" stays closed in a chat where nobody reads it back: a typed value counts as confirmed. Walk one `(T)` dialog through each such gate (`contract_forge.py walk`).
 
 **After the install** the report has `channel_versions` with `on: true` and an empty `conflicts`. What `get_agent_contract` shows is the version of a call; the chat version is proven by the `(T)` cases.
