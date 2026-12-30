@@ -388,7 +388,7 @@ class Whole(Base):
         self.assertNotRegex(json.dumps(requests), r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the log hook would take it for a log row
         self.right(book, wanted)
         out = self.call("marks", self.file("m", book.read()))[1]
-        self.assertRegex(out, r"Test Cases: filled \d{4}.*harness 3\.33\.0")
+        self.assertRegex(out, r"Test Cases: filled \d{4}.*harness " + re.escape(book_check.current_version()))
 
     def test_rows_of_somebody_are_named_first(self):
         book, wanted = Book(cases()), {"tab": "Test Cases", "rows": [{"ID": "SDU-07", "Expected behaviour": "e"}]}
