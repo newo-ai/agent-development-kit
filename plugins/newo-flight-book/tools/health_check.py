@@ -2,6 +2,7 @@
 """Health check of an agent that already exists: the known mistakes, looked up in what is installed now. It only reads files.
 
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
+                          [--events events1.json events2.json ...] [--silent <tool> ...]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    Knowledge Studio hides (***) every project_attributes_private_dynamic_ value. Read these five with the Newo MCP
@@ -12,6 +13,12 @@
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
                    followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level
   calls            answers of get_session (Newo MCP), one file for each conversation. They stay on this computer
+  events           voice calls only: does the agent really speak before it calls a tool? Two answers of search_conversations (Newo MCP), both
+                   with turn_type custom, connector "newo_voice/*", flow_idn CAFollowUpFlow and the time of these calls:
+                   1. event_names ["user_speech_ended", "agent_speech_started", "agent_speech_ended"], limit 400
+                   2. event_names ["tool_called"], limit 100 (alone: a large answer leaves the names of the tools out)
+                   Follow next_cursor. Nothing comes back: once more without flow_idn. The second answer holds what callers said: keep it private
+  silent           a tool that the owner wants without words
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
 RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line,
@@ -38,6 +45,8 @@ QUIET_TOOL = re.compile(r"^(record_|note_|tool_)", re.I)  # nobody waits for the
 INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|THOUGHTS|\[STATE\])")
 HELLO = re.compile(r"\W*(hello|hi|hey|anybody|anyone)\b\W*($|are|is|can|hello|anybody|anyone)", re.I)  # a caller who asks whether the line is dead
 STILL_THERE = re.compile(r"(are you (still )?there|still with me|can you hear me)", re.I)
+EMERGENCY = re.compile(r"emergenc|crisis|suicid", re.I)  # the template may order the call before any words
+SAID, FEW = 0.9, 5  # this share of the tool calls has words before it; fewer calls than this prove no share
 SILENT_S, SPOKEN = 6, 15  # seconds without a word; characters a second (the time of a line is the time when it was finished)
 ENDED, CLOSED = re.compile(r"System log: The call ended"), re.compile(r"System log: Session ended")
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
@@ -87,11 +96,12 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls):
-        self.settings, self.calls = settings, calls
+    def __init__(self, settings, connectors, calls, events=None, silent=()):
+        self.settings, self.calls, self.events, self.silent = settings, calls, events, set(silent)
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all = (connectors or {}).get("all")
         self.out, self.gaps, self.heard_calls = [], [], 0
+        self.nameless, self.tools, self.waits = 0, {}, []
         self.layer = self.json(SET + "cv2_contract_org_layer")
         self.contract = Contract(self.json(PRIVATE + "cv2_contract"))
         self.texts = self.json(PRIVATE + "cv2_scenario_texts")
@@ -154,8 +164,8 @@ class Health:
             target = self.contract.platform.get(tool.get("target") or "", {})
             if QUIET_TOOL.match(name) or name == "route_call" or name in warned or (tool.get("target") and target.get("enabled") is not True):
                 continue
-            if "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values():
-                continue  # its result can be an order to listen: the agent says its own line first, and a phrase here would call the tool twice
+            if self.may_listen(name):
+                continue  # a phrase here would call the tool twice
             if not ((tool.get("commit") or target.get("commit") or {}).get("phrases")):
                 self.look("H4", "%s has no words before the call. Does a step give them?" % name)
         own = json.dumps(self.layer, ensure_ascii=False)
@@ -401,9 +411,75 @@ class Health:
         elif late > 75:
             self.look("H11", "call %s closed %.0f s after it ended. Right only when a text was still waiting to go out" % (name, late))
 
+    def spoken(self):
+        """Words before a tool, counted in the calls: the text of the contract only says that they are planned."""
+        if self.events is None:
+            if any(m.get("text", "").startswith("System log: Tool called") for c in self.calls if isinstance(c, dict)
+                   for m in listed(c.get("messages")) if isinstance(m, dict) and isinstance(m.get("text"), str)):
+                self.unseen("H4", "tools were called, and nobody counted whether the agent spoke before them: give the events of the voice calls (--events). "
+                                  "Only chats: write that")
+            return
+        ran, calls = when(self.report.get("ran")), {}
+        for event in self.events:
+            if moment(event.get("datetime")) and event.get("session_id"):
+                key = event.get("external_event_id") or (event["datetime"], event.get("reference_idn"))
+                kept = calls.setdefault(event["session_id"], {})
+                if key not in kept or not kept[key].get("arguments"):  # each flow stores the event again; one copy may lack the tool's name
+                    kept[key] = event
+        for events in calls.values():
+            events = sorted(events.values(), key=lambda e: moment(e["datetime"]))
+            if not ran or moment(events[-1]["datetime"]) >= ran:
+                self.turns(events)
+        nameless, tools, waits = self.nameless, self.tools, self.waits
+        if nameless:
+            self.unseen("H4", "%d tool calls came without the tool's name: read tool_called again, alone, in smaller pages" % nameless)
+        total, said = sum(len(v) for v in tools.values()), sum(sum(v) for v in tools.values())
+        if not total:
+            if not nameless:
+                self.unseen("H4", "the events hold no tool call that needs words, with the speech around it, since the last install")
+            return
+        self.look("H4", "the agent spoke before %d of %d tool calls (%d%%)" % (said, total, 100 * said // total))
+        if said < total:
+            worst = sorted(((len(v) - sum(v), len(v), n) for n, v in tools.items() if not all(v)), reverse=True)
+            text = "no words before the tool: %s%s" % (", ".join("%s %d of %d" % (n, quiet, all_) for quiet, all_, n in worst[:5]),
+                                                      "; the caller waited up to %.1f s for a word" % max(waits) if waits else "")
+            (self.red if total >= FEW and said < SAID * total else self.look)("H4", text)
+
+    def turns(self, events):
+        """One call: for each tool, did the agent start to speak after the caller's last words, or was it speaking at that moment?"""
+        if not any(e.get("reference_idn") == "agent_speech_started" for e in events):
+            return  # the speech of this call was not read
+        ends = any(e.get("reference_idn") == "agent_speech_ended" for e in events)  # without them nobody knows how long the agent spoke
+        heard = spoke = None
+        speaking = False
+        waiting = []
+        for event in events:
+            kind, at = event.get("reference_idn"), moment(event["datetime"])
+            if kind == "user_speech_ended":
+                heard, spoke = at, speaking
+            elif kind == "agent_speech_started":
+                self.waits += [(at - since).total_seconds() for since in waiting]
+                spoke, speaking, waiting = True, ends, []
+            elif kind == "agent_speech_ended":
+                speaking = False
+            elif kind == "tool_called" and heard:
+                given = {a.get("name"): a.get("value") for a in listed(event.get("arguments")) if isinstance(a, dict)}
+                name = str(given.get("name") or "")
+                if not name:
+                    self.nameless += 1
+                elif not (QUIET_TOOL.match(name) or name in self.silent or self.may_listen(name) or urgent(name, given.get("parameters"))):
+                    self.tools.setdefault(name, []).append(bool(spoke))
+                    if not spoke:
+                        waiting.append(heard)
+
+    def may_listen(self, name):
+        """The result of this tool can be an order to listen: the agent says its own line first."""
+        tool = self.contract.native.get(name) or {}
+        return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
+
     def run(self):
         for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.sound, self.languages, self.facts,
-                     self.heard):
+                     self.heard, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
@@ -414,6 +490,24 @@ def when(text):
         return datetime.datetime.strptime(str(text)[:19], "%Y-%m-%dT%H:%M:%S")
     except ValueError:
         return None
+
+
+def moment(text):
+    """The same with the parts of a second: the words and the tool are often less than a second apart."""
+    at = when(text)
+    part = re.match(r"\.(\d{1,6})", str(text)[19:])
+    return at + datetime.timedelta(seconds=float("0." + part.group(1))) if at and part else at
+
+
+def urgent(name, parameters):
+    """An emergency: the tool's name says so, or a value that is set."""
+    given = parsed(parameters)
+    return bool(EMERGENCY.search(name) or any(EMERGENCY.search(value) if isinstance(value, str) else value is True and EMERGENCY.search(str(key))
+                                              for key, value in (given.items() if isinstance(given, dict) else ())))
+
+
+def events_of(answers):
+    return [e for a in answers for e in listed(a.get("acts") if isinstance(a, dict) else a) if isinstance(e, dict)]
 
 
 def clock(at):
@@ -435,6 +529,8 @@ def main():
     parser.add_argument("settings")
     parser.add_argument("--connectors")
     parser.add_argument("--calls", nargs="*", default=[])
+    parser.add_argument("--events", nargs="*")
+    parser.add_argument("--silent", nargs="*", default=[])
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
@@ -442,7 +538,8 @@ def main():
     if not settings:
         sys.exit("%s holds no settings" % args.settings)
     connectors = load_object(args.connectors, "the connectors", "voice", "all")
-    health = Health(settings, connectors, [load(p) for p in args.calls])
+    health = Health(settings, connectors, [load(p) for p in args.calls],
+                    None if args.events is None else events_of([load(p) for p in args.events]), args.silent)
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")

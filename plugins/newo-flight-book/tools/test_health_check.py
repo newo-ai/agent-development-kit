@@ -219,6 +219,52 @@ class HealthTest(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("no line for the log", said)
 
+    def spoken(self, *rows, calls=1, silent=(), contract=CONTRACT, ran="2026-12-20T09:00:00"):
+        """rows: (second, event, the tool's name, its parameters)"""
+        events = []
+        for n in range(calls):
+            for i, (at, kind, *tool) in enumerate(rows):
+                given = [{"name": "name", "value": tool[0]}, {"name": "parameters", "value": json.dumps(tool[1] if len(tool) > 1 else {})}] if tool else []
+                one = {"session_id": "call-%d" % n, "external_event_id": "%d-%d" % (n, i), "reference_idn": kind, "arguments": given,
+                       "datetime": "2026-12-20T10:00:%02d.%03d000Z" % (int(at), round(at % 1 * 1000))}
+                events += [dict(one, arguments=[]), one, one]  # each flow stores it again
+        found = h.Health({PRIVATE + "cv2_contract": contract, PRIVATE + "cv2_install_report": {"ran": ran}}, None, [], events[::-1], silent)
+        found.spoken()
+        return [" ".join(f) for f in found.out]
+
+    def test_words_before_a_tool_are_counted_in_the_calls(self):
+        heard, starts, ends, tool = "user_speech_ended", "agent_speech_started", "agent_speech_ended", "tool_called"
+        says = [(1, heard), (1.6, starts), (3.1, tool, "check_table"), (3.4, ends), (5, starts)]
+        quiet = [(0, starts), (0.5, ends), (1.1, heard), (1.7, tool, "check_table"), (4.2, starts)]
+        self.assertEqual(self.spoken(*says, calls=5), ["LOOK H4  the agent spoke before 5 of 5 tool calls (100%)"])
+        out = self.spoken(*quiet, calls=5)
+        self.assertIn("RED H4  no words before the tool: check_table 5 of 5; the caller waited up to 3.1 s for a word", out)
+        self.assertTrue(self.spoken(*quiet, calls=4)[1].startswith("LOOK"))  # too few for a share
+        self.assertTrue(self.spoken(*quiet, *[(t + 10, *rest) for t, *rest in says], calls=3)[1].startswith("RED"))
+        over = [(1, heard), (1.6, starts), (2, heard), (2.2, tool, "check_table"), (3, ends)]  # "mhm" while the agent speaks
+        self.assertIn("5 of 5", self.spoken(*over, calls=5)[0])
+        self.assertIn("0 of 5", self.spoken(*over[:-1], calls=5)[0])  # the ends of speech were not read
+
+    def test_tools_that_may_be_silent_are_not_counted(self):
+        def tool(name, given=None):
+            return self.spoken((1, "user_speech_ended"), (1.6, "tool_called", name, given or {}), (3, "agent_speech_started"))
+        for name, given in (("record_name", None), ("route_emergency", None), ("route_call", {"emergency": True}), ("route_call", {"reason": "Crisis line"})):
+            self.assertIn("no tool call that needs words", " ".join(tool(name, given)), name)
+        self.assertIn("route_call 1 of 1", " ".join(tool("route_call", {"emergency": False, "department": "Dental"})))
+        rows = (1, "user_speech_ended"), (1.6, "tool_called", "next_line"), (3, "agent_speech_started")
+        self.assertIn("next_line 1 of 1", " ".join(self.spoken(*rows)))
+        self.assertNotIn("next_line", " ".join(self.spoken(*rows, silent=["next_line"])))
+        listens = {"native_tools": {"next_line": {"answer_scheduling": {"when_result_has": {"listen": "SILENT"}}}}}
+        self.assertNotIn("next_line", " ".join(self.spoken(*rows, contract=dict(CONTRACT, **listens))))
+
+    def test_events_that_prove_nothing_are_named(self):
+        rows = (1, "user_speech_ended"), (1.6, "tool_called", "check_table"), (3, "agent_speech_started")
+        self.assertIn("no tool call that needs words", " ".join(self.spoken(*rows, ran="2026-12-21T08:00:00")))
+        self.assertIn("no tool call that needs words", " ".join(self.spoken(*rows[:2])))
+        self.assertIn("without the tool's name", " ".join(self.spoken(rows[0], (1.6, "tool_called"), rows[2])))
+        used = call(*TALK[:4], (10, "agent", "System log: Tool called - check_table"), *TALK[4:])
+        self.assertIn("--events", self.look("H4", calls=[used])[0])
+
     def test_silence_before_any_line(self):
         for rows, line in (([(0, "agent", "Hi."), (5, "user", "Saturday."), (7, "agent", "Saturday, let me look."), (47, "agent", "It is free.")], "agent's line at 10:00:47"),
                            ([(0, "agent", "Hi."), (9, "user", "Saturday."), (30, "user", "Hello? Are you there?"), (32, "agent", "Yes.")], "caller's line at 10:00:30"),
