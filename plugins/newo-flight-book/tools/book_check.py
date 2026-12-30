@@ -23,7 +23,7 @@ import pathlib
 import re
 import sys
 
-from contract_forge import DAY
+from contract_forge import DAY, case_id, chat_only
 from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
@@ -64,7 +64,8 @@ LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
 MOMENTS = "before the first test|with the first calls|after a change|before the launch|full"  # of a health check
 HEALTH = re.compile(r"\b(No )?health check, (%s):\s*(?(1)[^\s<]|(\d+) RED)" % MOMENTS, re.I)
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
-NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?) ?(?:\((?:out|T|t)\))? ?·"), "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)")}
+NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?)(?: ?(\([Tt]\))| ?\(out\))? ?·"),
+            "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)(?: ?(\([Tt]\)))?")}
 CASE = re.compile(r"[A-Z]+-\d+[a-z]?(?: ?\((?:p|w|t|T|out)\))*")  # the whole ID, with the channel and the direction: SDA-12(p), SDU-21(out), SDU-04 (T)
 BROKEN = re.compile(r"#(?:ERROR!|REF!|NAME\?|VALUE!|DIV/0!|NUM!)$")  # not #N/A: the template shows it for a step that is not needed
 PAUSE = re.compile(r"(?:…|\.\.\.)(?=.*\w)")
@@ -147,12 +148,17 @@ def misdialled(sheets, dialog):
         if r < 9 or c != dialog or not any(map(USER.match, said.split("\n"))):
             continue
         cell = cell_name(r - 1, c - 1)
-        if not split_call(said)[0]:
+        case = CASE.match(str(values.get((r, 1), {}).get("formattedValue", "")))
+        has_call = bool(split_call(said)[0])
+        if case and chat_only(case[0]):
+            if has_call:
+                found.append("%s (website chat case has a call link)" % cell)
+            continue
+        if not has_call:
             bare.append(cell)
             continue
         linked = True
-        case = CASE.match(str(values.get((r, 1), {}).get("formattedValue", "")))
-        names = [case.group(0).replace(" ", ""), case.group(0).partition("(")[0].strip()] if case else []  # with or without what is in brackets
+        names = [case_id(case[0]), case[0].partition("(")[0].strip()] if case else []  # with or without what is in brackets
         linked_to = link_parts(link_of(runs)).get("case")
         why = call_problems(said, runs, linked_to if linked_to in names else "".join(names[:1]))
         called = link_parts(link_of(runs)).get("agent", "")
@@ -234,8 +240,9 @@ def foreign(body):
 
 
 def undialled(cells, dialog, log):
-    """How many cases there are when not one of them has the link in line 1, and nobody wrote down why; else 0."""
-    said = [t for (r, c), (t, _) in cells.items() if r > 8 and c == dialog and any(map(USER.match, t.split("\n")))]
+    """How many call cases there are when none have a link and the log gives no reason; else 0."""
+    said = [t for (r, c), (t, _) in cells.items() if r > 8 and c == dialog and not chat_only(cells.get((r, 1), ("",))[0])
+            and any(map(USER.match, t.split("\n")))]
     excused = any(re.search(r"\bNo web calls:\s*[^\s<]", t, re.I) for t, _ in log.values())
     return 0 if excused or any(split_call(t)[0] for t in said) else len(said)
 
@@ -387,9 +394,9 @@ def unlisted(users, cases, dialog):
 
 
 def numbered(tab, cells, header):
-    """The IDs of the dialogs or cases in column A, without the '(out)': ['SDU-01', ...]"""
+    """The IDs in column A, keeping the chat suffix for comparisons between tabs."""
     hits = (NUMBERED[tab].match(t) for (r, c), (t, _) in sorted(cells.items()) if c == 1 and r > header)
-    return [m.group(1) for m in hits if m]
+    return [case_id(m[1] + (m[2] or "")) for m in hits if m]
 
 
 def formula_cells(sheets):

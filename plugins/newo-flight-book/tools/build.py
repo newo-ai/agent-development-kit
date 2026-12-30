@@ -40,9 +40,9 @@ import sys
 import tempfile
 
 from book_check import CASE, content, grid
-from chat_run import chat_only, newo
-from contract_forge import CHAT_VERSION, load, parse_dialogs, plan_errors, undecided
-from health_check import AGENT, CHAT, PRIVATE, SET, VOICE, values
+from chat_run import newo
+from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, undecided, values
+from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
@@ -287,7 +287,8 @@ def results(p, every_build=False):
         if row.get("customer") != p.state.get("idn") or not row.get("customer") or not row.get("grade"):
             continue
         if every_build or (row.get("build") and when(row.get("build")) == ran and when(row["at"]) >= ran):
-            newest[row["case"], row["channel"], row.get("kind"), row.get("run_id")] = row
+            name = case_id(row["case"])
+            newest[name, row["channel"], row.get("kind"), row.get("run_id")] = {**row, "case": name}
     return list(newest.values())
 
 
@@ -314,8 +315,9 @@ def step_smoke(p):
     bad = ["%s (%s): Fail, and not played again since" % key for key, row in rows.items() if row["grade"] == "Fail"]
     chat = [r for r in rows.values() if r["channel"] == "chat" and r["grade"] in GOOD + ("Fail",)]
     install = p.report(p.settings()).get("ran", "")
-    run = ('chat_run.py run cases.json --customer %s --build "%s" --smoke 4 -o runs/smoke.json, or record the manual chats with '
-           'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install))
+    chat_flag = " --chat-agent" if p.state.get("channel") == "chat" else ""
+    run = ('chat_run.py run cases.json --customer %s --build "%s"%s --smoke 4 -o runs/smoke.json, or record the manual chats with '
+           'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install, chat_flag))
     cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
     if versions_on(p):
         cases = [case for case in cases if chat_only(case["id"])]
@@ -339,7 +341,7 @@ def step_full(p):
         if sheet:
             cells = {}
             grid(sheet, cells)
-            known = {re.sub(r"\s+(?=\()", "", match[0]) for (row, col), (text, _) in cells.items()
+            known = {case_id(match[0]) for (row, col), (text, _) in cells.items()
                      if row >= 9 and col == 1 for match in [CASE.match(text)] if match}
     if not known:
         return ["the Flight Book has no approved test case IDs"], "save the current Test Cases tab again"
@@ -347,9 +349,9 @@ def step_full(p):
     missing, rates, text_ready = [], [], False
     full = [row for row in sorted(results(p), key=lambda r: when(r["at"])) if row.get("kind") == "full" and row.get("run_id")]
     latest = {row["channel"]: row["run_id"] for row in full}
-    rows = {(r["channel"], re.sub(r"\s+(?=\()", "", r["case"])): r for r in full if r["run_id"] == latest[r["channel"]]}
+    rows = {(r["channel"], r["case"]): r for r in full if r["run_id"] == latest[r["channel"]]}
     for channel in ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
-        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(t)", "(T)"))}
+        required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(T)",))}
         if channel == "chat" and versions_on(p):  # the sandbox reads the words of a chat
             required = {case for case in required if chat_only(case)}
             if not required:
@@ -371,6 +373,8 @@ def step_full(p):
             if good * 100 < TARGET * len(done):
                 missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
     p.rate = ", ".join(rates)
+    if p.state.get("channel") == "chat":
+        return missing, 'chat_run.py run cases.json --customer %s --build "%s" --chat-agent -o runs/full.json' % (p.state.get("idn"), install)
     if no_caller(p) and text_ready and not any(line == "voice" for line, _ in rows):
         return missing, "invite the user's own calls under nfb-test §8.3 and record the voice results with build.py result"
     return missing, ('chat_run.py run cases.json --customer %s --build "%s" -o runs/full.json; then the voice run, '
@@ -433,7 +437,9 @@ def read_account(p, before, from_files=False):
         return save_account(p, settings, before)
     if not cli or not newo(["auth", "status", "--json"]).get("signed_in"):
         print("""The Newo CLI is not signed in. Save these answers as they come, then run build.py again:
-  platform/settings.json   newo_request GET /api/v1/bff/customer/attributes?include_hidden=true   (organization_id %s)
+  platform/settings.json   newo_request GET /api/v1/bff/customer/attributes, query {"include_hidden": true},
+                           max_chars 200000 (organization_id %s).
+                           If paged, save the combined attributes as {"attributes": [...]}.
   platform/contract.json, texts.json, report.json   get_agent_contract of Knowledge Studio, max_chars 200000,
                            part contract, scenario_texts and install_report
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
@@ -568,7 +574,7 @@ def main():
         installed = p.report(p.settings()).get("ran")
         if not installed or when(args.build) != when(installed):
             parser.error("--build must match the ran timestamp of the current install report")
-        p.state.setdefault("results", []).append({"case": args.words[0], "grade": args.grade, "session": args.session,
+        p.state.setdefault("results", []).append({"case": case_id(args.words[0]), "grade": args.grade, "session": args.session,
                                                   "channel": args.result_channel, "customer": p.state["idn"], "build": installed,
                                                   "kind": args.kind, "run_id": args.run_id, "reason": args.why or "", "at": now().isoformat(timespec="seconds")})
     elif args.command == "no-test-caller":

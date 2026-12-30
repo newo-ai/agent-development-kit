@@ -1,6 +1,6 @@
 # The link "CLICK HERE TO CALL"
 
-The first line of the dialog cell in Test Cases (column C). **A tester clicks it, sees the case and speaks with the agent through the microphone**, without dialling. The page is a part of Knowledge Studio and shows, above the dialog, who the person is, whom they call and when.
+The first line of a voice dialog cell in Test Cases (column C). Website chat cases `(T)` hold the dialog without a call link. The demo page goes in column B when available. **A tester clicks it, sees the case and speaks with the agent through the microphone**, without dialling. The page is a part of Knowledge Studio and shows, above the dialog, who the person is, whom they call and when.
 
 ## The form
 
@@ -12,7 +12,7 @@ The first line of the dialog cell in Test Cases (column C). **A tester clicks it
 
 **The agent comes first.** No link is written before the agent exists: a link to a placeholder (`C_NE_XXXXXXXX`) opens a page for an agent that nobody has. Until then the cell holds only the dialog. Example rows of the template are deleted together with their links; `tools/book_check.py` names a link that is left.
 
-**Every case has it as soon as the agent exists**, in older books too (`Start a Web Call` in green or `CLICK HERE TO START A CALL` are the words of an older book: `tools/dialog_cells.py fix` gives them the new words and look, the address stays; when only the words are old, one `findReplace` request over the tab does it and keeps the link and the blue lines); `tools/book_check.py` asks for it. The one exception stands in the Implementation Log as `No web calls: <reason>` (an agent that only answers chats). No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+**Every voice case has it as soon as the agent exists**, in older books too (`Start a Web Call` in green or `CLICK HERE TO START A CALL` are the words of an older book: `tools/dialog_cells.py fix` gives them the new words and look, the address stays; when only the words are old, one `findReplace` request over the tab does it and keeps the link and the blue lines); `tools/book_check.py` asks for it. For a voice case without web calls, put `No web calls: <reason>` in the Implementation Log. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
 

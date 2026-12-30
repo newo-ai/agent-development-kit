@@ -67,7 +67,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`references/known-steps.md`).
 - **Two texts of one action that disagree.** The tool says "when all is known", the step says "after the yes": the model follows the one closest to the call. Put them side by side (`references/known-steps.md`, part 4).
 - **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
-- **A tool that starts in silence.** By default the agent says what it heard before **every** tool: "Got it, Dental. One moment, please." The routing tool is the one that is forgotten: `references/step-text.md`, "Words before every tool".
+- **A tool that starts in silence.** By default the agent says what it heard before a tool on a call: "Got it, Dental. One moment, please." A website chat lookup runs before its answer. The routing tool is the one that is forgotten: `references/step-text.md`, "Words before every tool".
 - **A whole contract or layer copied from another agent or an older core.** Keys the installed core does not read do nothing (`ignored_layer_keys` in the install report), and the old mistakes come along. Take over what the business requires, through the dialogs; the shape comes from the template and the blocks.
 - **A `[[placeholder|with a second text]]`.** Only `[[setting]]` is filled in; everything else is read to the caller.
 - **A day in a dialog, and no calendar in the contract.** The dialog says "Friday", the agent asks for the date. Setting, block and rule: `references/known-steps.md`, "A day or a time".
@@ -85,7 +85,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] Every setting taken from the template was compared with the dialogs.
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
-- [ ] Before every tool the agent says that it heard the request, in the dialogs and in the contract; each silent one has its reason in the plan.
+- [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Other silent tools have their reason in the plan.
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

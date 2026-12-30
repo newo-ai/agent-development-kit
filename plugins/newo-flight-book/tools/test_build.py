@@ -157,7 +157,16 @@ class BuildTest(unittest.TestCase):
     def test_another_agent_is_read_from_the_answers_of_studio_without_starting_a_build(self):
         answer = {"part": "install_report", "body": json.dumps({"ran": "2026-01-01T10:00:00"}), "offset": 0, "total_chars": 30, "next_offset": None,
                   "organization_id": "o"}
-        self.p.write("platform/settings.json", {"attributes": [{"idn": build.HIDDEN["report"], "value": "***"}, {"idn": build.HIDDEN["contract"], "value": "***"}]})
+        body = json.dumps({"data": {"attributes": [
+            {"idn": build.HIDDEN["report"], "value": "***"},
+            {"idn": build.HIDDEN["contract"], "value": "***"},
+            {"idn": build.CHAT_VERSION, "value": "True"},
+            {"idn": build.LAYER, "value": json.dumps(LAYER)},
+        ]}})
+        settings = {"http": "HTTP 200 GET /api/v1/bff/customer/attributes", "status": 200,
+                    "content_type": "application/json", "body": body, "offset": 0,
+                    "total_chars": len(body), "next_offset": None}
+        self.p.write("platform/settings.json", settings)
         self.p.write("platform/report.json", answer)
         self.p.write("platform/contract.json", {**answer, "part": "contract", "body": json.dumps({"fields": {"x": {}}})})
         words = ["build.py", "read", "--from-files", "--idn", "C_NE_OTHER", "--dir", self.temp.name]
@@ -166,6 +175,14 @@ class BuildTest(unittest.TestCase):
         self.assertFalse(self.p.path(build.STATE).exists())
         self.assertEqual(self.p.json("platform/contract.json"), {"fields": {"x": {}}})
         self.assertEqual(self.p.report(self.p.settings())["ran"], "2026-01-01T10:00:00")
+        self.assertEqual(self.p.settings()[build.CHAT_VERSION], "True")
+        self.assertEqual(self.p.json("platform/live_layer.json"), LAYER)
+        for invalid in ({"next_offset": 10}, {"offset": 10}, {"status": 403}, {"body": "{}"}, {"body": None}):
+            with self.subTest(invalid=invalid):
+                self.p.write("platform/settings.json", {**settings, **invalid})
+                with mock.patch.object(build.sys, "argv", words), self.assertRaises(SystemExit):
+                    build.main()
+                self.assertEqual(self.p.json("platform/live_layer.json"), LAYER)
         self.start()
         with mock.patch.object(build.sys, "argv", words), self.assertRaises(SystemExit) as stop:
             build.main()
@@ -200,6 +217,30 @@ class BuildTest(unittest.TestCase):
             self.assertIn("voice cases without a full-run grade on this build: SDU-01", missing)
             self.assertNotIn("chat cases", missing)
             self.assertNotIn("SDU-02", missing)
+
+    def test_a_full_chat_run_matches_the_legacy_id_in_the_book(self):
+        self.ready()
+        install = "2026-01-01T00:00:00"
+        self.account(install, LAYER, **{build.CHAT_VERSION: "True"})
+        self.p.write("sheet/text.json", {"sheets": [{"properties": {"title": "Test Cases"}, "data": [
+            {"startRow": 8, "rowData": [
+                {"values": [{"formattedValue": "SDU-01"}]},
+                {"values": [{"formattedValue": "SDU-02(t)"}]},
+            ]},
+        ]}]})
+        self.chat("full", install, "2026-01-03T00:00:00Z", {"SDU-02(T)": "Success A"})
+        self.assertEqual(build.step_full(self.p)[0], ["voice cases without a full-run grade on this build: SDU-01"])
+
+    def test_chat_only_build_suggests_chat_only_commands(self):
+        self.ready()
+        self.p.state["channel"] = "chat"
+        self.account("2026-01-01T00:00:00", LAYER, **{build.CHAT_VERSION: "True"})
+        for step in (build.step_smoke, build.step_full):
+            with self.subTest(step=step.__name__):
+                missing, command = step(self.p)
+                self.assertTrue(missing)
+                self.assertIn("--chat-agent", command)
+                self.assertNotIn("voice run", command)
 
     def test_after_a_fix_only_what_was_broken(self):
         self.ready()

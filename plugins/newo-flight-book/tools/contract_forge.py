@@ -63,11 +63,11 @@ SAME_AS = {"phone": "user_phone", "phone_number": "user_phone", "contact_phone":
 # What the install reads in the parts of a layer where a wrong key was really lost. A newer template version reports
 # all of them itself (install report, ignored_layer_keys); this list is for the agents that run an older one.
 READ = {
-    "scenario": """applies_when auto_start channels canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
+    "scenario": """applies_when auto_start channels chat_when canvas_idn collects enabled_when entry_gate exit_allow exit_gate exit_gate_strict
         global guards handles_first_request idempotency key_field layout no_finish_step number on_enter_line outcomes phases procedures
         render repeat_once requires_customer_flag router_hint sensitive speak_on_enter start text title transfer_consent transfer_to""",
-    "phases": "by_fact channels enabled_when native note ready slot step then tool",
-    "guards": "channels gate role say scenario when",
+    "phases": "by_fact channels chat_when enabled_when native note ready slot step then tool",
+    "guards": "channels chat_when gate role say scenario when",
     "top": """fields gates platform_tools tools native_tools scenarios blocks layouts nouns slots tools_when prompt_lean
         disabled_tools standing_rules standing_rules_lean gates_order""",
 }
@@ -102,6 +102,21 @@ def unwrap(data, path):
             if data.get("next_offset") or data.get("offset"):
                 sys.exit("%s holds only a part of the answer. Read it again with max_chars 200000." % path)
             data = data["body"]
+        elif isinstance(data, dict) and {"http", "status", "body"} <= data.keys():  # newo_request of Knowledge Studio
+            status = data["status"]
+            if not isinstance(status, int) or not 200 <= status < 300:
+                sys.exit("%s holds an unsuccessful Newo request. Read the values again." % path)
+            if data.get("next_offset") is not None or data.get("offset"):
+                sys.exit("%s holds only one page. Read all pages and save the combined JSON body." % path)
+            if not isinstance(data["body"], str):
+                sys.exit("%s has no JSON response body. Read the values again." % path)
+            route = str(data["http"]).partition("?")[0]
+            data = json.loads(data["body"])
+            if route.endswith("/api/v1/bff/customer/attributes"):
+                payload = data.get("data", data) if isinstance(data, dict) else None
+                if not isinstance(payload, dict) or not isinstance(payload.get("attributes"), list):
+                    sys.exit("%s holds no attribute list. Read the settings again." % path)
+                data = payload
         elif isinstance(data, dict) and "value" in data and "idn" in data:
             data = data["value"]
         elif isinstance(data, dict) and len(data) <= 4 and any(k in data for k in ("data", "result", "body", "response")):
@@ -175,6 +190,15 @@ def parse_call(text):
     return (match.group(1) if match else text.strip()[:40]), args
 
 
+def case_id(name):
+    """One spelling of an ID: SDU-04 (t) is SDU-04(T)."""
+    return re.sub(r"\s+(?=\()", "", name.strip()).replace("(t)", "(T)")
+
+
+def chat_only(name):
+    return case_id(name).endswith("(T)")
+
+
 def parse_dialogs(data):
     rows = data.get("values", data) if isinstance(data, dict) else data
     if not isinstance(rows, list) or not all(isinstance(raw, list) for raw in rows):
@@ -184,7 +208,7 @@ def parse_dialogs(data):
         row = ["" if c is None else str(c) for c in raw] + [""] * (10 - len(raw))
         title = re.match(r"\s*(SD[UA]?-\d+)\s*(\((?:out|T|t)\))?\s*·\s*(.+)", row[0])
         if title:
-            current = {"id": title.group(1) + (title.group(2) or "").replace("(t)", "(T)"), "title": title.group(3).strip(), "reqs": row[9], "rows": []}
+            current = {"id": case_id(title.group(1) + (title.group(2) or "")), "title": title.group(3).strip(), "reqs": row[9], "rows": []}
             dialogs.append(current)
         elif re.match(r"\s*SD[UA]?-\d+\s*(?:\((?:out|T|t)\))?\.\d+", row[0]):
             name = row[0].strip().rsplit(".", 1)[0]
@@ -233,14 +257,18 @@ def said_at(dialog, value, before=None):
     return None
 
 
-def wordless(dialogs):
-    """[(tool, rows)]: calls right after the caller's words, with no agent line between them. A recorder needs none."""
+def wordless(dialogs, kinds=None):
+    """Calls without an agent line. Recorders and chat lookups can run before the answer."""
+    kinds = kinds or {}
     pairs = []
     for dialog in dialogs or []:
         for call in dialog["calls"]:
+            tool = call["tool"]
+            if chat_only(dialog["id"]) and kinds.get(tool) == "lookup":
+                continue
             spoken = next((r["who"] for r in reversed(dialog["rows"][:call["at"]]) if r["who"] in ("agent", "caller")), "")
-            if spoken == "caller" and not call["tool"].startswith("(") and not RECORDER.match(call["tool"]):
-                pairs.append((call["tool"], call["row"]))
+            if spoken == "caller" and not tool.startswith("(") and not RECORDER.match(tool):
+                pairs.append((tool, call["row"]))
     return grouped(pairs)
 
 
@@ -511,7 +539,7 @@ def read(dialogs, contract, layer=None):
     plan["actions"] = list(actions.values())
     for number, rows in grouped((n, r["id"]) for d in dialogs for r in d["rows"] for n in bad_phones(r)):
         notes.append("RED  %s is not a possible number, the agent will refuse it (%s). Test numbers: +1 650 555 01xx." % (number, rows))
-    for name, rows in wordless(dialogs):
+    for name, rows in wordless(dialogs, kinds_of(plan)):
         notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>.\" "
                      "Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
     for name, rows in grouped(placeholders):
@@ -1101,7 +1129,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
     out += gate_lines([f for d in dialogs or [] for f in walk(d, plan, contract)])
     check_days(dialogs, plan, contract, texts, settings, red, look)
     silent = {a["tool"] for a in plan.get("actions", []) if a.get("silent")}
-    for name, rows in wordless(dialogs):
+    for name, rows in wordless(dialogs, kinds):
         if name not in silent:
             red("%s is called without a word to the caller (%s): add an agent line before it (step-text.md, \"Words before every "
                 "tool\")" % (name, rows))
@@ -1187,10 +1215,11 @@ def main():
             code = 1 if any(not p.startswith("BY HAND") for p in problems) else 0
         elif args.command == "walk":
             found = []
-            if args.dialog and args.dialog not in [d["id"] for d in dialogs or parser.error("--dialogs is needed")]:
+            selected = case_id(args.dialog or "")
+            if selected and selected not in [d["id"] for d in dialogs or parser.error("--dialogs is needed")]:
                 sys.exit("No dialog %s. There are: %s" % (args.dialog, ", ".join(d["id"] for d in dialogs)))
             for dialog in dialogs or parser.error("--dialogs is needed"):
-                if not args.dialog or dialog["id"] == args.dialog:
+                if not selected or dialog["id"] == selected:
                     found += walk(dialog, plan, contract, show=True)
             return finish(gate_lines(found))
         else:

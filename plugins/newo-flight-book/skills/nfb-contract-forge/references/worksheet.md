@@ -12,7 +12,7 @@
 |---|---|
 | `[contract fields] is not a tool` | The dialog was written before the agent existed. Take the real tool of the contract that carries this value |
 | `no tool X in the installed contract` | Same tool, other name: write the real name in the dialog, or `"real"` in the plan. Really missing: step 4 below |
-| `X is called without a word to the caller` | Add the agent's line before the call: `step-text.md`, "Words before every tool". Silent on purpose: `"silent": "<the reason>"` at this action in the plan |
+| `X is called without a word to the caller` | Add the agent's line before the call: `step-text.md`, "Words before every tool". A lookup in a `(T)` dialog runs before the reply. Other silent tools need `"silent": "<the reason>"` in the plan |
 | `the closing gate opens before the questions ...` | The agent would be free to say goodbye before it asked them. Move the gate |
 | `X runs 2 times with other data` | `repeating-actions.md` |
 | `the second time is said before the first ran` | Reorder the dialog, or give the waiting value a field of its own |

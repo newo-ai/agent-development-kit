@@ -708,6 +708,27 @@ class WordsBeforeATool(unittest.TestCase):
                       ("Tool call", "record_name(full_name='Dana Reed')"), ("Agent", "Thank you, Dana."))
         self.assertEqual(forge.wordless(forge.parse_dialogs(sheet(rows))), [])
 
+    def test_a_chat_lookup_answers_after_it_searches(self):
+        def lookup(name):
+            return dialog(name, "Opening hours", ("Caller", "When do you open?"),
+                          ("Tool call", "tool_search_knowledge()"), ("Tool result", "9 AM"), ("Agent", "We open at 9 AM."))
+        contract = forge.Contract({"platform_tools": {"tool_search_knowledge": {"enabled": True}}})
+        chat = forge.parse_dialogs(sheet(lookup("SDU-06 (T)")))
+        voice = forge.parse_dialogs(sheet(lookup("SDU-06")))
+        plan, notes = forge.read(chat + voice, contract)
+        self.assertIn("SDU-06.02", " ".join(notes))
+        self.assertNotIn("SDU-06 (T).02", " ".join(notes))
+        plan = {"decided": True, "actions": [{"tool": "tool_search_knowledge", "kind": "lookup"}]}
+        self.assertEqual(forge.check(plan, contract, chat, None, None, None), [])
+        self.assertTrue(any("without a word" in reason for _, reason in forge.check(plan, contract, voice, None, None, None)))
+        plan["actions"][0]["kind"] = "action"
+        self.assertTrue(any("without a word" in reason for _, reason in forge.check(plan, contract, chat, None, None, None)))
+
+    def test_chat_when_is_read_on_phases_and_guards(self):
+        mark = {"channels": ["voice"], "chat_when": {"all": ["has_permission"]}}
+        layer = {"scenarios": {"care": {"phases": [{"step": "Ask.", **mark}], "guards": [{"say": "Wait.", **mark}]}}}
+        self.assertEqual(forge.unread_keys(layer), [])
+
 
 class CommandLine(unittest.TestCase):
     def run_forge(self, *args, **files):
@@ -739,6 +760,13 @@ class CommandLine(unittest.TestCase):
         self.assertNotIn("may run", self.run_forge(*args[:6], **good)[1])
         self.assertNotIn("Traceback", self.run_forge(*args, "--settings", "settings", **good, settings=[])[1])
         self.assertNotEqual(self.run_forge("walk", *args[1:6], "--dialog", "SDU-99", **good)[0], 0)
+
+    def test_walk_accepts_the_chat_id_as_written_in_the_book(self):
+        rows = dialog("SDU-07 (T)", "Opening hours", ("Caller", "When do you open?"), ("Agent", "At nine."))
+        code, out = self.run_forge("walk", "plan", "--contract", "contract", "--dialogs", "dialogs", "--dialog", "SDU-07 (t)",
+                                   plan={"decided": True, "actions": []}, contract=CONTRACT, dialogs=sheet(rows))
+        self.assertEqual(code, 0, out)
+        self.assertIn("SDU-07 (T).01", out)
 
 
 if __name__ == "__main__":

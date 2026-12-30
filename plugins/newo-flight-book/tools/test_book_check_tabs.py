@@ -212,6 +212,13 @@ class Tabs(unittest.TestCase):
         self.book.tabs["Implementation Plan"][9, 3] = "In progress"
         self.assertPasses()
 
+    def test_a_chat_dialog_needs_its_own_case(self):
+        dialogs, cases = self.book.tabs["Sample Dialogs"], self.book.tabs["Test Cases"]
+        dialogs.update({(1, 1): "Sample Dialogs (3) · Olive Bistro", (8, 1): "SDU-01 (T) · website chat"})
+        self.assertFix("Test Cases", "sample dialogs without a test case: SDU-01(T)")
+        cases[11, 1] = "SDU-01(t)"
+        self.assertPasses()
+
     def test_the_look(self):
         other = {"textFormat": {"fontFamily": "Arial"}}
         for cell, look, reason in ((1, PLAIN, "not 20 pt bold"), (4, PLAIN, "not the standard colour"), (5, other, "other fonts than Manrope: Arial"),
@@ -448,6 +455,19 @@ class Tabs(unittest.TestCase):
         self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
         log[6, 3] = "No web calls: the agent only answers chats."
         self.assertPasses()
+
+    def test_chat_dialogs_do_not_need_call_links(self):
+        cases, dialog = self.book.tabs["Test Cases"], "A: Hello.\nU: Hi."
+        cases.update({(9, 1): "SDU-01", (9, 3): "CLICK HERE TO CALL\n\n" + dialog,
+                      (11, 1): "SDU-03 (t)", (11, 3): dialog})
+        role = {"name": "Maya Carter", "org": "Olive Bistro", "situation": "You are a guest.", "goal": "Book a table"}
+        self.book.runs["Test Cases", 9, 3] = runs_for(cases[9, 3], call_link(IDN, "SDU-01", "16505550101", dialog, role))
+        self.book.runs["Test Cases", 11, 3] = runs_for(dialog)
+        self.assertPasses()
+        del cases[9, 3]
+        self.assertPasses()
+        cases[11, 3] = "CLICK HERE TO CALL\n\n" + dialog
+        self.assertFix("Test Cases", "C11 (website chat case has a call link)")
 
     def test_a_new_row_of_the_log_that_is_not_in_english_is_named(self):
         log = self.book.tabs["Implementation Log"]

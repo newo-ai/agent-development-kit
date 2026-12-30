@@ -43,7 +43,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from contract_forge import CHAT_VERSION, Contract, load, load_object, parse_dialogs, values
+from contract_forge import CHAT_VERSION, Contract, case_id, chat_only, load, load_object, parse_dialogs, values
 
 CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
@@ -78,16 +78,6 @@ def alike(a, b):
         return float(topic(a) == topic(b))
     a, b = words(a), words(b)
     return len(a & b) / min(len(a), len(b)) if a and b else 0.0
-
-
-def chat_only(case):
-    """A dialog of the website chat: SDU-04 (T)."""
-    return case.strip().lower().endswith("(t)")
-
-
-def same(case):
-    """One spelling of an ID: "SDU-04 (T)" is SDU-04(T)."""
-    return re.sub(r"\s+(?=\()", "", case.strip()).replace("(t)", "(T)")
 
 
 def asked(text):
@@ -138,7 +128,7 @@ def problems(cases):
                     re.compile(pattern)
                 except re.error as error:
                     found.append("%s: %s is no regular expression: %s" % (name, pattern, error))
-    ids = [c.get("id") for c in cases if isinstance(c, dict)]
+    ids = [case_id(c.get("id") or "") for c in cases if isinstance(c, dict)]
     return found + ["%s stands there twice" % i for i in sorted({i for i in ids if ids.count(i) > 1})]
 
 
@@ -336,15 +326,15 @@ def chosen(cases, args):
                 seen |= new
         first += [c for c in cases if c not in first][:max(0, args.smoke - len(first))]
         return [c for c in cases if c in first]
-    want = {same(name) for name in (args.only or "").split(",") if name.strip()}
-    unknown = want - {c["id"] for c in cases}
+    want = {case_id(name) for name in (args.only or "").split(",") if name.strip()}
+    unknown = want - {case_id(c["id"]) for c in cases}
     if unknown:
         sys.exit("No such case: %s" % ", ".join(sorted(unknown)))
     if args.failed:
-        want |= {r["id"] for r in load(args.failed)["results"] if r["failed"] or r["play_again"] or r.get("grade") == "Fail"}
+        want |= {case_id(r["id"]) for r in load(args.failed)["results"] if r["failed"] or r["play_again"] or r.get("grade") == "Fail"}
     if args.tool:
-        want |= {c["id"] for c in cases if args.tool in c.get("tools", [])}
-    return [c for c in cases if c["id"] in want] if (args.only or args.failed or args.tool) else cases
+        want |= {case_id(c["id"]) for c in cases if args.tool in c.get("tools", [])}
+    return [c for c in cases if case_id(c["id"]) in want] if (args.only or args.failed or args.tool) else cases
 
 
 def run(args):
@@ -408,10 +398,11 @@ def run(args):
 
 
 def show(args):
-    data, want = load(args.file), set(filter(None, (args.only or "").split(",")))
+    data = load(args.file)
+    want = {case_id(name) for name in (args.only or "").split(",") if name.strip()}
     print("%s, %s, %d cases, %s" % (data["customer"], data["started"], len(data["results"]), data["kind"]))
     for result in data["results"]:
-        if want and result["id"] not in want:
+        if want and case_id(result["id"]) not in want:
             continue
         print("\n## %s · %s · session %s" % (result["id"], result["title"], result["session"]))
         for turn in result["turns"]:
@@ -426,24 +417,28 @@ def show(args):
 def cells(args):
     from result_cells import HEADER_ROW, FIRST_ROW, GRADES, STATES, add_request, read, text_of
     data = load(args.file)
-    grades = {same(name): grade for name, grade in load(args.grades).items()}
+    grades = {case_id(name): grade for name, grade in load(args.grades).items()}
     found, sheet = read(args.read)
     ids = next((c for (r, c) in sorted(found) if r == HEADER_ROW and text_of(found, r, c).strip() == "ID"), None)
     if ids is None:
         sys.exit("Column ID of Test Cases is not in this read. Read the range Test Cases!A1:Z200.")
-    rows = {same(text_of(found, r, c)): r for (r, c) in found if c == ids and r >= FIRST_ROW}
-    requests, sessions = [], {r["id"]: r["session"] for r in data["results"]}
-    missing = [i for i in sessions if i not in grades]
+    rows = {case_id(text_of(found, r, c)): r for (r, c) in found if c == ids and r >= FIRST_ROW}
+    results = {case_id(r["id"]): r for r in data["results"]}
+    if len(results) != len(data["results"]):
+        sys.exit("The run contains more than one result for the same case.")
+    requests = []
+    missing = [name for name in results if name not in grades]
     if missing:
         sys.exit("No grade yet: %s. Every case of the run gets one." % ", ".join(missing))
     for name, grade in grades.items():
-        if name not in sessions or name not in rows:
-            sys.exit("%s is not in %s" % (name, "the run" if name not in sessions else "the tab"))
+        if name not in results or name not in rows:
+            sys.exit("%s is not in %s" % (name, "the run" if name not in results else "the tab"))
         if grade.get("grade") not in GRADES + STATES:
             sys.exit("%s: the grade is one of %s" % (name, ", ".join(GRADES + STATES)))
-        requests += add_request(found, sheet, "%s%d" % (args.column, rows[name] + 1), grade["grade"], sessions[name] or "",
-                                "none" if sessions[name] else "", grade.get("comment", ""), " · ".join(filter(None, [data.get("build"), "chat"])))
-        result = next(r for r in data["results"] if r["id"] == name)
+        result = results[name]
+        session = result["session"] or ""
+        requests += add_request(found, sheet, "%s%d" % (args.column, rows[name] + 1), grade["grade"], session,
+                                "none" if session else "", grade.get("comment", ""), " · ".join(filter(None, [data.get("build"), "chat"])))
         result.update(grade=grade["grade"], reason=grade.get("comment", ""))
     pathlib.Path(args.file).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(requests, ensure_ascii=False))
