@@ -45,7 +45,7 @@ The short check is a fixed part of the build. It takes a few minutes, only reads
 - A hit is a row in the Defects tab, like a Fail. The report below is for an agent that already existed; here two or three lines are enough, and nothing when all is well.
 - **With health data**, "the last ten conversations" are your own test calls only (step 1). There are none: the tool runs without `--calls`.
 - The check does not replace the contract check, checks A to AV or the test run. It looks for what these did not find on other agents.
-- **No line in the log replaces it.** `tools/book_check.py` asks for a line with its number of RED once a case has a grade, and for the one before the launch when a trial launch starts; the test runs wait for the proof that the tool writes itself. Python cannot run here: go through the points by reading, write their result in the same form, and tell the user in one line that the tool did not run.
+- **No line in the log replaces it, and a check with a RED is not a passed one:** a run of many cases waits until the tool prints 0 RED. You proved a RED wrong: after three refusals the run starts, and the user sees the open RED in your message until it is solved. `tools/book_check.py` asks for a line with its number of RED once a case has a grade, and for the one before the launch when a trial launch starts; the test runs wait for the proof that the tool writes itself. Python cannot run here: go through the points by reading, write their result in the same form, and tell the user in one line that the tool did not run.
 
 ## Steps
 

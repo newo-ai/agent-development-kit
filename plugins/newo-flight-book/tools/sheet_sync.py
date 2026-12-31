@@ -337,9 +337,13 @@ def box(sheet, r1, r2, c1, c2):
 
 
 def pastes(sheet, changed, carrier):
-    """A cell with a look of its own brings it along; every other one keeps the look of the tab."""
+    """A cell with a look of its own brings it along; every other one keeps the look of the tab. The link of a carrier belongs to the
+    whole cell, and Sheets underlines all of its text: the last requests take that away, line 1 keeps its own underline."""
     kinds = {place: "PASTE_NORMAL" if want.runs and not want.typed else "PASTE_VALUES" for place, want in changed.items()}
-    return [{"copyPaste": {"source": box(carrier, *where), "destination": box(sheet, *where), "pasteType": kind}} for kind, *where in joined(kinds)]
+    return [{"copyPaste": {"source": box(carrier, *where), "destination": box(sheet, *where), "pasteType": kind}} for kind, *where in joined(kinds)] + [
+        {"repeatCell": {"range": box(sheet, *where), "cell": {"userEnteredFormat": {"textFormat": {"underline": False}}},
+                        "fields": "userEnteredFormat.textFormat.underline"}}
+        for _, *where in joined({place: "link" for place, want in changed.items() if want.call})]
 
 
 def typed(sheet, changed):

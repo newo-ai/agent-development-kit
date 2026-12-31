@@ -79,6 +79,9 @@ def debts(state, run=True):
         out.append(("the call links in Test Cases", "%ssheet_sync.py links (its first lines name the read), write its requests, read again, run it again: \"0 cells to write\"" % TOOL))
     if not health:
         out.append(("the settings check", "%shealth_check.py settings.json --connectors connectors.json --agent <IDN> --book <link>" % TOOL))
+    elif run and health.get("red"):
+        out.append(("%d RED of the settings check" % health["red"], "repair each one as the check says, read the settings again, %shealth_check.py ... --agent <IDN> --book <link>. "
+                    "A RED that belongs to the user's side or to Newo: tell the user" % TOOL))
     if health and not health.get("link"):
         out.append(("the link to this Flight Book in the agent", "write it into project_attributes_agent_flight_book_url, read the settings again, %shealth_check.py ... --agent <IDN> --book <link>" % TOOL))
     if run and health and installed > health.get("at", 0):

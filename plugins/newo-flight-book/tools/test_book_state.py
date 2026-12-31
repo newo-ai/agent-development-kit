@@ -33,6 +33,10 @@ class BookStateTest(unittest.TestCase):
     def test_the_agent_must_hold_the_link_to_this_book(self):
         self.assertIn("the link to this Flight Book in the agent", self.names(health={"at": 50, "link": False}))
 
+    def test_a_check_that_found_a_mistake_is_not_a_passed_one(self):
+        self.assertEqual(self.names(health={"at": 50, "red": 1, "link": True}), ["1 RED of the settings check"])
+        self.assertEqual(self.names(run=False, health={"at": 50, "red": 1, "link": True}), [])  # the retest of a fix
+
     def test_after_an_install_a_run_waits_and_a_retest_does_not(self):
         self.assertEqual(len(self.names(installed=60)), 2)
         self.assertEqual(self.names(run=False, installed=60), [])
