@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.39.0 (31.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.40.0 (31.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -65,7 +65,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | Part | Purpose |
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
-| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; reads only |
+| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; changes nothing in how the agent works |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-interview` | the short path for a structured interview, such as a school admissions interview: one school file, one build, one voice run **(planned: needs the interview pack from Newo)** |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |

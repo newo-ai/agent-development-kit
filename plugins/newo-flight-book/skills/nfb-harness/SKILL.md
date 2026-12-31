@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.39.0** (31.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.40.0** (31.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -54,7 +54,7 @@ Do this before any other work, in every new session and after the session was co
    The same number or a higher one here, or no internet: say nothing and go on. The user does not want to update now: go on and ask again in the next session. **Look again before the first test run**: a build takes days, and the session may be older than the last version.
 6. **The project folder has a `HANDOVER.md` or a `build.json`:** read the six lines and run `python3 tools/build.py --dir <project folder>` first ("The build", below). Then re-read the Implementation Log and the Implementation Plan before the next action (next section). The chat history is not the state of the project.
 7. **Check the Flight Book once per session** (`nfb-sheet`, "Start of a session", step 4): look and content of all tabs, not only the version number.
-8. **This project builds the agent (not a demo), and since the last `Health check` line of the log somebody changed it or called it:** run the short health check before you go on (`nfb-health-check`, "An agent that this project builds"). It reads only and needs no question.
+8. **This project builds the agent (not a demo), and since the last `Health check` line of the log somebody changed it or called it:** run the short health check before you go on (`nfb-health-check`, "An agent that this project builds"). It changes nothing in how the agent works and needs no question.
 
 Say nothing about the preflight when everything is there.
 
@@ -87,7 +87,7 @@ The user opens another folder than this one for the project: offer to add the li
 - **Work in progress, no Flight Book yet:** look for `projects/<business name>/session-log.md` and continue from it. Do not ask again what it answers.
 - **A demo in progress** (`Agent type` starts with `Demo`, or the notes say so): `nfb-demo`, until the user wants the real agent.
 - **Work in progress:** open the Flight Book (`nfb-sheet`). Read the Implementation Log to the end (a long one from its last `Summary` row: `../nfb-sheet/references/project-tabs.md`), **answer the tasks that others left there for you** (`../nfb-sheet/references/tasks.md`), then the Implementation Plan tab. The first step that is not Done or Not needed is the current step.
-- **An agent exists, and the user wants to improve, continue, refresh or migrate it** ("make it better", "go on with Mia", "what can we improve?"): offer the health check first, and begin with it: `nfb-health-check`. It reads only. **Not built on this harness: the recommendation is the migration**, a new Flight Book and a new agent (`../nfb-health-check/references/after-the-check.md`); otherwise repair or refresh. Only the short check when a full one is less than a month old. An agent that this project is building has short checks at fixed moments instead, without a question (the same skill, "An agent that this project builds").
+- **An agent exists, and the user wants to improve, continue, refresh or migrate it** ("make it better", "go on with Mia", "what can we improve?"): offer the health check first, and begin with it: `nfb-health-check`. It changes nothing in how the agent works. **Not built on this harness: the recommendation is the migration**, a new Flight Book and a new agent (`../nfb-health-check/references/after-the-check.md`); otherwise repair or refresh. Only the short check when a full one is less than a month old. An agent that this project is building has short checks at fixed moments instead, without a question (the same skill, "An agent that this project builds").
 - **The user names a task** ("run the tests", "why did it say that?"): go to that skill, but read the plan and the log first.
 
 | Steps | Stage | Skill |
@@ -106,7 +106,7 @@ The user opens another folder than this one for the project: offer to add the li
 | 5.2-5.3 | Test cases; the text run, the automatic test caller, the user's first call, then the user's test calls | `nfb-test` |
 | 5.4 | Error analysis and fixes | `nfb-debug` |
 | first, for an agent that already exists | **Health check**: how it does with real callers, the known mistakes, its Flight Book, dialogs against contract; then the project | `nfb-health-check` |
-| 5.1, 5.3, before the hand-over and 6.3, after a change or new calls | The short **health check** of the agent this project builds: a few minutes, reads only | `nfb-health-check`, "An agent that this project builds" |
+| 5.1, 5.3, before the hand-over and 6.3, after a change or new calls | The short **health check** of the agent this project builds: a few minutes, changes nothing in how the agent works | `nfb-health-check`, "An agent that this project builds" |
 | 6.1-6.5 | Real systems, telephony, launches, next phase | `nfb-launch` |
 | any | Create, read or write the Flight Book sheet | `nfb-sheet` |
 | any, an agent on an older template version | Before you update or change it: find what newer agents already have and tell the user | `nfb-change`, `references/old-agent-update.md` |
