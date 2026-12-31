@@ -475,7 +475,7 @@ def keep(sheets, grids, bad, report):
     if agent and not PLACEHOLDER.search(agent[0]):
         ids = {tab: s["properties"]["sheetId"] for s in sheets for tab in [s["properties"]["title"]] if "sheetId" in s["properties"]}
         state = book_state.save(agent[0], book=next((s["book"] for s in sheets if s.get("book")), ""), tabs=ids or None, step=beside.get("Current step"),
-                                progress=beside.get("Overall progress"), check={"at": int(time.time()), "fix": bad},
+                                progress=beside.get("Overall progress"), check={"at": int(time.time()), "fix": bad, "harness": book_state.harness()},
                                 contract=int(time.time()) if report and "Contract Design" not in bad else None)
         if book_state.memo(state):
             print("\nFor your next message:\n" + book_state.memo(state))

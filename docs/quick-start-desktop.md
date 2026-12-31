@@ -1,7 +1,8 @@
 # Quick start: the Claude desktop app, no Git
 
 For a person who is not technical and uses the Claude desktop app. You need no GitHub account, no
-Git and no terminal: the assistant does the work. You sign in with your Newo account; you need no
+Git and no terminal: the assistant does the work. **For a new agent use [START.md](../START.md) instead:** one sentence, no
+download. This page is for work on an agent that exists. You sign in with your Newo account; you need no
 API key to start. If a step marked (to confirm) stalls on the MCP, the assistant switches to the
 CLI for that step (sign in with `newo login`; no API key). Target time: about 10 minutes (an
 estimate, not yet measured).

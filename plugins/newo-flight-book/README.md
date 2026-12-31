@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into fifteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.37.0 (31.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.38.0 (31.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -40,9 +40,9 @@ here, as a pull request.
   install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
   quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** copy the fifteen `skills/nfb-*` folders to the project's
-  `.agents/skills/`, the folder `tools` to `.agents/tools/`, and add one line to the project's `AGENTS.md`: "To build a new Newo agent, or to
-  continue a project that has a Flight Book, load the skill `nfb-harness` first." Keep all fifteen side by side: they link to each other.
+- **Codex and other clients:** `python3 tools/stay_current.py install "<project folder>"` puts the skills into the project's
+  `.agents/skills/`, the tools into `.agents/tools/`, and one line into its `AGENTS.md` and `CLAUDE.md`. The same command updates; it replaces
+  only the harness itself.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
@@ -75,7 +75,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `nfb-harness/references/known-conflicts.md` | places where two rules disagree, with the rule to use until Newo decides |
 | `AGENTS.md` | the entry point when the folder is copied into a Codex project |
 | `hooks/` | Claude Code only: the Implementation Log is read before the first change and written in the same turn (below); tests in `tools/test_flight_log.py` |
-| `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and TO-BE 1 to 3, and where the AI stands; tests in `tools/test_call_diagrams.py` |
+| `tools/call_diagrams.py` | draws the diagrams for the business user: AS-IS and the TO-BEs with their benefits (call center, restaurant, medical, home services, appointments), where the AI stands, the map of the scenarios, before and after; tests in `tools/test_call_diagrams.py` |
 | `tools/build.py` | the one build command: nine steps, what is missing, what comes next; keeps the install and the test runs closed until the steps before are ready; compares the settings before and after an install; writes the hand-over for a new session; tests in `tools/test_build.py` |
 | `tools/blocks.py` | the ready conversation blocks (phone number, name and e-mail, message, transfer, text with a link, a person in crisis, languages): chooses them, puts them into the contract layer, makes their test conversations, checks them after the install; the texts: `skills/nfb-contract-forge/blocks/blocks.json`; tests in `tools/test_blocks.py` |
 | `tools/chat_run.py` | plays up to 20 text conversations with a test agent at the same time and prepares the sheet updates for verified grades; needs the Newo CLI; tests in `tools/test_chat_run.py` |
@@ -91,6 +91,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/call_links.py` | the content of the links `CLICK HERE TO CALL`, taken from the tabs; used by `sheet_sync.py links` |
 | `tools/tasks.py` | the tasks that coding agents leave for each other in the Implementation Log: lists them, writes a new one and the answers |
 | `tools/contract_tab.py` | makes the Contract Design tab from the contract installed on the agent; `sheet_sync.py whole` writes it |
+| `tools/stay_current.py` | says whether a newer harness is published and how to update this copy; installs and updates it in a project folder for Codex and Antigravity |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |
 

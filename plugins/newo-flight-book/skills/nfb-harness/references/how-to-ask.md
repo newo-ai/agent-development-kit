@@ -56,7 +56,7 @@
 | "Can't we set this up here?" when sent to the portal | Do it yourself. If it fails, say with which error and that you go on without it. |
 | "No, not that agent!" | You wrote to an agent the user did not choose. Read `which-agent.md`, "You notice that you are on the wrong agent". |
 | "Which form?", "Where are the buttons?" | Your message named a form that was not there. Send it now, and always in the same turn as the words about it. |
-| "What is the difference between these levels?" | Show the four diagrams (`../../nfb-plan/references/terms-and-diagrams.md`), not a longer explanation. |
+| "What is the difference between these levels?" | Show the diagrams (`../../nfb-plan/references/terms-and-diagrams.md`), not a longer explanation. |
 | "Why does it ask me to allow this again?" | One line about the permission mode of their client (`your-client.md`). |
 | Twenty questions, when the user wanted to hear something today | Offer the demo at the start: ten minutes, almost no questions (`nfb-demo`). |
 | An old problem in an old message read as today's | When you name a past defect, say in the same sentence that it is fixed, and how it was checked. |

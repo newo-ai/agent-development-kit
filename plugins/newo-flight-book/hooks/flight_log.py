@@ -9,6 +9,7 @@ It reads one hook event from stdin and may answer with JSON on stdout:
 - a run of the test caller while the call links, the settings check, Contract Design or the check of all tabs are open: refused with what
   to do (gate() of tools/book_state.py; tools/chat_run.py asks the same gate itself, in every client);
 - SessionStart: the state of the build, when the folder has one;
+- UserPromptSubmit, once a day: a newer harness is published (tools/stay_current.py); after a break of AWAY hours the log is read again;
 - an install, once, while Contract Design does not show the install before it and somebody was asked for it at the end of a turn;
 - Stop: the turn does not end, once, when a contract was installed and Contract Design was not written after it;
 - Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
@@ -38,6 +39,7 @@ import time
 MARK = "This project has a Newo Flight Book"
 LOG = "Implementation Log"
 RULES = "nfb-sheet/references/project-tabs.md"
+AWAY = 6 * 3600  # after such a break somebody else may have worked on the agent, and the harness may be newer
 QUIET = 3  # so many messages of the user without a row are too many
 CHANGES = {  # tools that change an agent, by their last name: the name of the connector differs from client to client
     "update_attribute", "update_attributes", "update_connector_settings", "reinstall_agent", "set_customer_attribute_value",
@@ -248,6 +250,19 @@ def agent_of(data, events, folder):
     return tools().of_book(project_book(data, events, folder)).get("idn", "")
 
 
+def newer(events):
+    """One line when a newer harness is published, once in a day of this session."""
+    if last(events, "newer " + time.strftime("%Y-%m-%d")) >= 0:
+        return ""
+    try:
+        tools()
+        import stay_current
+        text = stay_current.hint()
+    except Exception:  # the log goes on without it
+        return ""
+    return text + " " if text else ""
+
+
 def the_book(events, folder):
     """What is proven about the book of this session; {} when it has none, or several."""
     return {} if "skill nfb-demo" in events else tools().of_book(project_book({}, events, folder))
@@ -343,6 +358,7 @@ def answer(event, events, folder):
     first = "" if "skill nfb-harness" in events else "Load the skill nfb-harness first. "
     if kind == "UserPromptSubmit":
         text = first + ("" if known else "The %s was not read in this session yet: read it to the end before any change. " % LOG)
+        text += newer(events)
         text += FORM + tools().memo(the_book(events, folder)).replace("\n", " ") + " Write this turn into the %s, always in English: this message before real work, at the end your reply with what was done, what came out and what failed (%s)." % (LOG, RULES)
         return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"]
     if kind == "PreToolUse" and is_change(tool, data) and not known and last(events, "refused") <= last(events, "compact"):
@@ -388,8 +404,14 @@ def main():
     path = folder / (re.sub(r"[^\w-]", "", str(event.get("session_id", ""))) + ".txt")
     events = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
     events = [e for e in events if e]
+    new_day = []
+    if events and event.get("hook_event_name") == "UserPromptSubmit" and time.time() - path.stat().st_mtime > AWAY:
+        new_day = ["compact"]  # as after a compaction: the log and the skill of the stage are read again
+        events += new_day
     reply, new = answer(event, events, event.get("cwd") or ".")
     reply = with_the_build(event, reply, events)
+    if event.get("hook_event_name") == "UserPromptSubmit" and new:
+        new = new_day + new + ["newer " + time.strftime("%Y-%m-%d")]
     if new:
         folder.mkdir(parents=True, exist_ok=True)
         if not path.exists():

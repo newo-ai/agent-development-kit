@@ -60,6 +60,12 @@ def of_book(book):
     return {}
 
 
+def harness():
+    """The version of this copy of the harness."""
+    import stay_current
+    return stay_current.version()
+
+
 def book_id(text):
     """The ID of the sheet in a saved read or in a link, or ""."""
     found = re.search(r'spreadsheetId\\*"\s*:\s*\\*"([\w-]{20,})', text) or re.search(r"/spreadsheets/d/([\w-]{20,})", text)
@@ -115,6 +121,9 @@ def still_open(state):
     """The names of what is open, for the user: a run that went on without it, and tabs that the last check found wrong."""
     names = [name for name, _ in debts(state)] if state.get("tested") else []
     names += ["the task %s in the Implementation Log" % ident for ident in state.get("tasks") or []]
+    seen = (state.get("check") or {}).get("harness")
+    if seen and seen != harness():
+        names.append("the look of all tabs after the update of the harness from %s to %s (book_check.py check ... --report)" % (seen, harness()))
     return names + ["the tab " + tab for tab in (state.get("check") or {}).get("fix", [])]
 
 

@@ -8,15 +8,24 @@ business owners.
 If you are a coding assistant: **start with [AGENTS.md](AGENTS.md)**. It tells you what to read for
 the task you were given and the rules you must follow.
 
-If you are a person: point your coding assistant at this repository (for example, "read
+**Creating a new agent? Give your assistant this sentence** (Claude desktop app in the Code tab, Claude Code, Codex or
+Antigravity):
+
+```text
+I want to create a voice agent with Newo. Read https://github.com/newo-ai/agent-development-kit/blob/main/START.md and follow it.
+```
+
+If you are a person with another task: point your coding assistant at this repository (for example, "read
 https://github.com/newo-ai/agent-development-kit and help me set up my Newo agent"). The assistant
 does the technical work; you make the decisions.
 
 ## Set up
 
 New to Newo? The ADK is a set of instructions for an AI assistant. You open it in the assistant,
-connect the assistant to your Newo account, and the assistant does the work. You don't choose a
-tool: the assistant follows this rule.
+connect the assistant to your Newo account, and the assistant does the work. **A new agent with the
+Flight Book** needs none of the setup below, only what [START.md](START.md) names: Knowledge Studio
+and Google Sheets. For work on an agent that exists you don't choose a tool: the assistant follows
+this rule.
 
 | | The assistant uses | For |
 |---|---|---|

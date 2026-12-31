@@ -65,6 +65,11 @@ class BookStateTest(unittest.TestCase):
         book_state.save("../x", links={})
         self.assertEqual(os.listdir(os.environ["NEWO_FLIGHT_BOOK_STATE"]), [])
 
+    def test_an_updated_harness_leaves_the_look_of_the_book_open(self):
+        self.assertFalse(any("update of the harness" in n for n in book_state.still_open({"check": {"harness": book_state.harness()}})))
+        self.assertTrue(any("from 0.1.0 to" in n for n in book_state.still_open({"check": {"harness": "0.1.0"}})))
+        self.assertEqual([], book_state.still_open({}))
+
 
 if __name__ == "__main__":
     unittest.main()

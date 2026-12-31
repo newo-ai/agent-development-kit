@@ -65,6 +65,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | The Flight Book is behind the agent; a step is skipped with a reason | `tools/book_state.py`; `nfb-sheet/references/bring-up-to-date.md` |
 | Percent and links are missing in the answers | `nfb-harness/SKILL.md`, "Every message to the user" |
 | It takes too long; how long will it take? | `nfb-harness/references/how-long.md`; `how-to-ask.md`, "All questions at once" |
+| Which folder, which session, and how the harness stays current | `nfb-harness/references/your-workspace.md`; `tools/stay_current.py` |
 | Work that another session has to finish | `nfb-sheet/references/tasks.md` |
 | The user never opened the Flight Book, or never heard the agent | `nfb-sample-dialogs/SKILL.md`, "The tour"; `nfb-test/references/run.md`, §8.4a |
 

@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 HOOKS = pathlib.Path(__file__).resolve().parent.parent / "hooks"
@@ -30,7 +31,7 @@ class Session(unittest.TestCase):
 
     def send(self, kind, tool="", data=None, off="", **more):
         event = dict({"session_id": "s-1", "cwd": str(self.project), "hook_event_name": kind, "tool_name": tool, "tool_input": data or {}}, **more)
-        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off, NEWO_FLIGHT_BOOK_STATE=str(self.root / "state"),
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off, NEWO_FLIGHT_BOOK_STATE=str(self.root / "state"), NEWO_FLIGHT_BOOK_UPDATES="off",
                    NEWO_FLIGHT_BOOK_COMMANDS=str(self.root / "commands.txt"))
         done = subprocess.run(["sh", str(HOOKS / "flight_log.sh")], input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
                               stdout=subprocess.PIPE, cwd=str(self.project), env=env)
@@ -56,6 +57,24 @@ class Session(unittest.TestCase):
         folder = self.project / "projects" / "spa"
         folder.mkdir(parents=True)
         (folder / "build.json").write_text(json.dumps(dict({"idn": "C_NE_EXAMPLE", "org": "o-1", "name": "Mia", "channel": "chat", "language": "English"}, **state)))
+
+    def test_a_newer_harness_is_said_once_a_day(self):
+        self.load("nfb-build")
+        (self.root / "state").mkdir()
+        (self.root / "state" / "harness-version.txt").write_text("%d 99.0.0" % time.time())
+        said = [self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"] for _ in range(2)]
+        self.assertEqual([True, False], ["Harness 99.0.0 is published" in text for text in said])
+
+    def test_after_a_break_the_log_is_read_again(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.assertNotIn("was not read", self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"])
+        path = next((self.root / "data" / "flight-log").glob("*.txt"))
+        os.utime(path, (time.time() - 7 * 3600,) * 2)
+        self.assertIn("was not read", self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"])
+        self.assertTrue(self.refused(self.change("PreToolUse")))
+        self.read_log()
+        self.assertNotIn("was not read", self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"])
 
     def test_a_closed_gate_refuses_an_install_and_a_run(self):
         self.build(yes={"words": "yes"})
