@@ -89,6 +89,21 @@ class OtherBusinesses(unittest.TestCase):
         self.assertEqual([0, 2, 3], [f.count("AI Host resolves") for f in found])
         self.assertIn("Table booking (~40-45%)", found[1])
 
+    def test_the_ai_never_resolves_more_than_its_boxes(self):
+        shares = [x["share"] for x in c.read(self.RESTAURANT)["pic"]["levels"]]
+        self.assertEqual([[50, 60], [70, 90]], shares)
+        self.assertEqual([60, 70], c.read(dict(self.RESTAURANT, orders=["Pickup"]))["pic"]["levels"][0]["share"])
+        own = c.read(dict(self.RESTAURANT, parts={"general": [5, 5], "booking": [10, 10]}))
+        self.assertIn("AI resolution rate: ~15% of all inquiries (estimate)", texts(c.draw_level(own, 1)))
+        self.assertEqual([20, 25], c.read(dict(SPEC, parts={"general": [25, 25]}))["pic"]["levels"][1]["share"])
+        with self.assertRaisesRegex(c.SpecError, "at most 60%"):
+            c.read(dict(self.RESTAURANT, shares={"1": [50, 80]}))
+
+    def test_the_ready_texts_promise_no_stars_and_no_revenue(self):
+        for name, picture in c.PICTURES.items():
+            for level in picture["levels"]:
+                self.assertNotRegex(level["benefits"].lower(), r"\bstars?\b|rating|review|revenue", name)
+
     def test_every_ready_picture_draws_and_fits(self):
         for name in c.PICTURES:
             blocks = {b["key"]: ["An example with exactly forty characters"] * 3 for b in c.PICTURES[name]["blocks"]}
@@ -123,6 +138,22 @@ class Result(unittest.TestCase):
         for run in (None, {"name": "x"}, {"name": "x", "general": [3, 2]}, {"name": "x", "general": [1, 2], "level": 7}):
             with self.assertRaisesRegex(c.SpecError, "run"):
                 c.draw_result(c.read(dict(SPEC, run=run)))
+
+    def test_a_box_with_a_wrong_name_is_refused(self):
+        for run in ({"name": "x", "general": [6, 6], "caller-specific": [0, 10]}, {"name": "x", "general": [6, 6], "orders": [0, 10]}):
+            with self.assertRaisesRegex(c.SpecError, "no box is named (caller-specific|orders)"):
+                c.draw_result(c.read(dict(SPEC, run=run)))
+
+    def test_live_numbers_are_not_called_a_test(self):
+        run = {"name": "April", "general": [300, 400], "caller_specific": [50, 100]}
+        test, live = (" ".join(texts(c.draw_result(c.read(dict(SPEC, run=dict(run, live=x)))))) for x in (False, True))
+        self.assertIn("A test run, not live calls yet.", test)
+        self.assertIn("After: 70% of all inquiries resolved by the AI (350 / 500)", live)
+        self.assertIn("300 / 400 resolved", live)
+        self.assertIn("Measured in live calls.", live)
+        self.assertNotRegex(live, "[Tt]est")
+        with self.assertRaisesRegex(c.SpecError, "live"):
+            c.draw_result(c.read(dict(SPEC, run=dict(run, live="yes"))))
 
     def test_the_map(self):
         rows = [["Book a table", "ready", "3 of 3 tests"], ["Change a booking", "in work", ""], ["Large group", "next", ""],

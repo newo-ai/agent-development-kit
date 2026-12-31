@@ -40,9 +40,11 @@ here, as a pull request.
   install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
   quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
-- **Codex and other clients:** `python3 tools/stay_current.py install "<project folder>"` puts the skills into the project's
+- **Codex and other clients:** `python3 stay_current.py install "<project folder>"` (where to get it: [START.md](../../START.md), step 3) puts the skills into the project's
   `.agents/skills/`, the tools into `.agents/tools/`, and one line into its `AGENTS.md` and `CLAUDE.md`. The same command updates; it replaces
-  only the harness itself.
+  only the harness itself. **No Python:** copy the fifteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
+  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all fifteen side by
+  side: they link to each other. An update is the same copy again.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
   [connect-antigravity.md](skills/nfb-discovery/references/connect-antigravity.md).
@@ -97,9 +99,11 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 
 ### The log hook
 
-`hooks/hooks.json` starts a small script (standard Python, no network) in Claude Code. In a session that works with a Flight Book it
+`hooks/hooks.json` starts a small script in Claude Code (standard Python). Its only request to the internet reads the number of the published version
+from GitHub, once in five hours (after a failure: half an hour) and for three seconds at most; `NEWO_FLIGHT_BOOK_UPDATES=off` stops it. In a session that works with a Flight Book it
 - adds a few lines to each message, and again after a compaction: read the log, write the log, and the form of the answer (percent, step,
   links to the Flight Book, the time of long work);
+- says once a day that a newer harness is published, and after a break of six hours asks to read the log again;
 - asks once for the memo when an answer has no percent or no link to the book;
 - refuses the first change of the agent, once, while the log was not read in this session;
 - refuses an install or a test run while the gate of `tools/build.py` is closed, and says what is missing;

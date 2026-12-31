@@ -68,7 +68,7 @@ class Links(unittest.TestCase):
 
     def test_a_text_run_waits_for_the_book_and_a_demo_does_not(self):
         path = self.folder / "cases.json"
-        path.write_text(json.dumps([{"id": "SDU-01", "lines": ["Hi"]}]), encoding="utf-8")
+        path.write_text(json.dumps([{"id": "SDU-01", "lines": [{"after": "", "say": "Hi"}]}]), encoding="utf-8")
         for more, said in ((["--demo"], "NO CLI"), ([], "the call links in Test Cases")):
             argv = ["chat_run.py", "run", str(path), "--customer", IDN, "-o", str(self.folder / "run.json")] + more
             with mock.patch("sys.argv", argv), mock.patch.object(chat_run, "problems", return_value=[]), mock.patch.object(chat_run, "newo", side_effect=SystemExit("NO CLI")):

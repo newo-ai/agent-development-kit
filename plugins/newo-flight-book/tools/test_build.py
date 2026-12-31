@@ -220,6 +220,28 @@ class BuildTest(unittest.TestCase):
             self.assertNotIn("chat cases", missing)
             self.assertNotIn("SDU-02", missing)
 
+    def test_a_case_with_two_calls_needs_no_chat_that_nobody_can_play(self):
+        self.ready()
+        install, at = "2026-01-01T00:00:00Z", "2026-01-03T00:00:00Z"
+        self.account(install, LAYER)
+        self.p.write("contract/dialogs.json", {"values": DIALOGS["values"] + [["SDU-02 · call back"], ["SDU-02.1", "", "", "User", "Hello?"],
+                     ["SDU-02.2", "", "", "", "[The line drops. The caller calls back 45 s later.]"], ["SDU-02.3", "", "", "User", "Me again."]]})
+        self.chat("full", install, at, {"SDU-01": "Success A"})
+        self.assertEqual(build.step_full(self.p)[0], ["voice cases without a full-run grade on this build: SDU-01, SDU-02"])
+        self.p.write("sheet/text.json", {"sheets": [{"properties": {"title": "Test Cases"}, "data": [{"startRow": 8, "rowData": [
+            {"values": [{"formattedValue": "SDU-01"}, {}, {"formattedValue": "U: Hi"}]},
+            {"values": [{"formattedValue": "SDU-03"}, {}, {"formattedValue": "U: Hi\n[call 1 ends; call 2 starts 60 s later from the same number]\nU: Me again."}]}]}]}]})
+        self.assertEqual(build.step_full(self.p)[0], ["voice cases without a full-run grade on this build: SDU-01, SDU-03"])
+        self.p.path("sheet/text.json").unlink()
+        self.p.state["channel"] = "chat"
+        missing, then = build.step_full(self.p)
+        self.assertEqual(missing, ["chat cases without a full-run grade on this build: SDU-02"])
+        self.assertIn("play both chats of SDU-02 by hand", then)
+        self.assertIn('--run-id "%s"' % at, then)
+        self.p.state["results"] = [{"case": "SDU-02", "grade": "Success A", "session": "s", "customer": IDN, "build": install,
+                                    "channel": "chat", "kind": "full", "run_id": at, "at": "2026-01-03T01:00:00Z"}]
+        self.assertEqual(build.step_full(self.p)[0], [])
+
     def test_a_full_chat_run_matches_the_legacy_id_in_the_book(self):
         self.ready()
         install = "2026-01-01T00:00:00"

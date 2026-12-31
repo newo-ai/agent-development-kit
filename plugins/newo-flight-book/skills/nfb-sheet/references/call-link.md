@@ -65,7 +65,7 @@ The "yes" covers this one pass. A new one after its end needs a new "yes".
 
 ## What it can test
 
-- **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time. **In a new book give every case its own invented number** (unless the case goes on with an earlier call, or the agent must find a customer by the number): then nobody waits between cases.
+- **The caller's number:** yes, it is the one in the link. The rule of waiting holds as for a phone: two calls from the same link are the same caller to the agent. So two testers do not play the same case at the same time. **In a new book give every case its own invented number** (both calls of a caller who comes back stand in one case; two cases share a number only when the agent must find a customer by it): then nobody waits between cases.
 - **A text on the tester's own phone, the keypad, a call that the agent makes (`(out)`):** no. The link stays, and `Line` in column B says which phone the case needs (`before-you-call.md`).
 - **Another day or hour:** only on an account that Newo has marked as a test stand, with a template that can take it (a new function, few agents have it). With a pass for a test agent the page asks for it on every agent **(to confirm)**. Everywhere else the page says that the call goes at the real time: play the case at the hour that it needs, or grade it RETEST. After the call the page says whether the agent had the date and time.
 
