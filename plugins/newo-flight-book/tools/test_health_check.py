@@ -170,6 +170,17 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(out([]), ["LOOK"])
         self.assertIn("RED", out(["step ask_name"]))
 
+    def test_a_chat_does_what_it_promises(self):
+        def out(every=("newo_chat/chat",), **settings):
+            health = h.Health(dict(GOOD, **settings), {"all": list(every)}, [], [])
+            health.chat_promises()
+            return [f[0] for f in health.out if "H43" in f[1]]
+        self.assertEqual(out(**{h.PROMISED: "True", h.CHAT_NATIVE: "True"}), [])
+        self.assertIn("RED", out(**{h.PROMISED: "", h.CHAT_NATIVE: "True"}))
+        self.assertEqual(out(**{h.PROMISED: "False"}), ["LOOK"])
+        self.assertEqual(len(out()), 1)  # never read: said, not passed over
+        self.assertEqual(out(every=("newo_voice/x",), **{h.CHAT_NATIVE: "True"}), [])
+
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
         self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))

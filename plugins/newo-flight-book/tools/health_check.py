@@ -77,6 +77,8 @@ WRITTEN = re.compile(r"\b(chats?|typed|typing|in writing|text channel)\b", re.I)
 TYPED = re.compile(r"[\w.+-]+@[\w-]+\.\w+|(?:\d[\s().-]*){7,}")
 IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it) right|\bes correcto", re.I)
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
+PROMISED = SET + "promised_action_check_enabled"
+CHAT_NATIVE = SET + "chat_native_tools_enabled"
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
@@ -293,6 +295,19 @@ class Health:
                             "No chat for customers: write that" % (len(own), own[0][:120]))
         if template:
             self.look("H42", "%d places of the template order a read-back without a word about the chat. Read the chats: does the agent repeat typed values?" % len(template))
+
+    def chat_promises(self):
+        """An action that a chat announces also starts when its last detail came in the same reply (voice-and-chat.md, part 2)."""
+        if self.all is None or not any(str(name).startswith("newo_chat/") for name in self.all):
+            return
+        if str(self.settings.get(PROMISED)).strip().lower() == "true":
+            return
+        if str(self.settings.get(CHAT_NATIVE)).strip().lower() == "true":
+            self.red("H43", "%s is on without %s: the chat can announce a message and send nothing. Switch both on, or the first one off" % (CHAT_NATIVE, PROMISED))
+        elif self.unread(PROMISED):
+            self.unseen("H43", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % PROMISED)
+        else:
+            self.look("H43", "there is a web chat, and %s is off: the chat can announce a message and send nothing. A chat for customers: recommend True" % PROMISED)
 
     def actions(self):
         for name, tool in self.contract.platform.items():
@@ -619,7 +634,7 @@ class Health:
 
     def run(self):
         for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
-                     self.heard, self.letter_table, self.two_channels, self.spoken):
+                     self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
