@@ -3,6 +3,7 @@
 
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
                           [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
+                          [--contract-sha256 <contract_sha256>]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -29,6 +30,8 @@
   silent           a tool that the owner wants without words
   agent, book      the agent, and its Flight Book as you opened it: the agent must hold the link to exactly this sheet. With --agent the result
                    also opens the gate before the first test (book_state.py); a check without it does not count there
+  contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
+                   The tool then prints the body of the write of project_attributes_private_health_check, which Knowledge Studio reads before test calls
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
 RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line,
@@ -45,6 +48,7 @@ import sys
 import time
 
 import book_state
+import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
                             objects, silences, stored, unread_keys, unwrap, values)
 from languages_check import CODES, check_connectors, names
@@ -76,6 +80,7 @@ QUEUED_S = 300  # a text that still waits to go out keeps the session open, this
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
 BOOK = "project_attributes_agent_flight_book_url"
+RECORD = "project_attributes_private_health_check"  # the last check, for Knowledge Studio
 TRANSLATED = PRIVATE + "cv2_translation_report"
 # The voices of the platform; a voice that is not here is judged by ear
 FEMALE = set("achernar aoede autonoe callirrhoe despina erinome gacrux kore laomedeia leda pulcherrima sulafat vindemiatrix zephyr eve ara".split())
@@ -692,6 +697,18 @@ def waited(before, line):
     return first == "user" or not asked.rstrip().endswith("?")
 
 
+def contract_hash(text):
+    if not re.fullmatch(r"null|[0-9a-f]{64}", text.strip().lower()):
+        raise argparse.ArgumentTypeError("copy contract_sha256 as get_agent_contract gives it: 64 characters, or null")
+    return text.strip().lower()
+
+
+def record(at, red, sha):
+    """What Knowledge Studio compares with the agent before test calls."""
+    return json.dumps({"at": datetime.datetime.fromtimestamp(at, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "red": red,
+                       "harness": stay_current.version(), "contract_sha256": None if sha == "null" else sha})
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("settings")
@@ -701,6 +718,7 @@ def main():
     parser.add_argument("--silent", nargs="*", default=[])
     parser.add_argument("--agent", default="")
     parser.add_argument("--book", default="")
+    parser.add_argument("--contract-sha256", type=contract_hash)
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
@@ -717,12 +735,15 @@ def main():
     if args.calls and not health.heard_calls:
         print("Not one of the given calls was checked, so there is no line for the log: take newer calls")
         return 1
+    red = sum(1 for level, _ in found if level == "RED")
+    at = int(min(time.time(), os.path.getmtime(args.settings)))  # the moment of the read: an old read proves nothing about a new install
     if args.agent:
         book_state.save(args.agent, book=health.book, health={
-            "at": int(min(time.time(), os.path.getmtime(args.settings))),  # the moment of the read: an old read proves nothing about a new install
-            "red": sum(1 for level, _ in found if level == "RED"), "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
+            "at": at, "red": red, "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
-    print("For the Implementation Log: Health check, <moment>: %d RED%s" % (sum(1 for level, _ in found if level == "RED"), "; not checked: " + ", ".join(gaps) if gaps else ""))
+    if args.contract_sha256:
+        print("For %s, the body: %s" % (RECORD, json.dumps({"value": record(at, red, args.contract_sha256)})))  # a text in the body: a bare object is refused
+    print("For the Implementation Log: Health check, <moment>: %d RED%s" % (red, "; not checked: " + ", ".join(gaps) if gaps else ""))
     return code
 
 

@@ -13,7 +13,7 @@
 - G18. **Edit the live layer, not your last file.** Right before you write, read the layer from the agent and compare it with the version you started from. If somebody changed it (a colleague, another session), put your change into the live one. An old file written over it takes the newer changes away.
   - **Before an install, ask who installed last.** Read `ran` in the install report (`project_attributes_private_dynamic_cv2_install_report`) and compare it with line 2 of the Contract Design tab and with the last rows of the Implementation Log. The same time: go on. A newer `ran`: somebody installed since, and the sheet does not show it. Read the log, compare the live layer with yours, put the changes together, and tell the user in one line whose change you found.
 
-- G19. **A value is always written as text.** A JSON value (the contract layer, the routing directory) goes into the write as one string, never as an object: an object fails, and the old value stays. After a failed write read first, then repeat.
+- G19. **A value is always written as text.** A JSON value (the contract layer, the routing directory) goes into the write as one string, never as an object: an object fails, and the old value stays. After a failed write read first, then repeat. `update_attribute` can turn a JSON text into an object by itself: when it refuses the value, send the same text with `newo_request` `PUT /api/v1/customer/attributes/<id>`, body `{"value": "<the text>"}`.
 
 ---
 Where the § references lead (open one only when the step needs it):

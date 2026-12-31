@@ -280,6 +280,29 @@ class HealthTest(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn("no line for the log", said)
 
+    def test_the_record_for_knowledge_studio(self):
+        settings = {k: json.dumps(v) if isinstance(v, dict) else v for k, v in GOOD.items()}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "settings.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(settings, f)
+            os.utime(path, (1798700000, 1798700000))
+
+            def run(*more):
+                out = io.StringIO()
+                with mock.patch.object(sys, "argv", ["health_check.py", path, "--book", GOOD[h.BOOK], *more]), contextlib.redirect_stdout(out):
+                    h.main()
+                lines = out.getvalue().strip().splitlines()
+                self.assertTrue(lines[-1].startswith("For the Implementation Log"))
+                return [json.loads(json.loads(line.split(": ", 1)[1])["value"]) for line in lines if line.startswith("For " + h.RECORD)]
+            sha = "ab" * 32
+            self.assertEqual(run(), [])
+            with mock.patch.object(h.time, "time", return_value=1798800000):
+                self.assertEqual(run("--contract-sha256", sha), [{"at": "2026-12-31T06:53:20Z", "red": 0, "harness": h.stay_current.version(), "contract_sha256": sha}])
+                self.assertIsNone(run("--contract-sha256", "null")[0]["contract_sha256"])
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertRaises(SystemExit, run, "--contract-sha256", sha[:-1])
+
     def spoken(self, *rows, calls=1, silent=(), contract=CONTRACT, ran="2026-12-20T09:00:00"):
         """rows: (second, event, the tool's name, its parameters)"""
         events = []

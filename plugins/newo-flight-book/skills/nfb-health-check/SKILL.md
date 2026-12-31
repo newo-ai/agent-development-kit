@@ -9,7 +9,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The main rule. An agent that was not built on the Flight Book harness is migrated:** that is your first and clear recommendation, before any single repair. Only the person who made it can decide, on purpose, that the old version stays. How you know it, and the path: `references/after-the-check.md`.
 
-An agent is as good as the harness on the day it was built. This check looks at three things: how it does with real callers, whether it has a mistake that is already known from other agents, and whether its papers (Flight Book, dialogs, contract) still say what it does. It writes nothing to the agent and calls nobody.
+An agent is as good as the harness on the day it was built. This check looks at three things: how it does with real callers, whether it has a mistake that is already known from other agents, and whether its papers (Flight Book, dialogs, contract) still say what it does. It changes nothing in how the agent works and calls nobody.
 
 ## When
 
@@ -38,6 +38,12 @@ The short check is a fixed part of the build. It takes a few minutes, only reads
   4. what needs another session's knowledge or access becomes a task for it, in the same place.
 - **The agent knows its Flight Book.** `project_attributes_agent_flight_book_url` holds the link to **this** book. Open the sheet that the setting names and compare the agent in its first tab; give the tool the book you work in, `--agent <IDN> --book <link>`: it finds an empty setting (H0) and a link to another book (H25). On a test agent write the right link at once; on an agent with real callers ask for one "yes" with both links.
 - **The line** is the last one the tool prints, with the moment word for word as in the table. `<n> RED` is what is still open: a RED that you repaired or proved wrong is not counted and stands behind it, `0 RED; repaired: H9; proven wrong: H14 (<proof>)`. What the tool could not read stays in the line, `not checked: H13`: read it and run the tool again, or write why not.
+- **Knowledge Studio knows the check.** Before test calls it compares the last check with the agent and warns when the contract was changed since or a RED is open. So after the check, and always after the **last** install:
+  1. give the tool the hash that every answer of `get_agent_contract` holds: `--contract-sha256 <contract_sha256>`, `null` as well. It prints the body to write. Lower `red` by those that you proved wrong, as in the line;
+  2. send this body with `newo_request`: `PUT /api/v1/customer/attributes/<id>` when `project_attributes_private_health_check` exists, else `POST /api/v1/customer/attributes`, with `idn`, `value_type` `string`, `title` `Health check - last result`, `group` `8. System` and `is_hidden` `true` added. Not with `update_attribute`: there the value easily turns into an object and is refused;
+  3. the value reads back as `***`. The proof is Studio's answer: `start_assessor_run` with one case and **without** `confirm_target` calls nobody and names its `warnings`. None: the record stands.
+
+  On a test agent this needs no question. An agent with real callers: only with a "yes", otherwise leave it out. **A warning at the start of a run:** do the check first, then start.
 - **Calls from before the last install are left out.** In a test run, check the calls played so far before you install a fix. Not one call was checked: the tool gives no line, and there is none to write.
 - What decides is the event, not the clock: nothing changed and nobody called since the last check, no new check. One text fix in a run that goes on is no such change: the check comes once, after the last fix.
 - **A RED stops the first test, the hand-over and the launch** until it is repaired or proven wrong; write the proof into the log. A RED found with the first calls does not stop the run: it is worked on like a Fail.
@@ -98,6 +104,6 @@ At most one screen, in the user's language, for a reader who builds no agents. *
 - [ ] Every finding was seen in the agent itself.
 - [ ] The reasons for calling have their shares, and the grades their number of conversations and dates.
 - [ ] All four parts were done (short check: parts 2 and 3). The Flight Book passes `tools/book_check.py` with `--report`, or the open tab is named with the reason and what you need.
-- [ ] Nothing was written to the agent, and nobody was called.
+- [ ] Nothing was written to the agent except the record of this check and, on a test agent, the link to its Flight Book; nobody was called.
 - [ ] The user has the short list, the recommended project and one question. For an agent that this project builds: the line stands in the Implementation Log, and no RED is open.
 - [ ] The saved conversations are deleted.
