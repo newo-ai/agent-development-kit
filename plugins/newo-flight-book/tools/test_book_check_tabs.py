@@ -346,6 +346,13 @@ class Tabs(unittest.TestCase):
         self.book.tabs["Test Cases"][9, 3] = "A: Hello there, Olive Bistro.\nU: A table for two, please."  # changed without the colour
         self.assertFix("Test Cases", "not bold blue: C9")
 
+    def test_a_sentence_instead_of_the_content_is_an_empty_tab(self):
+        blocks = self.book.tabs["Scenario Blocks"]
+        for place in [p for p in blocks if p[0] == 5]:
+            del blocks[place]
+        blocks[5, 5] = "Filled after the first voice call."
+        self.assertFix("Scenario Blocks", "EMPTY")
+
     def test_the_test_runs_are_done_only_when_every_case_ran(self):
         self.book.tabs["Implementation Plan"].update({(13, 1): "5.3", (13, 3): "Done"})
         self.assertFix("Implementation Plan", "5.3 is Done while nobody ran SDA-02, SDU-03")

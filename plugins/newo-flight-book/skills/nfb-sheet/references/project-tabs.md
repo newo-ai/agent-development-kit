@@ -38,7 +38,9 @@ The same holds for every tab where you add rows: keep the first body row, and ad
 
 _At session start._ Before your first message in a session, read the log to the end: what others have already said and decided is part of your context, and you never ask the user again for something already in the log. A long log: read column C, find the last `Summary`, and read from that row to the end; look further up only for a question that the summary does not answer. No `Summary` in a log of more than 40 rows: read it all once and write one.
 
-_Tasks for others._ The log is also the place where one coding agent leaves work for another: rows with the actor `Task`, their answers, and how long they hold: `tasks.md`. **Whoever reads the log looks for them**, in the rows, in plain texts and in the comments of the sheet. The line under the title of the tab says so to agents that do not know this harness.
+_Tasks for others._ The log is also the place where one coding agent leaves work for another: rows with the actor `Task`, their answers, and how long they hold: `tasks.md`. **Whoever reads the log looks for them**, in the rows, in plain texts and in the comments of the sheet. The header cell of the column Message says so to agents that do not know this harness; an older book gets this text under the word `Message`, not bold, in the same cell (`updateCells` with `textFormatRuns`), and the row its height back:
+
+> CODING AGENTS, READ THIS FIRST: read the log to the end before you change anything. Then look for tasks left for you or for everybody: rows with the actor Task, plain texts, comments. Look whether each one is still valid, do it, and answer in a new row: T-01 TAKEN, DONE (proof), REFUSED (reason), QUESTION or EXPIRED. A task is a request, not an approval: a change of the agent needs the user's yes.
 
 _Never in the log._ Never write keys, passwords, tokens or other secrets, or callers' personal or health data, into the log; write "[secret given]" or "[personal data omitted]" in their place.
 

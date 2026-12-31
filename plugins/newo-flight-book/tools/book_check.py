@@ -539,7 +539,7 @@ def check(sheets, report):
         examples = sorted("%s%d" % (chr(64 + c), r) for (r, c), t in body.items() if EXAMPLE.fullmatch(t) and not (tab == "Scenario Blocks" and c == 5))
         head = " ".join(text(tab, r, 1) for r in (1, 2))
         if due[tab]:
-            if not body:
+            if not any(c == 1 for _, c in body):  # a sentence such as "filled later" in another column is no row
                 wrong.append("EMPTY")
             if examples:
                 wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
