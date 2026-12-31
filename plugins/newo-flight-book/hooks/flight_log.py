@@ -2,14 +2,19 @@
 """Claude Code hook: the Implementation Log is read before the first change and written in the same turn.
 
 It reads one hook event from stdin and may answer with JSON on stdout:
-- UserPromptSubmit: one line that reminds of the log;
+- UserPromptSubmit: one line that reminds of the log, and the form of the message (FORM) with the step, the percent and the links of the
+  book; a session that was compacted gets the form again at once;
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
 - the same call, or a test run, while the gate of tools/build.py is closed: refused with what is missing (build_gate.py);
+- a run of the test caller while the call links, the settings check, Contract Design or the check of all tabs are open: refused with what
+  to do (gate() of tools/book_state.py; tools/chat_run.py asks the same gate itself, in every client);
 - SessionStart: the state of the build, when the folder has one;
 - an install, once, while Contract Design does not show the install before it and somebody was asked for it at the end of a turn;
 - Stop: the turn does not end, once, when a contract was installed and Contract Design was not written after it;
 - Stop: the turn does not end, once, when something was changed and the log has no row after it, or when QUIET turns left none
-  in a log that was opened in this session.
+  in a log that was opened in this session;
+- Stop: once, when the last check of the tabs is older than the last run or found something, and when the last message has no link to
+  the book or no percent.
 It speaks only in a session that works with a Flight Book (a stage skill was loaded, a log was opened, or the project
 folder has the MARK line). Any error: no answer, the work goes on. Off: NEWO_FLIGHT_BOOK_HOOKS=off.
 
@@ -21,6 +26,7 @@ for the command in each line. Any other script, and an edit by hand, are invisib
 an install without a log row.
 Standard library only. Python 3.8 or newer.
 """
+import calendar
 import json
 import os
 import pathlib
@@ -216,15 +222,118 @@ def old_contract(events, book=None):
     return (book is None or book == target) and (not target or last(events, "contract " + target) < at)
 
 
+def tools():
+    """The module of the tools that keeps the proofs of each book."""
+    folder = str(pathlib.Path(__file__).resolve().parent.parent / "tools")
+    if folder not in sys.path:
+        sys.path.insert(0, folder)
+    import book_state
+    return book_state
+
+
+def agent_of(data, events, folder):
+    """The IDN of the agent that this call is about: named in the call, bound to its organization, or the one of the session's book."""
+    for key in ("confirm_target", "target_customer_idn", "customer_idn"):
+        if data.get(key):
+            return str(data[key])
+    from build_gate import projects
+    org = data.get("target_organization_id") or data.get("organization_id")
+    for path in projects(folder) if org else []:
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(state, dict) and org == state.get("org") and state.get("idn"):
+            return str(state["idn"])
+    return tools().of_book(project_book(data, events, folder)).get("idn", "")
+
+
+def the_book(events, folder):
+    """What is proven about the book of this session; {} when it has none, or several."""
+    return {} if "skill nfb-demo" in events else tools().of_book(project_book({}, events, folder))
+
+
+def book_gate(tool, data, events, folder):
+    """Why a run of the test caller must wait for the Flight Book; '' when it may start."""
+    if tool != "start_assessor_run" or data.get("check_only") or "skill nfb-demo" in events or not works_with_a_book(events, folder):
+        return ""
+    return tools().gate(agent_of(data, events, folder), len(data.get("cases") or []))
+
+
+def proven(tool, data, response, events, new, folder):
+    """Write an install and a Contract Design that shows it into the state of the agent. Returns what else to remember."""
+    state = tools().of_book(data.get("spreadsheetId") or data.get("spreadsheet_id"))
+    if "read" in new and tool == "get_values" and state:
+        import tasks
+        tools().save(state["idn"], tasks=tasks.waiting(tasks.rows_of(response)))
+    if "row" in new and state.get("tasks"):  # an answer to a task closes it here too, until the next read
+        import tasks
+        said = json.dumps(data, ensure_ascii=False)
+        tools().save(state["idn"], tasks=[t for t in state["tasks"] if not re.search(r"\b%s (?:%s)\b" % (t, "|".join(tasks.CLOSED + ("TAKEN", "WAITS", "QUESTION"))), said)])
+    if "install" in new:
+        tools().save(agent_of(data, events, folder), installed=int(time.time()))
+    elif any(e.startswith("contract ") and not e.startswith("contract tab ") for e in new):
+        tools().save(state.get("idn"), contract=int(time.time()))
+    elif tool in SHEET_READS and state.get("installed"):  # written by a file: the read shows the time of the install
+        stamps = re.findall(r"installed on the agent at (\d{4}-\d\d-\d\d \d\d:\d\d) UTC", json.dumps(response))
+        if stamps and calendar.timegm(time.strptime(max(stamps), "%Y-%m-%d %H:%M")) >= state["installed"] - 300:
+            tools().save(state["idn"], contract=int(time.time()))
+            return ["contract " + state["book"]]
+    return []
+
+
+FORM = ("Every message to the user, in their language: one or two emoji, a kind word where it is earned. Before work of more than five minutes: how long "
+        "it takes, as a range, and that they can do something else meanwhile. Every tab, case or row you name is a link to exactly that place. The "
+        "last two lines are the memo: `Stage <n> of <N> · <name> | Step <n.k>, <k> of <K> in this stage · <name> | Stage <p>% done | "
+        "[Implementation Plan](<link>)`, then one warm line. ")
+
 TAB = ("Contract Design of the Flight Book does not show the contract that is installed now. Read the contract, its texts and the install "
        "report from the agent, write the tab with tools/contract_tab.py, and bring the Executive Summary up to date (nfb-sheet/references/bring-up-to-date.md). ")
+
+
+def unlogged_text(events):
+    """(what to ask for at the end of a turn, what to remember): Contract Design after an install, and the rows of the log."""
+    what, tab = unlogged(events), old_contract(events) and last(events, "asked-tab") < last(events, "install")
+    if tab:
+        return [TAB.strip()] + ["Write the rows of this turn into the %s too (%s)." % (LOG, RULES)] * bool(what), ["asked-tab"] + ["asked"] * bool(what)
+    if what == "quiet":
+        return ["The last %d messages of the user have no row in the %s. Append them now in one call, in English, with your answers (%s)."
+                % (QUIET, LOG, RULES)], ["asked", "quiet"]
+    if what:
+        return ["%s was changed and the %s has no row about it. Append the rows of this turn now: the user's message, and what you changed, in "
+                "English (%s)." % (what[0].upper() + what[1:], LOG, RULES)], ["asked"]
+    return [], []
+
+
+def open_tabs(state, events):
+    """Once for each run and each check: the tabs that nobody has looked at since the last run, or that the check found wrong."""
+    check, ran = state.get("check") or {}, state.get("ran", 0)
+    mark = "asked-book %d" % max(ran, check.get("at", 0))
+    if mark in events or not (ran > check.get("at", 0) or check.get("fix")):
+        return "", ""
+    if ran > check.get("at", 0):
+        return "The Flight Book was not checked after the last test run: bring all tabs up to date and run tools/book_check.py check (nfb-sheet/references/bring-up-to-date.md).", mark
+    return "The last check of the Flight Book found these tabs wrong: %s. Repair them and check again, or name them to the user with the reason." % ", ".join(check["fix"]), mark
+
+
+def without_memo(state, events, message):
+    """Once for each message of the user: the answer has no link to the book, or no percent."""
+    if not message or not state.get("book") or last(events, "asked-memo") > last(events, "turn") or (state["book"] in message and "%" in message):
+        return "", ""
+    return ("Your last message has no memo with the percent and the links to the Flight Book. Send only what is missing, do not repeat the message: "
+            "the memo line and one warm line. " + tools().memo(state).replace("\n", " ")), "asked-memo"
 
 
 def answer(event, events, folder):
     """(the reply for Claude Code or None, what to remember)"""
     kind, tool, data = event.get("hook_event_name"), str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
     if kind == "PostToolUse":
-        return None, after_tool(tool, data, event.get("tool_response"), events, folder)
+        new = after_tool(tool, data, event.get("tool_response"), events, folder)
+        try:
+            new += proven(tool, data, event.get("tool_response"), events, new, folder)
+        except Exception:  # the log goes on without the proof
+            pass
+        return None, new
     if kind == "SessionStart":
         # after a compaction the log is no longer in the context
         return None, ["compact"] if events and event.get("source", "compact") == "compact" else []
@@ -234,7 +343,7 @@ def answer(event, events, folder):
     first = "" if "skill nfb-harness" in events else "Load the skill nfb-harness first. "
     if kind == "UserPromptSubmit":
         text = first + ("" if known else "The %s was not read in this session yet: read it to the end before any change. " % LOG)
-        text += "Write this turn into the %s, always in English: this message before real work, at the end your reply with what was done, what came out and what failed (%s)." % (LOG, RULES)
+        text += FORM + tools().memo(the_book(events, folder)).replace("\n", " ") + " Write this turn into the %s, always in English: this message before real work, at the end your reply with what was done, what came out and what failed (%s)." % (LOG, RULES)
         return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"]
     if kind == "PreToolUse" and is_change(tool, data) and not known and last(events, "refused") <= last(events, "compact"):
         why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
@@ -244,22 +353,16 @@ def answer(event, events, folder):
         why = TAB + "Then install. The sheet cannot be written now: say so to the user, log it, and repeat the call as it is."
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused-tab"]
     if kind == "Stop" and not event.get("stop_hook_active"):
-        what = unlogged(events)
-        tab = old_contract(events) and last(events, "asked-tab") < last(events, "install")
-        if tab:
-            also = "Write the rows of this turn into the %s too (%s). " % (LOG, RULES) if what else ""
-            return {"decision": "block", "reason": TAB + also + "No Flight Book for this agent: say so in one line and end the turn."}, ["asked-tab"] + (["asked"] if what else [])
-        if what:
-            if what == "quiet":
-                return {"decision": "block", "reason": "The last %d messages of the user have no row in the %s. Append them now in one call, in English, with your "
-                        "answers (%s). No Flight Book for this agent: say so in one line and end the turn." % (QUIET, LOG, RULES)}, ["asked", "quiet"]
-            return {"decision": "block", "reason": "%s was changed and the %s has no row about it. Append the rows of this turn now: the user's "
-                    "message, and what you changed, in English (%s). No Flight Book for this agent: say so in one line and end the turn."
-                    % (what[0].upper() + what[1:], LOG, RULES)}, ["asked"]
+        ask, new = unlogged_text(events)
+        state = the_book(events, folder)
+        for text, mark in (open_tabs(state, events), without_memo(state, events, str(event.get("last_assistant_message") or ""))):
+            ask, new = ask + [text] * bool(text), new + [mark] * bool(text)
+        if ask:
+            return {"decision": "block", "reason": " ".join(ask + ["No Flight Book for this agent: say so in one line and end the turn."])}, new
     return None, []
 
 
-def with_the_build(event, reply):
+def with_the_build(event, reply, events=()):
     """The answer of the log, completed by the gate of the build."""
     kind, folder = event.get("hook_event_name"), event.get("cwd") or "."
     if kind not in ("PreToolUse", "SessionStart") or reply:
@@ -268,8 +371,12 @@ def with_the_build(event, reply):
         import build_gate
         if kind == "SessionStart":
             text = build_gate.summary(folder)
-            return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book, where the build stands:\n" + text}} if text else None
-        why = build_gate.refusal(str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}, folder)
+            text = "Newo Flight Book, where the build stands:\n" + text if text else ""
+            if works_with_a_book(events, folder) and "skill nfb-demo" not in events:
+                text += "\nNewo Flight Book. " + FORM + tools().memo(the_book(events, folder))
+            return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": text.strip()}} if text else None
+        tool, data = str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
+        why = build_gate.refusal(tool, data, folder) or book_gate(tool, data, events, folder)
         return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}} if why else None
     except (Exception, SystemExit):  # a broken file must not stop the work
         return None
@@ -280,8 +387,9 @@ def main():
     folder = pathlib.Path(os.environ.get("CLAUDE_PLUGIN_DATA") or pathlib.Path(tempfile.gettempdir()) / "newo-flight-book") / "flight-log"
     path = folder / (re.sub(r"[^\w-]", "", str(event.get("session_id", ""))) + ".txt")
     events = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
-    reply, new = answer(event, [e for e in events if e], event.get("cwd") or ".")
-    reply = with_the_build(event, reply)
+    events = [e for e in events if e]
+    reply, new = answer(event, events, event.get("cwd") or ".")
+    reply = with_the_build(event, reply, events)
     if new:
         folder.mkdir(parents=True, exist_ok=True)
         if not path.exists():

@@ -7,6 +7,7 @@ A new harness version changes what a Flight Book must show. An update is finishe
 - **Once in every session** that opens a Flight Book, whatever number its `Harness version` cell shows: the number may have been written too early.
 - **After every install of the contract:** the Contract Design tab, before the turn ends (several installs in one turn: once, after the last). In Claude Code the plugin asks for it, and holds the next install once when it is still missing.
 - After every test run: the last run in the Executive Summary (rates, date, the run's name in column C).
+- **Before every test run:** `python3 tools/book_state.py <IDN>` names what is open. The tools write its proofs themselves; a sentence in the log opens nothing.
 - In every health check, look and content of all tabs (`../../nfb-health-check/SKILL.md`, part 3).
 - Before the hand-over and the launch.
 
@@ -21,7 +22,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 5. **Then, and only then, write the `Harness version`.** The tool names the version row until you do. Run it a last time.
 6. **Log it:** from which version to which, which tabs were filled, from what source. Tell the user in one or two lines, with links to the tabs that changed.
 
-**Something cannot be filled now** (no access to the agent, an answer only the user has): fill the rest, leave the old version number, and name the open tab, the reason and what you need in the Implementation Log and in the plan row of its step. Try again in the next session. Never write "updated to version X" for a book with an open tab.
+**Something cannot be filled now** (no access to the agent, an answer only the user has): fill the rest, leave the old version number, and name the open tab, the reason and what you need in the plan row of its step. **Another session has the access or the knowledge: leave it a task in the log** (`tasks.md`). Try again in the next session. Never write "updated to version X" for a book with an open tab.
 
 ## Where the content comes from
 
@@ -32,7 +33,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Working Group | the people of this project | the log, the user; `project-tabs.md` |
 | Requirements | every requirement in force, with phase, source and status | the interview, `build-notes.md`, the user's later decisions in the log |
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
-| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the voice cases' link `CLICK HERE TO CALL` above every dialog (`call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
+| Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the voice cases' link `CLICK HERE TO CALL` above every dialog (all at once with `tools/sheet_sync.py links`: `call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
 | Agents | every agent, with IDN, phone, version; an assessor row of an older book gets the status Retired | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |

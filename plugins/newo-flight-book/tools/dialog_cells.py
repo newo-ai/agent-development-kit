@@ -11,7 +11,7 @@ right before it. So never write a dialog that way:
    colour in one write. Send them.
 2. Read back with get_spreadsheet: ranges ["Test Cases!C9:C60"], fields
    ["sheets.properties", "sheets.data.startRow", "sheets.data.startColumn",
-    "sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.textFormatRuns"].
+    "sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.textFormatRuns", "sheets.data.rowData.values.hyperlink"].
    Save the answer to a file.
 3. python3 dialog_cells.py check read.json [--translated]
    Exit code 0 when every user line is bold blue. With --translated (the agent's language is not
@@ -20,6 +20,7 @@ right before it. So never write a dialog that way:
    wrong cells only; they change the colour, never the dialog, and give a link of an older book its new words. Send them
    and go back to step 2.
 
+All call links of the book at once, from what the book holds: python3 sheet_sync.py links. By hand, one case:
 The link "CLICK HERE TO CALL" (Test Cases only) is line 1 of the cell, bold blue as the user lines, underlined, 12 pt;
 line 2 is empty; then the dialog. It opens a page where a person plays the case with a microphone. Give the case as an object instead of a text:
    {"sheetId": 575752966, "agent": "C_NE_...", "org": "Olive Bistro, a restaurant", "cells": {"C9":
@@ -210,8 +211,17 @@ def dialog_cells(answer):
                     text = cell.get("formattedValue", "")
                     lines = text.split("\n")
                     if any(map(USER.match, lines)) and any(map(AGENT.match, lines)):
-                        yield props.get("title"), props.get("sheetId", 0), r, c, text, cell.get(
-                            "textFormatRuns", [])
+                        yield props.get("title"), props.get("sheetId", 0), r, c, text, runs_of(cell)
+
+
+def runs_of(cell):
+    """The textFormatRuns of a cell that was read. A link that came with a file belongs to the whole cell and is read as "hyperlink":
+    it is put where a typed one stands, into the first run."""
+    runs, link = cell.get("textFormatRuns") or [], cell.get("hyperlink")
+    if not link or link_of(runs) or not split_call(str(cell.get("formattedValue") or ""))[0]:
+        return runs
+    first = next((r for r in runs if not r.get("startIndex", 0)), {})
+    return [{**first, "format": {**first.get("format", {}), "link": {"uri": link}}}, *(r for r in runs if r.get("startIndex", 0))]
 
 
 def name(row, column):
@@ -297,9 +307,12 @@ def main(args):
     if not cells:
         sys.exit("No dialog cell (A: and U: lines) in this file. Was the range read with its data?")
     if args[0] == "fix":
-        requests = []
+        requests, skipped = [], []
         for _, sheet, r, c, text, runs in cells:
             if not (wrong_lines(text, runs) or old_look(text, runs)):
+                continue
+            if split_call(text)[0] and not link_of(runs):  # new runs would cut a link that this read does not show
+                skipped.append(name(r, c))
                 continue
             words = {"userEnteredValue": {"stringValue": f"{CALL}\n\n{split_call(text)[1]}"}} if text.split("\n")[0].strip() in OLD_CALLS else {}
             new = words["userEnteredValue"]["stringValue"] if words else text
@@ -309,6 +322,9 @@ def main(args):
                 "fields": ",".join([*words, "textFormatRuns"])}})
         print(json.dumps(requests, ensure_ascii=False, separators=(",", ":")))
         print(f"{len(requests)} of {len(cells)} dialog cells to colour", file=sys.stderr)
+        if skipped:
+            print(f"Not touched, no link in this read: {', '.join(skipped)}. Read again with the field hyperlink, or run sheet_sync.py links", file=sys.stderr)
+            return 1
         return 0
     failed = 0
     for title, _, r, c, text, runs in cells:

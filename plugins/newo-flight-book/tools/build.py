@@ -42,6 +42,7 @@ import tempfile
 from book_check import CASE, content, grid
 from chat_run import newo
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
+from contract_tab import VOICE_SETTINGS
 from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -51,8 +52,7 @@ HIDDEN = {"contract": PRIVATE + "cv2_contract", "texts": PRIVATE + "cv2_scenario
           "translation": PRIVATE + "cv2_translation_report", "greeting": PRIVATE + "voice_greeting_phrase"}
 SECRET = re.compile(r"(api_?key|token|secret|password|passwd|credential|private_key|auth)", re.I)
 OWN = (SET, AGENT, "project_business_", "project_attributes_faq")  # settings that a person writes; the rest is the platform's
-ASKED_CONNECTOR = ("v2v_mode", "genai_v2v_model", "genai_v2v_input_transcription_language_codes", "genai_v2v_speech_language_code",
-                   "v2v_mode_user_stt", "followup_enabled", "followup_phrase", "followup_final_phrase", "background_sound_enabled",
+ASKED_CONNECTOR = (*(name.replace("MODE", mode) for name in VOICE_SETTINGS for mode in ("genai", "grok", "openai")), "followup_phrase", "followup_final_phrase", "background_sound_enabled",
                    "voice_filter_krisp_noise_suppression_level")
 GOOD, TARGET, SMOKE = ("Success A", "Success B"), 90, 3
 STEPS = ("The agent and the yes", "Dialogs", "Contract plan and blocks", "Layer, and the state before", "Installed and checked",
@@ -222,7 +222,7 @@ def step_installed(p):
         ("contract_forge.py", ("check", p.path("contract/plan.json"), "--dialogs", p.path("contract/dialogs.json"),
                                "--layer", p.path("contract/layer.json"), *[x for n, f in files.items() for x in ("--" + n, f)])),
         ("blocks.py", ("check", p.path("contract/blocks.json"), "--contract", files["contract"], "--settings", files["settings"])),
-        ("health_check.py", (files["settings"], *connectors)),
+        ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "", *(("--book", p.state["book"]) if p.state.get("book") else ()))),
     )
     found = []
     for script, args in checks:

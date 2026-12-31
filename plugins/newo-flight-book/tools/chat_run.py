@@ -43,9 +43,11 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import book_state
 from contract_forge import CHAT_VERSION, Contract, case_id, chat_only, load, load_object, parse_dialogs, values
 
 CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
+DEMO = 4  # checks of a demo agent, which has no Flight Book (nfb-demo)
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
 QUESTION = re.compile(r"[^.!?？؟¿]*[?？؟]")
 BRACKETS = re.compile(r"\s*\([^()]*\)\s*$")  # the English translation behind a line in another language
@@ -353,6 +355,11 @@ def run(args):
     cases = chosen(cases, args)
     if not cases:
         sys.exit("No case is left with these choices.")
+    if args.demo and len(cases) > DEMO:
+        sys.exit("A demo agent has %d text checks at most. More cases belong to a real agent with its Flight Book." % DEMO)
+    closed = "" if args.demo else book_state.gate(args.customer, len(cases))
+    if closed:
+        sys.exit(closed)
     if not newo(["auth", "status", "--json"]).get("signed_in"):
         sys.exit("The Newo CLI is not signed in. The user signs in once in the browser (newo login); without it the text run goes "
                  "through newo_request in groups of four (nfb-test, references/run.md, 8.2).")
@@ -467,6 +474,7 @@ def main():
     two.add_argument("--run-id", help="run column ID, shared with any manually recorded grades from this regression")
     two.add_argument("--settings", help="the settings of the agent, to see whether the chat version is on")
     two.add_argument("--chat-agent", action="store_true", help="the agent is for a chat only: play every case")
+    two.add_argument("--demo", action="store_true", help="the few text checks of a demo agent, which has no test book")
     two.add_argument("--contract", help="installed contract for mapping native tools to their platform actions")
     three = commands.add_parser("show")
     three.add_argument("file")

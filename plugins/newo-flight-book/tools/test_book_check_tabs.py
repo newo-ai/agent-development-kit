@@ -97,8 +97,7 @@ class Values(unittest.TestCase):
         book = Book()
         book.tabs["Test Users"].update({(6, 1): "TU-12", (6, 9): "card 4321 0123 5678 1234", (6, 10): "SDA-23, SDA-43"})
         book.tabs["Test Cases"][10, 3] = said = "A: Your card?\nU: 4321 0123 5678 1234."
-        book.runs["Test Cases", 10, 3] = runs_for(said)
-        book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
+        book.runs["Test Cases", 10, 3] = runs_for(said)  # (out): the agent calls, so the case needs no link
         code, _, out = book.check()
         self.assertEqual(code, 0)
         self.assertIn("LOOK     Test Users: 'Used in' does not name a case that says this user's number: TU-12 (SDA-02)", out)
@@ -337,7 +336,8 @@ class Tabs(unittest.TestCase):
         self.assertPasses()
 
     def test_user_lines_that_lost_their_colour(self):
-        self.book.tabs["Implementation Log"][6, 3] = "No web calls: a test book"
+        self.book.tabs["Test Cases"][9, 1] = "SDU-01 (T)"  # a chat case has no call link
+        self.book.tabs["Sample Dialogs"][5, 1] = "SDU-01 (T) · HAPPY PATH · books a table"
         said = "A: Hello.\nU: A table for two, please."
         self.book.tabs["Test Cases"][9, 3] = said
         self.assertFix("Test Cases", "user lines that are not bold blue: C9; tools/dialog_cells.py fix")
@@ -450,10 +450,10 @@ class Tabs(unittest.TestCase):
         cases[9, 3] = dialog
         self.book.runs["Test Cases", 9, 3] = runs_for(dialog)
         self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL" (1 cases)')
-        log = self.book.tabs["Implementation Log"]
-        log[6, 3] = "No web calls: <reason>"
-        self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
-        log[6, 3] = "No web calls: the agent only answers chats."
+        for text in ("No web calls: <reason>", "No web calls: the agent only answers chats."):  # a line in the log is no proof
+            self.book.tabs["Implementation Log"][6, 3] = text
+            self.assertFix("Test Cases", 'no case has the line "CLICK HERE TO CALL"')
+        cases[9, 1], self.book.tabs["Sample Dialogs"][5, 1] = "SDU-01 (T)", "SDU-01 (T) · HAPPY PATH · books a table"
         self.assertPasses()
 
     def test_chat_dialogs_do_not_need_call_links(self):
@@ -482,10 +482,10 @@ class Tabs(unittest.TestCase):
         log, plan = self.book.tabs["Implementation Log"], self.book.tabs["Implementation Plan"]
         first, launch = "no line 'Health check, before the first test: 0 RED'", "no line 'Health check, before the launch: 0 RED'"
         for text in ("x", "Health check, <moment>: <n> RED", "No health check, before the first test: <reason>", "No health check: no Python",
-                     "Health check, before the first test: 3 RED"):
+                     "Health check, before the first test: 3 RED", "No health check, before the first test: Python cannot run here"):
             log[5, 4] = text
             self.assertFix("Implementation Log", first)
-        for text in ("No health check, before the first test: Python cannot run here", "Health check, after a change: 0 RED", "Health check, full: 0 RED",
+        for text in ("Health check, after a change: 0 RED", "Health check, full: 0 RED",
                      "Health check, before the first test: 0 RED; proven wrong: H14 (the owner wants it so)"):
             log[5, 4] = text
             self.assertPasses()
@@ -495,10 +495,10 @@ class Tabs(unittest.TestCase):
         plan.update({(13, 1): "6.3", (13, 3): "In progress"})
         log[5, 4] = "Health check, before the first test: 0 RED"
         for text in ("x", "Health check, before the launch: 9 RED", "Health check, after the launch: 0 RED", "Health check, after a change: 0 RED",
-                     "No health check, before the first test: Python cannot run here"):
+                     "No health check, before the launch: Python cannot run here"):
             log[6, 4] = text
             self.assertFix("Implementation Log", launch)
-        for text in ("Health check, before the launch: 0 RED", "Health check, full: 0 RED; left by the user: H16", "No health check, before the launch: Python cannot run here"):
+        for text in ("Health check, before the launch: 0 RED", "Health check, full: 0 RED; left by the user: H16"):
             log[6, 4] = text
             self.assertPasses()
 

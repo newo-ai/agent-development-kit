@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into fifteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.35.0 (30.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.37.0 (31.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -87,6 +87,9 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
 | `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/sheet_sync.py` | writes into a tab: a new or generated tab whole, later only the changed cells in one batch, found by row ID and column header; never over a change of somebody else; the text travels in a carrier file, so the model does not type it; tests in `tools/test_sheet_sync.py` |
+| `tools/book_state.py` | what is proven about a Flight Book and what is open; written by the other tools into `~/.newo/flight-book/`, names, times and sheet IDs only; `chat_run.py` and the hook ask it before a run |
+| `tools/call_links.py` | the content of the links `CLICK HERE TO CALL`, taken from the tabs; used by `sheet_sync.py links` |
+| `tools/tasks.py` | the tasks that coding agents leave for each other in the Implementation Log: lists them, writes a new one and the answers |
 | `tools/contract_tab.py` | makes the Contract Design tab from the contract installed on the agent; `sheet_sync.py whole` writes it |
 | `tools/check_source.py` | compares a Markdown export of the frozen Google Doc with the skills (for the move only) |
 | `tools/test_*.py` | the tests of these scripts; run them all after a change, in the plugin folder: `python3 -m unittest discover -s tools` |
@@ -94,9 +97,13 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 ### The log hook
 
 `hooks/hooks.json` starts a small script (standard Python, no network) in Claude Code. In a session that works with a Flight Book it
-- adds one line to each message: read the log, write the log;
+- adds a few lines to each message, and again after a compaction: read the log, write the log, and the form of the answer (percent, step,
+  links to the Flight Book, the time of long work);
+- asks once for the memo when an answer has no percent or no link to the book;
 - refuses the first change of the agent, once, while the log was not read in this session;
 - refuses an install or a test run while the gate of `tools/build.py` is closed, and says what is missing;
+- refuses a run of the test caller while the call links, the settings check or Contract Design are not up to date
+  (`tools/book_state.py`; after three refusals the run goes on and the user sees what is open);
 - tells a new or compacted session where the build stands;
 - does not let a turn end, once, when the agent or the book was changed and the log has no row after it,
   or, once until the next row, when three messages in a row left no row in a log that this session opened;

@@ -116,16 +116,25 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 3. **The keypad cases**, which the automatic caller cannot play (`NOT RUN` in their cells): a live tester types the digits that stand in the dialog. Without these calls step 5.4 does not close (§8.3). The new result goes on top in the same cell.
 4. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 
-### 8.4a The first listen: one short call before the tests
-People want to hear their agent, and hearing it early keeps them with the project. So offer it **once**, when all of this is true:
-- the contract check has no RED and the contract layer is installed;
-- the knowledge is in, the small base is enough (`../../nfb-data/references/studio-base.md`, part 0), and a new sandbox chat answered from it;
-- your own two or three chats were good, and none of them left an open Fail;
+### 8.4a The user's first call: one web call, with a button
+People want to hear their agent, and hearing it early keeps them with the project. **Every voice project has this moment, once**, as soon as all of this is true:
+- the contract check has no RED, the contract layer is installed, and the knowledge is in (the small base is enough: `../../nfb-data/references/studio-base.md`, part 0);
+- the first text run, about ten cases side by side, left no open Fail in the case you offer;
+- **one voice call of the automatic caller with this same case was good:** you know that the line works before the user tries it;
 - the agent is in test mode, and no change is being installed.
 
-> "Want to hear Mia? Put on your customer's hat for two minutes: call +1 … and ask about your prices, or when you are open. It cannot book yet, and it is not a test: I test everything myself and call you when it is ready."
+Take one short case from the top of the list and give **its own link** from column C, on a line of its own, like a button:
 
-Two questions that you have just tried yourself, never the main function, never a list. Do not wait for the call and do not ask again. Change nothing while the user is on the line. Afterwards say the result first, write the remarks down as findings, and fix them with the others: no new call after each remark. This call has no row and no grade, and it opens nothing: the user's **test** calls still wait for 80% (§8.3). A condition is missing: no offer.
+> Your agent passed its first ten conversations 🎉 Now it is your turn: one call, two minutes.
+>
+> **[📞 CALL MIA NOW](<the link of the case>)**
+>
+> You are Sam and want a table for two on Friday. The page shows you what to say; allow the microphone. By phone: +1 ...
+
+- **Always the phone number beside the button.** In a web call very short answers can get lost; whoever hears that calls by phone.
+- The link opens for members of the Studio organization or with a pass (`../../nfb-sheet/references/call-link.md`, "Who can open it").
+- Do not wait for the call and do not ask again: your runs go on. Change nothing while the user is on the line.
+- Afterwards the result first, thanks, the remarks as findings, fixed together with the others: no new call after each remark. This call has no grade and opens nothing: the user's **test** calls still wait for 80% (§8.3).
 
 ### 8.4b For every call of the user
 **Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. Read `project_attributes_setting_test_mode` right before you invite them, never from memory (check AV). When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.

@@ -27,7 +27,7 @@ _What a row says._ Someone who was not there must understand the situation, what
 
 _Long work without a message of the user._ A row at every finished piece of work, not one at the end: an install, a test run, a fix that worked or did not, a finished step. At the latest after about 30 minutes.
 
-_Summary rows._ After about 40 rows, and at the end of each stage, write one row with the actor `Summary`: what the agent can do now and its version, the decisions in force, what is open, what was tried and does not work. **Copy into it the lines that other rules look for**, each with the row and the time it comes from: `Check AU: OK`, the last `Health check` or `No health check` line of each moment, every other `No ...: <reason>` line still in force (`No test caller:`, `No web calls:`), and every "to restore" line still open, with its old values. A check is as old as its own row, not as the summary. The rows above it stay as they are. So a new session needs only a part of a long log (below).
+_Summary rows._ After about 40 rows, and at the end of each stage, write one row with the actor `Summary`: what the agent can do now and its version, the decisions in force, what is open, what was tried and does not work. **Copy into it the lines that other rules look for**, each with the row and the time it comes from: `Check AU: OK`, the last `Health check` line of each moment, every other `No ...: <reason>` line still in force (`No test caller:`), the numbers of the open tasks (`tasks.md`), and every "to restore" line still open, with its old values. A check is as old as its own row, not as the summary. The rows above it stay as they are. So a new session needs only a part of a long log (below).
 
 _Adding a row._ Append under the last entry. A row that Google Sheets inserts takes the look and the height of the row **above** it, so the first entry put straight under the header comes out oxblood with white bold text, and every later row copies it. Therefore:
 - write the first entry **over** the placeholder row (row 3), never above it, and never delete row 3;
@@ -37,6 +37,8 @@ _Adding a row._ Append under the last entry. A row that Google Sheets inserts ta
 The same holds for every tab where you add rows: keep the first body row, and add under it. In a tab with IDs `tools/sheet_sync.py plan` does it (`"new": true`), and it refuses an ID that somebody has taken meanwhile. A log row is appended with `append_values`, at once, never kept for later.
 
 _At session start._ Before your first message in a session, read the log to the end: what others have already said and decided is part of your context, and you never ask the user again for something already in the log. A long log: read column C, find the last `Summary`, and read from that row to the end; look further up only for a question that the summary does not answer. No `Summary` in a log of more than 40 rows: read it all once and write one.
+
+_Tasks for others._ The log is also the place where one coding agent leaves work for another: rows with the actor `Task`, their answers, and how long they hold: `tasks.md`. **Whoever reads the log looks for them**, in the rows, in plain texts and in the comments of the sheet. The line under the title of the tab says so to agents that do not know this harness.
 
 _Never in the log._ Never write keys, passwords, tokens or other secrets, or callers' personal or health data, into the log; write "[secret given]" or "[personal data omitted]" in their place.
 

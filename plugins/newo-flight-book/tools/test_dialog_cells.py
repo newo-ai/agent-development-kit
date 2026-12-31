@@ -151,6 +151,11 @@ class CallLink(unittest.TestCase):
         code, out = run("fix", answer((text, runs[:1])))
         self.assertEqual(json.loads(out)[0]["updateCells"]["rows"][0]["values"][0]["textFormatRuns"], runs)
 
+    def test_fix_leaves_a_cell_whose_link_the_read_does_not_show(self):
+        text, _ = self.written()
+        code, out = run("fix", answer((text, [])))
+        self.assertEqual((code, json.loads(out[:out.index("]") + 1])), (1, []))
+
     def test_a_link_of_an_older_book_is_still_a_link_and_fix_gives_it_the_new_words(self):
         text, runs = self.written()
         green = {"bold": True, "fontSize": 12, "foregroundColorStyle": {"rgbColor": {"red": 0.094, "green": 0.502, "blue": 0.22}}, "link": runs[0]["format"]["link"]}

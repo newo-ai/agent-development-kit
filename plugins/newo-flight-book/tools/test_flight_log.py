@@ -30,7 +30,7 @@ class Session(unittest.TestCase):
 
     def send(self, kind, tool="", data=None, off="", **more):
         event = dict({"session_id": "s-1", "cwd": str(self.project), "hook_event_name": kind, "tool_name": tool, "tool_input": data or {}}, **more)
-        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off,
+        env = dict(os.environ, CLAUDE_PLUGIN_DATA=str(self.root / "data"), NEWO_FLIGHT_BOOK_HOOKS=off, NEWO_FLIGHT_BOOK_STATE=str(self.root / "state"),
                    NEWO_FLIGHT_BOOK_COMMANDS=str(self.root / "commands.txt"))
         done = subprocess.run(["sh", str(HOOKS / "flight_log.sh")], input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
                               stdout=subprocess.PIPE, cwd=str(self.project), env=env)
@@ -303,6 +303,45 @@ class Session(unittest.TestCase):
         self.change()
         kept = "".join(p.read_text(encoding="utf-8") for p in (self.root / "data").rglob("*.txt"))
         self.assertEqual(set(kept.split()), {"skill", "nfb-build", "read", "book", BOOK, "row", "change"})
+
+    def book(self, **facts):
+        """The proofs that the tools wrote for the book of this session."""
+        self.build()
+        (self.root / "state").mkdir(exist_ok=True)
+        (self.root / "state" / "C_NE_EXAMPLE.json").write_text(json.dumps(dict({"idn": "C_NE_EXAMPLE", "book": BOOK, "step": "5.3 Test runs", "progress": "55%",
+                                                                               "tabs": {"Test Cases": 7}}, **facts)))
+        self.load("nfb-harness")
+        self.read_log()
+
+    def test_every_message_gets_its_form_also_after_a_compaction(self):
+        self.book()
+        for reply in (self.send("UserPromptSubmit", prompt="go on"), self.send("SessionStart", source="compact")):
+            text = reply["hookSpecificOutput"]["additionalContext"]
+            for word in ("55%", "/d/%s/" % BOOK, "emoji", "how long"):
+                self.assertIn(word, text)
+
+    def test_an_answer_without_percent_and_links_is_asked_for_them_once(self):
+        self.book()
+        self.send("UserPromptSubmit", prompt="go on")
+        self.write_log()
+        reply = self.send("Stop", last_assistant_message="All good.")
+        self.assertIn("no memo", reply["reason"])
+        self.assertIsNone(self.send("Stop", last_assistant_message="All good."))
+        self.send("UserPromptSubmit", prompt="go on")
+        self.write_log()
+        self.assertIsNone(self.send("Stop", last_assistant_message="Stage 60%% done, https://docs.google.com/spreadsheets/d/%s/edit#gid=0" % BOOK))
+
+    def test_the_test_caller_waits_for_the_book(self):
+        run = "mcp__studio__start_assessor_run", {"customer_idn": "C_NE_EXAMPLE", "cases": [{}] * 5}
+        self.book(links={"at": 1, "open": 2})
+        with_gate = self.root / "project" / "projects" / "spa" / "build.json"
+        with_gate.unlink()  # the gate of the book needs no project file
+        self.assertIn("call links", self.send("PreToolUse", *run)["hookSpecificOutput"]["permissionDecisionReason"])
+        self.assertIsNone(self.send("PreToolUse", run[0], dict(run[1], check_only=True)))
+        shutil.rmtree(str(with_gate.parent))
+        self.book(links={"at": 1, "open": 0}, health={"at": 5, "red": 0, "link": True})
+        with_gate.unlink()
+        self.assertIsNone(self.send("PreToolUse", *run))
 
     def test_off_means_off_and_a_broken_event_is_no_error(self):
         self.load("nfb-build")

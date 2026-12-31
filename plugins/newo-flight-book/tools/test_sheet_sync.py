@@ -383,11 +383,11 @@ class Whole(Base):
         self.assertEqual(code, 0)
         self.assertEqual(requests[0]["appendDimension"]["length"], 11)
         self.assertEqual((book.text("A71"), book.text("D3"), book.cells[3, 5]["userEnteredValue"]), ("SDU-69", "+1", {"numberValue": 5.0}))
-        self.assertEqual(json.loads(book.marks[0]["metadataValue"])["harness"], "3.35.0")
+        self.assertEqual(json.loads(book.marks[0]["metadataValue"])["harness"], "3.37.0")
         self.assertNotRegex(json.dumps(requests), r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the log hook would take it for a log row
         self.right(book, wanted)
         out = self.call("marks", self.file("m", book.read()))[1]
-        self.assertRegex(out, r"Test Cases: filled \d{4}.*harness 3\.35\.0")
+        self.assertRegex(out, r"Test Cases: filled \d{4}.*harness 3\.37\.0")
 
     def test_rows_of_somebody_are_named_first(self):
         book, wanted = Book(cases()), {"tab": "Test Cases", "rows": [{"ID": "SDU-07", "Expected behaviour": "e"}]}

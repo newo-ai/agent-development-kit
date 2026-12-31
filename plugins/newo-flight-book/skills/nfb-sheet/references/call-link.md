@@ -12,11 +12,13 @@ The first line of a voice dialog cell in Test Cases (column C). Website chat cas
 
 **The agent comes first.** No link is written before the agent exists: a link to a placeholder (`C_NE_XXXXXXXX`) opens a page for an agent that nobody has. Until then the cell holds only the dialog. Example rows of the template are deleted together with their links; `tools/book_check.py` names a link that is left.
 
-**Every voice case has it as soon as the agent exists**, in older books too (`Start a Web Call` in green or `CLICK HERE TO START A CALL` are the words of an older book: `tools/dialog_cells.py fix` gives them the new words and look, the address stays; when only the words are old, one `findReplace` request over the tab does it and keeps the link and the blue lines); `tools/book_check.py` asks for it. For a voice case without web calls, put `No web calls: <reason>` in the Implementation Log. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
+**Every voice case has it as soon as the agent exists**, in older books too (`Start a Web Call` in green or `CLICK HERE TO START A CALL` are the words of an older book: `tools/dialog_cells.py fix` gives them the new words and look, the address stays; when only the words are old, one `findReplace` request over the tab does it and keeps the link and the blue lines); `tools/book_check.py` asks for it. A line in the log does not replace it: a case that nobody can play in a web call is marked in its ID, `(T)` for a website chat or `(out)` for a call that the agent makes. No column of its own. Only in Test Cases: the Sample Dialogs tab has no links.
 
 ## How to write it
 
-Never by hand: `tools/dialog_cells.py write` builds the address, the line with the link and the blue lines in one write. The object for each case and the way for cells that already hold their dialog stand at the top of that file. Then read back and run `check`.
+**All links of the book, one command:** `python3 <plugin folder>/tools/sheet_sync.py links read.json`. Its first lines name the one read it needs. It takes the case, the caller, the goal and the dialog from the tabs, writes nothing that is right already, and prints the requests or a carrier file for the write. You type nothing and no text goes through you. Read again, run it again: `0 cells to write` is the proof, and the tool keeps it. **Do it in the turn in which the agent exists and Test Cases is filled, and again after every change of a dialog, a case or the agent.** A test run waits until it is done (`tools/book_state.py`).
+
+A single cell, or a pass: `tools/dialog_cells.py write` builds the address, the line with the link and the blue lines in one write. The object for each case and the way for cells that already hold their dialog stand at the top of that file. Then read back and run `check`.
 
 | Part | What to give |
 |---|---|
