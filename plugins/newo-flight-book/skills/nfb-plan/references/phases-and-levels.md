@@ -28,7 +28,7 @@ If a call reason needs the business's data (free slots, an order's status, a cus
 - **Exception: a read-only knowledge or search API the business already has** (named in the requirements or a cut-over plan) is wired in phase 1, not mocked: `project_attributes_setting_knowledge_source` and the external knowledge base settings. The user enters its keys in the settings themselves; never in the chat. Mock only writes and account data. (Without it the agent of phase 1 can answer only from hand-made topics.)
 - Real APIs, authentication and writing into the real CRM come in phase 2, after the flow works.
 ### 3.3 Levels of automation
-Explain to the user that the agent's behaviour grows in levels, and place each call reason on one, as an experienced product manager and architect would. The levels are the TO-BE pictures the user has seen at the choice of the stage (`terms-and-diagrams.md`; not seen yet: show them now):
+Explain to the user that the agent's behaviour grows in levels, and place each call reason on one, as an experienced product manager and architect would. The levels are the TO-BE pictures the user has seen at the choice of the stage (`terms-and-diagrams.md`; not seen yet: show them now). A picture with two TO-BEs has no level 1; its section "Which picture" says how they map:
 | Level | What the agent does | What it needs |
 |---|---|---|
 | **1. AI IVR** (TO-BE 1) | finds out why the caller calls and transfers to the right department or line, without trying to resolve the request | the departments and their numbers, the routing rules (the IVR routing matrix of §2.1a when there is one) |

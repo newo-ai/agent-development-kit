@@ -38,6 +38,24 @@ Take the two or three most frequent and important ones. Show one at a time, in f
 
 The situation is the business's, the shape comes from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
 
+Showing them here, as a conversation, is what users like best in the whole project. Never send only a link to the tab instead.
+
+## The tour: get to know your Flight Book (step 4.2a)
+
+Many users get the link and never open it. So when the tab holds the dialogs, the **next message is only this**, with one thing to do. The book stands on a line of its own, like a card:
+
+> Your conversations are written 🎉 Now have a look at the home of your project:
+>
+> **[📘 OPEN THE FLIGHT BOOK · Olive Bistro](<link to Sample Dialogs>)**
+>
+> - [Sample Dialogs](<link to the tab>): how your agent talks. Change what you do not like, or tell me.
+> - [Test Cases](<link to the tab>): each conversation becomes a test. **In column C you will find "CLICK HERE TO CALL"**: one click, and you talk to the agent in the browser. I tell you when it is ready for it.
+> - [Implementation Plan](<link to the tab>): where we are and what comes next.
+>
+> Two minutes are enough. Did it open?
+
+Buttons: "Yes, I see it", "It does not open", "Later". It does not open: `../nfb-sheet/references/create-and-share.md`. "Later": go on, and show the card once more with the first test results. Do not wait for the answer with your own work. Then the step is Done. Continuing a book that has no row 4.2a: do the tour once, a row is not needed.
+
 ## The missing dialogs
 
 For each template and each default decide: is it in the business's own list already, does it fit, is it left out? Keep the table in `build-notes.md`:

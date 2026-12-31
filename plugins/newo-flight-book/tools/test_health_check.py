@@ -23,7 +23,7 @@ GOOD = {
     PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
     SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
-    h.BOOK: "https://docs.google.com/spreadsheets/d/x", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
+    h.BOOK: "https://docs.google.com/spreadsheets/d/exampleFlightBookOfHarborGrill", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
     h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
 CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
 
@@ -255,13 +255,13 @@ class HealthTest(unittest.TestCase):
         for message in old["messages"]:
             message["datetime"] = "2020" + message["datetime"][4:]
         with tempfile.TemporaryDirectory() as folder:
-            def run(*calls, connectors=CONNECTORS):
+            def run(*calls, connectors=CONNECTORS, book=GOOD[h.BOOK]):
                 names = []
                 for i, data in enumerate((settings, connectors) + calls):
                     names.append(os.path.join(folder, "%d.json" % i))
                     with open(names[-1], "w", encoding="utf-8") as f:
                         json.dump(data, f)
-                argv = ["health_check.py", names[0]] + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                argv = ["health_check.py", names[0]] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()
@@ -271,6 +271,9 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK)), (0, line))
             self.assertEqual(run(old, call(*TALK)), (0, line))
             self.assertEqual(run(), (0, line + "; not checked: H19"))
+            self.assertEqual(run(call(*TALK), book=""), (0, line + "; not checked: H25"))
+            other = run(call(*TALK), book="https://docs.google.com/spreadsheets/d/anotherSheetOfAnotherAgent12")
+            self.assertEqual(other, (1, line.replace("0 RED", "1 RED")))
             self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42"))
             for nothing in (old, {"id": "x", "messages": []}):
                 code, said = run(nothing)

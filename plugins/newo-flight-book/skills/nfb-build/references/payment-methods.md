@@ -39,7 +39,7 @@ Answer the question that was asked, in two or three sentences. Never the whole l
 | Will you charge me when I attach the card? | Knowledge Studio: the bank holds $1 for a moment to check the card and releases it. The card is charged only when the balance falls below zero, then at least $20 at a time. Agent, on Pay As You Go: only from the 51st unit on. |
 | Am I bound to anything? | No long-term contract. You can cancel at any time. |
 | Can I do it later? | Yes, while the free part lasts; I tell you in time. After that the agent does not answer and the tests stop until it is done. |
-| Who tests my agent? | I do, by text, and then an automatic test caller of Knowledge Studio that speaks with it and plays your customers. It needs no account and no number of its own; its calls count as calls of your agent (`../../nfb-test/references/free-units.md`). |
+| Who tests my agent? | I do, by text, and then an automatic test caller of Knowledge Studio that speaks with it and plays your customers. It needs no account and no number of its own; its calls count as calls of your agent, and Knowledge Studio charges them by the minute from its own balance (`../../nfb-test/references/free-units.md`). |
 
 A question that is not in the table: read the price page, or say that you do not know. Never promise an amount.
 

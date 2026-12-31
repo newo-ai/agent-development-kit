@@ -11,7 +11,7 @@ Then say in one message how many cases, text or voice, your estimate of the time
 - **The user wants to decide each fix:** they can say so at any time. Then collect the fixes that are ready and ask for them in one list, not one by one.
 - **The creation message did not name the fixes** (an agent from an older session or another tool): ask once, with the start message: **"Run, fix and retest by yourself"** (recommended) or **"Ask me before each fix"**. The run goes on meanwhile, only the installs wait.
 
-**Count the units before you start** (`free-units.md`): a new account has 50 free units, and test calls use them too. Say how many this run uses. More than are left: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs one "yes": the number of calls, an upper limit with the retests, the estimated price; ask again only when you would go past that limit. You cannot tell how many are left: ask as if it costs money.
+**Count the units before you start** (`free-units.md`): a new account has 50 free units, and test calls use them too. Say how many this run uses. A run with the automatic test caller also costs money by the minute in Knowledge Studio (`free-units.md`): say that sum too, as an estimate, and stay inside the limit of the creation "yes". More than are left: ask for the card first, or offer a shorter run. A run that goes past the free units, by text too, is charged to the card: it needs one "yes": the number of calls, an upper limit with the retests, the estimated price; ask again only when you would go past that limit. You cannot tell how many are left: ask as if it costs money.
 
 Always ask first, whatever the user said before, for: a new or changed requirement, a wording the user approved, code of the client's own integration, the core, a real CRM or another real system, a message to a real person, spending money. On an agent that takes real calls every fix needs its own "yes"; on its test copy it is tried first, without one (`../../nfb-change/references/test-copy.md`).
 
@@ -48,7 +48,9 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 - _The rounds have a pause, and the script keeps it._ In a round every caller says one line; the next one starts when all have their answer and what they said is stored. An account stores one line after another: about 11 seconds and 3.3 more for each caller, so 25 seconds for four callers and 75 for twenty. **Do not shorten it.** Faster runs look perfect and prove nothing: the agent says "I'm passing it on", and the action never starts, because the name and number come too late.
 - _The words are not the proof of an action._ A message, a text, a booking: the script reads each test session’s log after the run and names expected actions that were missing. Check the action result before giving a Success. Missing log evidence means verify or retest.
 - _The caller answers what the agent asked_, not the next line of the script. `PLAY AGAIN` in the output: the caller did not fit, no answer came, or the agent asked in a loop. Play it alone (`--only SDU-04 --at-once 1`): the same again is a Fail, a good one was a problem of the run.
-- _One after another, at the end:_ a case that continues another one, the same table, slot or record, a time window, the cold line. Mark it `"alone": true`. Different test users and different days make most cases independent: prefer that.
+- _Every case is a new person_ in the runs of `chat_run.py` and of the automatic test caller, side by side or one after another. A person who dials is recognised by the number: `../../nfb-sheet/references/before-you-call.md`, "Wait". Only the two calls of one case share a person, and one chat cannot show them: `chat_run.py` names such a case and leaves it to a call, and `build.py` asks for no chat grade. **An agent for a chat only:** play both chats by hand ("No CLI", below), with the same persona and actor, the second one after the first has closed **(to confirm)**, and record the grade with `build.py result`.
+- _The callers' numbers are made-up ones_ (+1 650 555 0100 to 0199): outside the test mode a text to any other number is really sent. `chat_run.py` plays nothing while a case has another one. `--safe-numbers SDU-04` lets a case through whose number belongs to nobody (a range that another country keeps for invented numbers) or to the user, who said that they want the text; never to make a run start.
+- _One after another, at the end:_ the same table, slot or record, a time window, the cold line. Mark it `"alone": true`. Different test users and different days make most cases independent: prefer that.
 - _Three sizes._ Right after the first install `--smoke 4` and one call. After a fix only what it touched: `--failed runs/<last>.json`, and `--tool <the tool that was changed>`. Once at the end, on one build, everything.
 - _Units._ Side by side costs the same units as one after another: count them before the run (`free-units.md`).
 - _After a Fail_ the other chats go on. Install the fix when no chat is open. A chat that did not end with a goodbye stays open until its timeout, three minutes at most: prepare the next fix meanwhile.
@@ -116,16 +118,25 @@ The rate is Success A + Success B in percent of the graded cases, in a column wh
 3. **The keypad cases**, which the automatic caller cannot play (`NOT RUN` in their cells): a live tester types the digits that stand in the dialog. Without these calls step 5.4 does not close (§8.3). The new result goes on top in the same cell.
 4. Then the user and the business call with scenarios of their own. Their findings become new rows in the sheet.
 
-### 8.4a The first listen: one short call before the tests
-People want to hear their agent, and hearing it early keeps them with the project. So offer it **once**, when all of this is true:
-- the contract check has no RED and the contract layer is installed;
-- the knowledge is in, the small base is enough (`../../nfb-data/references/studio-base.md`, part 0), and a new sandbox chat answered from it;
-- your own two or three chats were good, and none of them left an open Fail;
+### 8.4a The user's first call: one web call, with a button
+People want to hear their agent, and hearing it early keeps them with the project. **Every voice project has this moment, once**, as soon as all of this is true:
+- the contract check has no RED, the contract layer is installed, and the knowledge is in (the small base is enough: `../../nfb-data/references/studio-base.md`, part 0);
+- the first text run, about ten cases side by side, left no open Fail in the case you offer;
+- **one voice call of the automatic caller with this same case was good:** you know that the line works before the user tries it;
 - the agent is in test mode, and no change is being installed.
 
-> "Want to hear Mia? Put on your customer's hat for two minutes: call +1 … and ask about your prices, or when you are open. It cannot book yet, and it is not a test: I test everything myself and call you when it is ready."
+Take one short case from the top of the list and give **its own link** from column C, on a line of its own, like a button:
 
-Two questions that you have just tried yourself, never the main function, never a list. Do not wait for the call and do not ask again. Change nothing while the user is on the line. Afterwards say the result first, write the remarks down as findings, and fix them with the others: no new call after each remark. This call has no row and no grade, and it opens nothing: the user's **test** calls still wait for 80% (§8.3). A condition is missing: no offer.
+> Your agent passed its first ten conversations 🎉 Now it is your turn: one call, two minutes.
+>
+> **[📞 CALL MIA NOW](<the link of the case>)**
+>
+> You are Sam and want a table for two on Friday. The page shows you what to say; allow the microphone. By phone: +1 ...
+
+- **Always the phone number beside the button.** In a web call very short answers can get lost; whoever hears that calls by phone.
+- The link opens for members of the Studio organization or with a pass (`../../nfb-sheet/references/call-link.md`, "Who can open it").
+- Do not wait for the call and do not ask again: your runs go on. Change nothing while the user is on the line.
+- Afterwards the result first, thanks, the remarks as findings, fixed together with the others: no new call after each remark. This call has no grade and opens nothing: the user's **test** calls still wait for 80% (§8.3).
 
 ### 8.4b For every call of the user
 **Before the user dials, say what is not real.** In test mode nothing is transferred and text messages are only simulated; say so, and say what they will hear instead. A user who waits for a text that never comes reports a defect that is not one. Read `project_attributes_setting_test_mode` right before you invite them, never from memory (check AV). When they want the real thing, name who would receive it and ask for a "yes". **After the call say the result first:** where the call would have gone (the department and the line), what was recorded, what was sent. The user cannot hear this in the call.

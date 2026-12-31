@@ -13,15 +13,18 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
    looks for "expect" in the agent's first reply alone (an emergency number). "no_action": true: no tool may run.
 2. run     all callers at the same time, in rounds
      python3 chat_run.py run cases.json --customer <IDN> -o runs/<time>.json [--only SDU-01,SDU-04] [--tool relay_message]
-       [--failed runs/<earlier>.json] [--smoke 4] [--at-once 20]
+       [--failed runs/<earlier>.json] [--smoke 4] [--at-once 20] [--safe-numbers SDU-04]
    --only, --tool and --failed add up: after a fix play the cases that failed and those that use the same tool.
    In each round every caller says one line, the one that answers what the agent has just asked. The next round starts when
    all have an answer AND what they said is stored: about 75 seconds for 20 callers, 25 for four, because an account stores
    one line after another. Faster rounds look fine and are worthless: the agent says "I'm passing it on", and nothing goes out.
    At the end each session log is checked for the actions expected by that dialog. An invocation is evidence of a start; read its result to grade success.
+   Every chat is a new person for the agent. A case with a second call in it is left out: one chat cannot show it.
+   A phone number outside +1 ... 555 0100 to 0199 stops the run before the first chat: a text to it would really be sent. --safe-numbers names the
+   cases whose number belongs to nobody (a range that another country keeps for invented numbers) or to the user, who wants the text.
    With the chat version on (platform/settings.json, or --settings) only the (T) cases are played: the sandbox then reads the words of a
    chat, and a dialog of a call would be graded against them. An agent for a chat only: --chat-agent plays all.
-   Cases marked "alone": true run at the end, one by one (a second call, the same table, a cold line).
+   Cases marked "alone": true run at the end, one by one (the same table, a cold line).
 3. show    what was said, short, for the separate helper that grades (nfb-test, references/run.md, 8.2, step 4)
      python3 chat_run.py show runs/<time>.json [--only SDU-01]
 4. cells   the grades as one request list for update_spreadsheet, for all cases of the run
@@ -43,11 +46,18 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import book_state
 from contract_forge import CHAT_VERSION, Contract, case_id, chat_only, load, load_object, parse_dialogs, values
 
 CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
+DEMO = 4  # checks of a demo agent, which has no Flight Book (nfb-demo)
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
 QUESTION = re.compile(r"[^.!?？؟¿]*[?？؟]")
+SECOND_CALL = re.compile(r"\[[^\]]*(?:call 2 starts|calls back)[^\]]*\]", re.I)  # nfb-sample-dialogs/references/caller-lines.md
+NUMBER = re.compile(r"\+?\(?\d[\d ().-]{5,}\d")
+# In a sentence: with a "+", or written as in North America. A card or a member number in groups of four is none.
+A_PHONE = re.compile(r"(?<![\d.-])(?:\+\d[\d ().-]{6,}\d|(?:1[ .-])?(?:\([2-9]\d\d\) ?|[2-9]\d\d[ .-])[2-9]\d\d[ .-]\d{4})(?![\d-])")
+INVENTED = re.compile(r"1?(?:[2-9]\d\d)?55501\d\d")
 BRACKETS = re.compile(r"\s*\([^()]*\)\s*$")  # the English translation behind a line in another language
 WORD = re.compile(r"[^\W_]{2,}")
 FACTS = {  # what the agent asks for, in the languages of most agents; the dialog's own question comes first
@@ -88,6 +98,11 @@ def asked(text):
 
 # ---------------------------------------------------------------- cases
 
+def two_calls(dialog):
+    """The caller hangs up and calls again in this dialog: one chat cannot show it."""
+    return any(SECOND_CALL.search(row["text"] + " " + row["hidden"]) for row in dialog.get("rows", []))
+
+
 def make_cases(dialogs):
     cases = []
     for dialog in dialogs:
@@ -108,8 +123,24 @@ def make_cases(dialogs):
                 "lines": lines, "facts": facts, "end": "No, that's all, thank you.", "expect": [], "never": []}
         if re.search(r"caller.?id", facts.get("phone", ""), re.I):
             facts["phone"] = "<a number from the safe range +1 650 555 0100 to 0199: a chat has no caller ID>"
+        if two_calls(dialog):
+            case["two_calls"] = True
         cases.append(case)
     return cases
+
+
+def reachable(cases):
+    """Cases with a phone number that may belong to somebody, in any country: a text to it is really sent."""
+    found = []
+    for case in cases:
+        facts = case.get("facts", {})
+        numbers = NUMBER.findall(str(facts.get("phone", "")))
+        for text in [line.get("say") for line in case.get("lines", [])] + [facts.get("detail")]:
+            numbers += A_PHONE.findall(str(text or ""))
+        digits = [re.sub(r"\D", "", number) for number in numbers]
+        if any(len(number) >= 7 and not INVENTED.fullmatch(number) for number in digits):
+            found.append(case["id"])
+    return found
 
 
 def problems(cases):
@@ -350,9 +381,27 @@ def run(args):
             print("%s is on: the sandbox reads the words of a chat. Left to the voice caller: %s" % (CHAT_VERSION, ", ".join(calls)))
         if not cases:
             sys.exit("No (T) case is left. No chat for customers: switch the setting off, install the contract, read the account again.")
+    twice = [case["id"] for case in cases if case.get("two_calls")]
+    if twice:
+        print("Two calls of one person, which one chat cannot show. %s: %s" % (
+            "Play both chats by hand (nfb-test, references/run.md, 8.2)" if args.chat_agent else "Left to the voice caller or a person", ", ".join(twice)))
+        cases = [case for case in cases if not case.get("two_calls")]
     cases = chosen(cases, args)
+    real = reachable(cases or [])
+    if real and args.safe_numbers:
+        safe = {case_id(name) for name in args.safe_numbers.split(",") if name.strip()}
+        real = [name for name in real if case_id(name) not in safe]
+    if real:
+        sys.exit("Nothing was played. A phone number in %s may belong to somebody, and outside the test mode a text to it is really sent. Take one from "
+                 "+1 650 555 0100 to 0199, in the dialog and in Test Users, and make the cases again. It belongs to nobody, or to the user, who wants the "
+                 "text: --safe-numbers %s" % (", ".join(real), ",".join(real)))
     if not cases:
         sys.exit("No case is left with these choices.")
+    if args.demo and len(cases) > DEMO:
+        sys.exit("A demo agent has %d text checks at most. More cases belong to a real agent with its Flight Book." % DEMO)
+    closed = "" if args.demo else book_state.gate(args.customer, len(cases))
+    if closed:
+        sys.exit(closed)
     if not newo(["auth", "status", "--json"]).get("signed_in"):
         sys.exit("The Newo CLI is not signed in. The user signs in once in the browser (newo login); without it the text run goes "
                  "through newo_request in groups of four (nfb-test, references/run.md, 8.2).")
@@ -462,11 +511,13 @@ def main():
     two.add_argument("--failed")
     two.add_argument("--smoke", type=int, default=0)
     two.add_argument("--at-once", type=int, default=MOST)
+    two.add_argument("--safe-numbers", help="cases whose phone number belongs to nobody, or to the user, who wants the text")
     two.add_argument("--round", type=float, help="seconds; without it: worked out from the number of callers")
     two.add_argument("--build", default="", help="ran timestamp of the install being tested")
     two.add_argument("--run-id", help="run column ID, shared with any manually recorded grades from this regression")
     two.add_argument("--settings", help="the settings of the agent, to see whether the chat version is on")
     two.add_argument("--chat-agent", action="store_true", help="the agent is for a chat only: play every case")
+    two.add_argument("--demo", action="store_true", help="the few text checks of a demo agent, which has no test book")
     two.add_argument("--contract", help="installed contract for mapping native tools to their platform actions")
     three = commands.add_parser("show")
     three.add_argument("file")

@@ -1,5 +1,5 @@
 {
-  "description": "Newo Flight Book: the Implementation Log is read before the first change and written in the same turn; an install or a test run waits for the steps of tools/build.py. Silent in every other project. Off: NEWO_FLIGHT_BOOK_HOOKS=off.",
+  "description": "Newo Flight Book: the Implementation Log is read before the first change and written in the same turn; an install or a test run waits for the steps of tools/build.py and for an up-to-date Flight Book; every message to the user gets its form (percent, links). Silent in every other project. Off: NEWO_FLIGHT_BOOK_HOOKS=off.",
   "hooks": {
     "SessionStart": [
       {

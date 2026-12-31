@@ -2,7 +2,7 @@
 """Health check of an agent that already exists: the known mistakes, looked up in what is installed now. It only reads files.
 
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
-                          [--events events1.json events2.json ...] [--silent <tool> ...]
+                          [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -13,7 +13,8 @@
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
-                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level
+                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level,
+                   and for the Contract Design tab the other names of VOICE_SETTINGS in contract_tab.py: temperature, top-p, sensitivities
                    The web chat, when there is a connector newo_chat/...: "chat": {"<connector>": {"color", "client_website_url", "agent_name",
                    "greeting_phrase"}}, only these four: its other settings hold a secret
   calls            one file for each conversation: {"id": "<session>", "channel": "voice" or "text", "messages": [{"datetime": "2026-12-30T10:00:00",
@@ -26,6 +27,8 @@
                    2. event_names ["tool_called"], limit 100 (alone: a large answer leaves the names of the tools out)
                    Follow next_cursor. Nothing comes back: once more without flow_idn. The second answer holds what callers said: keep it private
   silent           a tool that the owner wants without words
+  agent, book      the agent, and its Flight Book as you opened it: the agent must hold the link to exactly this sheet. With --agent the result
+                   also opens the gate before the first test (book_state.py); a check without it does not count there
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
 RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line,
@@ -36,9 +39,12 @@ Standard library only. Python 3.8 or newer.
 import argparse
 import datetime
 import json
+import os
 import re
 import sys
+import time
 
+import book_state
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
                             objects, silences, stored, unread_keys, unwrap, values)
 from languages_check import CODES, check_connectors, names
@@ -107,8 +113,8 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls, events=None, silent=()):
-        self.settings, self.calls, self.events, self.silent = settings, calls, events, set(silent)
+    def __init__(self, settings, connectors, calls, events=None, silent=(), book=""):
+        self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
         self.out, self.gaps, self.heard_calls = [], [], 0
@@ -394,8 +400,13 @@ class Health:
             self.look("H13", "the multilingual switch is on. Who asked for it?")
         if self.second():
             self.look("H13", "second languages: %s. Is each one in the requirements, with its source?" % ", ".join(self.second()))
-        if not self.get(BOOK):
+        there = self.get(BOOK)
+        if not there:
             self.red("H0", "no link to a Flight Book (%s is empty). A book exists: write the link. There is none: the agent is %s" % (BOOK, MIGRATE))
+        elif not self.book:
+            self.unseen("H25", "is the link in %s the right Flight Book? Give --book with the sheet that you opened" % BOOK)
+        elif book_state.book_id(there) != self.book:
+            self.red("H25", "the link in %s opens another sheet than this agent's Flight Book: write the right link" % BOOK)
         directory, enabled = self.get(SET + "routing_directory"), self.get(SET + "transfer_call_enabled").lower() == "true"
         old_map = self.get(SET + "transfer_call_phone_numbers")
         if directory and directory not in ("{}", "[]") and not enabled:
@@ -688,6 +699,8 @@ def main():
     parser.add_argument("--calls", nargs="*", default=[])
     parser.add_argument("--events", nargs="*")
     parser.add_argument("--silent", nargs="*", default=[])
+    parser.add_argument("--agent", default="")
+    parser.add_argument("--book", default="")
     args = parser.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
@@ -696,13 +709,18 @@ def main():
         sys.exit("%s holds no settings" % args.settings)
     connectors = load_object(args.connectors, "the connectors", "voice", "all", "chat")
     health = Health(settings, connectors, [load(p) for p in args.calls],
-                    None if args.events is None else events_of([load(p) for p in args.events]), args.silent)
+                    None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
+                    book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""))
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")
     if args.calls and not health.heard_calls:
         print("Not one of the given calls was checked, so there is no line for the log: take newer calls")
         return 1
+    if args.agent:
+        book_state.save(args.agent, book=health.book, health={
+            "at": int(min(time.time(), os.path.getmtime(args.settings))),  # the moment of the read: an old read proves nothing about a new install
+            "red": sum(1 for level, _ in found if level == "RED"), "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     print("For the Implementation Log: Health check, <moment>: %d RED%s" % (sum(1 for level, _ in found if level == "RED"), "; not checked: " + ", ".join(gaps) if gaps else ""))
     return code

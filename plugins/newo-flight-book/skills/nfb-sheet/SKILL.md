@@ -11,7 +11,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 1. Read the link in `project_attributes_agent_flight_book_url` when the agent exists. Otherwise ask once and look in Drive.
 2. No Flight Book: create one. A link you can open: work in it. A link you cannot open: do **not** create another.
-3. Read the Implementation Log to the end (a long one from its last `Summary` row: `references/project-tabs.md`), then the Implementation Plan.
+3. Read the Implementation Log to the end (a long one from its last `Summary` row: `references/project-tabs.md`), then the Implementation Plan. **Look for tasks in it that are for you or for everybody, and answer them** (`tools/tasks.py list`, `references/tasks.md`).
 4. **Check that the book is up to date: form, look and content of all twelve tabs** (`references/bring-up-to-date.md`, `tools/book_check.py`). Do it once per session, also when the `Harness version` cell already shows the current number. Fill what is missing in the same session. The version number is written last, only when the check finds nothing to fix.
 
 Rules for each case: `references/create-and-share.md`.
@@ -26,6 +26,7 @@ Rules for each case: `references/create-and-share.md`.
 | Implementation Plan: stages, steps, text | `../nfb-harness/references/plan-stages.md` |
 | Executive Summary, Contract Design | `references/summary-and-contract-tabs.md` |
 | Working Group, Implementation Log, Agents | `references/project-tabs.md` |
+| Tasks that coding agents leave for each other in the log | `references/tasks.md` |
 | Requirements, Test Cases, Defects, grades | `references/requirements-and-test-cases-tabs.md` |
 | What a tester must know before dialling: which phone, how long to wait, who they are | `references/before-you-call.md` |
 | Requirements (R1) content | `../nfb-design/references/requirements.md` |
@@ -43,7 +44,7 @@ Rules for each case: `references/create-and-share.md`.
   - _How the text travels:_ in a small carrier file that the app uploads by its **file reference** (`sha256:...`, named in the definition of the Drive tool `create_file`); its tab is copied into the book, one `update_spreadsheet` puts the cells in their places and deletes the tab. Keep the wanted file, and so the carrier, in the session's folder: the app sends no file from anywhere else ("Nothing was uploaded"). Put the file into the trash in the same turn. `create_file` does not name file references (Codex, Antigravity and others may have none): `--no-carrier`, and you type the requests, still all cells of a tab in a few calls.
   - _After the write:_ read again, `check`.
 - **One status, one short cell:** one `findReplace` on this cell: `find` the old text, `replacement`, `matchEntireCell` and `matchCase` true, `range` only this cell. It writes only while the old text is still there; an answer without `occurrencesChanged` wrote nothing. A grade: `tools/result_cells.py add`. A row of the log: `append_values`.
-- **A dialog in Test Cases (column C)** needs its colours and, for a voice case, the link `CLICK HERE TO CALL` (`references/call-link.md`): `sheet_sync.py` with `"dialog"`, or `tools/dialog_cells.py write`, then `check`. Never `update_values`: it turns the user lines black.
+- **A dialog in Test Cases (column C)** needs its colours and, for a voice case, the link `CLICK HERE TO CALL` (`references/call-link.md`): all links at once: `sheet_sync.py links`; a dialog: `sheet_sync.py` with `"dialog"`, or `tools/dialog_cells.py write`, then `check`. Never `update_values`: it turns the user lines black.
 - **Definitions:** the one of `update_spreadsheet` is very large: load it when you are about to write, not before.
 
 ## Always
@@ -67,6 +68,7 @@ The Flight Book must show the real state of the work, so the user sees where we 
 - [ ] Every dialog of Test Cases (column C) written since the last check: `tools/dialog_cells.py check` passes (user lines bold blue, English in brackets, a voice case's link `CLICK HERE TO CALL` with the same dialog). So does every dialog that somebody else changed: `tools/book_check.py` names the black ones.
 - [ ] The units used are counted in `build-notes.md`; from about 20 on, the user was told that a card is needed (`../nfb-test/references/free-units.md`).
 - [ ] The last Implementation Log row is not older than the user's last message. The rows are in English, and yours says what was done, what came out and what failed (`references/project-tabs.md`).
+- [ ] No task in the log waits for you without an answer (`tools/tasks.py list`).
 - [ ] No run is going: no "to restore" line is open in the log (session timeouts, test mode).
 - [ ] No `Assessor …` rows of an older book are left on the Executive Summary. No automatic voice run is possible: the log has `No test caller: <reason>`.
 - [ ] **Contract Design shows the contract that is installed now:** the install time in its line 2 is the `ran` time of the last install report.

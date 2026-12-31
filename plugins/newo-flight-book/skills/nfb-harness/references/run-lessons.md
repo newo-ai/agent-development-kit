@@ -62,5 +62,11 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | The mock back end: what it is, where it runs, how its answer gets back | `nfb-data/references/mock-project.md` |
 | Test numbers that are easy to say and to hear | `nfb-data/references/test-users-and-mock.md` |
 | Texts that others can read | `nfb-harness/references/neutral-texts.md` |
+| The Flight Book is behind the agent; a step is skipped with a reason | `tools/book_state.py`; `nfb-sheet/references/bring-up-to-date.md` |
+| Percent and links are missing in the answers | `nfb-harness/SKILL.md`, "Every message to the user" |
+| It takes too long; how long will it take? | `nfb-harness/references/how-long.md`; `how-to-ask.md`, "All questions at once" |
+| Which folder, which session, and how the harness stays current | `nfb-harness/references/your-workspace.md`; `tools/stay_current.py` |
+| Work that another session has to finish | `nfb-sheet/references/tasks.md` |
+| The user never opened the Flight Book, or never heard the agent | `nfb-sample-dialogs/SKILL.md`, "The tour"; `nfb-test/references/run.md`, §8.4a |
 
 To add feedback: find the cause first (why did the present rule not work?), change or add the rule in one file, add a check if the class can come back, then add the topic here if it is new. A topic is a few neutral words: no date, no story, no project (`neutral-texts.md`).

@@ -32,12 +32,13 @@ _Steps 5.1 to 5.3._ Nothing is created for the automatic test calls: Knowledge S
 | **Stage 4** | **Designing the agent** | **20-55 min** | | |
 | 4.1 | Technical requirements | 5-15 min | answer what the website and your materials did not say; say "yes" to the requirements | the Requirements tab |
 | 4.2 | Sample dialogs | 10-20 min | agree the two or three main conversations one at a time in the chat, then read the rest and correct them | the Sample dialogs tab: how the agent should talk, case by case: your own calls, and the ones that callers of businesses like yours make |
+| 4.2a | Get to know your Flight Book | 2 min | open the Flight Book and look at three tabs: Sample Dialogs, Test Cases with "CLICK HERE TO CALL", Implementation Plan | your project in one place, always up to date |
 | 4.3 | Designing the agent's logic | 10-30 min, my work | nothing | the fields, tools, gates and scenarios designed from the sample dialogs |
 | **Stage 5** | **Building and testing** | **a few hours to a few days** | | |
 | 5.1 | Creating and setting up the agent | 5-10 min | say "yes" to the creation; your mobile number, if you have not given it yet (calls are forwarded to it during the tests) | the agent on the Newo template, with its phone number and settings checked |
 | 5.1a | Attach your payment method | 5 min | a payment method in both accounts, the agent and Knowledge Studio, by the links in this row; only the owner of the account can add it; best done now | both accounts go on when the free part is used up: about 50 calls of the agent, and the sign-up bonus of Knowledge Studio (once per person) |
 | 5.2 | Test cases | 5-10 min | look through them | the Test cases tab: one row per sample dialog, SDU (no identification) and SDA (an identified caller, built on the test users), the whole dialog in one cell |
-| 5.3 | Test runs | 30-90 min | nothing at first: we test by text, then with automatic calls, several at the same time; from 80%, a few calls from you, the main conversations first | every test case run and graded in the sheet |
+| 5.3 | Test runs | 30-90 min | nothing at first: we test by text, then with automatic calls, several at the same time; early on one call from you with the button we send, to hear your agent; from 80% a few test calls, the main conversations first | every test case run and graded in the sheet |
 | 5.4 | Error analysis and fixes | 1-3 hours, repeated | a business answer when a fix needs one | the agent at 95% reliability or higher |
 | **Stage 6** | **Going live** | **a few days** | | |
 | 6.1 | Your real systems (level 3) | depends on the system | access to your real back end; API keys only through a secure channel (below), never in the chat or the sheet | the mock replaced by your system, and the SDA dialogs run again on it |

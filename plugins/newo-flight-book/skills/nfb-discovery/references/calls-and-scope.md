@@ -22,7 +22,7 @@ hypothesis:
 Let the user reorder, add and remove. For the extended track also ask the rough share of each reason. Write the agreed
 list down as **call reasons** with their rank.
 #### 2.3.1 Choose the stage (a clickable selector)
-**First the four diagrams, then the choice**, in the same message: AS-IS, TO-BE 1, TO-BE 2, TO-BE 3, one under the other, each with the share of inquiries that the AI resolves and with examples of this business (`../../nfb-plan/references/terms-and-diagrams.md`, section 2; it holds the terms too).
+**First the diagrams, then the choice**, in the same message: AS-IS and the TO-BEs of this kind of business, one under the other, each with its benefits, the share of inquiries that the AI resolves and examples of this business (`../../nfb-plan/references/terms-and-diagrams.md`, section 2: which picture, and how to make it this business's own; it holds the terms too).
 
 Right after the call reasons are agreed, offer the scope as cumulative stages in one clickable choice: each stage
 includes the ones before it. Mark the first one **(Recommended)**. Next to each stage show the rough share of calls it
@@ -36,13 +36,13 @@ If the business routes calls to several departments, lines or locations (an IVR 
 | 3 | the first part of TO-BE 3: 2 + bookings or orders for new customers (nobody has to be identified) |
 | 4 | TO-BE 3: 3 + the caller-specific inquiries of existing customers: their bookings, orders, accounts, results |
 | 5 | Your own choice |
-If the business has one line and nothing to route, there is no IVR stage (the four diagrams stay; say that TO-BE 1 is not needed here):
+If the business has one line and nothing to route (a restaurant, a practice, a home service), there is no IVR stage, and the pictures have two TO-BEs:
 | Stage | Scope |
 |---|---|
-| 1 **(Recommended)** | TO-BE 2: general inquiries from the knowledge base, support and pre-sale questions |
-| 2 | the first part of TO-BE 3: 1 + bookings or sales for new customers (nobody has to be identified) |
-| 3 | TO-BE 3: 2 + the caller-specific inquiries of existing customers |
-| 4 | Your own choice |
+| 1 **(Recommended)** | TO-BE 1: general inquiries and **new** bookings, orders or requests (nobody has to be identified); people who already have a booking go to the team |
+| 2 | TO-BE 2: 1 + the inquiries of existing guests, patients or customers: change, cancel, "when is my visit?" |
+| 3 | Your own choice, for example only general inquiries |
+Complex inquiries (a large group, a disputed bill, a payment plan) stay with the team in both.
 **Name the callers as the industry does** in every option and every question: patients for medical and dental
 practices, guests for hotels and restaurants, otherwise customers, clients or the usual word for them in this industry
 and country (in the account's language when you speak it).
