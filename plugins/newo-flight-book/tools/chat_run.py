@@ -19,9 +19,10 @@ It needs the Newo CLI, signed in (`newo auth status`): the plugin has no key and
    all have an answer AND what they said is stored: about 75 seconds for 20 callers, 25 for four, because an account stores
    one line after another. Faster rounds look fine and are worthless: the agent says "I'm passing it on", and nothing goes out.
    At the end each session log is checked for the actions expected by that dialog. An invocation is evidence of a start; read its result to grade success.
+   Every chat is a new person for the agent. A case with a second call in it is left out: one chat cannot show it.
    With the chat version on (platform/settings.json, or --settings) only the (T) cases are played: the sandbox then reads the words of a
    chat, and a dialog of a call would be graded against them. An agent for a chat only: --chat-agent plays all.
-   Cases marked "alone": true run at the end, one by one (a second call, the same table, a cold line).
+   Cases marked "alone": true run at the end, one by one (the same table, a cold line).
 3. show    what was said, short, for the separate helper that grades (nfb-test, references/run.md, 8.2, step 4)
      python3 chat_run.py show runs/<time>.json [--only SDU-01]
 4. cells   the grades as one request list for update_spreadsheet, for all cases of the run
@@ -50,6 +51,7 @@ CONNECTOR, MOST, TURNS = "convo_agent_sandbox", 20, 16
 DEMO = 4  # checks of a demo agent, which has no Flight Book (nfb-demo)
 FIRST_S, LINE_S = 11, 3.3  # seconds until a line is stored: measured with 1, 4, 10 and 20 conversations of one account
 QUESTION = re.compile(r"[^.!?？؟¿]*[?？؟]")
+SECOND_CALL = re.compile(r"\[[^\]]*(?:call 2 starts|calls back)[^\]]*\]", re.I)  # nfb-sample-dialogs/references/caller-lines.md
 BRACKETS = re.compile(r"\s*\([^()]*\)\s*$")  # the English translation behind a line in another language
 WORD = re.compile(r"[^\W_]{2,}")
 FACTS = {  # what the agent asks for, in the languages of most agents; the dialog's own question comes first
@@ -110,8 +112,20 @@ def make_cases(dialogs):
                 "lines": lines, "facts": facts, "end": "No, that's all, thank you.", "expect": [], "never": []}
         if re.search(r"caller.?id", facts.get("phone", ""), re.I):
             facts["phone"] = "<a number from the safe range +1 650 555 0100 to 0199: a chat has no caller ID>"
+        if any(SECOND_CALL.search(row["text"] + " " + row["hidden"]) for row in dialog["rows"]):
+            case["two_calls"] = True
         cases.append(case)
     return cases
+
+
+def reachable(cases):
+    """Cases whose caller has a US or Canadian number that may belong to somebody: a text to it is really sent."""
+    found = []
+    for case in cases:
+        digits = re.sub(r"\D", "", str(case.get("facts", {}).get("phone", "")))[-10:]
+        if re.fullmatch(r"[2-9]\d\d[2-9]\d{6}", digits) and digits[3:8] != "55501":
+            found.append(case["id"])
+    return found
 
 
 def problems(cases):
@@ -352,7 +366,14 @@ def run(args):
             print("%s is on: the sandbox reads the words of a chat. Left to the voice caller: %s" % (CHAT_VERSION, ", ".join(calls)))
         if not cases:
             sys.exit("No (T) case is left. No chat for customers: switch the setting off, install the contract, read the account again.")
+    twice = [case["id"] for case in cases if case.get("two_calls")]
+    if twice:
+        print("Two calls of one person, which one chat cannot show. Left to the voice caller or a person: %s" % ", ".join(twice))
+        cases = [case for case in cases if not case.get("two_calls")]
     cases = chosen(cases, args)
+    real = reachable(cases or [])
+    if real:
+        print("CHECK THE NUMBER: outside the test mode a text to it is really sent. Take one from +1 650 555 0100 to 0199: %s" % ", ".join(real))
     if not cases:
         sys.exit("No case is left with these choices.")
     if args.demo and len(cases) > DEMO:

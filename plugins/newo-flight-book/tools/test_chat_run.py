@@ -42,6 +42,16 @@ class ChatRunTest(unittest.TestCase):
         self.assertEqual(made["lines"][2]["after"], "¿A qué número le pueden llamar?".lstrip("¿"))
         self.assertEqual((made["tools"], made["facts"]), (["relay_message"], {"name": "Jordan Ellis", "phone": "650 555 0142"}))
 
+    def test_a_second_call_is_no_chat(self):
+        for line in ("[call 1 ends; call 2 starts 60 s later from the same number]", "[The line drops. The caller calls back 45 s later.]"):
+            made, = chat_run.make_cases(parse_dialogs({"values": ROWS["values"] + [["SDU-01.8", "", "", "", line]]}))
+            self.assertTrue(made["two_calls"])
+        self.assertNotIn("two_calls", chat_run.make_cases(parse_dialogs(ROWS))[0])
+
+    def test_a_number_that_can_belong_to_somebody(self):
+        numbers = {"A": "+1 650 555 0142", "B": "415-867-2233", "C": "tail 0142", "D": ""}
+        self.assertEqual(chat_run.reachable([{"id": k, "facts": {"phone": v}} for k, v in numbers.items()]), ["B"])
+
     def test_the_caller_answers_what_is_asked_not_what_is_next(self):
         caller = chat_run.Caller(case())
         said = talk(caller, "Sure. What is the best phone number to reach you?", "Thanks. And what is your name?", "Anything else?")
