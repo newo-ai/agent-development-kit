@@ -3,7 +3,7 @@
 
     python3 call_diagrams.py levels   spec.json <folder>   AS-IS and each TO-BE, with its benefits
     python3 call_diagrams.py position spec.json <folder>   AI first, AI second, AI behind your IVR
-    python3 call_diagrams.py result   spec.json <folder>   before and after, with the numbers of a test run ("run")
+    python3 call_diagrams.py result   spec.json <folder>   before and after, with the numbers of a test run or of live calls ("run")
     python3 call_diagrams.py map      spec.json <folder>   the scenarios of the agent and what is ready ("map")
     python3 call_diagrams.py text     spec.json            the levels as a Markdown table, no pictures
     python3 call_diagrams.py picture  <name>               a ready picture as JSON, to adapt it to another business
@@ -26,11 +26,12 @@ spec.json, with the words of this business (examples: two or three each, up to 4
 or your own object in the form that the command "picture" prints. All but "support" have two levels.
 
 Optional: "systems": "Booking system"; "shares": {"2": [20, 40], "3": [40, 70]}, the share of all inquiries that the
-AI resolves on that TO-BE, in percent; "parts": {"general": [10, 15]}, the share of one box in all calls;
+AI resolves on that TO-BE, in percent; "parts": {"general": [10, 15]}, the share of one box in all calls. The AI
+never resolves more than the boxes it takes: a ready estimate is lowered to them, your own number above them is refused;
 "benefits": {"1": "..."}, your own text for this business, up to 330 characters, {share} is replaced by the share;
 "labels": {"Caller": "...", ...}, a translation of any fixed text;
 "run": {"name": "First test run, 12 May", "general": [5, 6], "caller_specific": [4, 5], "level": 2}, passed and all test cases of
-the TO-BE that was built;
+the TO-BE that was built; "live": true when the numbers are measured in live calls and not in tests;
 "map": [["Book a table", "ready", "3 of 3 tests"], ["Change a booking", "in work", ""], ["Private dining", "next", ""]].
 
 Standard library only. Python 3.8 or newer.
@@ -48,6 +49,7 @@ FIXED = (
     "Answers first", "Busy, no answer, after hours", "Your IVR", "Press 1, press 2", "Takes the options you choose",
     "Takes the other options", "Level", "Call routing", "of all calls", "Before", "After", "Before and after",
     "of the test inquiries resolved by the AI", "tests passed", "handed to a person correctly", "A test run, not live calls yet.",
+    "of all inquiries resolved by the AI", "resolved", "Measured in live calls.",
     "What your agent can do", "ready", "in work", "next")
 
 
@@ -64,7 +66,7 @@ PICTURES = {
         ("complex", "Complex inquiries", 9, None, None)), (
         ("AI IVR", [0, 0], "Callers dislike press-1 menus: many press 0 or say \"Operator\" at once, and your operators fill up "
          "with calls for other departments. With the AI IVR people simply say what they need. It is a pleasant, modern "
-         "conversation, and the call reaches the right place the first time: the kind of service that earns five stars."),
+         "conversation, and the call reaches the right place the first time."),
         ("AI IVR + general inquiries", [20, 40], "Takes {share} of the load off your operators. At peak hours, when the lines are "
          "full and nobody can take one more call, people get their answer at once: faster support, more sales, and no "
          "loyalty lost in a queue."),
@@ -86,8 +88,7 @@ PICTURES = {
         ("general", "General inquiries", 1, [15, 20], KNOWS), ("booking", "New appointments", 1, [30, 40], None),
         ("caller_specific", "Existing patients", 2, [25, 35], None), ("complex", "Complex inquiries", 9, [10, 20], None)), (
         ("AI Patient Coordinator for questions and new appointments", [45, 60], "New patients book at once, day and night, instead of waiting "
-         "in a queue or leaving a voicemail. Our estimate: 10-20% more bookings at peak hours, and 5-10% more revenue "
-         "from requests that come after hours."),
+         "in a queue or leaving a voicemail. Our estimate: 10-20% more bookings at peak hours."),
         ("AI Patient Coordinator also for existing patients", [70, 90], "Patients move, cancel or check a visit without waiting, and a freed "
          "time is filled again. The front desk has time for the patients in the office, and for the calls that need a person."))),
     "home_services": _picture("Customer", "AI Service Coordinator", "Greets and helps", (
@@ -177,20 +178,30 @@ def read(spec):
             if len(item) > 40:
                 raise SpecError('"%s": "%s" is longer than 40 characters' % (key, item))
     count = len(pic["levels"])
-    for level, pair in spec.get("shares", {}).items():
-        if level not in [str(n + 1) for n in range(count)] or not _pair(pair):
-            raise SpecError('"shares" is {"2": [low, high]} in percent, for TO-BE 1 to %d' % count)
-        if not any(b["from"] <= int(level) for b in pic["blocks"]) and pair[1]:
-            raise SpecError('"shares": the AI resolves nothing on TO-BE %s, it only routes' % level)
-        pic["levels"][int(level) - 1]["share"] = pair
-    for a, b in zip(range(count), range(1, count)):
-        if any(pic["levels"][b]["share"][i] < pic["levels"][a]["share"][i] for i in (0, 1)):
-            raise SpecError("TO-BE %d includes TO-BE %d, so its share cannot be lower (level %d)" % (b + 1, a + 1, b + 1))
     keys = [b["key"] for b in pic["blocks"]]
     for key, pair in spec.get("parts", {}).items():
         if key not in keys or not _pair(pair):
             raise SpecError('"parts" is {"general": [low, high]} in percent, for %s' % ", ".join(keys))
         pic["blocks"][keys.index(key)]["part"] = pair
+    most = []  # the calls of the boxes that the AI takes on each TO-BE; None when a box has no share
+    for n, level in enumerate(pic["levels"], 1):
+        taken = [b.get("part") for b in pic["blocks"] if b["from"] <= n]
+        most.append([min(100, sum(part[i] for part in taken)) for i in (0, 1)] if taken and all(taken) else None)
+        if most[-1]:
+            level["share"] = [min(pair) for pair in zip(level["share"], most[-1])]
+    for level, pair in spec.get("shares", {}).items():
+        if level not in [str(n + 1) for n in range(count)] or not _pair(pair):
+            raise SpecError('"shares" is {"2": [low, high]} in percent, for TO-BE 1 to %d' % count)
+        if not any(b["from"] <= int(level) for b in pic["blocks"]) and pair[1]:
+            raise SpecError('"shares": the AI resolves nothing on TO-BE %s, it only routes' % level)
+        limit = most[int(level) - 1]
+        if limit and pair[1] > limit[1]:
+            raise SpecError('"shares": TO-BE %s says %g%%, but the boxes the AI takes there are at most %g%% of all calls. Correct "shares" or "parts"' % (
+                level, pair[1], limit[1]))
+        pic["levels"][int(level) - 1]["share"] = pair
+    for a, b in zip(range(count), range(1, count)):
+        if any(pic["levels"][b]["share"][i] < pic["levels"][a]["share"][i] for i in (0, 1)):
+            raise SpecError("TO-BE %d includes TO-BE %d, so its share cannot be lower (level %d)" % (b + 1, a + 1, b + 1))
     for level, text in spec.get("benefits", {}).items():
         if level not in [str(n + 1) for n in range(count)] or not isinstance(text, str) or not text.strip() or len(text) > 330:
             raise SpecError('"benefits" is {"1": "a text of up to 330 characters"}, for TO-BE 1 to %d' % count)
@@ -341,12 +352,18 @@ def draw_level(spec, level):
 
 
 def draw_result(spec):
-    """Before and after: what the AI resolved in a test run, by kind of inquiry. Never called a resolution rate of live calls."""
+    """Before and after, by kind of inquiry: what the AI resolved in a test run, or in live calls. The picture says which of the two."""
     t, run, blocks = spec["labels"], spec.get("run"), spec["pic"]["blocks"]
     rows = [(b, run[b["key"]]) for b in blocks if b["key"] in run] if isinstance(run, dict) else []
     if not rows or not str(run.get("name", "")).strip() or not all(
             isinstance(n, list) and len(n) == 2 and all(type(x) is int for x in n) and 0 <= n[0] <= n[1] and n[1] for _, n in rows):
         raise SpecError('"run" needs {"name": "First test run, 12 May", "general": [passed, all]} with the numbers of the Test Cases tab')
+    unknown = sorted(set(run) - {b["key"] for b in blocks} - {"name", "level", "live"})
+    if unknown:  # left out in silence, its failed cases would make the result look better
+        raise SpecError('"run": no box is named %s. The boxes of this picture: %s' % (", ".join(unknown), ", ".join(b["key"] for b in blocks)))
+    live = run.get("live", False)
+    if not isinstance(live, bool):
+        raise SpecError('"run": "live" is true or false')
     level = run.get("level", len(spec["pic"]["levels"]))
     if type(level) is not int or not 1 <= level <= len(spec["pic"]["levels"]):
         raise SpecError('"run": "level" is the number of the TO-BE that was built')
@@ -358,15 +375,15 @@ def draw_result(spec):
     bar(d, y + 10, 0, 0, "before")
     y += 56
     done = round(100 * passed / cases)
-    d.text(16, y, "%s: %d%% %s (%d / %d)" % (t["After"], done, t["of the test inquiries resolved by the AI"], passed, cases), 14, "#0C447C", True, False)
+    d.text(16, y, "%s: %d%% %s (%d / %d)" % (t["After"], done, t["of all inquiries resolved by the AI" if live else "of the test inquiries resolved by the AI"], passed, cases), 14, "#0C447C", True, False)
     bar(d, y + 10, done, done, "after")
     y += 44
     for block, (good, every) in rows:
         ai = block["from"] <= level
-        d.box(16, y, WIDTH - 32, 46, t[block["title"]], ["%d / %d %s" % (good, every, t["tests passed"] if ai else t["handed to a person correctly"])],
+        d.box(16, y, WIDTH - 32, 46, t[block["title"]], ["%d / %d %s" % (good, every, t["resolved" if live else "tests passed"] if ai else t["handed to a person correctly"])],
               BLUE if ai else GRAY)
         y += 56
-    d.text(16, y + 10, t["A test run, not live calls yet."], middle=False)
+    d.text(16, y + 10, t["Measured in live calls." if live else "A test run, not live calls yet."], middle=False)
     return d.svg(y + 26)
 
 

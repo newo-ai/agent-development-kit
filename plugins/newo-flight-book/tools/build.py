@@ -40,7 +40,7 @@ import sys
 import tempfile
 
 from book_check import CASE, content, grid
-from chat_run import newo
+from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
 from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
@@ -318,7 +318,7 @@ def step_smoke(p):
     chat_flag = " --chat-agent" if p.state.get("channel") == "chat" else ""
     run = ('chat_run.py run cases.json --customer %s --build "%s"%s --smoke 4 -o runs/smoke.json, or record the manual chats with '
            'build.py result --result-channel chat --kind smoke' % (p.state.get("idn"), install, chat_flag))
-    cases = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
+    cases = [dialog for dialog in parse_dialogs(load(str(p.path("contract/dialogs.json")))) if not two_calls(dialog)]
     if versions_on(p):
         cases = [case for case in cases if chat_only(case["id"])]
         chat = [r for r in chat if chat_only(r["case"])]
@@ -335,7 +335,9 @@ def step_smoke(p):
 
 
 def step_full(p):
-    known = {d["id"] for d in parse_dialogs(load(str(p.path("contract/dialogs.json"))))}
+    dialogs = parse_dialogs(load(str(p.path("contract/dialogs.json"))))
+    known = {d["id"] for d in dialogs}
+    twice = {d["id"] for d in dialogs if two_calls(d)}  # one chat cannot show them: chat_run.py leaves them out
     if p.path("sheet/text.json").is_file():
         sheet = next((s for s in content(str(p.path("sheet/text.json"))) if s["properties"]["title"] == "Test Cases"), None)
         if sheet:
@@ -343,6 +345,8 @@ def step_full(p):
             grid(sheet, cells)
             known = {case_id(match[0]) for (row, col), (text, _) in cells.items()
                      if row >= 9 and col == 1 for match in [CASE.match(text)] if match}
+            twice |= {case_id(match[0]) for (row, col), (text, _) in cells.items() if row >= 9 and SECOND_CALL.search(text or "")
+                      for match in [CASE.match((cells.get((row, 1)) or ("", ""))[0] or "")] if match}
     if not known:
         return ["the Flight Book has no approved test case IDs"], "save the current Test Cases tab again"
     install = p.report(p.settings()).get("ran", "")
@@ -357,6 +361,8 @@ def step_full(p):
             if not required:
                 missing.append(NO_T)
                 continue
+        if channel == "chat" and p.state.get("channel") != "chat":  # the call shows it
+            required -= twice
         done = {case: row["grade"] for (line, case), row in rows.items() if line == channel and case in required and row["grade"] in GOOD + ("Fail",)}
         needs_voice = {case for (line, case), row in rows.items() if line == channel == "chat" and p.state.get("channel") != "chat"
                        and row["grade"] == "BLOCKED" and row.get("reason", "").lower().startswith("needs voice") and not chat_only(case)}
@@ -365,6 +371,7 @@ def step_full(p):
             missing.append("%s cases without a full-run grade on this build: %s" % (channel, ", ".join(sorted(ungraded))))
         elif not done:
             missing.append("%s has no graded result on this build" % channel)
+        by_hand = sorted(ungraded & twice)
         if done:
             good = sum(grade in GOOD for grade in done.values())
             if channel == "chat":
@@ -374,6 +381,9 @@ def step_full(p):
                 missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
     p.rate = ", ".join(rates)
     if p.state.get("channel") == "chat":
+        if by_hand and by_hand == sorted(ungraded):
+            return missing, ('play both chats of %s by hand (nfb-test, references/run.md, 8.2), then build.py result <case> --result-channel chat --kind full '
+                             '--build "%s" --run-id "%s" --session ... --grade ...' % (", ".join(by_hand), install, latest.get("chat", "<run column>")))
         return missing, 'chat_run.py run cases.json --customer %s --build "%s" --chat-agent -o runs/full.json' % (p.state.get("idn"), install)
     if no_caller(p) and text_ready and not any(line == "voice" for line, _ in rows):
         return missing, "invite the user's own calls under nfb-test §8.3 and record the voice results with build.py result"

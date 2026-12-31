@@ -49,8 +49,25 @@ class ChatRunTest(unittest.TestCase):
         self.assertNotIn("two_calls", chat_run.make_cases(parse_dialogs(ROWS))[0])
 
     def test_a_number_that_can_belong_to_somebody(self):
-        numbers = {"A": "+1 650 555 0142", "B": "415-867-2233", "C": "tail 0142", "D": ""}
-        self.assertEqual(chat_run.reachable([{"id": k, "facts": {"phone": v}} for k, v in numbers.items()]), ["B"])
+        invented = ("+1 650 555 0142", "(212) 555-0142", "650 555 0142 ext 5", "tail 0142", "")
+        others = ("650-555-1234", "+44 7700 900123", "+374 555 01234", "650-555-1234 ext 5", "0151 5550 1234")
+        self.assertEqual(chat_run.reachable([{"id": v, "facts": {"phone": v}} for v in invented + others]), list(others))
+        said = {"A": "Send it to 650-555-1234, please.", "B": "It is +44 7700 900123.", "C": "Send it to 650 555 0133.",
+                "D": "5412 7534 8891 0015", "E": "My member number is 1042 2033 81.", "F": "On 2027-01-02 at 19:30, 4 people."}
+        self.assertEqual(chat_run.reachable([{"id": k, "facts": {}, "lines": [{"after": "", "say": v}]} for k, v in said.items()]), ["A", "B"])
+
+    def test_nothing_is_played_while_a_number_can_belong_to_somebody(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = pathlib.Path(folder) / "cases.json"
+            path.write_text(json.dumps([case(facts={"phone": "+44 7700 900123"}), case(id="SDU-02 (t)", facts={"phone": "650-555-1234"})]))
+            argv = ["chat_run.py", "run", str(path), "--customer", "C_NE_EXAMPLE", "--demo", "-o", str(pathlib.Path(folder) / "run.json")]
+            for more, named in (([], "--safe-numbers SDU-01,SDU-02"), (["--safe-numbers", "SDU-01"], "--safe-numbers SDU-02"),
+                                (["--safe-numbers", "SDU-01,SDU-02(T)"], "not signed in")):
+                with mock.patch("sys.argv", argv + more), mock.patch.object(chat_run, "newo", return_value={}), \
+                        mock.patch.object(chat_run, "play") as play, self.assertRaises(SystemExit) as stop:
+                    chat_run.main()
+                self.assertIn(named, str(stop.exception))
+                play.assert_not_called()
 
     def test_the_caller_answers_what_is_asked_not_what_is_next(self):
         caller = chat_run.Caller(case())
