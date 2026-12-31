@@ -5,7 +5,7 @@ Create the sheet as always (`../../nfb-sheet/SKILL.md`). The kit fills these tab
 **One tool writes them:**
 1. `get_spreadsheet` with the fields `["sheets.properties"]`, saved as `titles.json`.
 2. `python3 <plugin folder>/tools/interview_book.py parts <kit> school.json titles.json --name "<agent>" -o parts`: numbered files, each one call for the Google Sheets connector. Send them in order, unchanged. It also removes the examples of the template.
-3. When the agent exists: the same with `--agent C_NE_... --phone +1...  --only "Test Cases" --only Agents` into a new folder. Column C gets its call links.
+3. When the agent exists: the same with `--agent C_NE_... --phone +1... --only Agents` into a new folder. Then its IDN into the Implementation Plan, and all call links with `tools/sheet_sync.py links read.json --org "<program>, admissions interview"` until it prints `0 cells to write` (`../../nfb-sheet/references/call-link.md`). It takes the caller's number from Test Users by the `(TU-nn)` in "Before you call": never remove it. All candidates have the same name, and without the TU number every case would get one number and so one plan.
 4. `gate` with the reads of `book_check.py ranges`: `--before creation`, later `--before calls --report <install report>` (`project_attributes_private_dynamic_cv2_install_report`; without it Contract Design counts as not compared, and the gate stays red). It compares the book with this kit line by line and names what is missing or left over. It also names the number of OPEN requirements: no obstacle for a test agent.
 
 **In the Executive Summary the `Agent type` is `Admissions interview agent`**, exactly: `book_check.py` then does not ask for the rough-day dialog of a booking agent.
@@ -20,9 +20,9 @@ A helper task in the background can send the parts while you prepare the build. 
 |---|---|---|
 | `requirements.json` | Requirements | one row each, the columns of the template. OPEN rows are the list of questions for the school |
 | `dialogs.json` | Sample Dialogs | title row, note, then the lines. The column with the tool shows the status that the model sends |
-| `cases.json` | Test Cases, columns A to F | columns A, B, D, E, F as values. Column C only with `tools/dialog_cells.py` |
-| `cells.json` | Test Cases, column C | the input of `dialog_cells.py write`: put `sheetId`, `agent`, `org` around it and change each key from the case ID to its cell. Write it when the agent exists: the link needs its ID |
-| `contract.json` | Contract Design | the design before the build. After the install write the tab again from the installed contract: read it with `get_agent_contract`, then `tools/contract_tab.py` and `tools/sheet_sync.py whole` |
+| `cases.json` | Test Cases, columns A to F | columns A, B, D, E, F as values. Column C never as values: `interview_book.py`, later `sheet_sync.py` |
+| `cells.json` | Test Cases, column C | read by `interview_book.py`: each dialog with the caller number of its plan |
+| `contract.json` | Contract Design | the design before the build. After the install write the tab again from the installed contract: read it with `get_agent_contract`, then `tools/contract_tab.py` with `--connectors` and `--settings` (it shows how the voice is set) and `tools/sheet_sync.py whole` |
 | `run.json` | none | the `cases` of `start_assessor_run` for Studio's own test caller, each with its `caller_phone` |
 | `callers.json` | none | the `brief` of each case for another automatic caller |
 
@@ -40,6 +40,6 @@ They cover the template dialogs IV-01 to IV-12 (`../../nfb-sample-dialogs/refere
 
 The cases come from the people who wrote the template. Ask somebody who has not seen them for five more before the hand-over.
 
-**Show the owner first** the greeting, SDU-01, the closings and SDU-12 (insults). Then the rest in one reading. A situation of this school that is missing is added as a dialog with its own case, and its rule goes to `nfb-contract-forge`: does the contract carry it already?
+**Show the owner first** the greeting, SDU-01, the closings and SDU-12 (insults). Then the rest in one reading, with the tour of the Flight Book (`../../nfb-sample-dialogs/SKILL.md`, "The tour"). A situation of this school that is missing is added as a dialog with its own case, and its rule goes to `nfb-contract-forge`: does the contract carry it already?
 
 **The contract check of `nfb-test`** (no run while `contract_forge.py check` is red) holds here too: run it once on the installed contract with the pack. A school that changes nothing but data does not need the rest of the forge; a rule or a dialog of your own does.

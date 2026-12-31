@@ -2,10 +2,14 @@
 """Write into a tab of the Flight Book: only what changed, all in one batch, and never over somebody else's change.
 
 The sheet is the only truth. Read the tab right before the write, always the whole tab, and save the answer to a file:
-   get_spreadsheet, ranges ["Test Cases"], fields ["sheets.properties", "sheets.developerMetadata", "sheets.data.startRow",
+   get_spreadsheet, ranges ["Test Cases"], fields ["spreadsheetId", "sheets.properties", "sheets.developerMetadata", "sheets.data.startRow",
    "sheets.data.startColumn", "sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue",
-   "sheets.data.rowData.values.textFormatRuns"]
+   "sheets.data.rowData.values.textFormatRuns", "sheets.data.rowData.values.hyperlink"]
 
+0. links   every link CLICK HERE TO CALL of the book, in one go. Nobody types anything: the case, the caller, the goal come from the tabs
+     python3 sheet_sync.py links read.json [--agent C_NE_...] [--org "Olive Bistro, a restaurant"]
+   read.json: the same read with the ranges ["Implementation Plan!A1:K6", "Test Users", "Sample Dialogs", "Test Cases"].
+   It writes only the cells whose link is missing, old or for another agent. "0 cells to write" is the proof that all links are right.
 1. plan    single cells of a filled tab
      python3 sheet_sync.py plan read.json wanted.json [--seen earlier_read.json]
    wanted.json names a cell by the ID in column A and the column header, never by its row number:
@@ -42,14 +46,17 @@ import json
 import pathlib
 import re
 import sys
+import time
 import zipfile
 from xml.sax.saxutils import escape
 
 from book_check import EXAMPLE, TABS, content_of
 from contract_tab import LIMIT, OWN_NOTES, PART
-from dialog_cells import call_problems, link_of, link_parts, name, runs_for, split_call, u16, write_requests, wrong_lines
+import book_state
+from call_links import cases, label_value
+from dialog_cells import call_problems, link_of, link_parts, name, runs_for, runs_of, split_call, u16, write_requests, wrong_lines
 
-SHORT, TYPED = 300, 3000  # characters: a short cell; all cells of a plan that needs no carrier
+SHORT, TYPED, LINKS = 300, 3000, 5000  # characters: a short cell; all cells of a plan that needs no carrier; the same with their call links
 KEY = "nfb_tab"
 GENERATED = ("Contract Design", "Scenario Blocks")
 PEOPLE = re.compile(r"\b(?:comments?|feedback|remarks?|answers?|repl(?:y|ies))\b", re.I)  # columns that people fill
@@ -59,14 +66,20 @@ XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 class Want:
-    """What a cell shall hold. kind: text, number, formula, or link (a dialog with its link: no file can carry that)."""
+    """What a cell shall hold. kind: text, number, formula, or link (a text with links)."""
 
     def __init__(self, kind="text", text="", runs=None, value=None):
         self.kind, self.text, self.runs, self.value = kind, text, runs or [], value
 
     @property
+    def call(self):
+        """The address, when the cell is a dialog with its call link: a file carries that as the link of the whole cell."""
+        return link_of(self.runs) if self.kind == "link" and split_call(self.text)[0] else ""
+
+    @property
     def typed(self):
-        return self.kind in ("formula", "link")
+        """No file can carry it."""
+        return self.kind == "formula" or self.kind == "link" and not self.call
 
     def cell(self):
         if self.kind == "text":
@@ -166,7 +179,7 @@ class Tab:
             return abs(self.entered(r, c).get("numberValue", float("inf")) - want.value) < 1e-9
         if self.text(r, c) != want.text.rstrip():
             return False
-        runs = cell.get("textFormatRuns") or []
+        runs = runs_of(cell)
         if want.kind == "link" and link_parts(link_of(runs)) != link_parts(link_of(want.runs)):
             return False
         return not (want.runs and want.runs == runs_for(want.text) and self.coloured and wrong_lines(want.text, runs))
@@ -174,7 +187,7 @@ class Tab:
     def problems(self, r, c, want):
         """After the write: '' or what differs."""
         if self.holds(r, c, want):
-            runs = self.cells.get((r, c), {}).get("textFormatRuns") or []
+            runs = runs_of(self.cells.get((r, c), {}))
             return "; ".join(call_problems(want.text, runs)) if want.kind == "link" else ""
         there = self.formula(r, c) or self.text(r, c)
         if there.strip() == want.text.strip():
@@ -199,7 +212,7 @@ def load(path, once=False):
 def dialogs(tab, wanted, r, c, old=True):
     """Builds a dialog that has, or gets, its link; None for a dialog without one. old: the cell keeps its case and pass."""
     def build(spec, text):
-        parts = link_parts(link_of(tab.cells.get((r, c), {}).get("textFormatRuns") or [])) if old else {}
+        parts = link_parts(link_of(runs_of(tab.cells.get((r, c), {})))) if old else {}
         if not isinstance(spec["dialog"], dict) and not (parts and split_call(tab.text(r, c))[0]):
             return None
         case = dict(spec["dialog"]) if isinstance(spec["dialog"], dict) else {}
@@ -269,7 +282,7 @@ def compare(tab, wanted, earlier=None):
                 held.append("TOO LONG  %s: %d characters, a cell takes %d. Split it" % (place, u16(want.text), LIMIT))
             elif tab.holds(row, c, want) and at:
                 same += 1
-            elif at and tab.formula(row, c) and want.kind != "formula":
+            elif at and tab.formula(row, c) and want.kind != "formula" and not spec.get("over"):
                 held.append("FORMULA   %s: the cell holds %s" % (place, tab.formula(row, c)[:120]))
             elif at and "numberValue" in tab.entered(row, c) and want.kind == "text" and want.text:
                 held.append('NUMBER    %s: the cell holds the number or date %s. Give "number" or "date", a text breaks the formulas' % (place, there))
@@ -324,9 +337,13 @@ def box(sheet, r1, r2, c1, c2):
 
 
 def pastes(sheet, changed, carrier):
-    """A cell with a look of its own brings it along; every other one keeps the look of the tab."""
-    kinds = {place: "PASTE_NORMAL" if want.kind == "text" and want.runs else "PASTE_VALUES" for place, want in changed.items()}
-    return [{"copyPaste": {"source": box(carrier, *where), "destination": box(sheet, *where), "pasteType": kind}} for kind, *where in joined(kinds)]
+    """A cell with a look of its own brings it along; every other one keeps the look of the tab. The link of a carrier belongs to the
+    whole cell, and Sheets underlines all of its text: the last requests take that away, line 1 keeps its own underline."""
+    kinds = {place: "PASTE_NORMAL" if want.runs and not want.typed else "PASTE_VALUES" for place, want in changed.items()}
+    return [{"copyPaste": {"source": box(carrier, *where), "destination": box(sheet, *where), "pasteType": kind}} for kind, *where in joined(kinds)] + [
+        {"repeatCell": {"range": box(sheet, *where), "cell": {"userEnteredFormat": {"textFormat": {"underline": False}}},
+                        "fields": "userEnteredFormat.textFormat.underline"}}
+        for _, *where in joined({place: "link" for place, want in changed.items() if want.call})]
 
 
 def typed(sheet, changed):
@@ -365,9 +382,11 @@ def write_xlsx(path, cells):
         return '<r><rPr>%s<color rgb="FF%s"/><sz val="%s"/>%s<rFont val="Manrope"/></rPr>%s</r>' % (
             marks, rgb, look.get("fontSize", 9), "<u/>" if look.get("underline") else "", text(words))
 
-    rows = {}
+    rows, links = {}, {}
     for (r, c), want in sorted(cells.items()):
         ref = name(r, c)
+        if want.call:
+            links[ref] = want.call
         if want.typed or want.kind == "text" and not want.text:
             cell = '<c r="%s" s="1"/>' % ref
         elif want.kind == "number":
@@ -397,8 +416,13 @@ def write_xlsx(path, cells):
         "xl/styles.xml": '<styleSheet xmlns="%s"><fonts count="1"><font><sz val="9"/><color rgb="FF1C0809"/><name val="Manrope"/></font></fonts>'
             '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders>'
             '<cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="0" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>' % main,
-        "xl/worksheets/sheet1.xml": '<worksheet xmlns="%s"><sheetData>%s</sheetData></worksheet>' % (
-            main, "".join('<row r="%d">%s</row>' % (r + 1, "".join(cells_)) for r, cells_ in sorted(rows.items())))}
+        "xl/worksheets/sheet1.xml": '<worksheet xmlns="%s" xmlns:r="%s"><sheetData>%s</sheetData>%s</worksheet>' % (
+            main, office, "".join('<row r="%d">%s</row>' % (r + 1, "".join(cells_)) for r, cells_ in sorted(rows.items())),
+            "<hyperlinks>%s</hyperlinks>" % "".join('<hyperlink ref="%s" r:id="link%d"/>' % (ref, i) for i, ref in enumerate(links)) if links else "")}
+    if links:
+        files["xl/worksheets/_rels/sheet1.xml.rels"] = '<Relationships xmlns="%s/relationships">%s</Relationships>' % (package, "".join(
+            '<Relationship Id="link%d" Type="%s/hyperlink" Target="%s" TargetMode="External"/>' % (i, office, escape(link, {'"': "&quot;"}))
+            for i, link in enumerate(links.values())))
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as book:
         for file, xml in files.items():
@@ -448,7 +472,8 @@ def send(args, sheet, changed, before, after, small=None):
         print('1. Google Drive, create_file: title "nfb-carrier", contentMimeType "%s", base64Content "sha256:%s:%s"' % (XLSX, digest, path.as_posix()))
         print("2. get_spreadsheet of the new file, fields [\"sheets.properties\"]: its sheetId. Then copy_sheet_to_another_spreadsheet into the book; the answer has the new sheetId N")
         print("3. The same command with --carrier-sheet-id N: it prints the requests. Send all of them in one update_spreadsheet call. An error: nothing was written; delete the tab \"Copy of nfb-carrier\"")
-        print("4. Google Drive, trash_file: the carrier file. Read the tab again, then: sheet_sync.py check <read> %s" % args.wanted)
+        print("4. Google Drive, trash_file: the carrier file. Read again, then: sheet_sync.py %s" % (
+            'links <read>: "0 cells to write"' if args.command == "links" else "check <read> %s" % args.wanted))
         return
     if not path.is_file() or path.read_bytes() != write_xlsx(None, changed):
         sys.exit("The read or the wanted cells are not the ones that %s was made from. Run the command without --carrier-sheet-id and start again; delete the old carrier tab." % path)
@@ -456,9 +481,27 @@ def send(args, sheet, changed, before, after, small=None):
          + after + [{"deleteSheet": {"sheetId": args.carrier_sheet_id}}])
 
 
-def plan(args):
-    wanted = load(args.wanted, once=True)
-    tab = Tab(args.read, wanted.get("tab"))
+def links(args):
+    """plan for the links: the wanted cells come from the tabs of the read, not from a file that somebody wrote."""
+    tab = Tab(args.read, "Test Cases")
+    wanted, notes = cases(tab, *(Tab(args.read, title) for title in ("Test Users", "Sample Dialogs", "Implementation Plan")), args.agent, args.org)
+    for line in notes:
+        print(line, file=sys.stderr)
+    args.wanted, args.seen = args.read, None
+    changed, _, held, same = compare(tab, wanted)
+    code = plan(args, tab, wanted)
+    if args.carrier_sheet_id is None:  # the proof comes from the tabs as they were read, never from the write
+        raw, top = pathlib.Path(args.read).read_text(encoding="utf-8"), Tab(args.read, "Implementation Plan")
+        old = book_state.load(wanted["agent"])
+        book_state.save(wanted["agent"], book=book_state.book_id(raw) or args.book, tabs={**(old.get("tabs") or {}), **book_state.tabs_of(tab.raw["sheets"])},
+                        links={"at": int(time.time()), "cases": len(wanted["rows"]), "open": len(changed) + len(held)},
+                        step=label_value(top, "Current step"), progress=label_value(top, "Overall progress"))
+    return code
+
+
+def plan(args, tab=None, wanted=None):
+    wanted = wanted or load(args.wanted, once=True)
+    tab = tab or Tab(args.read, wanted.get("tab"))
     changed, fresh, held, same = compare(tab, wanted, Tab(args.seen, tab.title) if args.seen else None)
     print("%s: %d cells to write, %d equal already, %d held back" % (tab.title, len(changed), same, len(held)), file=sys.stderr)
     for line in held:
@@ -478,7 +521,7 @@ def plan(args):
     length = sum(len(want.text) + (len(tab.text(*place)) if requests[place] else 0) for place, want in changed.items())
     if length <= TYPED and all(want.typed or len(want.text) <= SHORT and len(tab.text(*place)) <= SHORT and not want.runs for place, want in changed.items()):
         small = [r for r in requests.values() if r] + typed(tab.id, {place: want for place, want in changed.items() if not requests[place]})
-    elif all(want.typed for want in changed.values()):
+    elif all(want.typed or want.call for want in changed.values()) and sum(len(want.text) + len(want.call) for want in changed.values() if want.call) <= LINKS:
         small = typed(tab.id, changed)
     send(args, tab.id, changed, before, after, small)
     return 1 if held else 0
@@ -675,13 +718,17 @@ def main():
             stream.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for word, run in (("plan", plan), ("whole", whole), ("check", check), ("marks", marks)):
+    for word, run in (("links", links), ("plan", plan), ("whole", whole), ("check", check), ("marks", marks)):
         one = commands.add_parser(word)
         one.add_argument("read", help="the saved answer of get_spreadsheet")
         one.set_defaults(run=run)
-        if word != "marks":
+        if word not in ("marks", "links"):
             one.add_argument("wanted")
-        if word in ("plan", "whole"):
+        if word == "links":
+            one.add_argument("--agent", default="", help="the IDN; without it: the one in the Implementation Plan")
+            one.add_argument("--org", default="", help="whom the person calls, in words; without it: the business in the Implementation Plan")
+            one.add_argument("--book", default="", help="the ID of the sheet, when the read was saved without spreadsheetId")
+        if word in ("links", "plan", "whole"):
             one.add_argument("--carrier-sheet-id", type=int, help="sheetId of the carrier tab in the book")
             one.add_argument("--no-carrier", action="store_true", help="requests to type, without a file")
             one.add_argument("--out", help="the carrier file; without it: beside the wanted file")

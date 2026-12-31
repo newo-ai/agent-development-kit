@@ -2,11 +2,11 @@
 
 ## The order of the run
 
-1. **Three calls:** SDU-17 (the interview is closed: proves that the caller gets its own plan), SDU-01 (the whole interview), SDU-05 (a stop). One is wrong because of the set-up: stop and repair the set-up. It is not a run yet.
+1. **Three calls:** SDU-17 (the interview is closed: proves that the caller gets its own plan), SDU-01 (the whole interview), SDU-05 (a stop). One is wrong because of the set-up: stop and repair the set-up. It is not a run yet. All three are good: now the user's first call, with the link of SDU-05 or another short case (`../../nfb-test/references/run.md`, §8.4a; here it does not wait for text cases).
 2. **All cases once, on one build.** No fix, no setting and no second person's change in between. A share from calls of two builds says nothing.
 3. **One grade for each call, from a separate helper that has not seen the build** (`../../nfb-test/references/run.md`, §8.2, step 4). Give it the times of the pauses from the recording and the log of the session too: the transcript alone misses words, puts them late and does not show a pause.
 4. Write each grade when its call ends, and the share when all are graded. Compare the opening of all calls once more at the end: a line that is missing in some of them ("Great, let's begin.") is easy to miss call by call.
-5. The health check with the calls of the run (`tools/health_check.py --calls`), and its line in the Implementation Log.
+5. The health check with the calls of the run (`tools/health_check.py --calls ... --agent <IDN> --book <link>`), its line in the Implementation Log, and all tabs with `tools/book_check.py check ... --report`: the next run waits for both.
 
 **What counts.** Share = (Success A + Success B) / (all graded cases without RETEST). With 24 cases one Fail is about 4 points, so name the numbers, not only the percentage: "22 of 24, and 2 RETEST".
 

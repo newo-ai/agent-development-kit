@@ -7,6 +7,7 @@ from pathlib import Path
 
 import interview_book as book
 import interview_kit as kit
+import sheet_sync
 
 TITLES = {"sheets": [{"properties": {"title": t, "sheetId": n, "gridProperties": {"rowCount": 300}}} for n, t in enumerate(
     ["Executive Summary", "Implementation Plan", "Working Group", "Requirements", "Sample Dialogs", "Test Cases", "Test Users", "Agents"], 1)]}
@@ -56,6 +57,24 @@ class Book(unittest.TestCase):
     def test_parts_fill_the_book(self):
         for agent in ("", "C_NE_EXAMPLE"):
             self.assertEqual(book.gate(self.kit, self.read(self.made(agent=agent, phone="+16505550100")), "calls"), [])
+
+    def test_the_links_command_keeps_the_number_of_each_plan(self):
+        """sheet_sync.py links finds the caller by the TU number: one name for all candidates must not give one number to all cases."""
+        heads = {"Test Users": ["User ID", "Name", "", "", "Phone", "", "", "", "", "Used in"], "Test Cases": ["ID", "Before you call", "Caller / User Dialog"],
+                 "Implementation Plan": ["Agent IDN", "C_NE_EXAMPLE"]}
+        rows = {"Test Users": 2, "Test Cases": 7, "Implementation Plan": 1}
+        read = self.read(self.made(), [(tab, rows[tab], m, text) for tab, head in heads.items() for m, text in enumerate(head) if text])
+        for sheet in read["sheets"]:
+            sheet["properties"].update(sheetId=1, gridProperties={"rowCount": 900})
+            for row in sheet["data"][0]["rowData"]:
+                for cell in row["values"]:
+                    cell["userEnteredValue"] = {"stringValue": cell["formattedValue"]}
+        path = Path(self.tmp.name) / "read.json"
+        path.write_text(json.dumps(read), encoding="utf-8")
+        wanted, _ = sheet_sync.cases(*(sheet_sync.Tab(str(path), t) for t in ("Test Cases", "Test Users", "Sample Dialogs", "Implementation Plan")))
+        numbers = {i: r["Caller / User Dialog"]["dialog"]["phone"] for i, r in wanted["rows"].items()}
+        self.assertEqual(numbers, {i: c["phone"].strip("+") for i, c in book.load(self.kit / "cells.json").items()})
+        self.assertEqual(len(set(numbers.values())), len(numbers))
 
     def test_text_that_begins_like_a_formula(self):
         self.assertEqual([book.plain(x) for x in ("+1 650", "'Okay' is", "=1", "Hello", "", None)], ["'+1 650", "''Okay' is", "'=1", "Hello", "", None])

@@ -22,7 +22,7 @@ First: the agent had a call in the last 2 hours; if not, make one short call and
 | **You are** | name and ID of the test user (Test Users tab), and in a few words who they are to the business. No test user in the case: "a new customer, no name needed" |
 | **You know** | every fact that the agent may ask this caller for: e-mail, state, date of birth, address, the last visit, a second phone number. Take them from the Test Users tab and go through the questions that the agent can ask in this scenario, not only those in the dialog: a live agent may ask in another order. Only invented data. Leave the line out when the agent asks for nothing but the name |
 | **Goal** | what the caller wants from this call, one thing. Never what the agent should do: that stands in Expected behaviour, and a caller who knows it helps the agent to pass |
-| **First** | only what must be true or at hand before dialling: a time window, an earlier case ("play SDU-04 first"), the value to read out, "the agent must not know you: ask for a reset" |
+| **First** | only what must be true or at hand before dialling: a time window, an earlier case ("play SDU-04 first"; never for a caller who comes back: both calls stand in one case), the value to read out, "the agent must not know you: ask for a reset" |
 
 ## Line
 

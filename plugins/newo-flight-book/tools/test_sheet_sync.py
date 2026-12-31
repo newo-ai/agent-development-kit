@@ -62,6 +62,10 @@ class Book:
                         if body["pasteType"] == "PASTE_VALUES":
                             new.pop("textFormatRuns", None)
                         self.put(b["startRowIndex"] + r - a["startRowIndex"], b["startColumnIndex"] + c - a["startColumnIndex"], new)
+            elif kind == "repeatCell" and body["fields"] == "userEnteredFormat.textFormat.underline":
+                area = body["range"]
+                for r in range(area["startRowIndex"], area["endRowIndex"]):
+                    self.cells[r, area["startColumnIndex"]]["plain"] = True
             elif kind == "updateCells":
                 if "range" in body:
                     for r, c in list(self.cells):
@@ -286,6 +290,15 @@ class Plan(Base):
         self.assertEqual((parts["case"], parts["agent"]), ("SDU-01", "C_NE_EXAMPLE"))
         self.assertIn("U: Today.", parts["lines"])
         self.right(book, new)
+
+    def test_a_carried_link_does_not_underline_the_dialog(self):
+        def linked(address):
+            return ss.Want("link", CALL + "\n\nU: Hi", [{"format": {"link": {"uri": address}}}])
+        requests = ss.pastes(7, {(2, 2): linked("https://a"), (3, 2): linked("https://b"), (4, 2): ss.Want(text="x"), (6, 2): linked("https://c")}, 99)
+        plain = [r["repeatCell"] for r in requests if "repeatCell" in r]
+        self.assertEqual([r["range"] for r in plain], [ss.box(7, 2, 3, 2, 2), ss.box(7, 6, 6, 2, 2)])
+        self.assertIs(plain[0]["cell"]["userEnteredFormat"]["textFormat"]["underline"], False)
+        self.assertIn("copyPaste", requests[0])  # first the paste, which brings the underline, then the request that takes it away
 
     def test_neighbours_become_rectangles(self):
         cells = {(r, c): "V" for r in (2, 3, 4) for c in (1, 2)}

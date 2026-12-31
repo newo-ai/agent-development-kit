@@ -6,9 +6,10 @@ Read three attributes of the agent (get_agent_contract of Knowledge Studio: part
   project_attributes_private_dynamic_cv2_scenario_texts   the full text of each scenario
   project_attributes_private_dynamic_cv2_install_report   when it was installed
 
-  python3 contract_tab.py contract.json --texts texts.json --report report.json --connectors connectors.json --business "Name" --sheet-id 2005 > tab.json
+  python3 contract_tab.py contract.json --texts texts.json --report report.json --connectors connectors.json --settings settings.json --business "Name" --sheet-id 2005 > tab.json
 
---connectors: the file of health_check.py. Its web chat goes into section 5: the colour, the website, the name. Write the source of the colour
+--connectors, --settings: the files of health_check.py. Section 5 then shows with their values: the voice model and its temperature, top-p and hearing
+settings (VOICE_SETTINGS; phone and web side by side), the languages, timeouts and switches (ACCOUNT), the web chat: the colour, the website, the name. Write the source of the colour
 (the page, the brand guide) into the Notes; the tool keeps it.
 
 --sheet-id: the sheetId of the Contract Design tab (get_spreadsheet, sheets.properties). Give tab.json to
@@ -17,7 +18,7 @@ as it is: it writes the whole tab in one batch, clears the old rows and keeps wh
 Its first lines show the read. tab.json holds "parts" (values, "'" in front of a text that looks like a formula)
 and "requests" (font sizes, more rows). The colours come from the tab's own conditional formatting rules. It fills sections 0 to 7 from the contract. Section 8, the self-check, is your own reading: the
 script writes its three rows with <...> in them, and book_check.py fails until you replace those.
-Values of settings are not copied, only their names: a setting may hold a secret.
+Of every other setting only the name is copied, not the value: it may hold a secret.
 Standard library only. Python 3.8 or newer.
 """
 import argparse
@@ -25,6 +26,35 @@ import datetime
 import json
 import re
 import sys
+
+from contract_forge import values
+
+# The settings of the voice connectors that belong to the contract: {name: (what it holds, the value of the template)}. MODE: genai, grok, openai
+VOICE_SETTINGS = {
+    "v2v_mode": ("The family of the voice model", "genai"), "MODE_v2v_model": ("The voice model", ""), "MODE_v2v_voice": ("The voice", ""),
+    "MODE_v2v_temperature": ("Temperature: how freely the model chooses its words", {"genai": "0.9", "openai": "0.8"}),
+    "MODE_v2v_top_p": ("Top-p: how many of the likely words it chooses from", {"genai": "0.9"}),
+    "MODE_v2v_speed": ("Speed of the speech", {"openai": "1.15"}), "MODE_v2v_reasoning_effort": ("How long the model thinks", {"grok": "high"}),
+    "MODE_v2v_speech_language_code": ("The language it speaks; empty = the model decides", ""),
+    "MODE_v2v_input_transcription_language_codes": ("The languages it hears", ""),
+    "MODE_v2v_speech_activity_start_sensitivity": ("How easily a sound counts as the caller's voice", {"genai": "low"}),
+    "MODE_v2v_speech_activity_stop_sensitivity": ("How fast a pause counts as the end of the turn", {"genai": "high"}),
+    "MODE_v2v_turn_coverage": ("What of the sound belongs to a turn", {"genai": "only_activity"}),
+    "MODE_v2v_proactive_audio": ("May the model leave a sound without an answer", {"genai": "False"}),
+    "MODE_v2v_affective_dialog": ("Does it follow the caller's mood", {"genai": "True"}),
+    "MODE_v2v_tokens_sliding_window": ("How much of the call it remembers, in tokens", {"genai": "65536"}),
+    "v2v_mode_user_stt": ("A separate transcript of the caller", "None"),
+    "voice_filter_krisp_noise_suppression_level": ("Noise suppression, 0 to 100", "100"),
+    "background_sound_enabled": ("A quiet office sound behind the voice", "True"),
+    "followup_enabled": ("The connector itself speaks into a silence", "False")}
+ACCOUNT = {  # settings without a secret in them, shown with their value
+    "project_representative_agent_primary_language": "The main language", "project_representative_agent_secondary_languages": "Further languages",
+    "project_attributes_setting_test_mode": "Test mode: texts, e-mails and transfers are only simulated",
+    "project_attributes_setting_transfer_call_enabled": "Transfer to a person",
+    "project_attributes_setting_voice_session_close_after_call_s": "Seconds until a finished call is closed",
+    "project_attributes_setting_voice_session_close_after_goodbye_s": "Seconds until a call is closed after the goodbye",
+    "project_attributes_setting_conversation_session_timeout_unfinished_chat": "Seconds until a silent chat is closed",
+    "project_attributes_setting_contract_queue_per_caller_enabled": "Callers do not wait for each other"}
 
 PART = 20000  # characters in one write
 LIMIT = 49000  # a Google Sheets cell takes 50,000 characters
@@ -87,7 +117,7 @@ def scenario_text(name, scenario, texts):
     return "\n\n".join(parts) or "No text in the contract"
 
 
-def build(contract, texts, report, business, today, chat=None):
+def build(contract, texts, report, business, today, chat=None, voice=None, settings=None):
     scenarios, fields, gates = (objects(contract, k) for k in ("scenarios", "fields", "gates"))
     platform = objects(contract, "platform_tools") or objects(contract, "tools")
     native, blocks, layouts = (objects(contract, k) for k in ("native_tools", "blocks", "layouts"))
@@ -267,6 +297,7 @@ def build(contract, texts, report, business, today, chat=None):
              for connector, got in sorted((chat or {}).items()) if isinstance(got, dict)
              for key, what in (("color", "Chat widget: the brand colour of the business"), ("client_website_url", "Chat widget: the website it stands on"),
                                ("agent_name", "Chat widget: the name at its top"))]
+    body += voice_rows(voice or {}) + [[idn, what, str(settings[idn]).strip() or "EMPTY", "this project", "the platform", "-"] for idn, what in ACCOUNT.items() if idn in (settings or {})]
     body = [["AT-%02d" % i] + row for i, row in enumerate(body, 1)]
     section("5 · Attributes", ["ID", "Attribute", "What it holds", "Value or where it is set", "Written by", "Read by", "Notes"], body)
 
@@ -288,6 +319,25 @@ def build(contract, texts, report, business, today, chat=None):
     return rows, section_rows
 
 
+def voice_rows(voice):
+    """The settings of the voice model, one row each: the phone, and the web calls when they differ."""
+    phone, web = (voice.get("newo_voice_connector" + end) or {} for end in ("", "_web"))
+    plain = lambda value: re.sub(r"\.0$", "", str(value).strip())
+    modes, out = [str(c.get("v2v_mode") or "").strip() for c in (phone, web)], []
+    for name, (what, standard) in VOICE_SETTINGS.items():
+        for mode in dict.fromkeys(modes) if "MODE" in name else modes[:1]:
+            idn = name.replace("MODE", mode)
+            there = [(where, plain(c[idn]) or "EMPTY") for where, c in (("phone", phone), ("web", web)) if idn in c]
+            if not there:
+                continue
+            usual = standard.get(mode, "") if isinstance(standard, dict) else standard
+            same = len({value for _, value in there}) == 1
+            out.append(["voice: " + idn, what + (" (template: %s)" % usual if usual else ""),
+                        there[0][1] if same and len(there) == 2 else " · ".join("%s: %s" % pair for pair in there) + ("" if same else " · DIFFERENT"),
+                        "this project", "the voice model of phone and web calls", "-"])
+    return out
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Windows writes a file with ">" in another encoding
@@ -296,6 +346,7 @@ def main():
     parser.add_argument("--texts")
     parser.add_argument("--report")
     parser.add_argument("--connectors")
+    parser.add_argument("--settings")
     parser.add_argument("--business", required=True)
     parser.add_argument("--sheet-id", type=int, required=True)
     parser.add_argument("--row-count", type=int, default=300, help="rows the tab has now (gridProperties.rowCount)")
@@ -304,8 +355,9 @@ def main():
     contract = load(args.contract)
     if not isinstance(contract, dict) or not contract.get("scenarios"):
         sys.exit("No scenarios in this file: it is not the installed contract. Read the attribute again.")
+    connectors = (load(args.connectors) or {}) if args.connectors else {}
     rows, sections = build(contract, load(args.texts) if args.texts else {}, load(args.report) if args.report else {}, args.business, args.date,
-                           (load(args.connectors) or {}).get("chat") if args.connectors else None)
+                           connectors.get("chat"), connectors.get("voice"), values(load(args.settings)) if args.settings else {})
     rows = [row + [""] * (8 - len(row)) for row in rows]
     parts, size = [], PART
     for number, row in enumerate(rows, 1):

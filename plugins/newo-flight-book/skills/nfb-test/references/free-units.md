@@ -6,6 +6,8 @@ The payment methods were asked for right after the creation (step 5.1a, `../../n
 
 **Test calls use the units of the tested agent.** The automatic test caller belongs to Knowledge Studio and has no account and no units of its own that the user would have to watch.
 
+**An automatic test call also costs money in Knowledge Studio, by the minute.** It is paid from the balance of the Knowledge Studio organization the agent is connected to, not from the agent's units: two accounts, two counts. The price per minute stands on the page `…/o/<IDN>/settings/prices`; read it there on the day of the run, never from memory. Count: calls x about 3 minutes x that price, retests included. A text run with `chat_run.py` has no test caller and so not this cost: one more reason to run by text first.
+
 ## Count
 | What | Units |
 |---|---|

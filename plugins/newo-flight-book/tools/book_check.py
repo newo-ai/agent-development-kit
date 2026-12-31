@@ -22,9 +22,12 @@ import json
 import pathlib
 import re
 import sys
+import time
 
+import book_state
+import tasks
 from contract_forge import DAY, case_id, chat_only
-from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, split_call, wrong_lines
+from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, runs_of, split_call, wrong_lines
 from result_cells import first_run, problems, results
 
 # tab: (first cell of the header row, columns in order, names the tab had in older versions)
@@ -43,8 +46,9 @@ TABS = {
     "Implementation Log": ("Time (UTC)", ["Time (UTC)", "User e-mail", "Actor", "Message"], []),
 }
 SECTIONS = {"1 · Scenarios": "SC-", "2 · Tools": "TL-", "3 · Fields": "FD-", "4 · Gates": "GT-", "5 · Attributes": "AT-", "8 · Self-check": "CK-"}
-PLACE = ["sheets.properties.title", "sheets.data.startRow", "sheets.data.startColumn"]
-TEXT = PLACE + ["sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue.formulaValue", "sheets.data.rowData.values.textFormatRuns"]
+PLACE = ["spreadsheetId", "sheets.properties.title", "sheets.properties.sheetId", "sheets.data.startRow", "sheets.data.startColumn"]
+TEXT = PLACE + ["sheets.data.rowData.values.formattedValue", "sheets.data.rowData.values.userEnteredValue.formulaValue", "sheets.data.rowData.values.textFormatRuns",
+                "sheets.data.rowData.values.hyperlink"]
 LOOK = PLACE + ["sheets.data.rowData.values.effectiveFormat." + f for f in
                 ("textFormat.fontFamily", "textFormat.fontSize", "textFormat.bold", "backgroundColorStyle")]
 EXAMPLE = re.compile(r"<[^<>\n]{2,400}>")  # a whole cell; tags inside a real text are not examples
@@ -62,7 +66,7 @@ IDN = re.compile(r"\bC_[A-Z]{2}_\w{6,}")
 ENGLISH = "2026-12-30"  # from this day on the rows of the log are in English (version 3.26)
 LOGGED = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d")  # the time of a log row, UTC
 MOMENTS = "before the first test|with the first calls|after a change|before the launch|full"  # of a health check
-HEALTH = re.compile(r"\b(No )?health check, (%s):\s*(?(1)[^\s<]|(\d+) RED)" % MOMENTS, re.I)
+HEALTH = re.compile(r"(?<!no )\bhealth check, (%s):\s*(\d+) RED" % MOMENTS, re.I)
 # What the formulas in A1 of Sample Dialogs and Test Cases count: the title rows of the dialogs, the rows with a case ID.
 NUMBERED = {"Sample Dialogs": re.compile(r"([A-Z]+-\d+[a-z]?)(?: ?(\([Tt]\))| ?\(out\))? ?·"),
             "Test Cases": re.compile(r"([A-Z]+-\d+[a-z]?)(?: ?(\([Tt]\)))?")}
@@ -131,7 +135,7 @@ def black(sheets, dialog):
             for r, row in enumerate(block.get("rowData") or [], block.get("startRow", 0) + 1):
                 for c, value in enumerate(row.get("values") or [], block.get("startColumn", 0) + 1):
                     said = str((value or {}).get("formattedValue", ""))
-                    if r > 8 and c == dialog and any(map(USER.match, said.split("\n"))) and wrong_lines(said, value.get("textFormatRuns") or []):
+                    if r > 8 and c == dialog and any(map(USER.match, said.split("\n"))) and wrong_lines(said, runs_of(value)):
                         found.append(cell_name(r - 1, c - 1))
     return found
 
@@ -144,7 +148,7 @@ def misdialled(sheets, dialog):
     agents = {idn for (r, _), v in values.items() if r == 2 for idn in re.findall(r"\bC_[A-Z]{2}_[A-Z0-9]{6,}", str(v["formattedValue"]))}
     found, bare, linked, passes = [], [], False, {}
     for (r, c), value in sorted(values.items()):
-        said, runs = str(value["formattedValue"]), value.get("textFormatRuns") or []
+        said, runs = str(value["formattedValue"]), runs_of(value)
         if r < 9 or c != dialog or not any(map(USER.match, said.split("\n"))):
             continue
         cell = cell_name(r - 1, c - 1)
@@ -155,7 +159,8 @@ def misdialled(sheets, dialog):
                 found.append("%s (website chat case has a call link)" % cell)
             continue
         if not has_call:
-            bare.append(cell)
+            if not (case and "(out)" in case[0]):  # the agent calls: there is nothing to click
+                bare.append(cell)
             continue
         linked = True
         names = [case_id(case[0]), case[0].partition("(")[0].strip()] if case else []  # with or without what is in brackets
@@ -239,12 +244,11 @@ def foreign(body):
     return found
 
 
-def undialled(cells, dialog, log):
-    """How many call cases there are when none have a link and the log gives no reason; else 0."""
+def undialled(cells, dialog):
+    """How many call cases there are when none have a link; else 0. No reason in the log replaces the links: one command writes them."""
     said = [t for (r, c), (t, _) in cells.items() if r > 8 and c == dialog and not chat_only(cells.get((r, 1), ("",))[0])
-            and any(map(USER.match, t.split("\n")))]
-    excused = any(re.search(r"\bNo web calls:\s*[^\s<]", t, re.I) for t, _ in log.values())
-    return 0 if excused or any(split_call(t)[0] for t in said) else len(said)
+            and "(out)" not in cells.get((r, 1), ("",))[0] and any(map(USER.match, t.split("\n")))]
+    return 0 if any(split_call(t)[0] for t in said) else len(said)
 
 
 def unchecked(log, last, steps):
@@ -252,7 +256,7 @@ def unchecked(log, last, steps):
     lines = []
     for _, (text, _) in sorted(log.items()):
         for m in HEALTH.finditer(text):
-            lines.append((m.group(2).lower(), 0 if m.group(1) else int(m.group(3))))
+            lines.append((m.group(1).lower(), int(m.group(2))))
     fine, lacks = {moment for moment, still_open in dict(lines).items() if not still_open}, []
     if any(last.values()) and not fine:
         lacks.append("no line 'Health check, before the first test: 0 RED' (tested long ago: 'after a change')")
@@ -463,6 +467,20 @@ def current_version():
     return re.search(r"Newo Flight Book Harness \*\*([\d.]+)\*\*", text).group(1)
 
 
+def keep(sheets, grids, bad, report):
+    """Write down what this check has proven, for the gate before the next test run, and print what the next message needs."""
+    plan = grids.get("Implementation Plan", {})
+    beside = {t: next((plan[r, k][0] for k in range(c + 1, c + 4) if plan.get((r, k), ("",))[0]), "") for (r, c), (t, _) in plan.items() if r < 7}
+    agent = IDN.search(beside.get("Agent IDN", ""))
+    if agent and not PLACEHOLDER.search(agent[0]):
+        ids = {tab: s["properties"]["sheetId"] for s in sheets for tab in [s["properties"]["title"]] if "sheetId" in s["properties"]}
+        state = book_state.save(agent[0], book=next((s["book"] for s in sheets if s.get("book")), ""), tabs=ids or None, step=beside.get("Current step"),
+                                progress=beside.get("Overall progress"), check={"at": int(time.time()), "fix": bad, "harness": book_state.harness()},
+                                contract=int(time.time()) if report and "Contract Design" not in bad else None)
+        if book_state.memo(state):
+            print("\nFor your next message:\n" + book_state.memo(state))
+
+
 def check(sheets, report):
     grids = {}
     for sheet in sheets:
@@ -487,13 +505,14 @@ def check(sheets, report):
     unused = ("Working Group", "Test Users", "Contract Design", "Scenario Blocks", "Defects") if demo else ()
     if demo:
         due.update({tab: False for tab in unused}, **{tab: agent for tab in ("Requirements", "Sample Dialogs", "Test Cases")})
-    failed, order, looks = 0, [], []
+    failed, order, looks, bad_tabs = 0, [], [], []
     for tab, (first, columns, old) in TABS.items():
         cells, wrong = grids.get(tab), []
         if cells is None:
             was = [o for o in old if o in titles]
             print("FIX      %s: %s" % (tab, "still has its old name '%s'" % was[0] if was else "the tab is missing"))
             failed += 1
+            bad_tabs.append(tab)
             continue
         order.append(titles.index(tab))
         title, look = cells.get((1, 1), ("", {}))
@@ -520,7 +539,7 @@ def check(sheets, report):
         examples = sorted("%s%d" % (chr(64 + c), r) for (r, c), t in body.items() if EXAMPLE.fullmatch(t) and not (tab == "Scenario Blocks" and c == 5))
         head = " ".join(text(tab, r, 1) for r in (1, 2))
         if due[tab]:
-            if not body:
+            if not any(c == 1 for _, c in body):  # a sentence such as "filled later" in another column is no row
                 wrong.append("EMPTY")
             if examples:
                 wrong.append("template text not replaced: %s%s" % (", ".join(examples[:8]), " and %d more" % (len(examples) - 8) if len(examples) > 8 else ""))
@@ -559,10 +578,10 @@ def check(sheets, report):
                 wrong.append("user lines that are not bold blue: %s; tools/dialog_cells.py fix" % some(colourless))
             calls = misdialled(sheets, dialog)
             if calls:
-                wrong.append("\"%s\" is not right: %s; tools/dialog_cells.py write" % (CALL, some(calls)))
-            alone = undialled(cells, dialog, grids.get("Implementation Log", {})) if due[tab] and agent and not demo else 0
+                wrong.append("\"%s\" is not right: %s; tools/sheet_sync.py links" % (CALL, some(calls)))
+            alone = undialled(cells, dialog) if due[tab] and agent and not demo else 0
             if alone:
-                wrong.append("no case has the line \"%s\" (%d cases): tools/dialog_cells.py write (nfb-sheet/references/call-link.md), or log 'No web calls: <reason>'" % (CALL, alone))
+                wrong.append("no case has the line \"%s\" (%d cases): tools/sheet_sync.py links writes them all (nfb-sheet/references/call-link.md)" % (CALL, alone))
             ran = [c for (r, c), t in body.items() if r > 8 and c >= runs_from and re.match(r"Fail|Success", t)]
             bad = {"%s%d" % (chr(64 + c), r): problems(t, text(tab, 2, c)) for (r, c), t in sorted(body.items()) if r > 8 and ran and c == max(ran)}
             bad = ["%s (%s)" % (cell, why[0]) for cell, why in bad.items() if why]
@@ -614,7 +633,13 @@ def check(sheets, report):
         if tab == "Implementation Log" and agent and not demo:
             lacks = unchecked(cells, last, steps)
             if lacks:
-                wrong.append("%s: do the check now (nfb-health-check), or log 'No health check, <moment>: <reason>'" % "; ".join(lacks))
+                wrong.append("%s: do the check now (nfb-health-check)" % "; ".join(lacks))
+        if tab == "Implementation Log":
+            rows = [(r, *(text(tab, r, c) for c in range(1, 5))) for r in sorted({r for r, _ in cells})]
+            if tasks.waiting(rows):
+                wrong.append("tasks without an answer: %s; tools/tasks.py list, then do or answer each (nfb-sheet/references/tasks.md)" % ", ".join(tasks.waiting(rows)))
+            if tasks.loose(rows):
+                looks.append("Implementation Log: rows %s ask the next agent for something without being a task (nfb-sheet/references/tasks.md)" % some([str(r) for r in tasks.loose(rows)]))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
@@ -628,6 +653,7 @@ def check(sheets, report):
             if version != current_version():
                 wrong.append("Harness version is '%s', now %s: write it last, when every other tab is OK" % (version or "empty", current_version()))
         failed += bool(wrong)
+        bad_tabs += [tab] if wrong else []
         print("%-8s %s%s" % ("FIX" if wrong else "OK" if due[tab] else "NOT YET", tab, ": " + "; ".join(wrong) if wrong else "" if due[tab] else ": not needed for a demo" if tab in unused else ": its step is not reached"))
     for look in looks:
         print("LOOK     " + look)
@@ -639,6 +665,7 @@ def check(sheets, report):
     if order != sorted(order):
         print("FIX      The tabs are not in the standard order: " + ", ".join(TABS))
         failed += 1
+    keep(sheets, grids, bad_tabs, report)
     print("\n%s" % ("Every tab is up to date." if not failed else "%d to fix. The sheet is NOT up to date." % failed))
     return 1 if failed else 0
 
@@ -662,7 +689,8 @@ def main():
             at = files.index("--report")
             report = load(files[at + 1])
             files = files[:at] + files[at + 2:]
-        return check([sheet for name in files for sheet in content(name)], report)
+        book = next(filter(None, (book_state.book_id(pathlib.Path(name).read_text(encoding="utf-8")) for name in files)), "")
+        return check([dict(sheet, book=book) for name in files for sheet in content(name)], report)
     print(__doc__)
     return 2
 

@@ -521,7 +521,7 @@ def dialog(case):
 
 def before(school, case):
     rows = ["Line: web call, the link in the dialog cell", "Wait: 2 min after your last call of this case",
-            "You are: %s, a made-up applicant for the program %s" % (school["candidate"], school["program"]), "Goal: " + case["goal"]]
+            "You are: %s (TU-%s), a made-up applicant for the program %s" % (school["candidate"], case["id"].split("-")[1], school["program"]), "Goal: " + case["goal"]]
     return "\n".join(rows + (["First: " + case["first"]] if case["first"] else []))
 
 

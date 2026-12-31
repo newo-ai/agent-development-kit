@@ -9,6 +9,7 @@ Deeper maps: [docs/AGENTS.md](docs/AGENTS.md), [reference/AGENTS.md](reference/A
 
 ```
 agent-development-kit/
+├── START.md         # "I want to create an agent with Newo": five steps, also for an assistant that has nothing installed
 ├── AGENTS.md        # this file: routing + rules (CLAUDE.md just points here)
 ├── docs/            # platform docs: 00-08 topical pages + telephony/, integrations/,
 │                    # debugging/, testing/, sop/ — has its own AGENTS.md

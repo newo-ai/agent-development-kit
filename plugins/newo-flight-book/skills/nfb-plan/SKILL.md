@@ -1,6 +1,6 @@
 ---
 name: nfb-plan
-description: Stage 2 of the NFB Harness (steps 2.1-2.2). Place each call reason on a level of automation (AI IVR, general inquiries, caller-specific inquiries), with four diagrams for the business user, and agree a three-phase plan with a mock-first back end. Use after discovery is confirmed, or when the user wants to change what phase 1 of a Newo agent covers.
+description: Stage 2 of the NFB Harness (steps 2.1-2.2). Place each call reason on a level of automation (AI IVR, general inquiries, caller-specific inquiries), with diagrams for the business user, and agree a three-phase plan with a mock-first back end. Use after discovery is confirmed, or when the user wants to change what phase 1 of a Newo agent covers.
 ---
 
 # Stage 2: the plan
@@ -10,7 +10,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 **Needs:** confirmed call reasons, chosen stage and AI position (`nfb-discovery`).
 **Result:** each reason has a level and a phase, and the user said "yes" to both.
 
-Read `references/phases-and-levels.md` in full, and `references/terms-and-diagrams.md` when the user has not seen the four diagrams yet. Then:
+Read `references/phases-and-levels.md` in full, and `references/terms-and-diagrams.md` when the user has not seen the diagrams yet. Then:
 
 1. **Step 2.1.** Show the call reasons with your proposed level (1, 2 or 3) as a short table. Get a "yes".
 2. **Step 2.2.** Propose the three phases yourself. Phase 1 is the stage chosen in discovery. Show its one diagram with the plan, as a reminder of what was chosen. Get a "yes".

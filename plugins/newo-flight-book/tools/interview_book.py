@@ -6,8 +6,8 @@
    writes parts/01-....json, 02-... Each file is one call: "tool" (update_values or update_spreadsheet) and "arguments";
    add the spreadsheetId and send them in order, unchanged. No part is longer than about 20,000 characters.
    They fill Requirements, Sample Dialogs, Test Cases A to F, Test Users, and, with --agent, Agents and the call links in
-   column C. Without --agent column C holds the dialogs without a link: run it again with --agent, --only "Test Cases",
-   --only Agents, when the agent exists.
+   column C. Without --agent column C holds the dialogs without a link: when the agent exists, run it again with --agent and
+   --only Agents, and write the links with "sheet_sync.py links", which also keeps the proof for the first test run.
 3. python3 interview_book.py gate <kit> text.json --before creation
    python3 interview_book.py gate <kit> text.json look.json --before calls --report report.json
    text.json and look.json: the two reads that "book_check.py ranges titles.json" prints. Exit code 0: go on.
@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 import book_check
+import book_state
 from contract_tab import load as contract_load
 from dialog_cells import split_call, write_requests
 
@@ -223,7 +224,8 @@ def main(argv=None):
     if unsure:
         print("LOOK %d requirements are OPEN: enough for a test agent, not for a real candidate (interview_kit.py ready)" % len(unsure))
     if args.before == "calls":
-        sheets = [sheet for name in (args.text, args.look) for sheet in book_check.content(name)]
+        opened = next(filter(None, (book_state.book_id(Path(name).read_text(encoding="utf-8")) for name in (args.text, args.look))), "")
+        sheets = [dict(sheet, book=opened) for name in (args.text, args.look) for sheet in book_check.content(name)]
         code = max(code, 1 if book_check.check(sheets, contract_load(args.report) if args.report else None) else 0)
     print("STOP: fill the Flight Book first" if code else "go on")
     return code
