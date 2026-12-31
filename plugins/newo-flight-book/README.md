@@ -65,7 +65,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | Part | Purpose |
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
-| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; reads only |
+| `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; changes nothing in how the agent works |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |

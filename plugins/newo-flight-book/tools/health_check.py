@@ -31,7 +31,8 @@
   agent, book      the agent, and its Flight Book as you opened it: the agent must hold the link to exactly this sheet. With --agent the result
                    also opens the gate before the first test (book_state.py); a check without it does not count there
   contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
-                   The tool then prints the body of the write of project_attributes_private_health_check, which Knowledge Studio reads before test calls
+                   Needs --agent. The tool then prints the body for update_attributes: project_attributes_private_health_check, which Knowledge Studio
+                   reads before test calls. It prints the reason instead when the contract was not read, or was installed after this read
 
 Every line begins with the number of the checkpoint in skills/nfb-health-check/references/checkpoints.md.
 RED is a known mistake. LOOK is decided by you; "not read" means not checked. The exit code is 0 only without a RED line,
@@ -720,6 +721,8 @@ def main():
     parser.add_argument("--book", default="")
     parser.add_argument("--contract-sha256", type=contract_hash)
     args = parser.parse_args()
+    if args.contract_sha256 and not args.agent:
+        parser.error("--contract-sha256 needs --agent <IDN>: the record belongs to one agent, and its last install must be known")
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
     settings = values(load(args.settings))
@@ -742,7 +745,13 @@ def main():
             "at": at, "red": red, "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     if args.contract_sha256:
-        print("For %s, the body: %s" % (RECORD, json.dumps({"value": record(at, red, args.contract_sha256)})))  # a text in the body: a bare object is refused
+        # A hash beside a contract that nobody checked would make Studio silent.
+        why = ("the installed contract was not read" if "H1" in gaps else
+               "the contract was installed after these settings were read" if book_state.load(args.agent).get("installed", 0) > at else "")
+        if why:
+            print("No record for Knowledge Studio: %s. Read the settings and the contract again, then run this once more" % why)
+        else:
+            print("For update_attributes: %s" % json.dumps({"updates": [{"idn": RECORD, "value": record(at, red, args.contract_sha256)}]}))
     print("For the Implementation Log: Health check, <moment>: %d RED%s" % (red, "; not checked: " + ", ".join(gaps) if gaps else ""))
     return code
 

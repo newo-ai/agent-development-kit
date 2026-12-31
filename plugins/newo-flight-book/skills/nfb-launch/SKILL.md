@@ -11,7 +11,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 Read `references/hand-over-and-launch.md`, then the rows of stage 6 in `../nfb-harness/references/plan-stages.md`.
 
-0. **The short health check** (`../nfb-health-check/SKILL.md`, "An agent that this project builds"), before the hand-over and once more before step 6.3 when something was changed in between. It only reads; no question. An open RED: no hand-over and no launch.
+0. **The short health check** (`../nfb-health-check/SKILL.md`, "An agent that this project builds"), before the hand-over and once more before step 6.3 when something was changed in between. It changes nothing in how the agent works; no question, except for its record on an agent with real callers. An open RED: no hand-over and no launch.
 1. **Hand over phase 1:** the IDN, the phone number, `build-notes.md`, the sheet and the list of open defects.
 2. **Step 6.1** (level 3 only): replace the mock with the real system. Credentials go only through the secure channel (`../nfb-discovery/references/materials-and-secrets.md`). Run the SDA dialogs again on it, and check that no tool still points to the mock project.
 3. **Get the approvals** (first two boxes below) before anything connects the real line. If the user wants to go live below the target of step 5.4, do not agree in passing: say which cases still fail or were never played, and what a caller would lose, and get the business owner's decision too.

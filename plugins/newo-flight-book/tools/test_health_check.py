@@ -290,18 +290,34 @@ class HealthTest(unittest.TestCase):
 
             def run(*more):
                 out = io.StringIO()
-                with mock.patch.object(sys, "argv", ["health_check.py", path, "--book", GOOD[h.BOOK], *more]), contextlib.redirect_stdout(out):
+                with mock.patch.object(sys, "argv", ["health_check.py", path, "--book", GOOD[h.BOOK], *more]), contextlib.redirect_stdout(out), \
+                        mock.patch.dict(os.environ, {"NEWO_FLIGHT_BOOK_STATE": os.path.join(folder, "state")}):
                     h.main()
                 lines = out.getvalue().strip().splitlines()
                 self.assertTrue(lines[-1].startswith("For the Implementation Log"))
-                return [json.loads(json.loads(line.split(": ", 1)[1])["value"]) for line in lines if line.startswith("For " + h.RECORD)]
+                said.append(out.getvalue())
+                updates = [json.loads(line.split(": ", 1)[1])["updates"] for line in lines if line.startswith("For update_attributes")]
+                self.assertTrue(all([u["idn"] for u in one] == [h.RECORD] for one in updates))
+                return [json.loads(one[0]["value"]) for one in updates]
+            said, agent = [], ("--agent", "C_NE_EXAMPLE")
             sha = "ab" * 32
             self.assertEqual(run(), [])
             with mock.patch.object(h.time, "time", return_value=1798800000):
-                self.assertEqual(run("--contract-sha256", sha), [{"at": "2026-12-31T06:53:20Z", "red": 0, "harness": h.stay_current.version(), "contract_sha256": sha}])
-                self.assertIsNone(run("--contract-sha256", "null")[0]["contract_sha256"])
+                self.assertEqual(run(*agent, "--contract-sha256", sha), [{"at": "2026-12-31T06:53:20Z", "red": 0, "harness": h.stay_current.version(), "contract_sha256": sha}])
+                self.assertIsNone(run(*agent, "--contract-sha256", "null")[0]["contract_sha256"])
+                with mock.patch.dict(os.environ, {"NEWO_FLIGHT_BOOK_STATE": os.path.join(folder, "state")}):
+                    h.book_state.save("C_NE_EXAMPLE", installed=1798700001)
+                self.assertEqual(run(*agent, "--contract-sha256", sha), [])
+                self.assertIn("No record for Knowledge Studio: the contract was installed after", said[-1])
+                os.utime(path, (1798700002, 1798700002))
+                self.assertEqual(run(*agent, "--contract-sha256", sha)[0]["at"], "2026-12-31T06:53:22Z")
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump({k: v for k, v in settings.items() if k != h.PRIVATE + "cv2_contract"}, f)
+                self.assertEqual(run(*agent, "--contract-sha256", sha), [])
+                self.assertIn("No record for Knowledge Studio: the installed contract was not read", said[-1])
             with contextlib.redirect_stderr(io.StringIO()):
-                self.assertRaises(SystemExit, run, "--contract-sha256", sha[:-1])
+                self.assertRaises(SystemExit, run, *agent, "--contract-sha256", sha[:-1])
+                self.assertRaises(SystemExit, run, "--contract-sha256", sha)
 
     def spoken(self, *rows, calls=1, silent=(), contract=CONTRACT, ran="2026-12-20T09:00:00"):
         """rows: (second, event, the tool's name, its parameters)"""
