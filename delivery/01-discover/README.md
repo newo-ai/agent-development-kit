@@ -22,6 +22,7 @@ skills and people use:
 | 6 | [draft-sow](../../skills/draft-sow/SKILL.md), [export-docx](../../skills/export-docx/SKILL.md) | [SOW core](templates/sow-core.md) with a section for [restaurant](templates/sow-restaurant.md), [dental and ortho](templates/sow-dental-ortho.md), [IVR](templates/sow-ivr.md), [support](templates/sow-support.md) |
 | Plan | [plan-project](../../skills/plan-project/SKILL.md) | [project-plan.md](templates/project-plan.md) |
 | Exit | [check-discovery-gate](../../skills/check-discovery-gate/SKILL.md) | The "Done when" list above |
+| After the gate, optional | [share-requirements](../../skills/share-requirements/SKILL.md) | A summary for the Newo team, saved only with the partner's consent |
 
 Worked examples (fictional): [orthodontic practice](examples/orthodontic-practice.md),
 [restaurant group](examples/restaurant-group.md).

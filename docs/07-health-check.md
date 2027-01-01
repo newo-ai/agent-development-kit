@@ -76,7 +76,10 @@ Save to a local file:
 - all attributes, with secrets masked;
 - the canvas items (introduction, intent types, scenarios, procedures) with library or custom
   flags;
-- the industry, the designer version (V1/V2) and auto-update.
+- the industry, the designer version (V1/V2) and auto-update;
+- what was agreed: `requirements.md`, or the
+  [shared requirements](../skills/share-requirements/SKILL.md#read-it) if there are any. A setting that
+  contradicts them is a finding to ask about, not a mistake to correct.
 
 ### Step 2. Critical: the agent breaks or loops
 

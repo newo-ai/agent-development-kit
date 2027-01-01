@@ -48,7 +48,8 @@ They cover steps 1 to 3 below for a normal week. In the first nights, read every
    is how an issue stays fixed.
 4. **Run all scripted tests,** then confirm with a new conversation or a call.
 5. **A new case becomes a new criterion.** Add it to `acceptance-criteria.yaml` once the customer
-   agreed.
+   agreed. If the requirements were shared with Newo, offer to
+   [refresh them](../../skills/share-requirements/SKILL.md#refresh-it).
 6. **A platform bug** goes to Newo: [docs/support/](../../docs/support/README.md#bug-report).
 
 A change to a live agent reaches real callers. Make it in a quiet hour, and watch the first calls

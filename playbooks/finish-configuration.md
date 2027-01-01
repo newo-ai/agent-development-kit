@@ -130,4 +130,6 @@ open the page for the business's industry.
    you saw.
 3. Report what worked and what did not. Fix and repeat.
 
-When the owner is happy, offer the night launch ([Launch at night](night-launch.md)).
+When the owner is happy, offer once to
+[share what the agent is for](../skills/share-requirements/SKILL.md#1-write-the-summary) with the Newo
+team, so support doesn't have to ask. Then offer the night launch ([Launch at night](night-launch.md)).

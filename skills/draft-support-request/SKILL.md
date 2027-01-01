@@ -31,6 +31,10 @@ request; the person decides whether to send it.
   lines that matter.
 - **What you checked:** the steps already tried, and that the same step failed twice the same
   way, if that is why you are here.
+- **What the agent is for:** read the [shared requirements](../share-requirements/SKILL.md#read-it).
+  If there are any, use the part that matters under "Expected", and add under it the line "Agreed
+  requirements: in `project_attributes_agent_requirements`". If not, and the request is about how the agent behaves, offer once to share them.
+  The request never waits for it.
 - **No secrets and no personal data:** no API keys, tokens or passwords; no caller names, phone
   numbers or transcripts. Describe the pattern ("a caller asked to reschedule"), not the person.
 - A field you do not know stays `unknown`. Never guess one.

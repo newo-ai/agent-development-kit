@@ -21,6 +21,7 @@ go in the partner's own folder, for example `work/<agent-name>/`, never into thi
 | 01-discover | [draft-sow](draft-sow/SKILL.md) | `sow.md` (and `sow.docx`) | Criteria are done, or the partner goes straight to the SOW (fast path) |
 | 01-discover | [plan-project](plan-project/SKILL.md) | `project-plan.md` with the partner checklist | Dates, and the Newo support and vendor requests to send |
 | 01-discover | [check-discovery-gate](check-discovery-gate/SKILL.md) | A pass or fail report | Before building |
+| 01-discover, any | [share-requirements](share-requirements/SKILL.md) | With the partner's consent, a summary of what was agreed, kept with the agent in a hidden customer attribute | The gate is approved; shared requirements change; an agent has no files in `work/` |
 | [02-build](../delivery/02-build/README.md) | [build-agent](build-agent/SKILL.md) | `build-notes.md`, the configured agent, a "ready for testing" report | The discovery gate passed |
 | 02-build | [adjust-scenarios](adjust-scenarios/SKILL.md) | Changed scenario cards, noted in `build-notes.md` | A criterion that settings, knowledge and tools did not cover |
 | [03-test](../delivery/03-test/README.md) | [run-tests](run-tests/SKILL.md) | `tests/` scenario files, `test-report.md` | The build is ready for testing |
@@ -43,7 +44,7 @@ Steps the person does by hand (connect the MCP, get an API key, edit a scenario)
 The order in 01-discover:
 
 ```
-gather-requirements → write-acceptance-criteria → check-feasibility → draft-sow → plan-project → check-discovery-gate
+gather-requirements → write-acceptance-criteria → check-feasibility → draft-sow → plan-project → check-discovery-gate → share-requirements (optional)
 ```
 
 ## Rules every skill follows

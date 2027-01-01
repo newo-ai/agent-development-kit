@@ -26,6 +26,8 @@ Read what is there. Ask only what you cannot read.
   (`requirements.md`, `acceptance-criteria.yaml`, `sow.md`, `build-notes.md`, `test-report.md`,
   `uat-report.yaml`, `customer-signoff.md`). The first stage whose file is missing or not done is
   the stage the work is in ([delivery/README.md](../../delivery/README.md#how-to-use-the-stages)).
+- **No folder, but the agent exists:** read its
+  [shared requirements](../share-requirements/SKILL.md#read-it) for what was agreed.
 - **The connection:** can you reach the account? On the MCP path, list the customers
   (`get_customers`). On the CLI path, run the [setup check](../../docs/setup-check.md).
 

@@ -48,6 +48,8 @@ for each task. Never ask the person which tool.
    there. Folder and account rules: [README.md, "Set up"](../../README.md#set-up).
 4. **The agent exists.** If not, create it first:
    [assistant guide, "Create the agent"](../../docs/assistant-guide.md#create-the-agent).
+   If `work/<agent-name>/agent-requirements-to-save.txt` holds a summary (not "Withdrawn ..." or "Not shared ..."), finish
+   [share-requirements, step 3](../share-requirements/SKILL.md#3-save-it).
 5. **A first practice chat works**, now that the agent exists: through the MCP's sandbox
    connector **(to confirm)**, or setup check 4 on the CLI path.
 6. **Designer version.** `GET /api/v1/customer/settings/name/projects_v2_enabled`. On V2 never

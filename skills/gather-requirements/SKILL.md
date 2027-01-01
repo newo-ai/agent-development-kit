@@ -83,6 +83,10 @@ claude.ai, or one HTML file next to the document in other tools.
 [write-acceptance-criteria](../write-acceptance-criteria/SKILL.md), once the customer confirms the
 requirements. When they do, set "Confirmed by the customer: yes" in `requirements.md`.
 
+If you changed requirements after the discovery gate, offer
+[share-requirements](../share-requirements/SKILL.md) again, whatever the first answer was: new text
+needs a new consent.
+
 ## Example
 
 [A two-location orthodontic practice](../../delivery/01-discover/examples/orthodontic-practice.md),
