@@ -32,6 +32,7 @@ SEARCH = re.compile(r"knowledge|search|lookup_(?!caller|customer)|find_answer", 
 NOW = re.compile(r"business_open_now|\bopen (right )?now\b", re.I)
 A_DAY = re.compile(r"\b(?:which|what|the|a|an exact|another|qué|el|welchen?|der|den) (?:day|date|weekday|día|fecha|tag|datum)\b|\bcalend[aá]r", re.I)
 FACTS = ("business_context", "faq")
+TO_SEARCH = ("faq", "business_context", "standing_rules")  # what is rarely asked can go into the knowledge base
 NOT_IN_MENU = ("calendar", "faq", "business_context", "global_rules", "scenario_briefs")
 SAME = 60  # a line of at least this length that stands twice is a repetition
 NOTHING = re.compile(r"(?mi)^(?:#+ .*\n+(?:null|none|n/a)|- \*\*[^*\n]+:\*\* *(?:null|none|n/a))\s*$")
@@ -173,7 +174,8 @@ class Layouts:
         cut = ", ".join("%s %s (up to %s)" % (b, number(n), number(share[b])) for _, b, n in large[:4])
         what = "%s, %s: %s; " % (scenario, CALLED[kind], about)
         if total > limit:
-            self.add("LOOK", "H49", what + "the limit is %s. %s" % (number(limit), "Too long: %s" % cut if cut else "No single block is too long: take out the ones this scenario does not need"))
+            self.add("LOOK", "H49", what + "the limit is %s. ASK THE USER before you go on (layouts.md, \"Above the limit\"). %s%s" % (
+                number(limit), "Too long: %s" % cut if cut else "No single block is too long: take out the ones this scenario does not need", way_out([b for _, b, _ in large])))
         elif total > goal:
             self.add("LOOK", "H49", what + "right up to %s, better up to %s%s" % (number(limit), number(goal), ". Longest: %s" % cut if cut else ""))
         elif hidden:
@@ -272,6 +274,12 @@ class Layouts:
         if self.contract.scenarios and not seen:
             self.add("LOOK", "H49", "the contract has no layouts: the whole instruction of an older template goes to the model. Its length: --instructions")
         return merged(self.out), seen - measured
+
+
+def way_out(blocks):
+    """What the user can be offered for the blocks that are too long."""
+    move, short = [b for b in blocks if b in TO_SEARCH], [b for b in blocks if b not in TO_SEARCH]
+    return "".join(". %s: %s" % (how, ", ".join(names)) for how, names in (("What is rarely asked goes into the knowledge base", move), ("Shorten or split", short)) if names)
 
 
 def merged(found):

@@ -52,6 +52,15 @@ class LayoutCheck(unittest.TestCase):
         self.assertIn("scenario_text 18,", line)
         self.assertIn("100 more for the tools", line)
 
+    def test_above_the_limit_the_user_is_asked_and_nothing_is_blocked(self):
+        faq = "# Frequently asked questions\n\n" + "Is there parking? Yes. " * 400
+        line = self.found(self.booking(), instruction(text="Step. " * 1500, faq=faq), point="H49")[0]
+        self.assertTrue(line.startswith("LOOK"), line)
+        self.assertIn("ASK THE USER", line)
+        self.assertIn("goes into the knowledge base: faq", line)
+        self.assertIn("Shorten or split: scenario_text", line)
+        self.assertNotIn("ASK THE USER", " ".join(self.found(self.booking(), instruction(text="Step. " * 2100), point="H49")))
+
     def test_without_a_call_it_is_an_estimate(self):
         found, left = l.Layouts(self.booking(body="x" * 20000)).run()
         self.assertEqual(1, left)

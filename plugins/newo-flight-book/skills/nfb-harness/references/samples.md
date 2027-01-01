@@ -53,6 +53,10 @@ In the project, `contract/base/` keeps the sample as it was. **Never edit it:** 
 
 The one rule that every sample keeps without an exception: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no tool that only notes a value: the values travel as arguments of the action itself. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
 
+## Short instructions
+
+The short layout is the standard of every sample, and what you add keeps it short: a booking up to 13,000 characters, questions up to 10,000, a phone menu up to 6,000. What this business says often goes into its facts; what callers rarely ask goes into the knowledge base. The two restaurant samples are not shortened yet: do it while you adapt them, before the first test (`../../nfb-health-check/references/layouts.md`).
+
 ## Versions
 
 - A sample has a version, and the installed contract names it. `samples.py update` says whether the library has a newer one.

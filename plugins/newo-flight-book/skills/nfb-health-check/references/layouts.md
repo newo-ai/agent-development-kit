@@ -14,7 +14,7 @@ Characters of the instruction, without the descriptions of the tools (the tool n
 | Questions and messages to the team | 10,000 | 12,000 |
 | A booking, an order, a form to fill in | 13,000 | 15,000 |
 
-Above the limit is a LOOK, not a RED: an agent that works well today is not stopped because of it. It is the first thing to shorten in the next version, and a new agent is built below the limit from the start.
+**The short layout is the default.** A new agent, and every sample, is built below the limit from the start. Above it nothing is blocked, but nobody goes on in silence either: the user confirms it (next section).
 
 **What one block may take,** so that the sum fits:
 
@@ -28,6 +28,19 @@ Above the limit is a LOOK, not a RED: an agent that works well today is not stop
 | `faq`: what callers ask most, about ten | 1,000 | 1,500 |
 | `working_schedule`, `open_now` | 700 | 700 |
 | `calendar` | 2,000 | none, unless a day is agreed |
+
+## Above the limit: the user decides, knowingly
+
+It is a LOOK and not a RED, and **it always becomes a question to the user**, with what it means and what you would do. Ask in the report of a health check; in a build before the first test; after a change before the install that takes a layout over its limit.
+
+> "Mia's instruction for bookings is not in good shape now: about 33,000 characters, good is up to 13,000, at most 15,000. With so much text the agent is less stable: it forgets a rule now and then, and each call can go a little differently. **I recommend that I shorten it:** the answers about parking, the dress code and private events are rarely asked and move into the knowledge base, where she looks them up (about 6,000 less); the questions and answers stand there twice, once is enough (about 4,000 less); the steps of the booking get shorter without losing a rule (about 9,000 less). I do it on a test copy first and play the same cases again."
+> Buttons: **Shorten it** (recommended) · Keep it long for now
+
+- Say the numbers of this agent, and **two to four concrete things that go, with what each saves**. "We could optimize it" is no offer.
+- **Where rarely asked knowledge goes:** up to 30 pages into the agent's own knowledge base (AKB), more into the search of Knowledge Studio (`../../nfb-data/SKILL.md`). In the instruction stays what callers ask in most calls.
+- "Shorten it" is the "yes" for the whole list: go on with "How to do it" below, to the end, and report the lengths before and after. A live agent needs its own "yes" for the install, after the test copy passed.
+- **"Keep it long"** is respected. Write it into the Implementation Log: `Long layout kept: <scenario> <characters>, <who>, <reason>`. Do not ask again until the scenario grew by more than 1,000 characters, the harness has a new version of its sample, or a test fails because a rule was not followed: then this is the first suspect, and you say so.
+- The user is not there (a run by itself): do not decide for them. A build goes on with the short form; an existing agent stays as it is, and the question stands in the report.
 
 ## What must be in it
 
@@ -62,6 +75,6 @@ In this order; the first three cost nothing in quality.
 
 1. Read what the model really got: one test call through every scenario, then `newo_request` `GET /api/v1/analytics/logs` with `log_types=operation`, `message=update_session`, `per=1`, `from_datetime`, `to_datetime` around the moment in which the scenario ran, `max_chars` 200000. Save each answer into the private folder. Only your own test calls: an instruction can hold what the agent knows about a caller. Nothing comes back (a text chat, or a call that is too old): make a new test call.
 2. `python3 <plugin folder>/tools/layout_check.py settings.json --instructions sent/*.json`. The health check takes the same files with `--instructions`. Without them the length is an estimate from the settings, and the line says which blocks are not counted.
-3. Show the user a small table: scenario, length, limit, the two longest blocks, what you would take out and what it saves. One "yes" for the whole list.
+3. Ask the user ("Above the limit"). More than one scenario: a small table with scenario, length, limit, what goes and what it saves. One "yes" for the whole list.
 4. Steps 1 to 3 of the list above, install, measure again. Then the knowledge, then the scenario text, each with its own retest: **the cases of this scenario side by side, and one call.** A shorter text that fails a case that passed before goes back.
 5. Write the new lengths into `build-notes.md` with the version, and into Scenario Blocks and Contract Design (section Layouts). A layout that grows with every fix is a warning.

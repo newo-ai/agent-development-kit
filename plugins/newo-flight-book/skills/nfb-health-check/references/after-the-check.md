@@ -36,8 +36,9 @@ A Flight Book that was only filled from the finished agent, without approved dia
 | Project | When | What happens |
 |---|---|---|
 | **Repair** | the agent does its work; a few clear mistakes, each in one place | the fixes one by one, the worst first: `../../nfb-change/SKILL.md` |
+| **Shorten the layouts** | an instruction above its limit (H49), and the agent does its work otherwise | the user says "shorten it", then you do all of it: text that stands twice out, rarely asked knowledge into the knowledge base, shorter steps, on a test copy, with the same cases before and after: `layouts.md` |
 | **Refresh** | several findings are things that a newer version brings, or that a new install puts right (missing phrases, translations, timings) | update and install again, then the settings that no install fills: `../../nfb-change/references/old-agent-update.md` |
-| **Rebuild the contract** | every fix breaks another place; scenario texts far above the limit (H16); callers want something else than it was built for | the contract anew from the dialogs, in the same Flight Book: `../../nfb-contract-forge/SKILL.md`. Long texts come from fixes that were added at the end: split the scenario, let the answer of a tool stand at the tool, and take out what is said twice |
+| **Rebuild the contract** | every fix breaks another place; scenario texts that stay far above the limit after shortening (H16, H49); callers want something else than it was built for | the contract anew from the dialogs, in the same Flight Book: `../../nfb-contract-forge/SKILL.md`. Long texts come from fixes that were added at the end: split the scenario, let the answer of a tool stand at the tool, and take out what is said twice |
 
 The smallest one that solves what callers notice.
 

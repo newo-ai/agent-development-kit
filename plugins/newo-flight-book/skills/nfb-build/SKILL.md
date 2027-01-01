@@ -53,7 +53,7 @@ Read the value back. Report the value you read, not the value you meant to write
 
 - [ ] Both voice connectors show the languages (check AN), or the reason stands in `build-notes.md`: Gemini 2.5, Grok, or the known write fault.
 - [ ] The name of the account and the Agents tab say `STAGE` (health check H48), and both voice connectors have the quiet sound of the industry (H47).
-- [ ] Each layout is within its limit and complete (H49 to H51): measured in the first test call.
+- [ ] Each layout is short and complete (H49 to H51): measured in the first test call. One is above its limit: you shortened it, or the user confirmed it (`../nfb-health-check/references/layouts.md`, "Above the limit").
 - [ ] Row 5.1a of the plan holds the links to both accounts, and the user was asked for the payment methods.
 - [ ] `tools/build.py` stands at step 8 or later.
 - [ ] No failed check is open, or it is recorded as a defect for Newo.
