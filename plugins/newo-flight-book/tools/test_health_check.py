@@ -468,6 +468,16 @@ class HealthTest(unittest.TestCase):
         self.assertIn("was not read", out()[0])
         self.assertEqual(out(every=("program_timer/notification_timer",)), [])
         self.assertTrue(out({"color": "", "client_website_url": ""}, settings={})[0].startswith("LOOK"))
+        builder = {"color": "", "client_website_url": "https://builder.newo.ai, https://portal.newo.ai", "agent_name": "", "greeting_phrase": ""}
+
+        def named(name, **change):
+            health = h.Health(dict(GOOD, **site), {"all": ["newo_chat/" + name], "chat": {name: dict(builder, **change)}}, [])
+            health.chat_widget()
+            return [" ".join(f) for f in health.out]
+        for name in h.PLATFORM_CHATS:
+            self.assertEqual(named(name), [])  # the builder's own chat: nobody who visits the business sees it
+            self.assertTrue(named(name, client_website_url="https://other.example"))  # the same name on a business page is checked
+        self.assertEqual(len(named("newo_chat")), 2)  # the chat of the business left on the builder's page stays a finding
         self.assertAlmostEqual(h.contrast("#000000"), 21, 1)
         self.assertAlmostEqual(h.contrast("#FFFFFF"), 1, 2)
 
