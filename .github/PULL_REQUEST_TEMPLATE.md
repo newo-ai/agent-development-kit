@@ -4,6 +4,11 @@
 
 <!-- Requests run (keys removed), test calls, dates, or "documentation only". -->
 
+## Rules this changes
+
+<!-- Does it remove, move or soften a rule about asking first, safety, test mode or privacy?
+     Give the file, the old text, the new text and the reason for each. None: write "None". -->
+
 ## Checklist
 
 - [ ] No secrets (API keys, tokens, passwords, private URLs with keys)

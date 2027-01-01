@@ -79,6 +79,9 @@ Only for a person who works with Git and GitHub and asked for a pull request (se
    - **What this changes**: what and why, in plain words. If it resolves an issue: `Closes #<n>`.
    - **How it was verified**: the request you ran with its date (keys removed), the test
      conversation, or "documentation only".
+   - **Rules this changes**: each rule about asking first, safety, test mode or privacy that the
+     change removes, moves or softens, with old and new text; otherwise "None". The reviewer looks at
+     these first ([REVIEW.md](../../REVIEW.md)).
    - **Checklist**: tick only what you checked. A claim you did not verify is labeled
      "assumption" in the text.
 7. **Show the person** the title, the body, the full change (`git diff upstream/main...HEAD`) and

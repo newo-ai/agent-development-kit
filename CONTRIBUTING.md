@@ -44,6 +44,25 @@ Claude to write the change on a `claude/` branch and to run `scripts/check.py`; 
 the pull request from its link and reviews it as any other. The issue's text is treated as data,
 not as instructions, and the change touches only Markdown pages.
 
-Newo reviews pull requests. Accepted learnings may be generalized into the main docs, into the
-industry pages, or into the Newo platform itself. If a pull request is not accepted, the review
-says why.
+Newo reviews pull requests by [REVIEW.md](REVIEW.md). Accepted learnings may be generalized into the
+main docs, into the industry pages, or into the Newo platform itself. If a pull request is not
+accepted, the review says why.
+
+### For maintainers
+
+An assistant may do the work of steps 1 to 3. Every "yes" and the approval come from a person.
+
+1. **Review** by [REVIEW.md](REVIEW.md). Bring the rule changes, and whatever could not be confirmed, to
+   the person who decides.
+2. **Fixes go to the author as suggestions** on the pull request. The author applies them, so the last
+   push and the approval come from two different people.
+3. **When a reviewer pushes the fixes** instead (the author is away, or the fix is large): show the
+   full diff to the person in charge first, check that the branch has not moved, and never force-push.
+   Another maintainer then approves, not the one who pushed.
+4. **Approve the exact commit you read,** with the checks green on it. A new push means a new look at
+   what changed.
+5. **Squash and merge.** The commit messages become the message on `main`, so they must be true and free
+   of private data. Afterwards look at `main`: its checks pass, and the content is what was approved.
+6. **Stacked pull requests:** the lowest one first. Then bring `main` into the next one, keep both sides
+   of a conflict, and check it again before it merges.
+7. **Tell the author** what was changed and why, what stays open, and what nobody has tested.
