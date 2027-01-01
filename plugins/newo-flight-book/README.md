@@ -91,6 +91,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/sheet_sync.py` | writes into a tab: a new or generated tab whole, later only the changed cells in one batch, found by row ID and column header; never over a change of somebody else; the text travels in a carrier file, so the model does not type it; tests in `tools/test_sheet_sync.py` |
 | `tools/book_state.py` | what is proven about a Flight Book and what is open; written by the other tools into `~/.newo/flight-book/`, names, times and sheet IDs only; `chat_run.py` and the hook ask it before a run |
 | `tools/call_links.py` | the content of the links `CLICK HERE TO CALL`, taken from the tabs; used by `sheet_sync.py links` |
+| `tools/promote_agent.mjs` | moves a tested agent from its test account to the production account in one step: plan, full copy, apply, comparison, way back; the manifest starts from `templates/promote-manifest.json`; how: `nfb-launch`, `references/move-to-production.md` |
 | `tools/tasks.py` | the tasks that coding agents leave for each other in the Implementation Log: lists them, writes a new one and the answers |
 | `tools/contract_tab.py` | makes the Contract Design tab from the contract installed on the agent; `sheet_sync.py whole` writes it |
 | `tools/stay_current.py` | says whether a newer harness is published and how to update this copy; installs and updates it in a project folder for Codex and Antigravity |
