@@ -181,6 +181,21 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(len(out()), 1)  # never read: said, not passed over
         self.assertEqual(out(every=("newo_voice/x",), **{h.CHAT_NATIVE: "True"}), [])
 
+    def test_the_phrases_are_read_before_a_chat_starts_actions_by_them(self):
+        for settings in ({h.PROMISED: "False"}, {h.PROMISED: "False", h.CHAT_NATIVE: "True"}):
+            health = h.Health(dict(GOOD, **settings), {"all": ["newo_chat/chat"]}, [], [])
+            health.chat_promises()
+            self.assertIn("does every commit phrase name its action", health.out[0][1])
+
+    def test_a_chat_that_nobody_looked_for(self):
+        for connectors in (None, {"voice": {}}):
+            health = h.Health(dict(GOOD, **{h.PROMISED: "False", h.CHAT_NATIVE: "True"}), connectors, [], [])
+            health.run()
+            self.assertIn("H43", health.gaps)
+            health = h.Health(dict(GOOD, **{h.PROMISED: "True"}), connectors, [], [])
+            health.run()
+            self.assertNotIn("H43", health.gaps)  # right with a chat and without one
+
     def test_a_call_that_stays_open(self):
         late = TALK[:-1] + [(200, "agent", "System log: Session ended.")]
         self.assertTrue(self.red("H11", calls=[call(*late)], drop=[h.AFTER_CALL]))
@@ -285,7 +300,7 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK), book=""), (0, line + "; not checked: H25"))
             other = run(call(*TALK), book="https://docs.google.com/spreadsheets/d/anotherSheetOfAnotherAgent12")
             self.assertEqual(other, (1, line.replace("0 RED", "1 RED")))
-            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42, H43"))
             for nothing in (old, {"id": "x", "messages": []}):
                 code, said = run(nothing)
                 self.assertEqual(code, 1)

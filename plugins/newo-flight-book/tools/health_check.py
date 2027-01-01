@@ -79,6 +79,7 @@ IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
 PROMISED = SET + "promised_action_check_enabled"
 CHAT_NATIVE = SET + "chat_native_tools_enabled"
+PHRASES_FIRST = "Before %s goes on: does every commit phrase name its action? \"One moment.\" would start one at any pause (checkpoints.md, H43)" % PROMISED
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
@@ -298,16 +299,19 @@ class Health:
 
     def chat_promises(self):
         """An action that a chat announces also starts when its last detail came in the same reply (voice-and-chat.md, part 2)."""
-        if self.all is None or not any(str(name).startswith("newo_chat/") for name in self.all):
-            return
         if str(self.settings.get(PROMISED)).strip().lower() == "true":
             return
+        if self.all is None:
+            return self.unseen("H43", "the connectors were not read: has the agent a chat?")
+        if not any(str(name).startswith("newo_chat/") for name in self.all):
+            return
         if str(self.settings.get(CHAT_NATIVE)).strip().lower() == "true":
-            self.red("H43", "%s is on without %s: the chat can announce a message and send nothing. Switch both on, or the first one off" % (CHAT_NATIVE, PROMISED))
+            self.red("H43", "%s is on without %s: the chat can announce a message and send nothing. Switch the first one off, or both on. %s" % (CHAT_NATIVE, PROMISED, PHRASES_FIRST))
         elif self.unread(PROMISED):
             self.unseen("H43", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % PROMISED)
         else:
-            self.look("H43", "there is a web chat, and %s is off: the chat can announce a message and send nothing. A chat for customers: recommend True" % PROMISED)
+            self.look("H43", "there is a web chat, and %s is off: the chat can announce a message and send nothing. A chat for customers: "
+                             "recommend True (core 2.1.26 or newer). %s" % (PROMISED, PHRASES_FIRST))
 
     def actions(self):
         for name, tool in self.contract.platform.items():
