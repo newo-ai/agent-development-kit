@@ -82,6 +82,7 @@ CHAT_NATIVE = SET + "chat_native_tools_enabled"
 PHRASES_FIRST = "Before %s goes on: does every commit phrase name its action? \"One moment.\" would start one at any pause (checkpoints.md, H43)" % PROMISED
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
+PLATFORM_CHATS = ("vibe_agent", "workflow_builder")  # the chats of the platform's own builder, on a newo.ai page: no caller sees them
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
 BOOK = "project_attributes_agent_flight_book_url"
 RECORD = "project_attributes_private_health_check"  # the last check, for Knowledge Studio
@@ -392,6 +393,8 @@ class Health:
             if missing:
                 self.unseen("H39", "%s: not read: %s" % (name, ", ".join(missing)))
             color, there = str(got.get("color") or "").strip(), str(got.get("client_website_url") or "").strip()
+            if name in PLATFORM_CHATS and there and all(host(page).endswith(".newo.ai") for page in there.split(",")):
+                continue
             if "color" in got and not color:
                 (self.red if site or there else self.look)("H39", "%s has no colour, so the chat shows the standard blue and not the colour of the business" % name)
             elif color and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
