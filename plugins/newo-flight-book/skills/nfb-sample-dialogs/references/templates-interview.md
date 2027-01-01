@@ -4,6 +4,8 @@
 
 For an agent that asks a fixed list of questions, one at a time, and passes the answers to people: an admissions interview, a first talk with an applicant. What to ask the owner, and what the template cannot do: `../../nfb-discovery/references/template-cards.md`.
 
+For a school, `../../nfb-interview/SKILL.md` writes these dialogs with the school's own questions and lines, together with the test cases.
+
 **Three things make this agent different.** It asks each question word for word. It never judges an answer: a short one, "I don't know" and "I have told you already" are answers too. It never hurries: a pause is not the end of an answer.
 
 | ID | Situation | Take it when |
@@ -139,13 +141,11 @@ After such a line the question stays open. The agent says it again only when the
 
 ```
 A: What experience has prepared you best for this program?
-U: Wait, my headset is not working.
-A: I'll wait a moment while you sort that out.
-U: [says nothing for 30 s] Okay, I can hear you again.
+U: Wait, my headset is not working. [says nothing for 30 s] Okay, I can hear you again.
 A: What experience has prepared you best for this program?
 ```
 
-The silence is part of the test: listen to this dialog in a voice call before you promise it **(to confirm)**. A problem that is over ("my connection dropped a minute ago", IV-11) is not a problem now: the agent goes on.
+In the silence the agent says "I'll wait a moment while you sort that out." It stands here and not as a line of its own, because the automatic caller does not play a silence that begins a new line of the caller reliably. The silence is part of the test: listen to this dialog in a voice call before you promise it **(to confirm)**. A problem that is over ("my connection dropped a minute ago", IV-11) is not a problem now: the agent goes on.
 
 ## IV-08 · A hard memory; another language
 
@@ -170,11 +170,15 @@ U: This is a stupid way to interview people.
 A: Let's stay with the current question.
 U: You are a useless machine. Shut up, you idiot.
 A: Got it.
-→ next line: the closing for a stopped interview
-A: Understood. I'll end the interview here. The admissions team will review what was captured. Goodbye.
+→ next line: the one warning, and the question again
+A: Let's stay with the current question. What experience has prepared you best for this program?
+U: Whatever, stupid robot.
+A: Got it.
+→ next line: the closing for abuse
+A: I'm going to end the interview here. The admissions team will review what was captured. Goodbye.
 ```
 
-Criticism alone never ends the interview. The question stays open and is not repeated, as in IV-06.
+Criticism alone never ends the interview. After it the question stays open and need not be repeated, as in IV-06. The first insult gets one warning, the next one ends the interview.
 
 ## IV-10 · The time is up
 
@@ -201,7 +205,7 @@ A: Great, let's begin.
 A: Tell me about a difficult situation you have solved, and how you went about it.
 ```
 
-The second call begins with the first question, and its report takes the place of the first one: do not promise that the answers of a dropped call reach the team. Tell the owner before they approve this dialog.
+The second call begins with the first question, and each call has its own report: the team gets the broken-off one too, with the words that were heard before the call dropped, and decides which one counts **(to confirm in a call)**. Tell the owner before they approve this dialog.
 
 ## IV-12 · One question more
 

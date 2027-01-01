@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.39.1** (31.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **3.40.0** (31.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -93,6 +93,7 @@ The user opens another folder than this one for the project: offer to add the li
 | Steps | Stage | Skill |
 |---|---|---|
 | instead of 1.1-5.3 | **A demo agent**: about ten minutes, almost no questions | `nfb-demo` |
+| instead of 2.1-4.3 | **A structured interview**: a fixed list of questions, people judge the answers (school admissions) | `nfb-interview` |
 | 1.1-1.6 | Website, materials, how calls are handled today | `nfb-discovery` |
 | 2.1-2.2 | Levels of automation and the three phases | `nfb-plan` |
 | 3.1-3.4 | Knowledge base, test users, mock back end | `nfb-data` |

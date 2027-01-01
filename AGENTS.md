@@ -78,6 +78,8 @@ start" when there is no agent and no folder in `work/` yet.
      has one: straight to the NFB Harness, plugin [newo-flight-book](plugins/newo-flight-book/README.md) (skill
      `nfb-harness`). It leads for a whole new agent; the delivery skills below lead for one task on an existing
      agent. The safety rules of this file apply in both.
+   - "An admissions interview agent for a school or university": the same plugin, through `nfb-harness` to skill
+     [nfb-interview](plugins/newo-flight-book/skills/nfb-interview/SKILL.md) **(planned: the build needs a pack from Newo)**.
    - "A quick demo agent", "a simple agent for an event", with as few questions as possible: the same plugin, skill
      [nfb-demo](plugins/newo-flight-book/skills/nfb-demo/SKILL.md) (its rules are in `nfb-harness`, loaded first).
    - Delivery skills ([skills/](skills/README.md)), with their stage. The person need not name

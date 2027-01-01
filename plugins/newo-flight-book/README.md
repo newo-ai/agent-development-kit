@@ -1,9 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
 The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into fifteen
+for a demo agent in about ten minutes), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.39.1 (31.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 3.40.0 (31.12.2026; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -42,8 +42,8 @@ here, as a pull request.
   `newo-knowledge` is still needed to create the agent.
 - **Codex and other clients:** `python3 stay_current.py install "<project folder>"` (where to get it: [START.md](../../START.md), step 3) puts the skills into the project's
   `.agents/skills/`, the tools into `.agents/tools/`, and one line into its `AGENTS.md` and `CLAUDE.md`. The same command updates; it replaces
-  only the harness itself. **No Python:** copy the fifteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
-  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all fifteen side by
+  only the harness itself. **No Python:** copy the sixteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
+  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all sixteen side by
   side: they link to each other. An update is the same copy again.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
@@ -67,6 +67,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
 | `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; changes nothing in how the agent works |
 | `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
+| `skills/nfb-interview` | the short path for a structured interview, such as a school admissions interview: one school file, one build, one voice run **(planned: needs the interview pack from Newo)** |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
@@ -87,6 +88,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
 | `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/interview_kit.py` | turns one school file into the requirements, sample dialogs, test cases with their test plans, contract design and settings of an interview agent, checks the file first, compares the settings and connectors read back, and lists what the school must decide before a real candidate; tests in `tools/test_interview_kit.py` |
 | `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/sheet_sync.py` | writes into a tab: a new or generated tab whole, later only the changed cells in one batch, found by row ID and column header; never over a change of somebody else; the text travels in a carrier file, so the model does not type it; tests in `tools/test_sheet_sync.py` |
 | `tools/book_state.py` | what is proven about a Flight Book and what is open; written by the other tools into `~/.newo/flight-book/`, names, times and sheet IDs only; `chat_run.py` and the hook ask it before a run |

@@ -9,6 +9,7 @@ This folder holds the process that takes a Newo voice agent from requirements to
 | `nfb-harness` | always first: rules, stage finder, message format |
 | `nfb-sheet` | the Flight Book (Google Sheet) |
 | `nfb-demo` | the short path: a demo agent in about ten minutes, instead of stages 1 to 5 |
+| `nfb-interview` | the short path for an agent that holds a structured interview (school admissions): one school file gives the dialogs, cases, contract design and settings; instead of stages 2 to 4 |
 | `nfb-discovery` | stage 1: website, materials, call reasons |
 | `nfb-plan` | stage 2: levels and phases |
 | `nfb-data` | stage 3: knowledge base, test users, mock |

@@ -48,7 +48,7 @@ Each card below is made from `templates/<name>.manifest.json` in the plugin fold
 - Give a score or an opinion.
 - Answer questions about fees or dates.
 - Take messages or transfer.
-- Go on after a dropped call where it stopped, or keep the answers of that call.
+- Go on after a dropped call where it stopped: the interview begins again, and each call has its own report.
 
 **Languages:**
 
@@ -71,7 +71,7 @@ Each card below is made from `templates/<name>.manifest.json` in the plugin fold
 
 <!-- end of card -->
 
-Dialogs: `../../nfb-sample-dialogs/references/templates-interview.md`.
+Dialogs: `../../nfb-sample-dialogs/references/templates-interview.md`. **A school or a university:** go on with `../../nfb-interview/SKILL.md`; its `references/intake.md` holds the questions of this card and those on candidate protection.
 
 **A person who calls again:** the template has one answer, the interview begins again (IV-11). Tell the owner, and write their "yes" as a requirement; this is the call-back question of `../../nfb-sample-dialogs/references/situations.md`, part 5.
 

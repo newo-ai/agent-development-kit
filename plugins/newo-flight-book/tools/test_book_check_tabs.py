@@ -177,6 +177,16 @@ class Tabs(unittest.TestCase):
         self.book.tabs["Implementation Log"][6, 4] = "No rough day G-19: open day and night"
         self.assertPasses()
 
+    def test_an_interview_needs_no_rough_day(self):
+        self.book.tabs["Sample Dialogs"].update({(8, 4): "Caller", (8, 5): "We finished on Friday."})
+        self.assertFix("Sample Dialogs", "callers name a day")
+        summary = self.book.tabs["Executive Summary"]
+        row = max(r for r, _ in summary) + 1
+        summary.update({(row, 1): "Agent type", (row, 2): "Interview scheduling agent", (row, 3): "Requirements tab"})
+        self.assertFix("Sample Dialogs", "callers name a day")
+        summary[(row, 2)] = "Admissions interview agent"
+        self.assertPasses()
+
     def test_a_missing_tab_and_a_tab_with_its_old_name(self):
         requirements = self.book.tabs.pop("Requirements")
         self.assertFix("Requirements", "the tab is missing")
