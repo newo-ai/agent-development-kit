@@ -199,6 +199,8 @@ def start(name, why, folder):
     print("      3. only then the contract: a change for every dialog that differs, each with its line in base.json, changes:")
     print('         {"path": "native_tools.send_link", "because": "SDU-04", "what": "<one line>"}')
     print("      4. samples.py check")
+    if card.get("layout") == "long":
+        print("      5. the instructions of this sample are not shortened yet: do it while you adapt it, before the first test (layouts.md of nfb-health-check)")
     return 0
 
 
@@ -442,6 +444,8 @@ def sample_errors(folder, library=LIBRARY):
     for key in ("title", "summary", "version", "good_for", "not_for", "status", "core", "voice", "sample_names", "facts", "dialogs"):
         if not card.get(key):
             red.append("sample.json: no %s" % key)
+    if card.get("layout") not in ("short", "long"):
+        red.append("sample.json: layout is short (every instruction within its limit, health check H49) or long (not shortened yet)")
     for name, rule in rules.items():
         if card["functions"].get(name) not in rule["values"]:
             red.append("sample.json: %s is %r" % (name, card["functions"].get(name)))

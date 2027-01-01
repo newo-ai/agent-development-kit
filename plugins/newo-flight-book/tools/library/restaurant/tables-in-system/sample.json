@@ -15,6 +15,7 @@
  ],
  "popular": true,
  "status": "first version",
+ "layout": "long",
  "core": {
   "module": "the shared base agent of Newo",
   "min_version": "2.1.27",
