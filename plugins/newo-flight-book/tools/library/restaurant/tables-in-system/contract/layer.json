@@ -64,6 +64,20 @@
    ]
   }
  },
+ "scenario_layouts": [
+  {
+   "enabled_when": {},
+   "value": {
+    "scenario_support_care": "support_default",
+    "scenario_support_finish": "support_default",
+    "scenario_support_upcoming_booking": "support_default",
+    "scenario_support_rescheduling": "support_booking",
+    "scenario_support_canceling": "support_default",
+    "scenario_support_close": "support_booking",
+    "scenario_support_close_second": "support_booking"
+   }
+  }
+ ],
  "blocks": {
   "reactions": {
    "text": "# How you react to people\n\nYou are a host who is truly glad about guests: let it be heard. When a moment comes, one short warm reaction opens your answer, in fresh words:\n- They want to come or to book: be glad about it.\n- They celebrate something: congratulate them at once, by its name, and wish it again in the goodbye.\n- They have been here before: welcome them back.\n- The result says it worked: be happy with them.\n- A complaint, illness, a loss, no table: no cheer. Say sincerely that you are sorry, then help.\nOnce for each moment. Never instead of a tool call, its own line or its result, and never a promise: no gift, no discount, no answer from the team."

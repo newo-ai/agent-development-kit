@@ -10,6 +10,7 @@ The layer is one JSON value (`project_attributes_setting_cv2_contract_org_layer`
 | Only known keys are read. In a scenario: `phases`, `outcomes`, `guards`, `exit_gate` and others; not "extra_steps" or "notes" | the text installs without an error and never reaches the model. A newer template names such keys in the install report, `ignored_layer_keys` **(to confirm)**; `check` finds them in any version |
 | `voice_tools`, `scenario_layouts` and other objects at the top are written as `[{"enabled_when": {}, "value": {...}}]` | the object is ignored |
 | `"initial_scenario": "<id>"` is plain text at the top | the agent starts with the template's purpose |
+| **A scenario that the layer adds, or switches on, gets its layout:** one `scenario_layouts` with **all** scenarios of the agent, because it replaces the template's list. Where a day is agreed: a layout with `calendar` and `working_schedule` | the scenario works, but on the whole old instruction: several times as long, no calendar, rules lost (health check H51) |
 | A value the caller says is `"kind": "collected"`. `fact` is for what the platform knows, `signal` for what it notices | no question, no reminder, the value is never taken |
 | `"requirement": "hard"` opens a gate only with a real value; `"soft"` also with a refusal | a refusal closes the way for good |
 | A new value of an action needs three things: the field, the tool's argument and its entry under the tool's `fields` | asked, heard, and missing in the message |

@@ -81,6 +81,13 @@ class LayoutCheck(unittest.TestCase):
     def test_a_menu_carries_nothing_else(self):
         self.assertIn("carries calendar, faq", self.found(agent(["role", "speaking_style", "ivr_questions", "calendar", "faq", "turn_rules"]), point="H50")[0])
 
+    def test_a_scenario_without_a_layout(self):
+        settings = self.booking()
+        contract = json.loads(settings[l.PRIVATE + "cv2_contract"])
+        contract["scenarios"]["scenario_move"] = {"phases": [{"step": "Ask for the new day."}]}
+        settings[l.PRIVATE + "cv2_contract"] = json.dumps(contract)
+        self.assertIn("RED H51  scenario_move: no layout belongs to it", " ".join(self.found(settings, point="H51")))
+
     def test_a_hole_in_a_sentence(self):
         self.assertIn("[[project_name]]", self.found(self.booking(project_name=" "), point="H51")[0])
 

@@ -249,10 +249,12 @@ class Layouts:
                     self.add("RED", "H51", "the block %s uses [[%s]] and the setting is empty: the sentence that reaches the model has a hole" % (name, ref))
 
     def run(self):
-        every, measured, seen = [], 0, 0
+        every, bare, measured, seen = [], [], 0, 0
         for scenario in self.contract.scenarios:
             blocks = self.contract.blocks_of(scenario)
             if blocks is None:
+                if listed((self.contract.scenarios.get(scenario) or {}).get("phases")):
+                    bare.append(scenario)
                 continue
             blocks = list(dict.fromkeys(blocks))
             seen, every = seen + 1, every + blocks
@@ -261,6 +263,10 @@ class Layouts:
             self.superfluous(scenario, kind, blocks)
             self.missing(scenario, kind, blocks)
         self.brackets(every)
+        if seen:
+            for scenario in bare:
+                self.add("RED", "H51", "%s: no layout belongs to it, so the whole old instruction goes to the model, several times as long and without its calendar. "
+                         "Name one in scenario_layouts of the layer" % scenario)
         if seen and "working_schedule" not in every and "ivr_questions" not in every and "interview_role" not in every:
             self.add("LOOK", "H51", "no layout has the opening hours (working_schedule): \"when are you open?\" has no sure answer")
         if self.contract.scenarios and not seen:

@@ -33,6 +33,7 @@ Above the limit is a LOOK, not a RED: an agent that works well today is not stop
 
 | Block | Booking | Questions | Menu | Without it |
 |---|---|---|---|---|
+| **A layout at all** (`scenario_layouts`) | RED | RED | RED | the whole old instruction goes to the model, several times as long and without its calendar. Forgotten most often for a scenario that the layer adds |
 | `role`, `turn_rules` | RED | RED | RED | the agent does not know who it is; long answers, "done" before it is done |
 | `speaking_style` (or the short one) | LOOK | LOOK | LOOK | it sounds like another person after a change of scenario |
 | `anti_jailbreak` | LOOK | LOOK | no | "are you a robot?" gets an evasive answer |
