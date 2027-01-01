@@ -163,6 +163,12 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(build.make_layer(self.p), 0)
         written = {u["idn"]: u["value"] for u in self.p.json("contract/install.json")["updates"]}
         self.assertEqual(written, {build.SET + "a": "True", build.LAYER: json.dumps(LAYER)})
+        self.account("2026-01-01T10:00:00")  # an account that does not know one of the names: that one is created, not written
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.make_layer(self.p)
+        new = [u["idn"] for u in self.p.json("contract/create.json")]
+        self.assertIn(build.SET + "a", new)
+        self.assertEqual(set(), set(new) & {u["idn"] for u in self.p.json("contract/install.json")["updates"]})
         self.account("2026-01-01T10:00:00", name="settings.before")
         self.account("2026-01-01T11:00:00", LAYER)
         self.assertEqual(build.resets(self.p), [(build.SET + "a", "True", None)])

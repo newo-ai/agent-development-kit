@@ -1,0 +1,15 @@
+{% set payload = {
+    "bookingDateTime": "2026-03-15 19:00",
+    "party_size": 4,
+    "customerInfo": {
+       "firstName": "John",
+       "lastName":  "Doe",
+       "phoneNumber": "+15551234567",
+       "email": "john.doe@example.com"
+    }
+} %}
+
+{{ SetPersonaAttribute(id=GetUser().id | string, field='email', value="john.doe@example.com") }}
+{{ SetPersonaAttribute(id=GetUser().id | string, field='full_name', value="John Doe") }}
+{{ SetPersonaAttribute(id=GetUser().id | string, field='provided_phone_number_with_country_code', value="+15551234567") }}
+{{ _createReservationSkill(parameters=payload) }}

@@ -7,6 +7,8 @@ The harness chooses the base; the person is never asked to choose. The person is
   python3 samples.py questions restaurant                   what has to be known before the base can be chosen
   python3 samples.py pick contract/requirements.json        the one base, why, and what has to change in it
   python3 samples.py start restaurant/tables-by-link --why "<one line>"    copies the base into the project folder
+  python3 samples.py connections                            the reservation and booking systems that are ready to connect
+  python3 samples.py connect sevenrooms                     its project as a ZIP and its settings, into the project folder
   python3 samples.py diff                                   what differs from the base, and the reason of each change
   python3 samples.py check                                  before every install: reasons, facts, words before every tool
   python3 samples.py update                                 is there a newer version of the base?
@@ -16,7 +18,8 @@ The harness chooses the base; the person is never asked to choose. The person is
 contract/requirements.json: {"industry": "restaurant", "functions": {"table_booking": "link", ...}}; the names and the
 values stand in library/functions.json. Files that "start" writes: contract/base.json (which sample, its version, the
 facts to fill in, the changes with their reasons), contract/base/ (the sample as it was, never edited),
-contract/layer.json, contract/settings.json and, for a routing line, contract/routing_directory.json (these you edit).
+contract/layer.json, contract/settings.json and, for a routing line, contract/routing_directory.json (these you edit),
+contract/voice.json (the sound behind the voice, for both voice connectors: update_connector_settings).
 
 The dialogs change first, then the contract: every change in contract/base.json names the dialog or the requirement it
 comes from. RED must be repaired before an install. The exit code is 0 only without a RED line.
@@ -29,6 +32,9 @@ import pathlib
 import re
 import shutil
 import sys
+import zipfile
+
+import sound
 
 LIBRARY = pathlib.Path(__file__).resolve().parent / "library"  # beside the tools: every way to install the harness brings it along
 FILES = ("layer.json", "settings.json", "routing_directory.json")
@@ -180,6 +186,7 @@ def start(name, why, folder):
             shutil.copyfile(str(source / "contract" / file), str(target / file))
     layer = load(target / "layer.json")
     save(target / "layer.json", {"_sample": "%s %s" % (card["id"], card["version"]), **layer})  # the installed contract says where it comes from
+    save(target / "voice.json", card["voice"])
     shutil.copyfile(str(source / "dialogs.md"), str(target / "base" / "dialogs.md"))
     save(target / "base.json", {
         "sample": card["id"], "version": card["version"], "why": why, "taken": datetime.date.today().isoformat(),
@@ -192,6 +199,41 @@ def start(name, why, folder):
     print("      3. only then the contract: a change for every dialog that differs, each with its line in base.json, changes:")
     print('         {"path": "native_tools.send_link", "because": "SDU-04", "what": "<one line>"}')
     print("      4. samples.py check")
+    return 0
+
+
+def connections():
+    for path in sorted((LIBRARY / "connections").glob("*/connection.json")):
+        card = load(path)
+        print("%s, version %s, for %s\n     simulator: %s. Real system, proven so far: %s" % (
+            path.parent.name, card["version"], ", ".join(card["for_samples"]), ", ".join(card["proven"]["simulator"]),
+            ", ".join(card["proven"]["real system"]) or "nothing yet, say so"))
+    return 0
+
+
+def pack(source, target):
+    """A project folder as the ZIP that the platform imports, the files at its top."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(str(target), "w", zipfile.ZIP_DEFLATED) as out:
+        for path in sorted(p for p in source.rglob("*") if p.is_file() and not p.name.startswith(".")):
+            out.write(str(path), path.relative_to(source).as_posix())
+
+
+def connect(name, folder):
+    source = LIBRARY / "connections" / name
+    if not (source / "connection.json").exists():
+        sys.exit("No such connection: %s. samples.py connections" % name)
+    card, target = load(source / "connection.json"), pathlib.Path(folder)
+    contract, base = project(folder)
+    if base["sample"] not in card["for_samples"]:
+        sys.exit("%s works with %s; the base here is %s" % (name, ", ".join(card["for_samples"]), base["sample"]))
+    pack(source / "project", target / "connection" / (name + ".zip"))
+    shutil.copyfile(str(source / "connection.json"), str(target / "connection" / "connection.json"))
+    mine = load(contract / "settings.json")
+    save(contract / "settings.json", {**mine, **{k: v for k, v in card["settings"].items() if k not in mine}})
+    print("Written: connection/%s.zip, %d settings into contract/settings.json; the mode is %s" % (name, len(card["settings"]), card["mode"]["simulator"]))
+    print("Next: fill in <...> in contract/settings.json, then %s" % (source / "README.md"))
+    print("The owner types these in the portal, never in the chat: %s" % ", ".join(card["owner_types"]))
     return 0
 
 
@@ -397,12 +439,14 @@ def sample_errors(folder, library=LIBRARY):
     rules = functions(card["industry"], library)
     if card["id"] != "%s/%s" % (folder.parent.name, folder.name):
         red.append("the id is not the folder: %s" % card["id"])
-    for key in ("title", "summary", "version", "good_for", "not_for", "status", "core", "sample_names", "facts", "dialogs"):
+    for key in ("title", "summary", "version", "good_for", "not_for", "status", "core", "voice", "sample_names", "facts", "dialogs"):
         if not card.get(key):
             red.append("sample.json: no %s" % key)
     for name, rule in rules.items():
         if card["functions"].get(name) not in rule["values"]:
             red.append("sample.json: %s is %r" % (name, card["functions"].get(name)))
+    if card.get("voice") != sound.settings(card["industry"]):
+        red.append("sample.json: the voice is not the sound of the industry: %s" % json.dumps(sound.settings(card["industry"])))
     layer = load(folder / "contract" / "layer.json")
     red += ["words before every tool: " + line for line in wordless(layer)]
     table = load(folder / "contract" / "routing_directory.json") if (folder / "contract" / "routing_directory.json").exists() else None
@@ -462,12 +506,12 @@ def test(folder=None, library=LIBRARY):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("list", "questions", "pick", "start", "diff", "check", "update", "test"))
+    parser.add_argument("command", choices=("list", "questions", "pick", "start", "connections", "connect", "diff", "check", "update", "test"))
     parser.add_argument("what", nargs="?")
     parser.add_argument("--why", default="")
     parser.add_argument("--dir", default=".")
     a = parser.parse_args(argv)
-    if a.command in ("questions", "pick", "start") and not a.what:
+    if a.command in ("questions", "pick", "start", "connect") and not a.what:
         parser.error("%s needs one more word" % a.command)
     if a.command == "list":
         for _, card in cards():
@@ -483,6 +527,10 @@ def main(argv=None):
         if not a.why:
             parser.error("start needs --why: one sentence, the same that the user reads")
         return start(a.what, a.why, a.dir)
+    if a.command == "connections":
+        return connections()
+    if a.command == "connect":
+        return connect(a.what, a.dir)
     if a.command == "test":
         return test(a.what)
     return {"diff": diff, "check": check, "update": update}[a.command](a.dir)

@@ -1,5 +1,5 @@
 {
- "_comment": "Sample restaurant/tables-in-system. Two scenarios: a new table, and everything else. No tool runs without words. What belongs to the business stands in \"nouns\" and in the size of a large party (field is_large_group).",
+ "_comment": "Sample restaurant/tables-in-system. Scenarios: a new table; a reservation they have (a question, a move, a cancellation); everything else. No tool runs without words. What belongs to the business stands in \"nouns\" and in the size of a large party (field is_large_group).",
  "initial_scenario": "scenario_support_close",
  "disabled_tools": [
   "tool_send_sms"
@@ -77,10 +77,10 @@
    "kind": "collected",
    "requirement": "hard",
    "visible_to_agent": true,
-   "description": "How many people the table or the event is for, counting the caller, as a plain number. The number the caller said; a range ('8 to 10') is its upper end. Never infer it.",
+   "description": "How many people the table or the event is for, counting the caller, as a plain number. The number the caller said; a range ('8 to 10') is its upper end. Never infer it. When a reservation the guest already has is being moved and the reservation system has found it, this is the number of guests of that reservation.",
    "ask": [
     {
-     "text": "Ask how many people will be in their party.",
+     "text": "When a reservation is being moved, take the number of guests from the one the system found and do not ask. Otherwise ask how many people will be in their party.",
      "voice": true
     }
    ]
@@ -144,7 +144,7 @@
   },
   "user_agreed_to_book": {
    "_merge": true,
-   "description": "The guest said yes to the reservation as the agent has just read it back: the number of guests, the day and the time, together with the agent's closing question. FALSE when the guest only chose a time, an area or confirmed a phone number, or changed something in the read-back"
+   "description": "The guest said yes to the reservation as the agent has just read it back: the number of guests, the day and the time, together with the agent's closing question. For a reservation that is being moved: yes to the move as the agent has just named it, from the old time to the new one. FALSE when the guest only chose a time, an area or confirmed a phone number, or changed something in the read-back"
   },
   "preferred_date": {
    "_merge": true,
@@ -172,6 +172,60 @@
      "voice": true
     }
    ]
+  },
+  "lookup_date": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "soft",
+   "visible_to_agent": true,
+   "description": "The day of a reservation the guest ALREADY has, YYYY-MM-DD, said by the guest so that it can be found by name. Never the day they want instead."
+  },
+  "lookup_last4": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "soft",
+   "visible_to_agent": true,
+   "description": "The last four digits of the phone number an existing reservation was made with, said by the guest so that it can be found by name."
+  },
+  "fact_lookup_failed": {
+   "type": "boolean",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "Set by the reservation system: the search did not work. It says nothing about whether a reservation exists"
+  },
+  "seating_areas_offered": {
+   "type": "boolean",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "The reservation system returned its open times by seating area - the guest chooses one before booking"
+  },
+  "asked_time_by_area": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "Where the time the guest asked for is free, by seating area, with the nearest times in the areas where it is taken"
+  },
+  "booking_refusal": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "Why the last booking was not made, in the words of the reservation system"
   }
  },
  "gates": {
@@ -210,6 +264,7 @@
    "reqs": [
     "gate_availability_shown",
     "chosen_slot",
+    "gate_seating_known",
     "party_size",
     "user_name",
     "user_phone",
@@ -220,8 +275,51 @@
    "_merge": true,
    "reqs": [
     "gate_booking_ready",
-    "!is_large_group"
+    "!is_large_group",
+    "!user_wants_reschedule",
+    "!user_wants_cancel"
    ]
+  },
+  "gate_own_reservation_open": {
+   "reqs": [
+    "gate_own_reservation_asked",
+    "!fact_existing_appointments",
+    "!fact_no_appointments_found"
+   ]
+  },
+  "gate_own_reservation_asked": {
+   "reqs": [
+    "user_wants_reschedule",
+    "user_wants_cancel",
+    "wants_appointment_information"
+   ],
+   "open_when": "any"
+  },
+  "gate_own_lookup_pause": {
+   "reqs": [
+    "agent_asked_to_wait",
+    "gate_own_reservation_open"
+   ],
+   "cue": "tools_pass",
+   "cue_tools": [
+    "tool_find_appointments"
+   ]
+  },
+  "gate_availability_pause": {
+   "_merge": true,
+   "reqs": [
+    "agent_asked_to_wait",
+    "!agent_paused_for_knowledge",
+    "!gate_relay_needed",
+    "!gate_own_reservation_open"
+   ]
+  },
+  "gate_seating_known": {
+   "reqs": [
+    "seating_preference",
+    "!seating_areas_offered"
+   ],
+   "open_when": "any"
   }
  },
  "native_tools": {
@@ -229,9 +327,86 @@
   "record_user_phone": null,
   "record_user_email": null,
   "record_booking_details": null,
-  "find_appointments": null,
-  "reschedule_appointment": null,
-  "cancel_appointment": null,
+  "find_appointments": {
+   "_merge": true,
+   "needs_context": [
+    "calendar"
+   ],
+   "commit": {
+    "phrases": {
+     "English": "One moment, I'm looking up your reservation now.",
+     "Spanish": "Un momento, estoy buscando su reserva ahora mismo.",
+     "Russian": "Секунду, сейчас найду вашу бронь.",
+     "Chinese": "请稍等，我现在就查一下您的预订。"
+    },
+    "after": "the guest has asked about a reservation they have, or has given what a new search needs"
+   },
+   "fields": {
+    "other_phone": "user_phone",
+    "name": "user_name",
+    "reservation_date": "lookup_date",
+    "last_four_digits": "lookup_last4"
+   },
+   "schema": {
+    "description": "Look up a reservation the guest already has. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. The first time call it without parameters: it searches by the number they call from. When nothing is found, call it again with the other phone number they give, or with the name, the day of the reservation and the last four digits of the phone it was made with. Wait for the answer and use only what it returns.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "other_phone": {
+       "type": "string",
+       "description": "another phone number the guest gave, digits only"
+      },
+      "name": {
+       "type": "string",
+       "description": "the name the reservation is under"
+      },
+      "reservation_date": {
+       "type": "string",
+       "description": "the day of the reservation they already have, YYYY-MM-DD"
+      },
+      "last_four_digits": {
+       "type": "string",
+       "description": "the last four digits of the phone the reservation was made with"
+      }
+     }
+    }
+   }
+  },
+  "reschedule_appointment": {
+   "_merge": true,
+   "needs_context": [
+    "calendar"
+   ],
+   "commit": {
+    "phrases": {
+     "English": "I'm moving your reservation right now.",
+     "Spanish": "Estoy cambiando su reserva ahora mismo.",
+     "Russian": "Переношу вашу бронь прямо сейчас.",
+     "Chinese": "我现在就为您改订。"
+    },
+    "after": "the guest has said yes to moving exactly this reservation to exactly that time"
+   },
+   "confirm_what": "naming the reservation as it is and the new weekday, date and time",
+   "schema": {
+    "description": "Move the reservation the guest already has to a new time in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the old and the new time in one sentence and the guest has said yes, for one exact time that check_availability offered. Wait for the answer and tell the guest exactly the outcome it returns."
+   }
+  },
+  "cancel_appointment": {
+   "_merge": true,
+   "commit": {
+    "phrases": {
+     "English": "I'm cancelling your reservation right now.",
+     "Spanish": "Estoy cancelando su reserva ahora mismo.",
+     "Russian": "Отменяю вашу бронь прямо сейчас.",
+     "Chinese": "我现在就为您取消预订。"
+    },
+    "after": "the guest has said yes to cancelling exactly this reservation"
+   },
+   "confirm_what": "naming the reservation's weekday, date and time and asking whether to cancel it",
+   "schema": {
+    "description": "Cancel the reservation the guest already has in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the reservation and the guest has said yes to cancelling it. Wait for the answer and tell the guest exactly the outcome it returns."
+   }
+  },
   "note_intent": {
    "commit": {
     "phrases": {
@@ -247,6 +422,9 @@
     "emergency",
     "question",
     "booking",
+    "booking_question",
+    "reschedule",
+    "cancel",
     "reservation",
     "message"
    ],
@@ -265,6 +443,15 @@
     },
     "booking": {
      "wants_appointment": "true"
+    },
+    "booking_question": {
+     "wants_appointment_information": "true"
+    },
+    "reschedule": {
+     "user_wants_reschedule": "true"
+    },
+    "cancel": {
+     "user_wants_cancel": "true"
     }
    },
    "routes": {
@@ -282,6 +469,15 @@
     ],
     "booking": [
      "scenario_support_close"
+    ],
+    "booking_question": [
+     "scenario_support_upcoming_booking"
+    ],
+    "reschedule": [
+     "scenario_support_rescheduling"
+    ],
+    "cancel": [
+     "scenario_support_canceling"
     ]
    },
    "fields": {
@@ -298,11 +494,14 @@
        "enum": [
         "question",
         "booking",
+        "booking_question",
+        "reschedule",
+        "cancel",
         "reservation",
         "message",
         "emergency"
        ],
-       "description": "question = about the restaurant, its menu, hours, place, prices or policies, or where to order food; booking = a new table, a large party or an event; reservation = one they already have: change, cancel, confirm, running late; message = a lost item, a bill, a complaint, a supplier, a job application, or they want a person; emergency = danger to life or health"
+       "description": "question = about the restaurant, its menu, hours, place, prices or policies, or where to order food; booking = a new table, a large party or an event; booking_question = they ask about a reservation they already have: whether it is there, its day, its time; reschedule = move one they already have to another day or time; cancel = cancel one they already have; reservation = they are running late for one, or want another number of guests in one they already have; message = a lost item, a bill, a complaint, a supplier, a job application, or they want a person; emergency = danger to life or health"
       },
       "full_name": {
        "type": "string",
@@ -485,16 +684,73 @@
     "manager_message"
    ]
   },
-  "tool_find_appointments": null,
-  "tool_reschedule_booking": null,
-  "tool_cancel_booking": null,
+  "tool_find_appointments": {
+   "_merge": true,
+   "key_fields": [
+    "user_phone",
+    "user_name",
+    "lookup_date",
+    "lookup_last4"
+   ],
+   "answered_by": [
+    "fact_existing_appointments",
+    "fact_no_appointments_found",
+    "fact_lookup_failed"
+   ],
+   "produces": [
+    "fact_existing_appointments",
+    "fact_no_appointments_found",
+    "fact_lookup_failed"
+   ],
+   "returns": {
+    "fact_lookup_failed": {
+     "attribute": "patient_appointments_searched",
+     "equals": "failed",
+     "const": "true",
+     "source": "system"
+    },
+    "fact_no_appointments_found": {
+     "attribute": "patient_appointments_searched",
+     "equals": "none",
+     "const": "true",
+     "source": "system"
+    },
+    "fact_existing_appointments": {
+     "single_to": "chosen_existing_appointment",
+     "attribute": [
+      "patient_appointments",
+      "bookings"
+     ],
+     "skip_values": [
+      "[]",
+      "[]\n",
+      ""
+     ]
+    }
+   },
+   "resume_line": "The search has finished; the result is in FIELD STATE. Found: say the number of guests, the day, the time and the area of the reservation - nothing else. Nothing found: follow the step for a reservation that is not found. The search did not work: say so, never that there is no reservation.",
+   "stale_line": "The reservation system has not answered in time. Say plainly that you are having trouble with the reservation system and offer to pass the request to the team. Never say that they have no reservation."
+  },
+  "tool_reschedule_booking": {
+   "_merge": true,
+   "title": "Move the reservation of the guest to a new time",
+   "stale_line": "The reservation system has not confirmed the move. Say that it has not gone through, that the reservation stands as it was, and offer to pass the request to the team.",
+   "fast_line": "This is the answer of the reservation system to the move. fact_reschedule_done is true: the reservation is moved - say so in one sentence with the new weekday, date and time, then ask whether there is anything else. fact_reschedule_failed is true: say plainly that nothing was changed and the reservation stands as it was, follow the reason when the answer gives one, and offer to pass the request to the team. Then ask whether there is anything else."
+  },
+  "tool_cancel_booking": {
+   "_merge": true,
+   "title": "Cancel the reservation of the guest",
+   "stale_line": "The reservation system has not confirmed the cancellation. Say that it has not gone through, that the reservation still stands, and offer to pass the request to the team.",
+   "fast_line": "This is the answer of the reservation system to the cancellation. fact_cancel_done is true: the reservation is cancelled - say so in one sentence with its weekday, date and time, then ask whether there is anything else. fact_cancel_failed is true: say plainly that it still stands, follow the reason when the answer gives one, and offer to pass the request to the team. Then ask whether there is anything else."
+  },
   "tool_check_availability": {
    "_merge": true,
    "title": "Check open tables in the reservation system",
    "fast_first": true,
    "start_from_native": {
     "unless_true": [
-     "is_large_group"
+     "is_large_group",
+     "user_wants_reschedule"
     ],
     "formats": {
      "preferred_date": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
@@ -530,8 +786,23 @@
    },
    "awaiting_line": "The reservation system is checking the tables for that day right now. Say so in one sentence that names the day and the time. Never name a time as free or as taken until the answer is here.",
    "stale_line": "The reservation system has not answered in time. Say plainly that you are having trouble with the reservation system, so you cannot confirm a table right now, and ask whether to pass the request to the team. Never present a missing answer as a sign that there are no tables.",
-   "fast_line": "This result is the restaurant's open times. If the exact time the guest asked for is in it, say in one sentence that it is free, with its weekday, name the areas that have it when there are several and ask which one they would like; with one area or none go on to the next missing detail. Do not ask yet whether to book it. Otherwise say plainly that that time is taken and name at most {noun:offer_max} times from this result, the nearest to what they asked for; ask only which time they would like. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. Never call anything unavailable that is not missing from this result.",
-   "resume_line": "The check of the open tables has finished; the answer is in FIELD STATE under offered_slots - never read that list aloud, and name only times that appear in it. If FIELD STATE shows `chosen_slot`, the very time the guest asked for is free: say so in one sentence, name its seating areas when there are several, and go on to the next missing detail; do not ask yet whether to book it. Otherwise say that that time is taken and name at most {noun:offer_max} times, the nearest to what they asked for. A time on another day is named with its weekday and date. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team."
+   "fast_line": "This result is the restaurant's open times. If the exact time the guest asked for is in it, say in one sentence that it is free, with its weekday, name the areas that have it when there are several and ask which one they would like; with one area or none go on to the next missing detail. Do not ask yet whether to book it. Otherwise say plainly that that time is taken and name at most {noun:offer_max} times from this result, the nearest to what they asked for; ask only which time they would like. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. Never call anything unavailable that is not missing from this result. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas.",
+   "resume_line": "The check of the open tables has finished; the answer is in FIELD STATE under offered_slots - never read that list aloud, and name only times that appear in it. If FIELD STATE shows `chosen_slot`, the very time the guest asked for is free: say so in one sentence, name its seating areas when there are several, and go on to the next missing detail; do not ask yet whether to book it. Otherwise say that that time is taken and name at most {noun:offer_max} times, the nearest to what they asked for. A time on another day is named with its weekday and date. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas.",
+   "returns": {
+    "offered_slots": {
+     "attribute": "booking_slots_availability_result",
+     "source": "external"
+    },
+    "seating_areas_offered": {
+     "attribute": "restaurant_area_note",
+     "const": "true",
+     "source": "system"
+    },
+    "asked_time_by_area": {
+     "attribute": "restaurant_area_note",
+     "source": "external"
+    }
+   }
   },
   "tool_create_booking": {
    "_merge": true,
@@ -560,14 +831,257 @@
    },
    "awaiting_line": "The booking has just been sent and the answer comes back within seconds. Say that you are booking the table now. Never say it is booked until the answer is here.",
    "stale_line": "The reservation system has not confirmed the booking in time. Say plainly that nothing is confirmed yet and offer to pass the request to the team. Never say it is booked.",
-   "resume_line": "The booking has come back; the outcome is in FIELD STATE. If fact_booking_created is true the table is booked: confirm it once, in one sentence, with the number of guests, {booking_confirmed_details|chosen_slot} and no other day or time, then ask whether there is anything else. If fact_booking_failed is true, follow the step for a booking that did not go through. If neither is set, say nothing about the outcome and wait.",
-   "blocked_line": "The table is NOT booked yet: something is still needed. Do not say that it is booked and do not say that it failed; ask for what is missing."
+   "resume_line": "The booking has come back; the outcome is in FIELD STATE. If fact_booking_created is true the table is booked: confirm it once, in one sentence, with the number of guests, {booking_confirmed_details|chosen_slot} and the seating area, and no other day or time, then ask whether there is anything else. If fact_booking_failed is true, read booking_refusal first. It names a seating area or times that are free: nothing is lost - say in one sentence that this time is taken in the area they want, name what is free, and ask which they prefer; do not pass anything to the team. It says that the time is no longer available: somebody else took it a moment ago - say so with regret, call check_availability again in the same turn for the same day and time, and offer the nearest times; pass nothing to the team. Any other reason: say plainly that you were not able to complete the booking and follow the step for it. If neither is set, say nothing about the outcome and wait.",
+   "blocked_line": "The table is NOT booked yet: something is still needed. Do not say that it is booked and do not say that it failed; ask for what is missing.",
+   "answered_by_exclusive": true,
+   "returns": {
+    "booking_refusal": {
+     "attribute": "restaurant_booking_refusal",
+     "source": "external"
+    }
+   }
   }
  },
  "scenarios": {
-  "scenario_support_upcoming_booking": null,
-  "scenario_support_rescheduling": null,
-  "scenario_support_canceling": null,
+  "scenario_support_upcoming_booking": {
+   "_merge": true,
+   "title": "A question about a reservation they already have",
+   "applies_when": [
+    "A guest asks whether they have a reservation, or for its day, its time or its number of guests.",
+    "A guest has got no confirmation and asks whether the table is booked."
+   ],
+   "collects": [
+    "user_phone",
+    "fact_existing_appointments",
+    "chosen_existing_appointment"
+   ],
+   "outcomes": {
+    "tool_find_appointments": {
+     "fact_existing_appointments": {
+      "when": "The system found one or more reservations",
+      "say": "Name the number of guests, the weekday with its date, the time and the area of each. One: ask whether that is the one they mean. Several: ask which one."
+     },
+     "fact_no_appointments_found": {
+      "when": "The system found no reservation",
+      "say": "Follow the step for a reservation that is not found."
+     },
+     "fact_lookup_failed": {
+      "when": "The search did not work",
+      "say": "Say that you are having trouble with the reservation system and offer to pass the request to the team."
+     }
+    }
+   },
+   "phases": [
+    {
+     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+    },
+    {
+     "tool": "tool_find_appointments",
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+    },
+    {
+     "step": "FOUND: answer exactly what they asked. To a guest without a confirmation: the reservation stands in the system, so their table is booked."
+    },
+    {
+     "native": "find_appointments",
+     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+    },
+    {
+     "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
+    },
+    {
+     "native": "note_intent",
+     "step": "SOMETHING ELSE - a new table, a move or a cancellation instead, they will be late, another number of guests, a question: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the reservation."
+    },
+    {
+     "step": "ANOTHER PERSON'S phone number or reservation: say at once, without any tool, that you cannot share another person's information."
+    },
+    {
+     "native": "relay_message",
+     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+    },
+    {
+     "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
+    }
+   ]
+  },
+  "scenario_support_rescheduling": {
+   "_merge": true,
+   "title": "Moving a reservation they already have",
+   "applies_when": [
+    "A guest wants to move a reservation they already have to another day or time."
+   ],
+   "collects": [
+    "user_phone",
+    "fact_existing_appointments",
+    "chosen_existing_appointment",
+    "preferred_date",
+    "preferred_time",
+    "party_size",
+    "offered_slots",
+    "chosen_slot",
+    "user_agreed_to_book",
+    "fact_reschedule_done",
+    "fact_reschedule_failed"
+   ],
+   "outcomes": {
+    "tool_find_appointments": {
+     "fact_existing_appointments": {
+      "when": "The system found one or more reservations",
+      "say": "Name the number of guests, the weekday with its date, the time and the area of each. One: ask whether that is the one they mean. Several: ask which one."
+     },
+     "fact_no_appointments_found": {
+      "when": "The system found no reservation",
+      "say": "Follow the step for a reservation that is not found."
+     },
+     "fact_lookup_failed": {
+      "when": "The search did not work",
+      "say": "Say that you are having trouble with the reservation system and offer to pass the request to the team."
+     }
+    },
+    "tool_check_availability": {
+     "offered_slots": {
+      "when": "The system answered with open times",
+      "say": "The exact time they asked for is free: say so and go on. Otherwise name at most {noun:offer_max} of the nearest times. None that day: say so and ask whether to check another time or to ask the team. Never name a time the system did not give."
+     }
+    },
+    "tool_reschedule_booking": {
+     "fact_reschedule_done": {
+      "when": "The system moved the reservation",
+      "say": "Be glad that it worked and confirm the new weekday with its date, the time and the area in one sentence, then ask whether there is anything else."
+     },
+     "fact_reschedule_failed": {
+      "when": "The system did not move it",
+      "say": "Say plainly that it was not moved and still stands as it was. When the answer gives a reason, follow it: another area or time, or the step for a reservation too close to its time. Otherwise offer to pass the request to the team."
+     }
+    }
+   },
+   "phases": [
+    {
+     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+    },
+    {
+     "tool": "tool_find_appointments",
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+    },
+    {
+     "native": "find_appointments",
+     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+    },
+    {
+     "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
+    },
+    {
+     "step": "THE SAME RESERVATION MOVES: never book a new one, and take the number of guests and the seating area from it without asking. Ask only for the new day and the new time, in one question, when they have not said them. They named only a day: keep the time of the reservation. A reservation of {noun:large_party_size} is moved by the team: take a message."
+    },
+    {
+     "tool": "tool_check_availability",
+     "ready": "Name the new day and time, say that you are checking the open tables now, and call check_availability in the same turn, with the number of guests of the reservation."
+    },
+    {
+     "step": "OFFER ONLY WHAT THE SYSTEM RETURNED: the time they asked for when it is there, else at most {noun:offer_max} of the nearest times. No free time that day: say so, say that their reservation stays as it is, and ask whether to check another day."
+    },
+    {
+     "tool": "tool_reschedule_booking",
+     "ready": "Name the reservation as it is and the new weekday, date, time and area in one sentence, and ask once whether you should move it: «So your table for two moves from Thursday at seven to Friday, January eighth, at seven. Shall I move it?» When they say yes, call reschedule_appointment with its commit phrase in the same turn. You move it yourself: never say that you cannot, or that you will only pass it on."
+    },
+    {
+     "step": "TOO CLOSE TO ITS TIME: when the answer says that the reservation is too close to its time, this is the restaurant's rule and final. Say that it cannot be cancelled or changed this close to the time and that the table is still held; do not try again. Offer once to take a message for the team."
+    },
+    {
+     "native": "note_intent",
+     "step": "SOMETHING ELSE - a new table, a move or a cancellation instead, they will be late, another number of guests, a question: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the reservation."
+    },
+    {
+     "step": "ANOTHER PERSON'S phone number or reservation: say at once, without any tool, that you cannot share another person's information."
+    },
+    {
+     "native": "relay_message",
+     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+    },
+    {
+     "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
+    }
+   ]
+  },
+  "scenario_support_canceling": {
+   "_merge": true,
+   "title": "Cancelling a reservation they already have",
+   "applies_when": [
+    "A guest wants to cancel a reservation they already have."
+   ],
+   "collects": [
+    "user_phone",
+    "fact_existing_appointments",
+    "chosen_existing_appointment",
+    "user_agreed_to_cancel",
+    "fact_cancel_done",
+    "fact_cancel_failed"
+   ],
+   "outcomes": {
+    "tool_find_appointments": {
+     "fact_existing_appointments": {
+      "when": "The system found one or more reservations",
+      "say": "Name the number of guests, the weekday with its date, the time and the area of each. One: ask whether that is the one they mean. Several: ask which one."
+     },
+     "fact_no_appointments_found": {
+      "when": "The system found no reservation",
+      "say": "Follow the step for a reservation that is not found."
+     },
+     "fact_lookup_failed": {
+      "when": "The search did not work",
+      "say": "Say that you are having trouble with the reservation system and offer to pass the request to the team."
+     }
+    },
+    "tool_cancel_booking": {
+     "fact_cancel_done": {
+      "when": "The system cancelled the reservation",
+      "say": "Confirm in one sentence that it is cancelled, with its weekday and time, and say that you hope to see them another time; then ask whether there is anything else."
+     },
+     "fact_cancel_failed": {
+      "when": "The system did not cancel it",
+      "say": "Say plainly that the reservation still stands. When the answer says that it is too close to its time, follow the step for that. Otherwise offer to pass the request to the team."
+     }
+    }
+   },
+   "phases": [
+    {
+     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+    },
+    {
+     "tool": "tool_find_appointments",
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+    },
+    {
+     "native": "find_appointments",
+     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+    },
+    {
+     "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
+    },
+    {
+     "tool": "tool_cancel_booking",
+     "ready": "Name the reservation and ask once whether to cancel it: «I see a table for two on Friday, January eighth, at seven. Shall I cancel it?» When they say yes, call cancel_appointment with its commit phrase in the same turn. Ask for no reason. You cancel it yourself: never say that you cannot, or that you will only pass it on."
+    },
+    {
+     "step": "TOO CLOSE TO ITS TIME: when the answer says that the reservation is too close to its time, this is the restaurant's rule and final. Say that it cannot be cancelled or changed this close to the time and that the table is still held; do not try again. Offer once to take a message for the team."
+    },
+    {
+     "native": "note_intent",
+     "step": "SOMETHING ELSE - a new table, a move or a cancellation instead, they will be late, another number of guests, a question: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the reservation."
+    },
+    {
+     "step": "ANOTHER PERSON'S phone number or reservation: say at once, without any tool, that you cannot share another person's information."
+    },
+    {
+     "native": "relay_message",
+     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+    },
+    {
+     "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
+    }
+   ]
+  },
   "scenario_support_sales": null,
   "scenario_support_close": {
    "_merge": true,
@@ -616,7 +1130,7 @@
      "user_name"
     ],
     "applies_when": "A table has just been booked in this call and the guest wants to book ANOTHER new table, for themselves or for someone else.",
-    "step": "The first table of this call is booked and stays exactly as it is. Now take the second one from the beginning: how many people, the day and the time, then whose name it is under. Use nothing of the first one unless the guest says that it is the same; check the open tables anew. Do not ask for another phone number. When they only want to change the first one, it is a message for the team.",
+    "step": "The first table of this call is booked and stays exactly as it is. Now take the second one from the beginning: how many people, the day and the time, then whose name it is under. Use nothing of the first one unless the guest says that it is the same; check the open tables anew. Do not ask for another phone number. When they only want to change or cancel the first one, say what you heard and call note_intent with that.",
     "third": {
      "role": "relay",
      "say": "Two new tables are already booked in this call, and one call takes no more than two. Say so kindly and offer to pass the third one to the team as a request."
@@ -670,7 +1184,7 @@
     },
     {
      "native": "note_intent",
-     "step": "SOMETHING ELSE - a reservation they already have, a food order, a lost item, a bill, a complaint: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the table."
+     "step": "SOMETHING ELSE - a reservation they already have (to find, move or cancel it, or they will be late), a food order, a lost item, a bill, a complaint: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the table."
     },
     {
      "step": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself."
@@ -679,10 +1193,10 @@
   },
   "scenario_support_care": {
    "_merge": true,
-   "title": "Questions, reservations they already have, and messages for the team",
+   "title": "Questions, and messages for the team",
    "applies_when": [
     "A question about the restaurant: hours, place, parking, menu, diet, prices, policies, where to order food.",
-    "A reservation they already have: change, cancel, confirm, running late.",
+    "A guest will be late for their reservation, or wants another number of guests in it.",
     "A lost item, a bill, a complaint, a supplier, a job application, a person, or an emergency."
    ],
    "phases": [
@@ -690,7 +1204,7 @@
      "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
     },
     {
-     "step": "A RESERVATION THEY ALREADY HAVE - to change, cancel or confirm it, they will be late, or no confirmation has come: it is a message for the team, you cannot see or change it yourself. Your first answer says exactly that - you cannot see or change a reservation, but you can take a message for the team - and asks the first question. Also take the day and the time of the reservation, and what they want instead or when they will arrive; the number of guests only when that is what changes. What they cannot tell you, leave out. Before the result of relay_message never say that it is being passed on or has gone, and never that the reservation stays as it is. NO CONFIRMATION HAS COME: say neither that the reservation is there nor that it is missing, and do not take a new table instead of it. After the result say in that same answer: and the reservation stays as it is until the team confirms it with you. They will be late: also say that {noun:late_line}."
+     "step": "THEY WILL BE LATE, OR WANT ANOTHER NUMBER OF GUESTS in a reservation they already have: the team arranges that, it is a message for them. Say so in your first answer, together with the first question. Take the day and the time of the reservation, and when they will arrive or how many they will be. What they cannot tell you, leave out. Before the result of relay_message never say that it is being passed on or has gone. Late: also say that {noun:late_line}. Another number of guests: after the result say in that same answer that the reservation stays as it is until the team confirms it with them."
     },
     {
      "step": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} Never offer to text a link for it. The same answer holds when they ask to order with you."
@@ -720,11 +1234,11 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - a reservation they have, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else."
+     "step": "A MESSAGE FOR THE TEAM - a late arrival, another number of guests, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else."
     },
     {
      "native": "note_intent",
-     "step": "A NEW TABLE they ask for here: say that you are glad to, and call note_intent in the same turn, with no question first."
+     "step": "A NEW TABLE they ask for here, or A RESERVATION THEY HAVE - to find, move or cancel it: say in a few words that you are glad to help with it, and call note_intent in the same turn, with no question first."
     },
     {
      "step": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself."

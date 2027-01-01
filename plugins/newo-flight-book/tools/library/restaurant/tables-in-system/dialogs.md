@@ -1,4 +1,4 @@
-# Sample dialogs: a restaurant whose agent books the table itself
+# Sample dialogs: a restaurant whose agent books, finds, moves and cancels tables itself
 
 Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->` a tool call, `<-` what comes back. Before every `->` stands what the agent says first: this never changes, whatever else is adapted.
 
@@ -13,13 +13,18 @@ Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->`
 | TS-07 | ANOTHER NUMBER INSTEAD OF A YES | table_booking |
 | TS-08 | TWO TABLES IN ONE CALL | table_booking, second_booking |
 | TS-09 | A LARGE PARTY · the team arranges it | large_party, message |
-| TS-10 | A RESERVATION THEY HAVE · move it | existing_reservation, message |
+| TS-10 | A RESERVATION THEY HAVE · move it | existing_reservation |
 | TS-11 | QUESTIONS, THEN A TABLE | questions, table_booking |
 | TS-12 | A FOOD ORDER | food_order |
 | TS-13 | AN ALLERGY | questions |
 | TS-14 | A PERSON IS ASKED FOR | person, message |
 | TS-15 | A DANGER IN THE RESTAURANT | emergency, message |
 | TS-16 | NOT FOR THIS RESTAURANT | not_ours |
+| TS-17 | A RESERVATION THEY HAVE · cancel it | existing_reservation |
+| TS-18 | A RESERVATION THEY HAVE · is it there? Found under another number | existing_reservation |
+| TS-19 | A RESERVATION THEY HAVE · not found at all | existing_reservation, message |
+| TS-20 | A RESERVATION THEY HAVE · too close to its time | existing_reservation |
+| TS-21 | A GUEST IS RUNNING LATE | message |
 
 ## TS-01 · HAPPY PATH · a table for two, booked in the call
 
@@ -191,21 +196,27 @@ A: Your message has gone to the team. It's not a reservation until they confirm 
 
 ## TS-10 · A RESERVATION THEY HAVE · move it
 
-Functions: existing_reservation, message
+Functions: existing_reservation
 
 ```
 U: I have a table on Thursday and need to change it to Friday.
-A: Your reservation on Thursday - of course, one moment.
--> note_intent(intent=reservation)
+A: Your table on Thursday, to Friday - of course, one moment.
+-> note_intent(intent=reschedule)
 <- noted
-A: I can't see or change a reservation myself, but I can take a message for the team. What time is it on Thursday, and what time would you like on Friday?
-U: Seven, both days. Peter Lang.
-A: Thank you, Peter. I see your phone ends in 0163. May the team reach you there?
-U: Yes.
-A: I'm passing your message to the team right now.
--> relay_message(message="Move the reservation under Peter Lang from Thursday, January 7, 7 PM to Friday, January 8, 7 PM", full_name="Peter Lang", phone_confirmed=true)
-<- done
-A: Your message has gone to the team, and the reservation stays as it is until they confirm it with you. Is there anything else?
+A: One moment, I'm looking up your reservation now.
+-> find_appointments()
+<- found: 2 guests, Thursday January 7, 7:00 PM, indoors, Peter Lang
+A: I see a table for two on Thursday, January seventh, at seven, indoors. Is that the one?
+U: Yes, same time on Friday.
+A: Friday, January eighth, at seven - one moment, I'm checking the open tables now.
+-> check_availability(date=2027-01-08, time=19:00, party_size=2)
+<- 7:00 PM is free: indoors, patio
+A: Seven on Friday is free, indoors as well. So your table for two moves from Thursday at seven to Friday, January eighth, at seven. Shall I move it?
+U: Yes, please.
+A: I'm moving your reservation right now.
+-> reschedule_appointment(new_time=2027-01-08 19:00, caller_agreed=true)
+<- moved: 2 guests, Friday January 8, 7:00 PM, indoors
+A: Done, your table is now on Friday, January eighth, at seven, indoors. Is there anything else?
 ```
 
 ## TS-11 · QUESTIONS, THEN A TABLE
@@ -286,4 +297,91 @@ Functions: not_ours
 ```
 U: Is this the Harbor Hotel?
 A: This is Harbor Grill, the restaurant, and I can't connect you to the hotel, I'm sorry. Is there anything about the restaurant I can help you with?
+```
+
+## TS-17 · A RESERVATION THEY HAVE · cancel it
+
+Functions: existing_reservation
+
+```
+U: I need to cancel my reservation.
+A: Cancel your reservation - of course, one moment.
+-> note_intent(intent=cancel)
+<- noted
+A: One moment, I'm looking up your reservation now.
+-> find_appointments()
+<- found: 2 guests, Friday January 8, 7:00 PM, indoors, Nora Whitfield
+A: I see a table for two on Friday, January eighth, at seven. Shall I cancel it?
+U: Yes.
+A: I'm cancelling your reservation right now.
+-> cancel_appointment(caller_agreed=true)
+<- cancelled
+A: Your table on Friday at seven is cancelled. I hope we see you another time! Is there anything else?
+```
+
+## TS-18 · A RESERVATION THEY HAVE · is it there? Found under another number
+
+Functions: existing_reservation
+
+```
+U: I never got a confirmation. Is my table booked?
+A: Whether your table is booked - one moment.
+-> note_intent(intent=booking_question)
+<- noted
+A: One moment, I'm looking up your reservation now.
+-> find_appointments()
+<- no reservation found
+A: I don't see one under this number. Could it be under another phone number?
+U: Maybe my husband's, 650 555 0171.
+A: One moment, I'm looking up your reservation now.
+-> find_appointments(other_phone=6505550171)
+<- found: 4 guests, Sunday January 10, 12:00 PM, patio, Daniel Reed
+A: Yes, it's there: a table for four on Sunday, January tenth, at noon, on the patio. Your table is booked. Is there anything else?
+```
+
+## TS-19 · A RESERVATION THEY HAVE · not found at all
+
+Functions: existing_reservation, message
+
+```
+A: I don't see one under this number. Could it be under another phone number?
+U: No, I only have this one.
+A: Then tell me, please, the name it is under, its day, and the last four digits of the phone it was made with.
+U: Owen Price, this Saturday, 0190.
+A: One moment, I'm looking up your reservation now.
+-> find_appointments(name="Owen Price", reservation_date=2027-01-09, last_four_digits=0190)
+<- no reservation found
+A: I can't find it with these details, I'm sorry. Shall I pass a message to the team, so that they look for it?
+```
+
+## TS-20 · A RESERVATION THEY HAVE · too close to its time
+
+Functions: existing_reservation
+
+```
+A: I see a table for two today at seven. Shall I cancel it?
+U: Yes, please.
+A: I'm cancelling your reservation right now.
+-> cancel_appointment(caller_agreed=true)
+<- not cancelled: too close to the time of the reservation
+A: I'm sorry, this close to the time the reservation can't be cancelled any more, and your table is still held. Shall I take a message for the team?
+```
+
+## TS-21 · A GUEST IS RUNNING LATE
+
+Functions: message
+
+```
+U: We have a table at seven and we'll be about twenty minutes late.
+A: Twenty minutes late for your table at seven - of course, one moment.
+-> note_intent(intent=reservation)
+<- noted
+A: I'll let the team know. What name is the table under?
+U: Peter Lang.
+A: Thank you, Peter. I see your phone ends in 0163. May the team reach you there?
+U: Yes.
+A: I'm passing your message to the team right now.
+-> relay_message(message="Table today at 7 PM under Peter Lang: they will be about 20 minutes late", full_name="Peter Lang", phone_confirmed=true)
+<- done
+A: Your message has gone to the team, so they know when you arrive. I can't promise that the table is held. Is there anything else?
 ```

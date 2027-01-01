@@ -1,0 +1,29 @@
+{% set act = GetTriggeredAct() %}
+{% set response = json.loads(act.arguments.get("response") or "{}") %}
+{% set state = json.loads(act.arguments.get("state") or "{}") %}
+{% set purpose = state.get("purpose", "") %}
+{% set ctx = state.get("ctx") if state.get("ctx") is mapping else {} %}
+{% set _body = response.get("body") if response.get("body") is mapping else {} %}
+{% set raw = (_body.get("error") or _body.get("msg") or _body.get("message") or response.get("error") or "") | string %}
+{% set reason = _reasonSkill(error=raw, status_code=response.get("status_code", 0) | string) | string | trim %}
+{% set user_id = GetUser().id | string %}
+{{ DUMMY("[sevenrooms contract] " ~ purpose ~ " failed: " ~ reason) }}
+{% if purpose == "record" %}
+    {{ SetPersonaAttribute(id=user_id, field="patient_search_pending", value="") }}
+    {{ SetPersonaAttribute(id=user_id, field="patient_appointments_searched", value="failed") }}
+    {{ SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="reservation search failed") }}
+{% elif purpose in ["cancel_lookup", "cancel_do"] %}
+    {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+        output=json.dumps({"targetAction": "cancel_booking", "ok": false, "error": reason}, ensure_ascii=False)) }}
+{% elif purpose in ["move_lookup", "move_do"] %}
+    {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+        output=json.dumps({"targetAction": "reschedule_booking", "ok": false, "error": reason}, ensure_ascii=False)) }}
+{% elif purpose == "book_verify" %}
+    {{ SendSystemEvent(eventIdn="sevenrooms_reservation_error", connectorIdn="system",
+        response=json.dumps({"status_code": 409, "body": {}, "error": "The reservation system does not answer; it is not confirmed that the table is booked. The team has to check it."}, ensure_ascii=False),
+        state=json.dumps(ctx, ensure_ascii=False)) }}
+{% elif purpose in ["late_lookup", "late_slot", "late_move"] or (purpose in ["note_write", "note_done"] and ctx.get("then") == "late") %}
+    {{ _lateAnswerSkill(outcome="failed", text=reason) }}
+{% elif purpose == "note_lookup" or (purpose in ["note_write", "note_done"] and ctx.get("then") == "note") %}
+    {{ _noteAnswerSkill(outcome="failed", text=reason) }}
+{% endif %}

@@ -1,9 +1,9 @@
 {
  "id": "restaurant/tables-in-system",
  "industry": "restaurant",
- "version": "1.0.0",
- "title": "Restaurant: the agent checks the free tables and books in the call",
- "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. A second table in the same call works. Large parties and existing reservations go to the team as a message.",
+ "version": "1.1.0",
+ "title": "Restaurant: the agent books, finds, moves and cancels tables in the reservation system",
+ "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. It finds, moves and cancels a reservation the guest has. A second table in the same call works. Large parties, late arrivals and another number of guests go to the team as a message.",
  "good_for": [
   "The agent is connected to the reservation system, or will be after the tests with a mock",
   "Guests choose between seating areas",
@@ -20,6 +20,11 @@
   "min_version": "2.1.27",
   "template": "support"
  },
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "restaurant",
+  "background_sound_volume": "low"
+ },
  "channels": [
   "voice"
  ],
@@ -27,7 +32,7 @@
  "functions": {
   "table_booking": "system",
   "large_party": "message",
-  "existing_reservation": "message",
+  "existing_reservation": "system",
   "food_order": "where_to_order",
   "questions": "yes",
   "person": "message",
@@ -67,10 +72,20 @@
   "message": [
    "native_tools.relay_message",
    "platform_tools.tool_relay_to_manager"
+  ],
+  "existing_reservation": [
+   "native_tools.find_appointments",
+   "native_tools.reschedule_appointment",
+   "native_tools.cancel_appointment",
+   "platform_tools.tool_find_appointments",
+   "scenarios.scenario_support_upcoming_booking",
+   "scenarios.scenario_support_rescheduling",
+   "scenarios.scenario_support_canceling",
+   "gates.gate_own_reservation_open"
   ]
  },
  "needs": [
-  "An address that answers the check and the booking: the real system, or the mock of stage 3 for the tests"
+  "A connection to the reservation system that answers five requests: free tables, book, find, move, cancel. Ready ones stand in library/connections/, each with a simulator for the tests"
  ],
  "dialogs": [
   {
@@ -143,8 +158,7 @@
    "id": "TS-10",
    "title": "A RESERVATION THEY HAVE · move it",
    "functions": [
-    "existing_reservation",
-    "message"
+    "existing_reservation"
    ]
   },
   {
@@ -191,6 +205,43 @@
    "functions": [
     "not_ours"
    ]
+  },
+  {
+   "id": "TS-17",
+   "title": "A RESERVATION THEY HAVE · cancel it",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-18",
+   "title": "A RESERVATION THEY HAVE · is it there? Found under another number",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-19",
+   "title": "A RESERVATION THEY HAVE · not found at all",
+   "functions": [
+    "existing_reservation",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-20",
+   "title": "A RESERVATION THEY HAVE · too close to its time",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-21",
+   "title": "A GUEST IS RUNNING LATE",
+   "functions": [
+    "message"
+   ]
   }
- ]
+ ],
+ "news": "The agent finds, moves and cancels reservations itself; before, this was a message for the team."
 }

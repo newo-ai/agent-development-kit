@@ -1,0 +1,41 @@
+{% set arguments = GetTriggeredAct().arguments %}
+{% set response = json.loads(arguments.response) %}
+{% set state = json.loads(arguments.state) %}
+{% set body = response.body %}
+
+{% if body.error %}
+    {{ _refuseBookingSkill(reason=body.error, slot=state.get("slot") or "") }}
+    {{ Return() }}
+{% endif %}
+
+{% set reservation_data = body.data %}
+{% set reservation_id = reservation_data.reservation_id | default("", true) | string | trim %}
+{% set booking_id = reservation_data.reservation_reference_code | default(reservation_id, true) | string | trim %}
+{% if not reservation_id %}
+    {{ _refuseBookingSkill(reason="The reservation system did not return a reservation number.", slot=state.get("slot") or "") }}
+    {{ Return() }}
+{% endif %}
+{% set booking_result = {
+    "success": "true",
+    "booking_id": booking_id,
+    "reservation_id": reservation_id,
+    "party_size": state.party_size,
+    "venue_id": state.venue_id,
+    "source": "sevenrooms"
+} %}
+{% set manage_url_template = GetCustomerAttribute(field="sevenrooms_manage_reservation_url_template") | default("", true) | trim %}
+{% if manage_url_template and "{reservation_id}" in manage_url_template %}
+    {% set _ = booking_result.update({
+        "manage_booking_url": manage_url_template.replace("{reservation_id}", reservation_id)
+    }) %}
+{% endif %}
+{% set output = {
+    "output": booking_result,
+    "targetAction": "book_slot"
+} %}
+
+{{ SendSystemEvent(
+    eventIdn="result_success",
+    connectorIdn="system",
+    output=json.dumps(output, ensure_ascii=False)
+) }}

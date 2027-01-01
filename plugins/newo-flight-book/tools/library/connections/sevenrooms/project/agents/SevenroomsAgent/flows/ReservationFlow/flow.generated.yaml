@@ -1,0 +1,99 @@
+agents:
+  SevenroomsAgent:
+    flows:
+      ReservationFlow:
+        skills:
+          CreateReservationSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/CreateReservationSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          CreateReservationTestSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/CreateReservationTestSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ReservationErrorSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/ReservationErrorSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: output
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ReservationResultSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/ReservationResultSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _createReservationSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/_createReservationSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: parameters
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _normalizePhoneSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/_normalizePhoneSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: default_country_code
+                default_value: ""
+              - name: phone
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _areaNoteSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/_areaNoteSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: slots
+                default_value: ""
+              - name: slot
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _refuseBookingSkill:
+            execution_path: agents/SevenroomsAgent/flows/ReservationFlow/skills/_refuseBookingSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: reason
+                default_value: ""
+              - name: slot
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+        subscriptions:
+          - idn: book_slot
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: CreateReservationSkill
+            state_idn: null
+          - idn: booking
+            integration_idn: api
+            connector_idn: webhook
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: CreateReservationTestSkill
+            state_idn: null
+          - idn: sevenrooms_reservation_error
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ReservationErrorSkill
+            state_idn: null
+          - idn: sevenrooms_reservation_success
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ReservationResultSkill
+            state_idn: null
+        state_fields: []

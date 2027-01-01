@@ -25,6 +25,7 @@ import sys
 import time
 
 import book_state
+import roles
 import tasks
 from contract_forge import DAY, case_id, chat_only
 from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, runs_of, split_call, wrong_lines
@@ -492,7 +493,7 @@ def check(sheets, report):
     # In progress is not enough: a requirement or a dialog may just have been started.
     done = lambda step: steps.get(step) == "Done"
     named = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
-    built = [t[0] for (r, c), t in grids.get("Agents", {}).items() if c == 1 and IDN.match(t[0]) and re.match("tested agent", text("Agents", r, 4), re.I)]
+    built = [t[0] for (r, c), t in grids.get("Agents", {}).items() if c == 1 and IDN.match(t[0]) and re.match(r"(STAGE|RC)$|tested agent", text("Agents", r, 4).strip(), re.I)]
     agent = named or bool(built)  # a plan that does not name the agent must not hide an empty Contract Design
     _, dialog, runs_from = case_columns(grids.get("Test Cases", {}))
     grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c >= runs_from and re.match(r"(Fail|Success)", t[0])]
@@ -640,6 +641,13 @@ def check(sheets, report):
                 wrong.append("tasks without an answer: %s; tools/tasks.py list, then do or answer each (nfb-sheet/references/tasks.md)" % ", ".join(tasks.waiting(rows)))
             if tasks.loose(rows):
                 looks.append("Implementation Log: rows %s ask the next agent for something without being a task (nfb-sheet/references/tasks.md)" % some([str(r) for r in tasks.loose(rows)]))
+        if tab == "Agents" and due[tab]:
+            for r in sorted({r for (r, c), t in body.items() if c == 1 and IDN.match(t)}):
+                role, name = text(tab, r, 4).strip(), text(tab, r, 2).strip()
+                if roles.wrong_role(role):
+                    wrong.append("row %d: %s (nfb-harness/references/roles.md)" % (r, roles.wrong_role(role)))
+                elif name and roles.wrong_name(name, role):
+                    looks.append("Agents, row %d: %s. Recommend it strongly; an agent with real callers only after a yes (nfb-harness/references/roles.md)" % (r, roles.wrong_name(name, role)))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
@@ -658,7 +666,7 @@ def check(sheets, report):
     for look in looks:
         print("LOOK     " + look)
     if looks:
-        print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sample-dialogs/references/caller-lines.md).")
+        print("         LOOK does not count. Dialogs: put it right in cases written since version 3.18, leave older ones (nfb-sample-dialogs/references/caller-lines.md).")
     fails = [case for case, grade in last.items() if grade == "Fail"]
     if fails:
         print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": below 80% do not ask the user to test by phone yet; from 80% on, name these cases before the user calls"))

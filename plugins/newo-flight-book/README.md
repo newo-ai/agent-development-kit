@@ -1,7 +1,7 @@
 # Newo Flight Book Harness (plugin)
 
-The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into fifteen
+The process for building a Newo voice agent, from the business website to go-live (with two short paths:
+a demo in 5 to 10 minutes, and a full agent that is built automatically), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
 the chat. Version 4.0.0 (01.01.2027; 2.1 is the frozen Google Doc).
 
@@ -37,13 +37,13 @@ here, as a pull request.
   Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
   link. `nfb-harness` starts first and loads one stage skill at a time.
 - **The ADK folder itself:** open a clone or a ZIP of this repository as the project folder. No plugin
-  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
-  quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
+  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) offers the three ways
+  when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
 - **Codex and other clients:** `python3 stay_current.py install "<project folder>"` (where to get it: [START.md](../../START.md), step 3) puts the skills into the project's
   `.agents/skills/`, the tools into `.agents/tools/`, and one line into its `AGENTS.md` and `CLAUDE.md`. The same command updates; it replaces
-  only the harness itself. **No Python:** copy the fifteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
-  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all fifteen side by
+  only the harness itself. **No Python:** copy the sixteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
+  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all sixteen side by
   side: they link to each other. An update is the same copy again.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
@@ -66,11 +66,13 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
 | `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; changes nothing in how the agent works |
-| `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
+| `skills/nfb-demo` | the short path: a simple demo agent in 5 to 10 minutes, almost without questions |
+| `skills/nfb-auto` | the automatic path: a full agent in one to two hours, almost without questions, for an industry that has a sample agent; a simulator first, then the real system |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
 | `tools/library/`, `tools/samples.py` | whole sample agents, dialogs with the contract that fits them, as the base of a new agent: restaurants (a link, or a booking in the system) and a phone menu with answers. The harness picks one; only what the business needs differently is changed. For agents on the Newo platform: [LICENSE](tools/library/LICENSE) |
+| `tools/library/connections/` | reservation systems that are ready to connect, each with a simulator: SevenRooms |
 | `skills/nfb-change` | carries one change through all places that depend on it |
 | `nfb-harness/references/run-lessons.md` | an index of topics: which file holds the rule that feedback on a run belongs to |
 | `nfb-harness/references/neutral-texts.md` | how to write what others can read: no names, no stories |

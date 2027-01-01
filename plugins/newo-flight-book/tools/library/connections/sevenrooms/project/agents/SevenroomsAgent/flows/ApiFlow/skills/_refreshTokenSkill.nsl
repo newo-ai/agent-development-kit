@@ -1,0 +1,64 @@
+{% set base_url = GetCustomerAttribute(field="sevenrooms_base_url") %}
+{% set client_id = GetCustomerAttribute(field="sevenrooms_client_id") %}
+{% set client_secret = GetCustomerAttribute(field="sevenrooms_client_secret") %}
+
+{% if not base_url or not client_id or not client_secret %}
+    {% set response = {
+        "status_code": 0,
+        "body": {},
+        "error": "SevenRooms credentials are not fully configured."
+    } %}
+    {% if state.emit_global | default(false, true) %}
+        {{ SendSystemEvent(
+            eventIdn=state.error_event,
+            connectorIdn="system",
+            global="True",
+            response=json.dumps(response, ensure_ascii=False),
+            state=json.dumps(state, ensure_ascii=False)
+        ) }}
+    {% else %}
+        {{ SendSystemEvent(
+            eventIdn=state.error_event,
+            connectorIdn="system",
+            response=json.dumps(response, ensure_ascii=False),
+            state=json.dumps(state, ensure_ascii=False)
+        ) }}
+    {% endif %}
+    {{ Return() }}
+{% endif %}
+
+{% set request_parameters = {
+    "payload": payload,
+    "state": state,
+    "attempt": attempt,
+    "token_refresh": true
+} %}
+{% set headers = {
+    "Content-Type": "application/x-www-form-urlencoded",
+    "Accept": "application/json"
+} %}
+{% set data = {
+    "client_id": client_id,
+    "client_secret": client_secret
+} %}
+{% if state.emit_global | default(false, true) %}
+    {% set _upi = state.user_persona_id | default("", true) | string %}
+    {% if not _upi %}
+        {% set _upi = GetAgentPersona().id | string %}
+    {% endif %}
+{% else %}
+    {% set _upi = GetUser().id | string %}
+{% endif %}
+
+{{ SendCommand(
+    commandIdn="send_request",
+    integrationIdn="http",
+    connectorIdn="sevenrooms_token_connector",
+    userPersonaId=_upi,
+    method="POST",
+    url=base_url ~ "/auth",
+    headers=json.dumps(headers, ensure_ascii=False),
+    data=json.dumps(data, ensure_ascii=False),
+    parameters=json.dumps(state, ensure_ascii=False),
+    request_parameters=json.dumps(request_parameters, ensure_ascii=False)
+) }}

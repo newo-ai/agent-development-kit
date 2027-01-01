@@ -14,7 +14,7 @@ An index for whoever changes the harness: feedback on a topic below belongs into
 | Booking in a system: wanted area taken, a refusal, no answer, a yes to two times | `nfb-sample-dialogs/references/templates-restaurant-booking.md`; `nfb-contract-forge/references/known-steps.md`, "Book in a system" |
 | An owner who wants to leave the standard | `nfb-design/references/standard-first.md` |
 | How much one question may ask | `nfb-sample-dialogs/references/collecting-data.md`; check AO |
-| The first question, with a choice for a business without a website; a demo or a real agent | `nfb-discovery/references/first-question.md`; skill `nfb-demo` |
+| The first question: the website, then the three ways | `nfb-discovery/references/first-question.md`; skill `nfb-demo` |
 | Buttons, links, the length and the last line of a message | `nfb-harness/SKILL.md`, "Use buttons", "Every message to the user", "Every turn" |
 | The terms, and the diagrams for a business user | `nfb-plan/references/terms-and-diagrams.md`; `tools/call_diagrams.py` |
 | The model and the permission mode of the user's client | `nfb-harness/references/your-client.md` |

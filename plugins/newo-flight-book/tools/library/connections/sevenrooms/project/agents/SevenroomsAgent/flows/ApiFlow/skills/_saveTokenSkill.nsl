@@ -1,0 +1,6 @@
+{% if not input.data or not input.data.token %}
+    {{ Return(val="False") }}
+{% endif %}
+
+{{ SetCustomerAttribute(field="sevenrooms_access_token", value=input.data.token) }}
+{{ Return(val="True") }}

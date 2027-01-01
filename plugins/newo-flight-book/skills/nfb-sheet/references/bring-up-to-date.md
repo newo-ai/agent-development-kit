@@ -35,7 +35,7 @@ It writes only to the Flight Book, never to the agent, so it needs no "yes". Tel
 | Sample Dialogs | every main dialog as agreed **now**, with tools, fields and gates; the number of dialogs in the title | the agreed dialogs and the changes since |
 | Test Cases | one row per dialog, and any short questions that have no dialog; the number of cases in the title, "Before you call" filled for each (an older book gets the column first: `before-you-call.md`), the voice cases' link `CLICK HERE TO CALL` above every dialog (all at once with `tools/sheet_sync.py links`: `call-link.md`), the user lines bold blue, every run in its column, each result with the link to its recording | the dialogs, the runs; `requirements-and-test-cases-tabs.md` |
 | Test Users | every user an SDA dialog names | `../../nfb-data/references/test-users-and-mock.md` |
-| Agents | every agent, with IDN, phone, version; an assessor row of an older book gets the status Retired | the platform |
+| Agents | every agent, with IDN, phone, version, and its role in the official words PROD, RC, STAGE, in the column and in the name (`../../nfb-harness/references/roles.md`; "Tested agent" of an older book is STAGE); an assessor row of an older book gets the status Retired | the platform |
 | Defects | every defect found, with its chain, cause and layer | the runs and the log |
 | **Contract Design** | sections 0 to 8, one row per item, the full text of each scenario | **the contract installed on the agent**, with `tools/contract_tab.py`, also when only the template's contract is installed; `summary-and-contract-tabs.md` |
 | Scenario Blocks | the texts the model really received | a real call or chat, after the first session; `../../nfb-design/references/scenario-blocks.md` |

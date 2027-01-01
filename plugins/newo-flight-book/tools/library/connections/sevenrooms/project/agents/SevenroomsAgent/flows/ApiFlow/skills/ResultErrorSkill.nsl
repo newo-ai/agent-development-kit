@@ -1,0 +1,29 @@
+{% set triggered_act = GetTriggeredAct() %}
+{% set arguments = triggered_act.arguments %}
+{% set command_act = GetAct(id=triggered_act.commandActId) %}
+{% set request_parameters = json.loads(command_act.arguments.request_parameters) %}
+{% set state = request_parameters.state %}
+{% set response = {
+    "status_code": arguments.statusCode | int,
+    "body": {},
+    "raw_body": arguments.body,
+    "error": "SevenRooms HTTP transport failed."
+} %}
+
+{{ DUMMY("[ERROR] SevenRooms HTTP transport failed.") }}
+{% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}

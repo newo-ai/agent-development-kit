@@ -1,0 +1,7 @@
+{% set _u = GetUser().id | string %}
+{{ SetPersonaAttribute(id=_u, field="reservation_note_result", value="") }}
+{% set _note = _contractStateSkill(field="reservation_note") | string | trim %}
+{% if not _note %}{{ _noteAnswerSkill(outcome="failed", text="no note was given") }}{{ Return() }}{% endif %}
+{% set _phone = (_contractStateSkill(field="user_phone") or GetPersonaAttribute(id=_u, field="detected_phone_number_with_country_code") or "") | string | trim %}
+{{ _lookupSkill(phone=_phone, purpose="note_lookup", mode="phone", date="",
+    ctx=json.dumps({"appointment": _contractStateSkill(field="chosen_existing_appointment"), "note": _note[:300]}, ensure_ascii=False)) }}

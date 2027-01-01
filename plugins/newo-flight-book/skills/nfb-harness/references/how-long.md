@@ -6,6 +6,9 @@ Usual times, from real projects with Claude Opus 5.6 at Medium effort. Another m
 
 | Work | Usual time |
 |---|---|
+| **Way 1, the demo** | 5 to 10 min |
+| **Way 2, a full agent automatically** | 1 to 2 hours (an estimate, not measured yet) |
+| **Way 3, a full agent together** | about 3 hours with the user's answers (an estimate); more for a system without a ready connection |
 | Read the website and the materials | 3 to 15 min |
 | Requirements and all sample dialogs written | 20 to 40 min |
 | Create the agent, with its settings | 5 to 10 min |

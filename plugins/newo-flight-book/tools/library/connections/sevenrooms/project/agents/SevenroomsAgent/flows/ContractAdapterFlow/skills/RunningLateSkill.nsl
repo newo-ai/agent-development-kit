@@ -1,0 +1,9 @@
+{% set _u = GetUser().id | string %}
+{{ SetPersonaAttribute(id=_u, field="running_late_result", value="") }}
+{% set _name = _contractStateSkill(field="user_name") | string | trim %}
+{% set _phone = (_contractStateSkill(field="user_phone") or GetPersonaAttribute(id=_u, field="detected_phone_number_with_country_code") or "") | string | trim %}
+{% set _mins = namespace(v="") %}
+{% for _n in re.findall("[0-9]+", _contractStateSkill(field="minutes_late") | string) %}{% set _mins.v = _n %}{% endfor %}
+{% set _ctx = json.dumps({"name": _name, "minutes": _mins.v, "which": _contractStateSkill(field="late_reservation") | string,
+    "agreed": (_contractStateSkill(field="user_agreed_to_late_move") | string | trim | lower) == "true"}, ensure_ascii=False) %}
+{{ _lookupSkill(phone=_phone, purpose="late_lookup", ctx=_ctx, mode=("name" if _name else "phone"), date="") }}

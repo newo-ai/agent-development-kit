@@ -3,7 +3,8 @@
 
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
                           [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
-                          [--contract-sha256 <contract_sha256>]
+                          [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
+                          [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -14,7 +15,7 @@
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
-                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level,
+                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, background_sound_track, background_sound_volume, voice_filter_krisp_noise_suppression_level,
                    and for the Contract Design tab the other names of VOICE_SETTINGS in contract_tab.py: temperature, top-p, sensitivities
                    The web chat, when there is a connector newo_chat/...: "chat": {"<connector>": {"color", "client_website_url", "agent_name",
                    "greeting_phrase"}}, only these four: its other settings hold a secret
@@ -30,6 +31,9 @@
   silent           a tool that the owner wants without words
   agent, book      the agent, and its Flight Book as you opened it: the agent must hold the link to exactly this sheet. With --agent the result
                    also opens the gate before the first test (book_state.py); a check without it does not count there
+  industry         what the business is, when its settings do not say it: the sound behind the voice has to fit
+  name, role       organization_name of GET /api/v1/customer/profile, and the cell Role of the Agents tab: both say PROD, RC or STAGE (roles.py)
+  no-sound         the requirement in which the owner asks for a line without any sound; without one, silence is a mistake
   contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
                    Needs --agent. The tool then prints the body for update_attributes: project_attributes_private_health_check, which Knowledge Studio
                    reads before test calls. It prints the reason instead when the contract was not read, or was installed after this read
@@ -49,7 +53,9 @@ import sys
 import time
 
 import book_state
+import roles
 import samples
+import sound
 import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
                             objects, silences, stored, unread_keys, unwrap, values)
@@ -59,7 +65,8 @@ SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private
 VOICE = ("newo_voice_connector", "newo_voice_connector_web")
 AFTER_CALL, AFTER_GOODBYE = SET + "voice_session_close_after_call_s", SET + "voice_session_close_after_goodbye_s"
 HEARS, SPEAKS = "genai_v2v_input_transcription_language_codes", "genai_v2v_speech_language_code"
-STANDARD = {"background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100"}
+STANDARD = {"voice_filter_krisp_noise_suppression_level": "100"}
+ABOUT = ("project_business_industry", "project_business_type", "project_business_name", "project_business_story")  # what the business is, in this order
 QUIET_TOOL = re.compile(r"^(record_|note_|tool_)", re.I)  # nobody waits for these; tool_ is the platform's half of a native tool
 SAYS_FIRST = re.compile(r"(first say|say (its|the|this|that|your) (commit )?(phrase|line|words)|say (one|a) short (line|sentence)|one short line|say (it|them|what (they|you)[^.]{0,20}) back|"
                         r"say (in a few words )?what you heard|name what (they|you)|then call it|commit phrase)", re.I)
@@ -125,7 +132,8 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls, events=None, silent=(), book=""):
+    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role=""):
+        self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
@@ -385,6 +393,43 @@ class Health:
             self.look("H40", "all conversations of the account share one queue: with several at once the agent works late with what a person said. "
                              "Recommend True for %s (core 2.1.25 or newer)" % OWN_QUEUE)
 
+    def who_is_who(self):
+        """H48: the name of the account and the Agents tab say PROD, RC or STAGE, and the same."""
+        if not self.name:
+            return self.unseen("H48", "the name of the account was not given (--name, --role)")
+        for why in (roles.wrong_role(self.role) if self.role else "", roles.wrong_name(self.name, self.role if self.role in roles.ALL else "")):
+            if why:
+                self.look("H48", why + ". Recommend it strongly: everybody must see at once which agent real callers reach")
+
+    def behind_the_voice(self):
+        """H47: a quiet sound that fits the place, on the phone and on the web."""
+        layer = self.get(SET + "cv2_contract_org_layer")
+        name = re.search(r"""["']_sample["']:\s*["']([\w-]+)/""", layer)
+        known = [name[1] if name else ""] + [self.get(k) for k in ABOUT]
+        fits = sound.fitting(self.industry) if self.industry else sound.fitting(*known[:3]) or sound.fitting(*known[3:])
+        for connector in VOICE:
+            got = self.voice.get(connector)
+            if got is None:
+                continue
+            if sound.ON not in got:
+                self.unseen("H47", "%s: %s was not read" % (connector, sound.ON))
+            elif str(got[sound.ON]).lower() != "true":
+                if self.no_sound:
+                    self.look("H47", "%s: no sound behind the voice, as the owner asked in %s" % (connector, self.no_sound))
+                else:
+                    self.red("H47", "%s: no sound behind the voice, so a pause sounds like a lost call. Recommend %s, volume low. Only the owner's own wish, "
+                                    "in Requirements, makes silence right (--no-sound <requirement>)" % (connector, fits[0] if fits else "the sound of the industry"))
+            elif sound.TRACK not in got:
+                self.unseen("H47", "%s: %s was not read" % (connector, sound.TRACK))
+            else:
+                now = str(got[sound.TRACK] or "").strip() or "reception"  # the connector's own default
+                if not fits:
+                    self.look("H47", "%s: the sound is %s. Does it fit this business? Its settings do not name the industry (--industry)" % (connector, now))
+                elif now not in fits:
+                    self.red("H47", "%s: the sound is %s, and this business sounds like %s. Recommend the change" % (connector, now, fits[0]))
+                if str(got.get(sound.VOLUME, "low")).strip().lower() not in ("low", ""):
+                    self.look("H47", "%s: the sound is %s; the standard is low, so that the words stay clear" % (connector, got[sound.VOLUME]))
+
     def sound(self):
         if not self.voice:
             return self.unseen("H13", "the voice connectors were not given, so the languages and the sound are not checked")
@@ -417,6 +462,7 @@ class Health:
             for key, right in STANDARD.items():
                 if key in got and not str(got.get(key)).startswith(right):
                     self.look("H14", "%s: %s is %s, the standard is %s" % (name, key, got.get(key), right))
+        self.behind_the_voice()
         if len(self.voice) == 2:
             phone, web = (self.voice[n] for n in VOICE)
             other = sorted(k for k in set(phone) & set(web) if re.search("v2v|language|krisp|background", k) and phone[k] != web[k])
@@ -679,7 +725,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
@@ -781,6 +827,10 @@ def main():
     parser.add_argument("--agent", default="")
     parser.add_argument("--book", default="")
     parser.add_argument("--contract-sha256", type=contract_hash)
+    parser.add_argument("--industry", default="")
+    parser.add_argument("--no-sound", default="", metavar="REQUIREMENT")
+    parser.add_argument("--name", default="")
+    parser.add_argument("--role", default="")
     args = parser.parse_args()
     if args.contract_sha256 and not args.agent:
         parser.error("--contract-sha256 needs --agent <IDN>: the record belongs to one agent, and its last install must be known")
@@ -792,7 +842,8 @@ def main():
     connectors = load_object(args.connectors, "the connectors", "voice", "all", "chat")
     health = Health(settings, connectors, [load(p) for p in args.calls],
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
-                    book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""))
+                    book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
+                    args.name.strip(), args.role.strip())
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")
@@ -803,7 +854,7 @@ def main():
     at = int(min(time.time(), os.path.getmtime(args.settings)))  # the moment of the read: an old read proves nothing about a new install
     if args.agent:
         book_state.save(args.agent, book=health.book, health={
-            "at": at, "red": red, "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
+            "at": at, "red": red, "harness": stay_current.version(), "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     if args.contract_sha256:
         # A hash beside a contract that nobody checked would make Studio silent.

@@ -1,0 +1,7 @@
+{% set act = GetTriggeredAct() %}
+{% set payload = json.loads(act.arguments.get("payload") or "{}") %}
+{% set phone = (payload.get("phone") or _contractStateSkill(field="user_phone") or "") | string | trim %}
+{{ _lookupSkill(mode="phone", date="", phone=phone, purpose="move_lookup", ctx=json.dumps({
+    "appointment": payload.get("appointment") or _contractStateSkill(field="chosen_existing_appointment"),
+    "new_slot": payload.get("new_slot") or _contractStateSkill(field="chosen_slot"),
+    "party_size": _contractStateSkill(field="party_size")}, ensure_ascii=False)) }}

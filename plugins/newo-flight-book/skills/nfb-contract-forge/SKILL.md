@@ -103,6 +103,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] Every moment that a ready block covers comes from the block, with no `<...>` left (`tools/blocks.py check`, 0 RED).
 - [ ] The comparison table is filled for every other small step, and for each action "texts agree" stands in `build-notes.md`.
 - [ ] Every setting taken from the template was compared with the dialogs.
+- [ ] The sound behind the voice fits the industry: `contract/voice.json`, written with the layer, goes into both voice connectors together with it.
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Only an emergency that the template orders first, and a case the owner wants silent, have their reason in the plan.

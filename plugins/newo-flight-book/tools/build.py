@@ -44,8 +44,9 @@ from book_check import CASE, content, grid
 from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
-from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
+from health_check import ABOUT, AGENT, CHAT, PRIVATE, SET, VOICE
 from samples import account_settings
+import sound
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
@@ -54,7 +55,7 @@ HIDDEN = {"contract": PRIVATE + "cv2_contract", "texts": PRIVATE + "cv2_scenario
           "translation": PRIVATE + "cv2_translation_report", "greeting": PRIVATE + "voice_greeting_phrase"}
 SECRET = re.compile(r"(api_?key|token|secret|password|passwd|credential|private_key|auth)", re.I)
 OWN = (SET, AGENT, "project_business_", "project_attributes_faq")  # settings that a person writes; the rest is the platform's
-ASKED_CONNECTOR = (*(name.replace("MODE", mode) for name in VOICE_SETTINGS for mode in ("genai", "grok", "openai")), "followup_phrase", "followup_final_phrase", "background_sound_enabled",
+ASKED_CONNECTOR = (*(name.replace("MODE", mode) for name in VOICE_SETTINGS for mode in ("genai", "grok", "openai")), "followup_phrase", "followup_final_phrase",
                    "voice_filter_krisp_noise_suppression_level")
 GOOD, TARGET, SMOKE = ("Success A", "Success B"), 90, 3
 STEPS = ("The agent and the yes", "Dialogs", "Contract plan and blocks", "Layer, and the state before", "Installed and checked",
@@ -529,11 +530,18 @@ def make_install(p):
     lost = sorted(k for k in live if not k.startswith("_") and k not in layer)
     if lost:
         print("LOOK the account has a layer already; these parts of it go away with the install: %s" % ", ".join(lost))
-    settings = account_settings(p.path("contract"))
+    settings = {**account_settings(p.path("contract")), LAYER: json.dumps(layer, ensure_ascii=False)}
     p.write("contract/layer.json", layer)
-    p.write("contract/install.json", {"updates": [{"idn": k, "value": v} for k, v in settings.items()]
-                                      + [{"idn": LAYER, "value": json.dumps(layer, ensure_ascii=False)}]})
-    print("Written: contract/install.json, %d settings and the layer, for one update_attributes" % len(settings))
+    there = p.settings()
+    new = sorted(k for k in settings if there and k not in there)
+    p.write("contract/install.json", {"updates": [{"idn": k, "value": v} for k, v in settings.items() if k not in new]})
+    print("Written: contract/install.json, %d settings with the layer, for one update_attributes" % (len(settings) - len(new)))
+    if new:  # update_attributes writes nothing at all when it does not know one of the names
+        p.write("contract/create.json", [{"idn": k, "value": settings[k]} for k in new])
+        print("LOOK %d settings are not in the account yet; create each once with POST /api/v1/customer/attributes (contract/create.json): %s" % (len(new), ", ".join(new)))
+    elif not there:
+        print("LOOK platform/settings.json is missing: build.py read first, so that the settings the account does not have yet are known")
+    print("The sound behind the voice: contract/voice.json into both voice connectors, update_connector_settings")
     return 0
 
 
@@ -555,6 +563,11 @@ def make_layer(p):
         if code:
             return code
         p.write("contract/layer.json", load(str(candidate)))
+    here = p.settings()
+    fits = sound.fitting(*(here.get(k) for k in ABOUT[:3])) or sound.fitting(here.get(ABOUT[3]))
+    p.write("contract/voice.json", {sound.ON: "True", sound.TRACK: (fits or ["call_center"])[0], sound.VOLUME: "low"})
+    print("%sThe sound behind the voice: contract/voice.json into both voice connectors, update_connector_settings" % (
+        "" if fits else "LOOK the settings do not say what the business is, so this is the sound of an office: python3 sound.py \"<industry>\". "))
     return 0
 
 

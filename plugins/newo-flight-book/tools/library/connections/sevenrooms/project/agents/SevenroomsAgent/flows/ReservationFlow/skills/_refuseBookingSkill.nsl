@@ -1,0 +1,10 @@
+{% set _u = GetUser().id | string %}
+{% set _key = (slot | default("", true) | string | trim | replace("T", " "))[:16] %}
+{% set _raw = GetPersonaAttribute(id=_u, field="user_bookings") | default("", true) | string | trim %}
+{% set _list = json.loads(_raw) if _raw.startswith("[") else [] %}
+{% set _keep = [] %}
+{% for _e in _list %}{% if (_e | string | trim | replace("T", " "))[:16] != _key %}{% set _ = _keep.append(_e) %}{% endif %}{% endfor %}
+{% if _keep | length < _list | length %}{{ SetPersonaAttribute(id=_u, field="user_bookings", value=json.dumps(_keep, ensure_ascii=False)) }}{% endif %}
+{{ SetPersonaAttribute(id=_u, field="restaurant_booking_refusal", value=(reason | string)[:400]) }}
+{{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+    output=json.dumps({"targetAction": "book_slot", "output": {"success": "false", "error": reason | string}}, ensure_ascii=False)) }}

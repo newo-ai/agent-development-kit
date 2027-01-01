@@ -13,7 +13,7 @@ import health_check as h
 
 SET, PRIVATE = h.SET, h.PRIVATE
 VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "followup_enabled": "False", "genai_v2v_voice": "Alnilam",
-         "background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100.0"}
+         "background_sound_enabled": "True", "background_sound_track": "restaurant", "background_sound_volume": "low", "voice_filter_krisp_noise_suppression_level": "100.0"}
 CONTRACT = {
     "scenarios": {"scenario_main": {"phases": [{"step": "Ask for the day."}]}},
     "native_tools": {"record_user_phone": {}, "check_table": {"target": "tool_check", "commit": {"phrases": {"English": "Saturday at seven, let me look."}}}},
@@ -24,7 +24,8 @@ GOOD = {
     SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
     h.BOOK: "https://docs.google.com/spreadsheets/d/exampleFlightBookOfHarborGrill", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
-    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
+    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam.", "project_business_industry": "Restaurant"}
+NAME = "Harbor Grill [STAGE]"
 CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
 
 
@@ -52,6 +53,31 @@ class HealthTest(unittest.TestCase):
 
     def look(self, point, **how):
         return [f for f in self.found(**how) if f.startswith("LOOK %s " % point)]
+
+    def sounds(self, change=None, voice=None, **how):
+        settings = {**GOOD, **(change or {})}
+        both = {n: dict(VOICE, **(voice or {})) for n in h.VOICE}
+        return [f for f in ("%s %s" % g for g in h.Health(settings, {"voice": both, "all": []}, [], **how).run()) if " H47 " in f]
+
+    def test_every_line_has_the_sound_of_its_industry(self):
+        self.assertEqual([], self.sounds())
+        for change, voice, how, words in (
+                ({}, {"background_sound_enabled": "False"}, {}, "RED H47 newo_voice_connector: no sound behind the voice"),
+                ({}, {"background_sound_track": "call_center"}, {}, "Recommend the change"),
+                ({}, {"background_sound_track": ""}, {}, "the sound is reception"),
+                ({}, {"background_sound_volume": "high"}, {}, "LOOK H47 newo_voice_connector: the sound is high"),
+                ({"project_business_industry": "", "project_business_name": ""}, {}, {}, "do not name the industry"),
+                ({}, {}, {"industry": "dental clinic"}, "sounds like reception"),
+                ({}, {"background_sound_enabled": "False"}, {"no_sound": "R-12"}, "LOOK H47 newo_voice_connector: no sound behind the voice, as the owner asked in R-12")):
+            with self.subTest(words=words):
+                self.assertIn(words, "\n".join(self.sounds(change, voice, **how)).replace("  ", " "))
+
+    def test_the_name_of_the_account_says_its_role(self):
+        said = lambda name, role: [f[1] for f in h.Health(GOOD, CONNECTORS, [], name=name, role=role).run() if f[1].startswith("H48")]
+        self.assertEqual([], said(NAME, "STAGE"))
+        self.assertIn("rename it to 'Harbor Grill [PROD]'", said(NAME, "PROD")[0])
+        self.assertIn("no official role", said(NAME, "testing")[0])
+        self.assertIn("not given", said("", "")[0])
 
     def test_a_healthy_agent_has_no_red_line(self):
         self.assertEqual([f for f in self.found() if f.startswith("RED")], [])
@@ -310,7 +336,7 @@ class HealthTest(unittest.TestCase):
                     names.append(os.path.join(folder, "%d.json" % i))
                     with open(names[-1], "w", encoding="utf-8") as f:
                         json.dump(data, f)
-                argv = ["health_check.py", names[0]] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                argv = ["health_check.py", names[0], "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()

@@ -4,7 +4,7 @@ A new agent is not written from an empty page. `tools/library/` holds whole agen
 
 | Industry | Samples |
 |---|---|
-| Restaurant | `restaurant/tables-by-link` (the agent texts a link to the booking page), `restaurant/tables-in-system` (the agent books in the system itself) |
+| Restaurant | `restaurant/tables-by-link` (the agent texts a link to the booking page), `restaurant/tables-in-system` (the agent finds, books, moves and cancels in the system itself) |
 | Phone menu with answers (IVR support) | `ivr-support/routing-with-answers` |
 
 `python3 tools/samples.py list` shows what is there today. **No sample for the industry: the normal way,** with the common support template, the template dialogs and the ready blocks. Say so in `build-notes.md`; never bend a sample of another industry.
@@ -43,6 +43,9 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | `contract/layer.json` | the account layer over the support template |
 | `contract/settings.json` | the settings that go with it; `<...>` is filled in |
 | `contract/routing_directory.json` | for a phone menu: departments, questions, rules |
+| `voice` in the card, `contract/voice.json` in the project | the quiet sound of this industry, for both voice connectors |
+
+**Connections:** `tools/library/connections/` holds the systems that a sample can talk to, each with a simulator. `samples.py connections` lists them and what is proven, `samples.py connect sevenrooms` writes the project as a ZIP and its settings into the project folder; the steps stand in its `README.md`. The contract is the same on the simulator and on the real system: only the mode changes.
 
 In the project, `contract/base/` keeps the sample as it was. **Never edit it:** it shows later whether a defect came with the base or with your change (`../../nfb-debug/references/mine-or-the-template.md`).
 

@@ -20,6 +20,11 @@
   "min_version": "2.1.27",
   "template": "support"
  },
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "restaurant",
+  "background_sound_volume": "low"
+ },
  "channels": [
   "voice"
  ],

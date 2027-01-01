@@ -1,0 +1,30 @@
+{% set sevenrooms_enable_reservation = GetCustomerAttribute(field="sevenrooms_enable_reservation") %}
+
+{% if sevenrooms_enable_reservation != "True" %}
+    {{ Return() }}
+{% endif %}
+
+{% set arguments = GetTriggeredAct().arguments %}
+{% set payload = json.loads(arguments.payload) %}
+{% if payload.sevenrooms is mapping %}
+    {% set sevenrooms_parameters = payload.sevenrooms %}
+{% else %}
+    {% set sevenrooms_parameters = {
+        "bookingDateTime": payload.get("bookingDateTime") or payload.get("dateTime") or "",
+        "party_size": payload.get("party_size") or payload.get("partySize") or "",
+        "notes": payload.get("notes") or "",
+        "customerInfo": {"firstName": payload.get("firstName") or "", "lastName": payload.get("lastName") or payload.get("firstName") or "",
+                         "phoneNumber": payload.get("phoneNumber") or payload.get("phone") or "", "email": payload.get("email") or ""}} %}
+{% endif %}
+{% set _place = payload.get("place", "") | default("", true) | string | trim %}
+{% if not _place and payload.sevenrooms is not mapping %}
+    {% set _slot = (payload.get("dateTime") or payload.get("bookingDateTime") or "") | string | trim %}
+    {% set _smap_raw = GetPersonaAttribute(id=GetUser().id | string, field="sevenrooms_availability_slot_map") | default("", true) | string | trim %}
+    {% set _pick = namespace(v="") %}
+    {% for _k, _v in ((json.loads(_smap_raw) if _smap_raw.startswith("{") else {}).items()) %}
+        {% if not _pick.v and _slot and _k.startswith(_slot[:16]) and _v is mapping and _v.get("area") %}{% set _pick.v = _v.get("area") %}{% endif %}
+    {% endfor %}
+    {% set _place = _pick.v %}
+{% endif %}
+{% set _ = sevenrooms_parameters.update({"seatingArea": _place}) %}
+{{ _createReservationSkill(parameters=sevenrooms_parameters) }}

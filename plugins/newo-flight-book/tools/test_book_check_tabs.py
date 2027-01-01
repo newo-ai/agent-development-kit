@@ -252,12 +252,20 @@ class Tabs(unittest.TestCase):
 
     def test_an_agent_that_the_plan_does_not_name_does_not_hide_an_empty_contract_tab(self):
         self.book.tabs["Implementation Plan"][2, 7] = "<C_NE_...>"
-        self.book.tabs["Agents"].update({(5, 1): IDN, (5, 4): "Source"})
+        self.book.tabs["Agents"].update({(5, 1): IDN, (5, 2): "Harbor Grill", (5, 4): "SOURCE"})
         self.assertPasses()
-        self.book.tabs["Agents"][5, 4] = "Tested agent"
+        self.book.tabs["Agents"][5, 4] = "STAGE"
         self.assertFix("Implementation Plan", "row 2 does not name the agent " + IDN)
         self.book.tabs["Contract Design"] = {k: v for k, v in self.book.tabs["Contract Design"].items() if k[0] < 5}
         self.assertIn("FIX", self.book.check()[1]["Contract Design"])
+
+    def test_the_agents_tab_knows_only_the_official_roles(self):
+        self.book.tabs["Agents"].update({(5, 1): IDN, (5, 2): "Harbor Grill [STAGE]", (5, 4): "Tested agent"})
+        self.assertFix("Agents", "row 5: 'Tested agent' is no official role")
+        self.book.tabs["Agents"][5, 4] = "STAGE"
+        self.assertPasses()
+        self.book.tabs["Agents"][5, 2] = "Harbor Grill [test]"
+        self.assertIn("rename it to 'Harbor Grill [STAGE]'", self.book.check()[2] if len(self.book.check()) > 2 else str(self.book.check()))
 
     def test_a_contract_tab_that_was_not_read_from_the_agent(self):
         for line in ("Derived from the sample dialogs, the read-back is still to come", "Read back from the contract installed on the agent"):

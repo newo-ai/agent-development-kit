@@ -1,0 +1,33 @@
+{% set _cands = [] %}
+{% for r in (json.loads(results) if (results | default("", true) | string).startswith("[") else []) %}
+    {% if (r.get("status", "") | string | upper) not in ["CANCELED", "CANCELLED"] %}{{ _cands.append(r) }}{% endif %}
+{% endfor %}
+{% set a = (appointment | default("", true) | string | trim) %}
+{% if not _cands %}{{ Return(val="") }}{% endif %}
+{% if not a and _cands | length == 1 %}{{ Return(val=json.dumps(_cands[0], ensure_ascii=False)) }}{% endif %}
+{% set lines = [] %}
+{% for r in _cands %}
+    {{ lines.append(_fmtWhenSkill(date=r.get("date", ""), time=r.get("arrival_time", ""), party=r.get("max_guests", ""), area=r.get("venue_seating_area_name", ""))) }}
+{% endfor %}
+{% set hit = namespace(list=[]) %}
+{% for i in range(_cands | length) %}{% if lines[i] == a %}{% set hit.list = hit.list + [_cands[i]] %}{% endif %}{% endfor %}
+{% if hit.list | length == 1 %}{{ Return(val=json.dumps(hit.list[0], ensure_ascii=False)) }}{% endif %}
+{% set iso = re.search("([0-9]{4}-[0-9]{2}-[0-9]{2})[ T]([0-9]{2}:[0-9]{2})", a) %}
+{% set hit.list = [] %}
+{% if iso %}
+    {% for r in _cands %}{% if r.get("date") == iso.group(1) and (r.get("arrival_time", "") | string)[:5] == iso.group(2) %}{% set hit.list = hit.list + [r] %}{% endif %}{% endfor %}
+{% else %}
+    {% set want = re.findall("[0-9]+", a) %}
+    {% if want %}
+        {% for i in range(_cands | length) %}
+            {% set have = [] %}
+            {% for g in re.findall("[0-9]+", lines[i] ~ " " ~ (_cands[i].get("arrival_time", "") | string) ~ " " ~ (_cands[i].get("date", "") | string)) %}{{ have.append(g | int) }}{% endfor %}
+            {% set ok = namespace(v=true) %}
+            {% for g in want %}{% if (g | int) not in have %}{% set ok.v = false %}{% endif %}{% endfor %}
+            {% if ok.v %}{% set hit.list = hit.list + [_cands[i]] %}{% endif %}
+        {% endfor %}
+    {% endif %}
+{% endif %}
+{% if hit.list | length == 1 %}{{ Return(val=json.dumps(hit.list[0], ensure_ascii=False)) }}{% endif %}
+{% if hit.list | length == 0 and _cands | length == 1 and not iso %}{{ Return(val=json.dumps(_cands[0], ensure_ascii=False)) }}{% endif %}
+{{ Return(val="") }}

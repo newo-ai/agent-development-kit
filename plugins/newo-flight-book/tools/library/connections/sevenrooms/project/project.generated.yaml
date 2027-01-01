@@ -1,0 +1,5 @@
+name: SevenRooms Integration
+description: "SevenRooms: availability, booking, lookup, move, cancel, and a simulator"
+is_auto_update_enabled: false
+registry: null
+registry_item_idn: null

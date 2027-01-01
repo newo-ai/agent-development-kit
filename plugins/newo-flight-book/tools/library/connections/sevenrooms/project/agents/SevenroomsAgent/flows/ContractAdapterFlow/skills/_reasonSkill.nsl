@@ -1,0 +1,13 @@
+{% set _e = (error | default("", true) | string | trim) %}
+{% set _low = _e | lower %}
+{% set _code = (status_code | default("0", true) | string | trim or "0") | int(0) %}
+{% set _late = namespace(v=false) %}
+{% if _code in [200, 400, 403, 409, 422] %}
+    {% for _p in ["cut-off", "cutoff", "cut off", "cancellation window", "cancellation deadline", "cancellation period", "after the cancellation", "past the cancellation", "too late to cancel", "cannot be modified after"] %}
+        {% if _p in _low %}{% set _late.v = true %}{% endif %}
+    {% endfor %}
+{% endif %}
+{% if _late.v %}
+    {{ Return(val="the reservation is too close to its time to be changed or cancelled here. This is the restaurant's rule, not a fault, and another attempt is refused too") }}
+{% endif %}
+{{ Return(val=_e or "the reservation system did not answer") }}

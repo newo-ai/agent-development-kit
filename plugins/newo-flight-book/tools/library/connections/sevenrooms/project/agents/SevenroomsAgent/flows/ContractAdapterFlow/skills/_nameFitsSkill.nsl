@@ -1,0 +1,10 @@
+{% set _w = re.findall("[^\\W\\d_]+", (wanted | default("", true) | string) | lower) %}
+{% set _f = re.findall("[^\\W\\d_]+", (first | default("", true) | string) | lower) %}
+{% set _l = re.findall("[^\\W\\d_]+", (last | default("", true) | string) | lower) %}
+{% set _have = _f + _l %}
+{% if not _w or not _have %}{{ Return(val="") }}{% endif %}
+{% set _ok = namespace(v=true) %}
+{% for x in _w %}{% if x not in _have %}{% set _ok.v = false %}{% endif %}{% endfor %}
+{% if _ok.v %}{{ Return(val="1") }}{% endif %}
+{% if not _l and _f and _w | length > 1 and _w[0] == _f[0] %}{{ Return(val="1") }}{% endif %}
+{{ Return(val="") }}

@@ -92,6 +92,29 @@ class SamplesTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             quiet(s.start, SYSTEM, "x", self.folder)
 
+    def test_the_base_brings_the_sound_of_its_industry(self):
+        for name, track in ((SYSTEM, "restaurant"), (PHONE, "call_center")):
+            with self.subTest(name), tempfile.TemporaryDirectory() as folder:
+                quiet(s.start, name, "x", folder)
+                self.assertEqual(s.sound.settings(track)[s.sound.TRACK], s.load(pathlib.Path(folder) / "contract" / "voice.json")[s.sound.TRACK])
+
+    def test_a_connection_comes_with_its_settings_and_starts_on_the_simulator(self):
+        self.started(SYSTEM)
+        self.edit("settings.json", lambda mine: mine.update(sevenrooms_mode="mine"))
+        quiet(s.connect, "sevenrooms", self.folder)
+        card, mine = s.load(self.folder / "connection" / "connection.json"), s.load(self.contract / "settings.json")
+        self.assertEqual("mine", mine["sevenrooms_mode"])  # what the project has already stays
+        self.assertEqual(set(), set(card["settings"]) - set(mine))
+        self.assertEqual("simulator", card["settings"][card["mode"]["setting"]])
+        self.assertTrue(card["settings"]["sevenrooms_venue_id"])  # an empty one makes the simulator refuse too
+        with s.zipfile.ZipFile(str(self.folder / "connection" / "sevenrooms.zip")) as z:
+            self.assertTrue(z.namelist() and not any(n.startswith(("/", "project/")) for n in z.namelist()))
+
+    def test_a_connection_needs_the_base_it_was_made_for(self):
+        self.started(LINK)
+        with self.assertRaises(SystemExit):
+            quiet(s.connect, "sevenrooms", self.folder)
+
     def test_an_untouched_base_cannot_be_installed(self):
         self.started()
         red = "\n".join(self.red())

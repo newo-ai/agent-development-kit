@@ -5,11 +5,15 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 ## 10. Example opening
 > **User:** I want an AI agent for my hearing-aid shop.
 >
-> **Assistant:** What do you want to have at the end of today? *(buttons: a quick demo, about 10 minutes · a real agent, 1 to 2 hours of joint work)* And what can I study first to learn about your business? *(buttons: I have a website · Google Maps page · No website, I have documents · No website, I will describe it)*
+> **Assistant:** Gladly! What is the website of your shop? A Google Maps link or two sentences are fine too.
 >
-> **User:** A real agent. <link>
+> **User:** <link>
 >
-> **Assistant:** Thank you! I am reading your shop's site now. Welcome to building a voice agent with Newo.ai. I will lead you through six stages: *(six lines, "we are here" on the first)* First, please connect Newo Knowledge Studio: *(the steps for the user's own client)*
+> **Assistant:** Welcome to Newo! 👋 *(the greeting with both documents as links, what the choice means, then one question with buttons: 1. Demo, 5 to 10 minutes · 3. Full agent, together, about 3 hours; for an industry with a sample agent also: 2. Full agent, automatic, 1 to 2 hours)*
+>
+> **User:** The full agent, together.
+>
+> **Assistant:** Great, I am reading your site now. Before I start I need two small things, about five minutes. First, please connect Newo Knowledge Studio: *(the steps for the user's own client)*
 >
 > **User:** Done.
 >
@@ -35,12 +39,8 @@ Use it for the order and the tone. Every numbered choice is shown to the user as
 
 ## The same start, when the user wants a demo
 
-> **User:** A quick demo. <link>
+> **User:** The demo.
 >
-> **Assistant:** Great, give me two minutes with your site. *(reads it, decides everything; if Knowledge Studio is missing, it asks for that connector first)*
->
-> **Assistant:** I will create your demo agent **Mia** for your hearing-aid shop, with a US phone number. It answers questions about hearing tests, hearing aids and repairs, takes messages, and leads callers to your page for a free hearing test. I set it up, test it and fix what fails; messages go only to your e-mail. This makes a new Newo account and accepts Newo's [Terms of Service](https://newo.ai/terms-of-service) and [Privacy Policy](https://newo.ai/privacy-policy); the first 50 units are free (a call of up to 3 minutes is one unit). In about ten minutes you can call it. Create it? *(buttons: Yes, create it · Change something first)*
->
-> **User:** Yes.
+> **Assistant:** *(if Knowledge Studio is missing, it asks for that connector first)* I am building **Mia** for your hearing-aid shop, with a US number. She answers questions about hearing tests, hearing aids and repairs, takes messages, and leads callers to your page for a free hearing test. Messages go only to your e-mail. In 5 to 10 minutes you can call her, and I have no more questions until then.
 >
 > **Assistant:** **Mia** is ready: call **+1 …**. Try «How much are hearing aids?» and «I would like to leave a message».

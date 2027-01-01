@@ -19,6 +19,7 @@ import time
 
 FEW = 3        # so many cases are a retest; more are a run
 RETESTS = 6    # so many retested cases may pass before the book must be right again
+MONTH = 30 * 86400
 PATIENCE = 3   # so many times a run is refused for the same reason; then it goes on, and the user sees what is open
 IDN = re.compile(r"[A-Z0-9]{1,8}_[A-Za-z0-9_-]{4,40}")
 TOOL = "python3 <plugin folder>/tools/"
@@ -64,6 +65,16 @@ def harness():
     """The version of this copy of the harness."""
     import stay_current
     return stay_current.version()
+
+
+def wants_check(state):
+    """Why an agent that exists should have a health check before anything else; '' when the last one still says enough."""
+    health = state.get("health") or {}
+    if not health:
+        return "no health check by this harness is known here"
+    if str(health.get("harness", "")).split(".")[:2] != harness().split(".")[:2]:  # a new version knows new mistakes; a repaired one does not
+        return "the last health check was made by %s, this harness is %s" % (health.get("harness") or "an older harness", harness())
+    return "the last health check is older than a month" if time.time() - health.get("at", 0) > MONTH else ""
 
 
 def book_id(text):

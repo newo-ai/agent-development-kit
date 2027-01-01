@@ -1,0 +1,63 @@
+{
+ "id": "connections/sevenrooms",
+ "title": "SevenRooms",
+ "version": "1.0.0",
+ "industries": [
+  "restaurant"
+ ],
+ "for_samples": [
+  "restaurant/tables-in-system"
+ ],
+ "project_idn": "sevenrooms",
+ "connectors": [
+  {
+   "integration_idn": "http",
+   "connector_idn": "sevenrooms_connector"
+  },
+  {
+   "integration_idn": "http",
+   "connector_idn": "sevenrooms_token_connector"
+  }
+ ],
+ "mode": {
+  "setting": "sevenrooms_mode",
+  "simulator": "simulator",
+  "real": "live"
+ },
+ "proven": {
+  "simulator": [
+   "free tables",
+   "book",
+   "find",
+   "move",
+   "cancel"
+  ],
+  "real system": []
+ },
+ "settings": {
+  "project_attributes_setting_booking_type": "project",
+  "project_attributes_setting_booking_check_availability_type": "project",
+  "project_attributes_setting_booking_cancellation_type": "project",
+  "project_attributes_setting_booking_check_availability_processing_type": "formatted_response",
+  "project_attributes_setting_booking_check_availability_working_hours_status": "True",
+  "project_attributes_setting_booking_check_availability_payload_schema_template": "{\"type\": \"object\", \"properties\": {\"date\": {\"type\": \"string\", \"description\": \"wanted day, YYYY-MM-DD\"}, \"time\": {\"type\": \"string\", \"description\": \"wanted time, HH:MM, 24-hour\"}, \"partySize\": {\"type\": \"string\", \"description\": \"number of guests\"}}, \"required\": [\"date\", \"time\", \"partySize\"]}",
+  "project_attributes_setting_booking_payload_schema_template": "{\"type\": \"object\", \"properties\": {\"dateTime\": {\"type\": \"string\", \"description\": \"date and time of the reservation, YYYY-MM-DD HH:MM\"}, \"partySize\": {\"type\": \"integer\", \"description\": \"number of guests\"}, \"firstName\": {\"type\": \"string\", \"description\": \"first name\"}, \"lastName\": {\"type\": \"string\", \"description\": \"last name; the first name when there is none\"}, \"phoneNumber\": {\"type\": \"string\", \"description\": \"phone number, E.164\"}, \"email\": {\"type\": \"string\", \"description\": \"e-mail, when given\"}, \"place\": {\"type\": \"string\", \"description\": \"the seating area the guest chose\"}, \"notes\": {\"type\": \"string\", \"description\": \"an occasion or a wish of the guest\"}}, \"required\": [\"dateTime\", \"partySize\", \"firstName\", \"lastName\", \"phoneNumber\"]}",
+  "project_attributes_setting_booking_meta_fields_schema_template": "{\"type\": \"object\", \"properties\": {\"smsBodyText\": {\"type\": \"string\", \"description\": \"A short confirmation: the restaurant's name, number of guests, date and time.\"}}, \"required\": [\"smsBodyText\"]}",
+  "sevenrooms_mode": "simulator",
+  "sevenrooms_venue_id": "simulator",
+  "sevenrooms_enable_availability": "True",
+  "sevenrooms_enable_reservation": "True",
+  "sevenrooms_send_cancellation_sms": "False",
+  "sevenrooms_send_reschedule_sms": "False",
+  "sevenrooms_sim_areas": "<the seating areas of the restaurant, with commas: Indoor,Patio>",
+  "sevenrooms_sim_first_seating": "<first seating, HH:MM>",
+  "sevenrooms_sim_last_seating": "<last seating, HH:MM>",
+  "sevenrooms_sim_max_party": "<the largest party that is booked without the team, a number>"
+ },
+ "owner_types": {
+  "sevenrooms_base_url": "The address of the SevenRooms API. In the US: https://api.sevenrooms.com/2_4",
+  "sevenrooms_client_id": "Client ID",
+  "sevenrooms_client_secret": "Client secret",
+  "sevenrooms_venue_id": "Venue ID (during the simulator it holds the word simulator)"
+ }
+}

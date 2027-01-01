@@ -25,27 +25,21 @@ agent-development-kit/
 
 ## 2. Find your path
 
-### A new agent: a real agent or a quick demo
+### A new agent: three ways
 
-**When:** the person wants a new agent, in any words and with any amount of detail: "I want to create an
-agent", "build an agent for my customer", a full list of requirements in the first message, or "where do I
+**When:** the person wants a new agent, in any words and with any amount of detail: "make me an AI host for my
+restaurant", "build an agent for my customer", a full list of requirements in the first message, or "where do I
 start" when there is no agent and no folder in `work/` yet.
 
 1. **Do nothing else first.** Do not read other pages, load tools, call the platform, or run the
    start-of-session checks of section 4. A look at the folder names in `work/` is enough.
-2. **Offer it in your first reply,** in the person's language, with the multiple-choice tool if you have one,
-   otherwise as a numbered list. If they gave requirements, show in one line that you understood them.
-   Then the choices, with no recommendation between the first two:
-   - **A real agent, step by step:** with the Flight Book, one Google Sheet with the plan, the dialogs and the
-     tests. It can take real calls. One to two hours of joint work until the first tested version (an estimate).
-   - **A quick demo, about 10 minutes:** you decide everything from the website. Not for real callers yet; it can
-     become the real agent later.
-   - **I already have an agent** (only when they asked where to start): use the list below.
-3. **On one of the first two:** open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md) and follow
-   it; for the demo it goes on with `nfb-demo`. This is the harness's own question "a demo or a real agent?": it is
-   answered now, never ask it again. It does not answer "a new one, or continue with <name>?" (section 4): when an
-   agent of the same business, partner or project is in reach, that question comes next, before any write. Open the
-   skill as a file when it is not in your list; the other `nfb-*` skills are in the folders next to it.
+2. **Open [nfb-harness](plugins/newo-flight-book/skills/nfb-harness/SKILL.md)** and its
+   [first question](plugins/newo-flight-book/skills/nfb-discovery/references/first-question.md), and follow them: the
+   website, then one question with three ways: a demo in 5 to 10 minutes, a full agent built automatically in one to
+   two hours (for an industry with a sample agent), or a full agent built together in about three hours. The message
+   also names the terms that the choice accepts. They only asked where to start: add "I already have an agent" and
+   use the list below.
+3. Open the skill as a file when it is not in your list; the other `nfb-*` skills are in the folders next to it.
    What the person already told you counts as answered: do not ask for it again. From here the harness
    decides what to read, which tools to load and when; it replaces the start-of-session checks of
    section 4 and the **Next:** options of rule 13. The safety rules of section 3 still apply.

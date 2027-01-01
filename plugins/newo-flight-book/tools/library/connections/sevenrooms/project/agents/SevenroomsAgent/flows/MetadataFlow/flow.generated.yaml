@@ -1,0 +1,33 @@
+agents:
+  SevenroomsAgent:
+    flows:
+      MetadataFlow:
+        skills:
+          _getVersion:
+            execution_path: agents/SevenroomsAgent/flows/MetadataFlow/skills/_getVersion.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _initMetadataAttributes:
+            execution_path: agents/SevenroomsAgent/flows/MetadataFlow/skills/_initMetadataAttributes.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+        subscriptions:
+          - idn: get_project_metadata
+            integration_idn: null
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: _getVersion
+            state_idn: null
+          - idn: project_publish_finish
+            integration_idn: system
+            connector_idn: project
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: _initMetadataAttributes
+            state_idn: null
+        state_fields: []

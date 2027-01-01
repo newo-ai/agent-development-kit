@@ -1,5 +1,7 @@
 # The mock integration: a separate Newo project
 
+**First look whether the system is ready to connect:** `python3 tools/samples.py connections`. A ready connection has a simulator of its own, and you build no mock.
+
 The mock is a small project of its own, installed in the agent's account next to `naf`. It plays the business's API: it gets a request, waits 1-2 seconds and returns an answer. Working mocks of this shape exist on Newo accounts. The parts marked **(to confirm)** are not yet proven.
 
 **Not a mock:** test records in the knowledge base (the AKB or Knowledge Studio). There the model sees all records and decides itself what matches: no request, no delay, no "not found", no error. Never use it as a replacement. If the project cannot be installed, stop, tell the user in one line, and offer: hand the call over in phase 1, or wait for Newo.

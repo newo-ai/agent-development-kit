@@ -1,0 +1,297 @@
+{% set act = GetTriggeredAct() %}
+{% set response = json.loads(act.arguments.get("response") or "{}") %}
+{% set state = json.loads(act.arguments.get("state") or "{}") %}
+{% set body = response.get("body") if response.get("body") is mapping else {} %}
+{% set data = body.get("data") if body.get("data") is mapping else {} %}
+{% set purpose = state.get("purpose", "") %}
+{% set ctx = state.get("ctx") if state.get("ctx") is mapping else {} %}
+{% set user_id = GetUser().id | string %}
+{% set venue_id = GetCustomerAttribute(field="sevenrooms_venue_id") | default("", true) | string | trim %}
+{% set business = GetCustomerAttribute(field="project_business_name") | default("", true) | string | trim %}
+{% set tz = zoneinfo.ZoneInfo(GetCustomerAttribute(field="project_business_time_zone") | default("America/Los_Angeles", true) | trim) %}
+{% set _tc = GetPersonaAttribute(id=GetUser().id, field="test_clock") | default("", true) | string | trim if GetUser() else "" %}
+{% set _tc = json.loads(_tc) if _tc.startswith("{") else {} %}
+{% set _shift = _tc.get("shift_s", 0) | int if (_tc.get("until") or "") | string > datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") else 0 %}
+{% set now = datetime.datetime.now(tz) + datetime.timedelta(seconds=_shift) %}
+{% set results = data.get("results") if data.get("results") is iterable and data.get("results") is not string else [] %}
+{% for r in results %}
+    {% set _iso = (r.get("real_datetime_of_slot") or "") | string | trim %}
+    {% set _hm = (r.get("time_slot_iso") or r.get("arrival_time") or "") | string | trim | upper %}
+    {% set _t12 = re.match("^([0-9]{1,2}):([0-9]{2})(?::[0-9]{2})?\\s*([AP]M)?$", _hm) %}
+    {% if re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}", _iso) %}
+        {% set _ = r.update({"date": _iso[:10], "arrival_time": _iso[11:16]}) %}
+    {% elif _t12 %}
+        {% set _h = _t12.group(1) | int %}
+        {% if _t12.group(3) %}{% set _h = (_h % 12) + (12 if _t12.group(3) == "PM" else 0) %}{% endif %}
+        {% set _ = r.update({"arrival_time": "%02d:%02d" | format(_h, _t12.group(2) | int)}) %}
+    {% endif %}
+{% endfor %}
+{% set upcoming = [] %}
+{% for r in results %}
+    {% if (r.get("status", "") | string | upper) not in ["CANCELED", "CANCELLED"] %}
+        {% set _dt = (r.get("date", "") | string) ~ " " ~ (r.get("arrival_time", "") | string)[:5] %}
+        {% if _dt >= now.strftime("%Y-%m-%d %H:%M") or (r.get("date", "") | string) == now.date().isoformat() %}{{ upcoming.append(r) }}{% endif %}
+    {% endif %}
+{% endfor %}
+{% set upcoming = upcoming | sort(attribute="arrival_time") | sort(attribute="date") %}
+
+{% if purpose in ["record", "cancel_lookup", "move_lookup", "note_lookup"] %}
+    {% if ctx.get("mode") == "name" %}
+        {% set _fit = [] %}
+        {% set _l4 = re.sub("[^0-9]", "", ctx.get("last4", "") | string)[-4:] %}
+        {% for r in upcoming %}
+            {% set _rp = re.sub("[^0-9]", "", r.get("phone_number", "") | string) %}
+            {% if _l4 | length == 4 and _rp[-4:] == _l4 and r.get("date") == ctx.get("day") and _nameFitsSkill(wanted=ctx.get("name", ""), first=r.get("first_name", "") | default("", true), last=r.get("last_name", "") | default("", true)) | string | trim == "1" %}{{ _fit.append(r) }}{% endif %}
+        {% endfor %}
+        {% set upcoming = _fit %}
+    {% elif not upcoming %}
+        {% set _nm = _contractStateSkill(field="user_name") | string | trim %}
+        {% set _dt = _contractStateSkill(field="lookup_date") | string | trim %}
+        {% set _d4 = re.sub("[^0-9]", "", _contractStateSkill(field="lookup_last4") | string) %}
+        {% if _nm and re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", _dt) and _d4 | length == 4 %}
+            {% set _c2 = ctx.copy() %}
+            {% set _ = _c2.update({"name": _nm, "last4": _d4}) %}
+            {{ _lookupSkill(phone=ctx.get("phone", "") | string, purpose=purpose, ctx=json.dumps(_c2, ensure_ascii=False), mode="name", date=_dt) }}
+            {{ Return() }}
+        {% endif %}
+    {% endif %}
+{% endif %}
+
+{% if purpose == "record" %}
+    {% set appts = [] %}
+    {% for r in upcoming %}
+        {{ appts.append({"when": _fmtWhenSkill(date=r.get("date", ""), time=r.get("arrival_time", ""), party=r.get("max_guests", ""), area=r.get("venue_seating_area_name", "")),
+                         "start": (r.get("date", "") | string) ~ " " ~ (r.get("arrival_time", "") | string)[:5], "id": r.get("id", "")}) }}
+    {% endfor %}
+    {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+        output=json.dumps({"targetAction": "patient_record", "known": appts | length > 0, "bookingAllowed": true, "appointments": appts}, ensure_ascii=False)) }}
+
+{% elif purpose == "cancel_lookup" %}
+    {% set m = _matchSkill(results=json.dumps(upcoming, ensure_ascii=False), appointment=ctx.get("appointment", "") | string) | string | trim %}
+    {% if not m.startswith("{") %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "cancel_booking", "ok": false,
+                "error": ("no upcoming reservation under this phone number" if not upcoming else "it is not clear which of the guest's " ~ (upcoming | length) ~ " reservations is meant")}, ensure_ascii=False)) }}
+    {% else %}
+        {% set r = json.loads(m) %}
+        {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+            payload=json.dumps({"method": "POST", "path": "/reservations/" ~ r.get("id", "") ~ "/cancel", "query": {}}, ensure_ascii=False),
+            state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "cancel_do",
+                "ctx": {"id": r.get("id", ""), "date": r.get("date", ""), "time": (r.get("arrival_time", "") | string)[:5],
+                        "party": r.get("max_guests", ""), "area": r.get("venue_seating_area_name", "")}}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "cancel_do" %}
+    {% if body.get("error") %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "cancel_booking", "ok": false, "error": _reasonSkill(error=body.get("error") | string, status_code="200") | string | trim}, ensure_ascii=False)) }}
+    {% else %}
+        {% set when = _fmtWhenSkill(date=ctx.get("date", ""), time=ctx.get("time", ""), party=ctx.get("party", ""), area=ctx.get("area", "")) %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "cancel_booking", "ok": true, "when": when}, ensure_ascii=False)) }}
+        {% set _raw = GetPersonaAttribute(id=user_id, field="user_bookings") | default("", true) | string | trim %}
+        {% set _keep = [] %}
+        {% for _e in (json.loads(_raw) if _raw.startswith("[") else []) %}{% if (_e | string | trim | replace("T", " "))[:16] != (ctx.get("date", "") ~ " " ~ ctx.get("time", "")) %}{% set _ = _keep.append(_e) %}{% endif %}{% endfor %}
+        {% if _raw.startswith("[") %}{{ SetPersonaAttribute(id=user_id, field="user_bookings", value=json.dumps(_keep, ensure_ascii=False)) }}{% endif %}
+        {% if GetCustomerAttribute(field="sevenrooms_send_cancellation_sms") | default("True", true) | string | trim | lower == "true" %}
+            {% set _w = _fmtWhenSkill(date=ctx.get("date", ""), time=ctx.get("time", ""), party="", area="") %}
+            {{ SendSystemEvent(eventIdn="convoagent_send_notification_message", connectorIdn="system", userId=user_id, notify="true",
+                subject="Your reservation has been cancelled",
+                message="Your reservation" ~ ((" at " ~ business) if business else "") ~ ((" on " ~ _w) if _w else "") ~ " has been cancelled.") }}
+        {% endif %}
+    {% endif %}
+
+{% elif purpose == "move_lookup" %}
+    {% set m = _matchSkill(results=json.dumps(upcoming, ensure_ascii=False), appointment=ctx.get("appointment", "") | string) | string | trim %}
+    {% set slot = (ctx.get("new_slot", "") | string | trim)[:16] %}
+    {% if not m.startswith("{") or not re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$", slot) %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "reschedule_booking", "ok": false,
+                "error": ("the new time is not one the venue offered" if m.startswith("{") else ("no upcoming reservation under this phone number" if not upcoming else "it is not clear which reservation is meant"))}, ensure_ascii=False)) }}
+    {% else %}
+        {% set r = json.loads(m) %}
+        {% set smap_raw = GetPersonaAttribute(id=user_id, field="sevenrooms_availability_slot_map") | default("", true) | string | trim %}
+        {% set smap = json.loads(smap_raw) if smap_raw.startswith("{") else {} %}
+        {% set area = (r.get("venue_seating_area_name", "") | string | trim) %}
+        {% set pick = namespace(d=smap.get(slot ~ "|" ~ (area | lower)) or smap.get(slot)) %}
+        {% set _other = [] %}
+        {% if not pick.d and area %}{% for k, v in smap.items() %}{% if k.startswith(slot ~ "|") and v is mapping and v.get("area") and v.get("area") not in _other %}{{ _other.append(v.get("area")) }}{% endif %}{% endfor %}{% endif %}
+        {% if not pick.d and area and _other %}
+            {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+                output=json.dumps({"targetAction": "reschedule_booking", "ok": false,
+                    "error": "the reservation was not moved - its seating area (" ~ area ~ ") is not open at that time, open then " ~ (_other | join(" and ")) ~ ". Ask the guest whether that area is fine, or offer another time in " ~ area ~ "."}, ensure_ascii=False)) }}
+            {{ Return() }}
+        {% endif %}
+        {% if not pick.d %}{% for k, v in smap.items() %}{% if not pick.d and k.startswith(slot) %}{% set pick.d = v %}{% endif %}{% endfor %}{% endif %}
+        {% set d = pick.d if pick.d is mapping else {} %}
+        {% set dt = datetime.datetime.strptime(slot, "%Y-%m-%d %H:%M") %}
+        {% set party = (r.get("max_guests") or ctx.get("party_size") or d.get("party_size") or "") | string %}
+        {% set req = {"date": slot[:10], "time": dt.strftime("%I:%M %p").lstrip("0"), "party_size": party, "reservation_id": r.get("id", "")} %}
+        {% if d.get("access_persistent_id") %}{% set _ = req.update({"access_persistent_id": d.get("access_persistent_id")}) %}{% endif %}
+        {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+            payload=json.dumps({"method": "PUT", "path": "/venues/" ~ venue_id ~ "/book", "query": {}, "body": req,
+                                "headers": {"Content-Type": "application/x-www-form-urlencoded"}}, ensure_ascii=False),
+            state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "move_do",
+                "ctx": {"date": slot[:10], "time": slot[11:16], "party": party, "area": d.get("area") or area}}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "move_do" %}
+    {% if body.get("error") %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "reschedule_booking", "ok": false, "error": _reasonSkill(error=body.get("error") | string, status_code="200") | string | trim}, ensure_ascii=False)) }}
+    {% else %}
+        {% set when = _fmtWhenSkill(date=ctx.get("date", ""), time=ctx.get("time", ""), party=ctx.get("party", ""), area=ctx.get("area", "")) %}
+        {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+            output=json.dumps({"targetAction": "reschedule_booking", "ok": true, "when": when}, ensure_ascii=False)) }}
+        {% if GetCustomerAttribute(field="sevenrooms_send_reschedule_sms") | default("True", true) | string | trim | lower == "true" %}
+            {{ SendSystemEvent(eventIdn="convoagent_send_notification_message", connectorIdn="system", userId=user_id, notify="true",
+                subject="Your reservation has been updated",
+                message="Your reservation" ~ ((" at " ~ business) if business else "") ~ " has been moved to " ~ when ~ ".") }}
+        {% endif %}
+    {% endif %}
+
+{% elif purpose == "book_verify" %}
+    {% set _hit = namespace(r=none) %}
+    {% for r in upcoming %}
+        {% if _hit.r is none and r.get("date") == ctx.get("date") and (r.get("arrival_time", "") | string)[:5] == ctx.get("time") and (r.get("max_guests", "") | string) == (ctx.get("party_size", "") | string) %}{% set _hit.r = r %}{% endif %}
+    {% endfor %}
+    {% if _hit.r is none %}
+        {{ SendSystemEvent(eventIdn="sevenrooms_reservation_error", connectorIdn="system",
+            response=json.dumps({"status_code": 409, "body": {}, "error": "The reservation system did not confirm the reservation and it does not stand in its list. Nothing is booked."}, ensure_ascii=False),
+            state=json.dumps(ctx, ensure_ascii=False)) }}
+    {% else %}
+        {{ SendSystemEvent(eventIdn="sevenrooms_reservation_success", connectorIdn="system",
+            response=json.dumps({"status_code": 200, "body": {"data": {"reservation_id": _hit.r.get("id", ""), "reservation_reference_code": _hit.r.get("reference_code", "")}}}, ensure_ascii=False),
+            state=json.dumps({"party_size": ctx.get("party_size", ""), "venue_id": venue_id, "slot": ctx.get("slot", "")}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "note_lookup" %}
+    {% set m = _matchSkill(results=json.dumps(upcoming, ensure_ascii=False), appointment=ctx.get("appointment", "") | string) | string | trim %}
+    {% if not upcoming %}
+        {{ _noteAnswerSkill(outcome="none", text="no upcoming reservation was found with these details") }}
+    {% elif not m.startswith("{") %}
+        {{ _noteAnswerSkill(outcome="several", text="the guest has " ~ (upcoming | length) ~ " upcoming reservations and it is not clear which one is meant") }}
+    {% else %}
+        {% set r = json.loads(m) %}
+        {% set _when = _fmtWhenSkill(date=r.get("date", ""), time=r.get("arrival_time", ""), party=r.get("max_guests", ""), area=r.get("venue_seating_area_name", "")) %}
+        {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+            payload=json.dumps({"method": "GET", "path": "/reservations/" ~ r.get("id", ""), "query": {}}, ensure_ascii=False),
+            state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "note_write",
+                "ctx": {"id": r.get("id", ""), "line": ctx.get("note", ""), "then": "note", "when": _when}}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "late_lookup" %}
+    {% set today = now.date().isoformat() %}
+    {% set todays = [] %}
+    {% for r in results %}
+        {% if r.get("date") == today and (r.get("status", "") | string | upper) not in ["CANCELED", "CANCELLED", "NO_SHOW", "COMPLETE"] %}
+            {% if ctx.get("mode") != "name" or _nameFitsSkill(wanted=ctx.get("name", ""), first=r.get("first_name", "") | default("", true), last=r.get("last_name", "") | default("", true)) | string | trim == "1" %}{{ todays.append(r) }}{% endif %}
+        {% endif %}
+    {% endfor %}
+    {% if not todays and ctx.get("mode") == "name" and ctx.get("phone") %}
+        {{ _lookupSkill(phone=ctx.get("phone") | string, purpose="late_lookup", ctx=json.dumps(ctx, ensure_ascii=False), mode="phone", date="") }}
+        {{ Return() }}
+    {% endif %}
+    {% set pick = namespace(r=none) %}
+    {% if todays | length == 1 %}
+        {% set pick.r = todays[0] %}
+    {% elif todays | length > 1 and ctx.get("which") %}
+        {% set _m = _matchSkill(results=json.dumps(todays, ensure_ascii=False), appointment=ctx.get("which") | string) | string | trim %}
+        {% if _m.startswith("{") %}{% set pick.r = json.loads(_m) %}{% endif %}
+    {% endif %}
+    {% if not todays %}
+        {{ _lateAnswerSkill(outcome="none", text="no reservation for today was found with this name or phone number") }}
+    {% elif pick.r is none %}
+        {% set _all = [] %}
+        {% for r in todays | sort(attribute="arrival_time") %}{{ _all.append(_clockSkill(time=r.get("arrival_time", "") | string) ~ " for " ~ (r.get("max_guests", "") | string) ~ " guests") }}{% endfor %}
+        {{ _lateAnswerSkill(outcome="several", text="reservations today: " ~ (_all | join("; "))) }}
+    {% else %}
+        {% set r = pick.r %}
+        {% set _party = (r.get("max_guests", "0") | string | trim or "0") | int(0) %}
+        {% set _what = "today at " ~ _clockSkill(time=r.get("arrival_time", "") | string) ~ " for " ~ _party ~ " guests" %}
+        {% set _min = (ctx.get("minutes", "") | string | trim or "0") | int(0) %}
+        {% set _hold = (GetCustomerAttribute(field="sevenrooms_late_note_minutes") | default("15", true) | string | trim or "15") | int(15) %}
+        {% set _large = (GetCustomerAttribute(field="sevenrooms_large_party_from") | default("11", true) | string | trim or "11") | int(11) %}
+        {% if _min <= 0 %}
+            {{ _lateAnswerSkill(outcome="found", text="the reservation is " ~ _what) }}
+        {% elif _min <= _hold or _party >= _large %}
+            {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+                payload=json.dumps({"method": "GET", "path": "/reservations/" ~ r.get("id", ""), "query": {}}, ensure_ascii=False),
+                state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "note_write",
+                    "ctx": {"id": r.get("id", ""), "line": "Running " ~ _min ~ " min late (called " ~ now.strftime("%I:%M %p").lstrip("0") ~ ")", "then": "late",
+                            "when": _what, "minutes": _min}}, ensure_ascii=False)) }}
+        {% else %}
+            {% set _at = re.match("^([0-9]{1,2}):([0-9]{2})", r.get("arrival_time", "") | string) %}
+            {% set _tot = ((_at.group(1) | int) * 60 + (_at.group(2) | int) + _min) if _at else 0 %}
+            {% set _tot = _tot + ((15 - (_tot % 15)) % 15) %}
+            {% if not _at or _tot >= 1440 %}
+                {{ _lateAnswerSkill(outcome="full", text="the reservation is " ~ _what ~ "; there is no later time today") }}
+            {% else %}
+                {% set _new = "%02d:%02d" | format(_tot // 60, _tot % 60) %}
+                {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+                    payload=json.dumps({"method": "GET", "path": "/venues/" ~ venue_id ~ "/availability",
+                        "query": {"date": today, "party_size": _party, "start_time": _new, "end_time": _new}}, ensure_ascii=False),
+                    state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "late_slot",
+                        "ctx": {"id": r.get("id", ""), "area": r.get("venue_seating_area_name", "") | default("", true), "party": _party, "new": _new, "date": today,
+                                "when": _what, "minutes": _min, "agreed": ctx.get("agreed", false)}}, ensure_ascii=False)) }}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+
+{% elif purpose == "late_slot" %}
+    {% set _slot = namespace(id=none) %}
+    {% set _groups = data.get("availability") or [] %}
+    {% for g in (_groups.values() | list if _groups is mapping else _groups) %}
+        {% for s in (g.get("times") or []) %}
+            {% set _rule = s.get("access_rule") if s.get("access_rule") is mapping else {} %}
+            {% set _sarea = (_rule.get("table_area_selection_display") or "") | string | trim | lower %}
+            {% set _siso = (s.get("time_iso") or (s.get("real_datetime_of_slot") or "")[11:16]) | string %}
+            {% if _slot.id is none and (s.get("type") or "") | lower == "book" and _siso[:5] == ctx.get("new") and not (s.get("require_credit_card") | string | lower == "true")
+                  and (not ctx.get("area") or not _sarea or _sarea == (ctx.get("area") | string | trim | lower)) %}
+                {% set _slot.id = (s.get("access_persistent_id") or "") | string %}
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+    {% set _newtxt = _clockSkill(time=ctx.get("new", "") | string) %}
+    {% if _slot.id is none %}
+        {{ _lateAnswerSkill(outcome="full", text="the reservation is " ~ ctx.get("when", "") ~ "; the new time " ~ _newtxt ~ " is not free") }}
+    {% elif not ctx.get("agreed") %}
+        {{ _lateAnswerSkill(outcome="offer", text="the reservation is " ~ ctx.get("when", "") ~ "; the new time would be today at " ~ _newtxt ~ " and it is free. Nothing is moved yet") }}
+    {% else %}
+        {% set _req = {"date": ctx.get("date", ""), "time": _newtxt, "party_size": ctx.get("party", "") | string, "reservation_id": ctx.get("id", "")} %}
+        {% if _slot.id %}{% set _ = _req.update({"access_persistent_id": _slot.id}) %}{% endif %}
+        {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+            payload=json.dumps({"method": "PUT", "path": "/venues/" ~ venue_id ~ "/book", "query": {}, "body": _req,
+                                "headers": {"Content-Type": "application/x-www-form-urlencoded"}}, ensure_ascii=False),
+            state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "late_move", "ctx": ctx}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "late_move" %}
+    {% if body.get("error") %}
+        {{ _lateAnswerSkill(outcome="failed", text="the reservation was not moved and still stands " ~ ctx.get("when", "") ~ ": " ~ (_reasonSkill(error=body.get("error") | string, status_code="200") | string | trim)) }}
+    {% else %}
+        {% set _nid = (data.get("reservation_id") or ctx.get("id", "")) | string %}
+        {{ _lateAnswerSkill(outcome="moved", text="the reservation now stands today at " ~ _clockSkill(time=ctx.get("new", "") | string) ~ " for " ~ ctx.get("party", "") ~ " guests") }}
+        {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+            payload=json.dumps({"method": "GET", "path": "/reservations/" ~ _nid, "query": {}}, ensure_ascii=False),
+            state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "note_write",
+                "ctx": {"id": _nid, "line": "Running " ~ ctx.get("minutes", "") ~ " min late, moved by phone (called " ~ now.strftime("%I:%M %p").lstrip("0") ~ ")", "then": "silent"}}, ensure_ascii=False)) }}
+    {% endif %}
+
+{% elif purpose == "note_write" %}
+    {% set _old = (data.get("client_requests") or "") | string | trim %}
+    {% set _line = (ctx.get("line", "") | string | trim) %}
+    {{ SendSystemEvent(eventIdn="api_call", connectorIdn="system",
+        payload=json.dumps({"method": "POST", "path": "/reservations/" ~ ctx.get("id", ""), "query": {},
+                            "body": {"notes": ((_old ~ " | ") if _old else "") ~ _line}}, ensure_ascii=False),
+        state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "note_done", "ctx": ctx}, ensure_ascii=False)) }}
+
+{% elif purpose == "note_done" %}
+    {% if ctx.get("then") == "late" %}
+        {{ _lateAnswerSkill(outcome=("failed" if body.get("error") else "noted"),
+            text=("the note could not be added" if body.get("error") else "the reservation " ~ ctx.get("when", "") ~ " carries the note that the guest comes " ~ ctx.get("minutes", "") ~ " minutes late")) }}
+    {% elif ctx.get("then") == "note" %}
+        {{ _noteAnswerSkill(outcome=("failed" if body.get("error") else "noted"),
+            text=("the note could not be added" if body.get("error") else "the reservation on " ~ ctx.get("when", "") ~ " now carries the note: " ~ ctx.get("line", ""))) }}
+    {% endif %}
+{% endif %}

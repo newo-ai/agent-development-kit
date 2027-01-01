@@ -58,7 +58,7 @@
 | "Which form?", "Where are the buttons?" | Your message named a form that was not there. Send it now, and always in the same turn as the words about it. |
 | "What is the difference between these levels?" | Show the diagrams (`../../nfb-plan/references/terms-and-diagrams.md`), not a longer explanation. |
 | "Why does it ask me to allow this again?" | One line about the permission mode of their client (`your-client.md`). |
-| Twenty questions, when the user wanted to hear something today | Offer the demo at the start: ten minutes, almost no questions (`nfb-demo`). |
+| Twenty questions, when the user wanted to hear something today | Offer the three ways at the start: a demo in 5 to 10 minutes, or the full agent without questions (`../../nfb-discovery/references/first-question.md`). |
 | An old problem in an old message read as today's | When you name a past defect, say in the same sentence that it is fixed, and how it was checked. |
 | An error of yours or of the platform hidden in the middle of a report | Say it first, in one plain line, with what it means for the user. |
 

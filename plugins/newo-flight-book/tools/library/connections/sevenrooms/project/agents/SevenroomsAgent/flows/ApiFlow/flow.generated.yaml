@@ -1,0 +1,114 @@
+agents:
+  SevenroomsAgent:
+    flows:
+      ApiFlow:
+        skills:
+          ApiCallSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/ApiCallSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ResultErrorSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/ResultErrorSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ResultSuccessSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/ResultSuccessSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          TokenResultErrorSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/TokenResultErrorSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          TokenResultSuccessSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/TokenResultSuccessSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _executeApiRequestSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/_executeApiRequestSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: attempt
+                default_value: "0"
+              - name: payload
+                default_value: ""
+              - name: state
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _refreshTokenSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/_refreshTokenSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: attempt
+                default_value: "0"
+              - name: payload
+                default_value: ""
+              - name: state
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _saveTokenSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/_saveTokenSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: input
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _simulateApiSkill:
+            execution_path: agents/SevenroomsAgent/flows/ApiFlow/skills/_simulateApiSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: payload
+                default_value: ""
+              - name: state
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+        subscriptions:
+          - idn: api_call
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ApiCallSkill
+            state_idn: null
+          - idn: result_error
+            integration_idn: http
+            connector_idn: sevenrooms_connector
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ResultErrorSkill
+            state_idn: null
+          - idn: result_error
+            integration_idn: http
+            connector_idn: sevenrooms_token_connector
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: TokenResultErrorSkill
+            state_idn: null
+          - idn: result_success
+            integration_idn: http
+            connector_idn: sevenrooms_connector
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ResultSuccessSkill
+            state_idn: null
+          - idn: result_success
+            integration_idn: http
+            connector_idn: sevenrooms_token_connector
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: TokenResultSuccessSkill
+            state_idn: null
+        state_fields: []
