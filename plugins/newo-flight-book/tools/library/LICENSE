@@ -1,0 +1,70 @@
+NEWO SAMPLE AGENTS LICENSE
+Version 1.0, January 1, 2027
+
+Copyright (c) 2027 Newo Inc. All rights reserved except as granted below.
+
+1. What this license covers
+"Samples" means all files in the folder that holds this license and in its
+subfolders: the sample dialogs, contracts, settings, routing tables,
+descriptions and indexes. "Newo Platform" means the software and services that
+Newo Inc. or its affiliates offer for creating and running AI agents.
+"Agent" means an AI agent that is created for, and runs on, the Newo Platform.
+"You" means the person or organization that uses the Samples.
+
+2. What you may do
+Newo Inc. grants you a worldwide, non-exclusive, royalty-free license to
+  (a) use, copy and change the Samples to create, configure, test, operate
+      and maintain Agents, for yourself or for your customers, also
+      commercially;
+  (b) use tools and AI systems of other providers for that work;
+  (c) pass on the Samples, changed or not, to others who create or operate
+      Agents, together with this license; and
+  (d) suggest changes to the Samples to Newo Inc.
+This license is not transferable, except together with an Agent.
+
+3. What you may not do
+Without prior written permission of Newo Inc. you may not
+  (a) use the Samples, or anything derived from them, to create, configure or
+      operate an agent, assistant or similar product that runs on a platform
+      other than the Newo Platform;
+  (b) use the Samples to develop, train, evaluate or improve a product or
+      service that competes with the Newo Platform;
+  (c) sell, license or publish the Samples, or a collection of templates made
+      from them, as a product of their own; or
+  (d) remove this license or the copyright notice from copies of the Samples.
+
+4. What belongs to whom
+Newo Inc. keeps all rights in the Samples. You keep all rights in what you add:
+your own dialogs, facts, texts, data and settings. Newo Inc. claims no rights
+in your business information or your customers' information. Parts of the
+Samples that remain in your Agent stay under this license.
+This license grants no right to the names, logos or trademarks of Newo Inc.
+The use of the Newo Platform itself is governed by its own terms.
+
+5. Contributions
+If you send a change of the Samples to Newo Inc., for example as a pull
+request, you confirm that you have the right to do so, and you grant Newo Inc.
+a perpetual, worldwide, irrevocable, royalty-free license to use, change and
+license it for any purpose.
+
+6. End of the license
+The license ends when you break it and do not repair that within 30 days after
+you learned of it. Agents that were created before then in accordance with this
+license may go on running on the Newo Platform. Sections 3, 4, 5, 7 and 8
+continue to apply.
+
+7. No warranty
+The Samples are provided "as is", without warranty of any kind, express or
+implied, including fitness for a particular purpose and non-infringement. The
+businesses, people and telephone numbers in them are fictional. You are
+responsible for testing your Agent and for meeting the laws that apply to it,
+including those on recording, consent, privacy, health information and
+emergency calls.
+
+8. Limitation of liability
+To the extent the law permits, Newo Inc. is not liable for any damages arising
+from the Samples or their use.
+
+9. Scope
+This license applies only to the Samples. It does not license other parts of
+this repository.

@@ -41,7 +41,7 @@ A: Seven o'clock is free, indoors or on the patio. Which would you like?
 U: Indoors.
 A: What name is it for?
 U: Nora Whitfield.
-A: Is the number ending in 0122 right for this reservation?
+A: I see your phone ends in 0122. May I use it for this booking?
 U: Yes.
 A: A table for two on Friday, January eighth, at seven, indoors, for Nora Whitfield. Did I get everything right?
 U: Yes.

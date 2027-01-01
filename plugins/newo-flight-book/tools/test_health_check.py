@@ -56,6 +56,29 @@ class HealthTest(unittest.TestCase):
     def test_a_healthy_agent_has_no_red_line(self):
         self.assertEqual([f for f in self.found() if f.startswith("RED")], [])
 
+    def contract(self, **change):
+        contract = copy.deepcopy(CONTRACT)
+        for part, value in change.items():
+            contract[part] = {**contract[part], **value} if isinstance(value, dict) else value
+        return {"change": {PRIVATE + "cv2_contract": contract}}
+
+    def test_the_contract_gives_words_before_every_tool(self):
+        self.assertEqual(1, len(self.look("H44")))  # record_user_phone
+        self.assertEqual([], self.look("H44", **self.contract(native_tools={"record_user_phone": None})))
+        silent = {"route_call": {"schema": {"description": "Finds the department."}}}
+        self.assertIn("route_call", self.red("H44", **self.contract(native_tools=silent))[0])
+        for text in ("FIRST say what you heard, THEN call it, in the same turn.",):
+            spoken = {"route_call": {"schema": {"description": text}}}
+            self.assertEqual([], self.red("H44", **self.contract(native_tools=spoken)))
+
+    def test_a_newer_sample_is_named(self):
+        name = "restaurant/tables-by-link"
+        now = h.samples.load(h.samples.LIBRARY / name / "sample.json")["version"]
+        self.assertEqual([], self.look("H45"))
+        self.assertEqual([], self.look("H45", **self.contract(_sample="%s %s" % (name, now))))
+        self.assertEqual(1, len(self.look("H45", **self.contract(_sample=name + " 0.1.0"))))
+        self.assertEqual(1, len(self.look("H45", **self.contract(_sample="restaurant/gone 1.0.0"))))
+
     def test_words_before_a_tool(self):
         contract = copy.deepcopy(CONTRACT)
         del contract["native_tools"]["check_table"]["commit"], contract["platform_tools"]["tool_check"]["commit"]

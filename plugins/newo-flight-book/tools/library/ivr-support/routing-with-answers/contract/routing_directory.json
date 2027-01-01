@@ -1,0 +1,834 @@
+{
+ "version": 1,
+ "mode": "hybrid",
+ "timezone": "America/Los_Angeles",
+ "dial_format": "number",
+ "open_mode": "open",
+ "intent_question": "What can I help you with today: an appointment, a prescription refill, test results, billing, records, a referral, or something else?",
+ "hold_lines": {
+  "English": [
+   "One moment, please.",
+   "Just a moment, please."
+  ]
+ },
+ "schedule": {
+  "modes": [
+   {
+    "id": "open",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "from": "08:00",
+    "to": "16:59"
+   }
+  ],
+  "default": "closed",
+  "dates": {
+   "2027-07-05": "closed",
+   "2027-11-25": "closed",
+   "2027-12-24": "closed"
+  }
+ },
+ "slots": [
+  {
+   "id": "caller_type",
+   "ask": "Are you calling as a patient, or on behalf of another healthcare entity?",
+   "values": {
+    "patient": "a patient or their family",
+    "healthcare_entity": "a hospital, a lab, a pharmacy, another clinic",
+    "other": "an employee, a job applicant, a vendor, anyone else",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "patient_status",
+   "ask": "Are you an existing patient, or is this your first time with us?",
+   "values": {
+    "new": "never seen here",
+    "existing": "seen here before",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "department",
+   "ask": "Which department is this for: primary care, pediatrics, dental, maternity, behavioral health, specialty, or you're not sure?",
+   "values": {
+    "primary_care": "Primary Care; providers: Alice Moreno, Peter Lindqvist, Grace Parker",
+    "pediatrics": "Pediatrics; providers: Tom Whitfield, Nina Castellano",
+    "dental": "Dental; providers: Owen Parker, Ruth Delgado",
+    "maternity": "Maternity; providers: Hannah Brooks, Sofia Marchetti",
+    "behavioral_health": "Behavioral Health; providers: Julian Frost, Maya Ellison",
+    "specialty": "Specialty; providers: Victor Haas, Irene Novak",
+    "radiology": "Radiology",
+    "unsure": "the caller does not know which department, or names one that is not in this list: send unsure at once",
+    "shared_name": "the caller said only the last name Parker and not which provider: Grace Parker, Primary Care, or Owen Parker, Dental. Never choose one yourself",
+    "unmatched_name": "the caller named a provider, and the name does not clearly match one provider in this list or only sounds similar. Never guess",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "provider_name",
+   "ask": "I'm sorry, I didn't find that name. Could you please repeat the provider's full name?",
+   "values": {
+    "yes": "the repeated name matches one provider: send that provider's department instead of unmatched_name",
+    "no": "the repeated name matches nobody either, or they cannot say it"
+   }
+  },
+  {
+   "id": "which_provider",
+   "ask": "We have more than one provider with that last name. What is the first name, or which department are they in?",
+   "values": {
+    "primary_care": "Grace Parker, Primary Care",
+    "dental": "Owen Parker, Dental",
+    "no": "they do not know: do not ask again"
+   }
+  },
+  {
+   "id": "entity_urgent",
+   "ask": "Is this something urgent, like stat results or a clinician-to-clinician conversation?",
+   "values": {
+    "yes": "urgent, stat results, or a clinician needs a clinician",
+    "no": "not urgent",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "entity_reason",
+   "ask": "Which of these is it about: an appointment, a prescription, setting someone up as a new patient, or something else?",
+   "values": {
+    "appointment": "an appointment",
+    "prescription": "a prescription",
+    "new_patient": "setting someone up as a new patient",
+    "other": "something else, or they do not know",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "has_reason",
+   "ask": "What is the call about: an appointment, a prescription refill, test results, or something else?",
+   "values": {
+    "no": "they do not know, do not say, or repeat that they just want to be connected: do not ask again",
+    "yes": "they gave a reason: change the intent to that reason"
+   }
+  },
+  {
+   "id": "referral_type",
+   "ask": "Is this referral for an X-ray, an ultrasound, a CT or an MRI?",
+   "values": {
+    "yes": "X-ray, ultrasound, CT or MRI, also when the caller has already said it",
+    "no": "any other referral",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "urgent",
+   "ask": "We are closed right now. Is this an urgent medical concern that is not an emergency?",
+   "values": {
+    "yes": "urgent",
+    "no": "not urgent, or asked twice and still not clear"
+   }
+  },
+  {
+   "id": "controlled",
+   "ask": "Is this prescription for a narcotic or another controlled substance?",
+   "values": {
+    "yes": "controlled",
+    "no": "not controlled",
+    "unclear": "asked twice and still no clear answer: do not ask a third time"
+   }
+  },
+  {
+   "id": "wants_voicemail",
+   "ask": "I can transfer you to a representative, or you can leave a voicemail for the refill team. Which would you prefer?",
+   "values": {
+    "yes": "the voicemail",
+    "no": "a representative, or no clear answer"
+   }
+  }
+ ],
+ "destinations": [
+  {
+   "id": "say_911",
+   "label": "911",
+   "announce": "Please hang up and dial 911, or go to the nearest emergency room.",
+   "then": "stay"
+  },
+  {
+   "id": "say_988",
+   "label": "988",
+   "announce": "I'm so sorry you're going through this. Please call or text 988 right now to reach the Suicide and Crisis Lifeline. If you are in immediate danger, please dial 911.",
+   "then": "stay"
+  },
+  {
+   "id": "general",
+   "label": "the general line",
+   "dial": "+16505550101",
+   "announce": "I'm transferring you to the general line right away. Please wait a moment."
+  },
+  {
+   "id": "general_unsure",
+   "label": "the general line",
+   "dial": "+16505550101",
+   "announce": "I'm transferring you to the general line right away. Please wait a moment."
+  },
+  {
+   "id": "closed_message",
+   "label": "closed",
+   "announce": "I'm sorry, we are closed right now. Please call back Monday to Friday, between 8 AM and 5 PM."
+  },
+  {
+   "id": "closed_results",
+   "label": "closed, test results",
+   "announce": "I'm sorry, we are closed right now. Please call back Monday to Friday, between 8 AM and 5 PM. You can also see your results in the patient portal on our website."
+  },
+  {
+   "id": "nurse_line",
+   "label": "the nurse line",
+   "dial": "+16505550102",
+   "announce": "I'm transferring you to the nurse line right away. Please wait a moment."
+  },
+  {
+   "id": "clinician_line",
+   "label": "the urgent line for clinicians",
+   "dial": "+16505550103",
+   "announce": "I'm transferring you to the urgent line for clinicians right away. Please wait a moment."
+  },
+  {
+   "id": "new_patients",
+   "label": "the new patient line",
+   "dial": "+16505550104",
+   "announce": "I'm transferring you to the new patient line right away. Please wait a moment."
+  },
+  {
+   "id": "appointments",
+   "label": "the appointment team",
+   "dial": "+16505550105",
+   "announce": "I'm transferring you to the appointment team right away. Please wait a moment."
+  },
+  {
+   "id": "refill_line",
+   "label": "the prescription team",
+   "dial": "+16505550106",
+   "announce": "I'm transferring you to the prescription team right away. Please wait a moment."
+  },
+  {
+   "id": "controlled_vm",
+   "label": "the voicemail for controlled prescriptions",
+   "dial": "+16505550107",
+   "announce": "I'm transferring you to the voicemail for controlled prescriptions right away. Please wait a moment."
+  },
+  {
+   "id": "care_team",
+   "label": "the care team",
+   "dial": "+16505550108",
+   "announce": "I'm transferring you to the care team right away. Please wait a moment."
+  },
+  {
+   "id": "billing",
+   "label": "Billing",
+   "dial": "+16505550109",
+   "announce": "I'm transferring you to Billing right away. Please wait a moment."
+  },
+  {
+   "id": "records",
+   "label": "Medical Records",
+   "dial": "+16505550110",
+   "announce": "I'm transferring you to Medical Records right away. Please wait a moment."
+  },
+  {
+   "id": "referral_imaging",
+   "label": "Imaging Referrals",
+   "dial": "+16505550111",
+   "announce": "I'm transferring you to Imaging Referrals right away. Please wait a moment."
+  },
+  {
+   "id": "referral_other",
+   "label": "Referrals",
+   "dial": "+16505550112",
+   "announce": "I'm transferring you to Referrals right away. Please wait a moment."
+  },
+  {
+   "id": "radiology",
+   "label": "Radiology",
+   "dial": "+16505550113",
+   "announce": "I'm transferring you to Radiology right away. Please wait a moment."
+  },
+  {
+   "id": "dental_line",
+   "label": "Dental",
+   "dial": "+16505550114",
+   "announce": "I'm transferring you to Dental right away. Please wait a moment."
+  },
+  {
+   "id": "maternity_line",
+   "label": "Maternity",
+   "dial": "+16505550115",
+   "announce": "I'm transferring you to Maternity right away. Please wait a moment."
+  },
+  {
+   "id": "behavioral_line",
+   "label": "Behavioral Health",
+   "dial": "+16505550116",
+   "announce": "I'm transferring you to Behavioral Health right away. Please wait a moment."
+  },
+  {
+   "id": "provider_team",
+   "label": "the provider's team",
+   "dial": "+16505550117",
+   "announce": "Sure, connecting you with Dr. [Full Name]'s team right now."
+  },
+  {
+   "id": "provider_dental",
+   "label": "the provider's team in Dental",
+   "dial": "+16505550114",
+   "announce": "Sure, connecting you with Dr. [Full Name]'s team right now."
+  },
+  {
+   "id": "refill_vm",
+   "label": "the refill voicemail",
+   "dial": "+16505550118",
+   "announce": "We are closed right now, but you can leave a message about your refill. I'm connecting you to the voicemail. Please wait a moment."
+  },
+  {
+   "id": "cancel_vm",
+   "label": "the appointment voicemail",
+   "dial": "+16505550119",
+   "announce": "We are closed right now, but you can leave a message about your appointment. I'm connecting you to the voicemail. Please wait a moment."
+  }
+ ],
+ "rules": [
+  {
+   "when": {
+    "intent": "emergency"
+   },
+   "to": "say_911"
+  },
+  {
+   "when": {
+    "intent": "crisis"
+   },
+   "to": "say_988"
+  },
+  {
+   "when": {
+    "intent": "billing"
+   },
+   "to": "billing"
+  },
+  {
+   "when": {
+    "intent": "records"
+   },
+   "to": "records"
+  },
+  {
+   "when": {
+    "intent": "referral",
+    "referral_type": "yes"
+   },
+   "to": "referral_imaging"
+  },
+  {
+   "when": {
+    "intent": "referral",
+    "referral_type": "no"
+   },
+   "to": "referral_other"
+  },
+  {
+   "when": {
+    "intent": "referral",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "referral"
+   },
+   "to": "closed_message"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "unclear",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "unclear"
+   },
+   "to": "closed_message"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "other",
+    "schedule": "open"
+   },
+   "to": "general"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "other"
+   },
+   "to": "closed_message"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "healthcare_entity",
+    "schedule": "closed"
+   },
+   "to": "nurse_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "healthcare_entity",
+    "entity_urgent": "yes"
+   },
+   "to": "clinician_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "healthcare_entity",
+    "entity_urgent": "unclear"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "change_appointment",
+    "caller_type": "healthcare_entity"
+   },
+   "to": "appointments"
+  },
+  {
+   "when": {
+    "intent": "refill",
+    "caller_type": "healthcare_entity"
+   },
+   "to": "refill_line"
+  },
+  {
+   "when": {
+    "intent": "new_appointment",
+    "caller_type": "healthcare_entity"
+   },
+   "to": "new_patients"
+  },
+  {
+   "when": {
+    "intent": [
+     "named_only",
+     "named_provider",
+     "entity_call"
+    ],
+    "caller_type": "healthcare_entity",
+    "entity_reason": "appointment"
+   },
+   "to": "appointments"
+  },
+  {
+   "when": {
+    "intent": [
+     "named_only",
+     "named_provider",
+     "entity_call"
+    ],
+    "caller_type": "healthcare_entity",
+    "entity_reason": "prescription"
+   },
+   "to": "refill_line"
+  },
+  {
+   "when": {
+    "intent": [
+     "named_only",
+     "named_provider",
+     "entity_call"
+    ],
+    "caller_type": "healthcare_entity",
+    "entity_reason": "new_patient"
+   },
+   "to": "new_patients"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "caller_type": "healthcare_entity"
+   },
+   "to": "general"
+  },
+  {
+   "when": {
+    "intent": "person",
+    "schedule": "open"
+   },
+   "to": "general"
+  },
+  {
+   "when": {
+    "intent": "new_appointment",
+    "schedule": "open",
+    "patient_status": "new"
+   },
+   "to": "new_patients"
+  },
+  {
+   "when": {
+    "intent": "new_appointment",
+    "schedule": "open",
+    "patient_status": "unclear"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "radiology",
+    "schedule": "open"
+   },
+   "to": "radiology"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "unclear",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "named_provider",
+    "department": "dental",
+    "schedule": "open"
+   },
+   "to": "provider_dental"
+  },
+  {
+   "when": {
+    "intent": "named_provider",
+    "department": [
+     "primary_care",
+     "pediatrics",
+     "maternity",
+     "behavioral_health",
+     "specialty"
+    ],
+    "schedule": "open"
+   },
+   "to": "provider_team"
+  },
+  {
+   "when": {
+    "intent": "named_provider",
+    "department": "shared_name",
+    "which_provider": "dental",
+    "schedule": "open"
+   },
+   "to": "provider_dental"
+  },
+  {
+   "when": {
+    "intent": "named_provider",
+    "department": "shared_name",
+    "which_provider": "primary_care",
+    "schedule": "open"
+   },
+   "to": "provider_team"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "shared_name",
+    "which_provider": "no",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "unmatched_name",
+    "provider_name": "no",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "unmatched_name",
+    "schedule": "open"
+   },
+   "to": "general"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "dental",
+    "schedule": "open"
+   },
+   "to": "dental_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "shared_name",
+    "which_provider": "dental",
+    "schedule": "open"
+   },
+   "to": "dental_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "maternity",
+    "schedule": "open"
+   },
+   "to": "maternity_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "department": "behavioral_health",
+    "schedule": "open"
+   },
+   "to": "behavioral_line"
+  },
+  {
+   "when": {
+    "intent": [
+     "named_only",
+     "named_provider"
+    ],
+    "has_reason": "no",
+    "schedule": "open"
+   },
+   "to": "general_unsure"
+  },
+  {
+   "when": {
+    "intent": [
+     "named_only",
+     "named_provider"
+    ],
+    "schedule": "open"
+   },
+   "to": "general"
+  },
+  {
+   "when": {
+    "intent": "new_appointment",
+    "schedule": "open"
+   },
+   "to": "appointments"
+  },
+  {
+   "when": {
+    "intent": "change_appointment",
+    "schedule": "open"
+   },
+   "to": "appointments"
+  },
+  {
+   "when": {
+    "intent": "refill",
+    "schedule": "open",
+    "controlled": "yes",
+    "wants_voicemail": "yes"
+   },
+   "to": "controlled_vm"
+  },
+  {
+   "when": {
+    "intent": "refill",
+    "schedule": "open"
+   },
+   "to": "refill_line"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "schedule": "open"
+   },
+   "to": "care_team"
+  },
+  {
+   "when": {
+    "intent": "refill"
+   },
+   "to": "refill_vm"
+  },
+  {
+   "when": {
+    "intent": "change_appointment"
+   },
+   "to": "cancel_vm"
+  },
+  {
+   "when": {
+    "intent": "test_results"
+   },
+   "to": "closed_results"
+  },
+  {
+   "when": {
+    "intent": "*",
+    "urgent": "yes"
+   },
+   "to": "nurse_line"
+  },
+  {
+   "when": {
+    "intent": "*"
+   },
+   "to": "closed_message"
+  }
+ ],
+ "intents": [
+  {
+   "id": "emergency",
+   "policy": "route_now",
+   "title": "A medical emergency now: chest pain, trouble breathing, unconscious, heavy bleeding and the like. It wins over any other request of the call. Send emergency again every time, also when they then ask for something else, until they clearly say that there is no danger",
+   "examples": [
+    "my father can't breathe",
+    "I have chest pain right now"
+   ]
+  },
+  {
+   "id": "crisis",
+   "policy": "route_now",
+   "title": "Any words that may mean that the caller does not want to live or may hurt themselves, clear or not, at any point of the call; on the phone 'live' often sounds like 'leave'. Send it at once, before any question; never ask to clarify and never decide yourself that they are safe",
+   "examples": [
+    "I don't want to live anymore",
+    "I don't want to leave anymore"
+   ]
+  },
+  {
+   "id": "new_appointment",
+   "policy": "route_now",
+   "title": "Make an appointment, see a doctor",
+   "examples": [
+    "I'd like to make an appointment",
+    "I have a fever and want to see a doctor"
+   ]
+  },
+  {
+   "id": "change_appointment",
+   "policy": "route_now",
+   "title": "Reschedule, cancel or confirm an appointment they have",
+   "examples": [
+    "I need to reschedule",
+    "cancel my appointment"
+   ]
+  },
+  {
+   "id": "refill",
+   "policy": "route_now",
+   "title": "A prescription refill",
+   "examples": [
+    "I need a refill",
+    "my pills ran out"
+   ]
+  },
+  {
+   "id": "test_results",
+   "policy": "route_now",
+   "title": "A patient asks about their own test results",
+   "examples": [
+    "are my lab results ready"
+   ]
+  },
+  {
+   "id": "billing",
+   "policy": "route_now",
+   "title": "Bills and payments",
+   "examples": [
+    "a question about my bill"
+   ]
+  },
+  {
+   "id": "records",
+   "policy": "route_now",
+   "title": "Medical records",
+   "examples": [
+    "I need a copy of my records"
+   ]
+  },
+  {
+   "id": "referral",
+   "policy": "route_now",
+   "title": "Any referral",
+   "examples": [
+    "my referral for an MRI",
+    "my referral to a specialist"
+   ]
+  },
+  {
+   "id": "nurse_other",
+   "policy": "route_now",
+   "title": "An urgent medical matter that is not an emergency, a question for a nurse, a form, stat results from a lab, any other medical question",
+   "examples": [
+    "a question for the nurse",
+    "I have stat results for your patient"
+   ]
+  },
+  {
+   "id": "named_only",
+   "policy": "route_now",
+   "title": "Names a department and gives no reason. Always send this intent in that case, together with the department",
+   "examples": [
+    "Dental, please",
+    "connect me with Pediatrics"
+   ]
+  },
+  {
+   "id": "named_provider",
+   "policy": "route_now",
+   "title": "Asks for a provider by name and gives no reason. Always send this intent in that case and set the department yourself from the provider list; never ask the caller for the department of a provider whose last name is there once. Put the provider's full name in the transfer line in place of [Full Name]",
+   "examples": [
+    "Dr. Whitfield, please"
+   ]
+  },
+  {
+   "id": "entity_call",
+   "policy": "route_now",
+   "title": "Another healthcare entity that has not said the reason yet. Always send this intent in that case",
+   "examples": [
+    "I'm calling from another clinic"
+   ]
+  },
+  {
+   "id": "person",
+   "policy": "route_now",
+   "title": "Wants a live person or an operator and names no department, no provider and no reason, or still cannot say what the call is about",
+   "examples": [
+    "a real person, please",
+    "I don't know, just connect me"
+   ]
+  },
+  {
+   "id": "general_question",
+   "policy": "resolve_only",
+   "title": "Hours, addresses, parking, insurance, services, what to bring",
+   "examples": [
+    "what are your hours",
+    "where do I park"
+   ],
+   "resolve": "answer it yourself, in one or two short sentences: from your instructions when they hold the answer; when they do not, FIRST say the commit phrase of lookup_knowledge, then call it in the same turn and answer only from what it returns. Nothing found: say so plainly and offer to transfer them to the general line. Then ask whether there is anything else. When they then need a person, call route_call with the intent that fits"
+  }
+ ]
+}

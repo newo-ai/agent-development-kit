@@ -1,0 +1,16 @@
+{
+ "_comment": "Switched on for this sample besides the standard setup of a new agent. <...> is filled in from the business. The routing table goes into project_attributes_setting_routing_directory as one JSON string.",
+ "project_attributes_setting_words_before_routing_enabled": "True",
+ "project_attributes_setting_transfer_call_enabled": "True",
+ "project_attributes_setting_transfer_call_phone_numbers": "",
+ "project_attributes_setting_cv2_layouts_enabled": "True",
+ "project_attributes_setting_support_booking_system": "False",
+ "project_attributes_setting_support_sales": "False",
+ "project_attributes_setting_silence_caller_ladder": "14,24,34",
+ "project_attributes_setting_silence_final_after": "3",
+ "project_attributes_setting_conversation_session_timeout_finished_voice": "10",
+ "project_attributes_setting_conversation_session_timeout_unfinished_voice": "10",
+ "project_attributes_setting_emergency_services_number": "<emergency number of the country>",
+ "project_representative_agent_voice_disclaimer_phrase": "Thank you for calling <business>! If this is a medical emergency, please hang up and dial <emergency number>.",
+ "project_representative_agent_voice_greeting_phrase": "I'm <agent name>. Are you calling as a patient, or on behalf of another healthcare entity?"
+}

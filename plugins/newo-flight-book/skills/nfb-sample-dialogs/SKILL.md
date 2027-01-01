@@ -1,6 +1,6 @@
 ---
 name: nfb-sample-dialogs
-description: Step 4.2 of the NFB Harness. Compose the sample dialogs of a Newo voice agent, the conversations it is built from and tested against. First the calls as the business knows them (interview, real calls), then the template dialogs of its industry and of similar ones, then the usual defaults (a caller who cannot receive texts, a second language, a rough day, a call-back), all approved by the user. Use when sample dialogs are written, completed, reviewed or changed, or when the user asks which conversations an agent should be able to have. Only for a project run with a Flight Book.
+description: Step 4.2 of the NFB Harness. Compose the sample dialogs of a Newo voice agent, the conversations it is built from and tested against. First the calls as the business knows them (interview, real calls), then the dialogs of the sample agent that is its base, or the template dialogs of its industry, then the usual defaults (a caller who cannot receive texts, a second language, a rough day, a call-back), all approved by the user. Use when sample dialogs are written, completed, reviewed or changed, or when the user asks which conversations an agent should be able to have. Only for a project run with a Flight Book.
 ---
 
 # Sample dialogs: which conversations the agent can have
@@ -15,14 +15,17 @@ Three skills belong together: this one writes the dialogs, `nfb-contract-forge` 
 
 ## The order
 
-**The business first, the templates second.** The owner knows how their calls go, and their words make the agent sound like them. But in an interview people tell the usual call; nobody thinks of the caller with a landline. The templates bring those.
+**The business first, the base second.** The owner knows how their calls go, and their words make the agent sound like them. But in an interview people tell the usual call; nobody thinks of the caller with a landline. The base and the templates bring those.
+
+**Is there a sample agent for this industry** (`../nfb-harness/references/samples.md`)? Then you do not write dialogs, you change them: its dialogs and its contract belong together, and each line you leave as it is needs no new contract.
 
 | # | Do | Read first |
 |---|---|---|
 | 1 | **Collect the calls as the business sees them:** the interview, transcripts and recordings, its own instructions for the staff, the site. One line for each situation: what the caller wants, how often, how it ends. **A new agent instead of an older one** (`../nfb-health-check/references/after-the-check.md`): its real conversations from the health check are the first source, with their shares; its requirements and sources the second, its worst calls become cases. **Collect the warm phrases of the staff too,** each with its moment. | `build-notes.md` of the project |
 | 1a | **Languages.** Take the answer from the languages row of the Requirements tab: primary, secondary, multilingual yes or no, each with its source. No row, no source, or found only in an earlier agent's texts: ask the owner first; no dialog in that language until then. | `../nfb-design/references/languages.md` |
-| 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). First settle the greeting with its sentence about languages (`references/situations.md`, part 3): it opens every dialog. Look up the template of just these situations for the order of the questions. | `references/template-dialogs.md` |
-| 3 | **Compare the whole list with the templates:** the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | the industry files that `references/template-dialogs.md` names |
+| 1b | **Take the base:** `tools/samples.py pick contract/requirements.json` chooses it from the facts of step 1.5. You choose, **the user is never asked which one**. Its dialogs, `contract/base/dialogs.md` (before the agent exists: `dialogs.md` of the sample), are the first draft of the tab. No sample for the industry: rows 2 and 3 use the template dialogs alone. | `../nfb-harness/references/samples.md` |
+| 2 | **Agree the two or three main dialogs in the chat,** one at a time (below). First settle the greeting with its sentence about languages (`references/situations.md`, part 3): it opens every dialog. With a base: show its dialog of that situation, with the words, facts and rules of the business in it. Without one: look up the template of just these situations for the order of the questions. | `references/template-dialogs.md` |
+| 3 | **Compare the whole list with the base and the templates:** every dialog of the base is kept, changed or left out, with the reason; then the general ones, those of this industry, and the nearest industry. Fill the comparison table (below). | the industry files that `references/template-dialogs.md` names |
 | 4 | **Go through the defaults:** texts and links, languages, days and times, calling back, closed hours. | `references/situations.md` |
 | 5 | **Show the user what you add,** as one list with your recommendation, and get the "yes". They approve the added dialogs like their own. | "The missing dialogs" below |
 | 6 | **Write the tab in four passes** (below), with the reactions to the person in the agent's lines: a congratulation, joy about a guest, regret. | `references/writing-dialogs.md`, `references/caller-lines.md`, `references/collecting-data.md`, `references/warm-speech.md` |
@@ -34,9 +37,7 @@ A change of a dialog later: `nfb-change` leads, and this skill holds the rules f
 
 Take the two or three most frequent and important ones. Show one at a time, in full, as a plain conversation in the agent's language (agent and caller lines only: no tools, fields, gates or other technical terms), and ask: "Is this how it should go? Say OK, or tell me what to change." Correct it until the user says OK, then show the next. Say once why: "The agent will behave the way these conversations go, so a wrong one here becomes a wrong agent."
 
-**A type of agent with a template card** (`../nfb-discovery/references/template-cards.md`): collect the business's own calls first (row 1), then show the template's main dialog with their words in it, and ask the same question.
-
-The situation is the business's, the shape comes from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
+The situation is the business's, the shape comes from the base, or from the template of that situation, not from an empty page: it holds the order of the questions that works. Put the business's own words and rules into it.
 
 Showing them here, as a conversation, is what users like best in the whole project. Never send only a link to the tab instead.
 
@@ -62,7 +63,7 @@ For each template and each default decide: is it in the business's own list alre
 
 | Situation | From the business | Template | Decision |
 |---|---|---|---|
-| Table for tonight | yes, main call | RS-01 | theirs, in the template's order |
+| Table for tonight | yes, main call | base TL-01 | the base, with their greeting and their rule for the terrace |
 | No texts on this number | no | G-04 to G-06 | add |
 | Pickup order | no | RS-06 | left out: no pickup (requirement R-12) |
 
@@ -100,7 +101,9 @@ Then one message to the user: "These calls did not come up in our talk, but call
 
 ## Easy to get wrong
 
-- **Starting with the templates.** The user then approves a stranger's calls and does not tell you their own.
+- **Starting with the base or the templates.** The user then approves a stranger's calls and does not tell you their own: row 1 comes first.
+- **Rewriting the base for taste.** Real calls, facts, rules and the owner's words are reasons to change a line; "sounds nicer" is none.
+- **Asking the user which sample they want.** They cannot know. Ask about the business.
 - **Correct and cold.** The caller mentions a birthday, and the agent asks for the number of people. The reaction stands in the line, or nobody says it (`references/warm-speech.md`).
 - **Stopping after the interview.** The calls nobody mentioned are the ones that fail.
 - **Copying a template's names, prices or hours.** Names and numbers come from the Test Users tab, facts from the business.
@@ -115,7 +118,8 @@ Then one message to the user: "These calls did not come up in our talk, but call
 ## Done when
 
 - [ ] The user approved the main dialogs in the chat, and the list of the added ones.
-- [ ] The comparison table names every template of the general file and of the industry: used, or left out with the reason.
+- [ ] The comparison table names every dialog of the base, and every template of the general file and of the industry: used, changed, or left out with the reason.
+- [ ] Words of the agent stand before every tool call on a call, a tool that only notes a value included.
 - [ ] Every default of `references/situations.md` that applies has its dialog; the call-back question was asked.
 - [ ] Callers name a day or a time: G-13, G-19 and G-20 each have a dialog that names the template in its source row, or a line `No rough day G-NN: <reason>` in the log.
 - [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.

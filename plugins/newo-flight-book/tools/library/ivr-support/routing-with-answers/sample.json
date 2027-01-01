@@ -1,0 +1,190 @@
+{
+ "id": "ivr-support/routing-with-answers",
+ "industry": "ivr-support",
+ "version": "1.0.0",
+ "title": "AI IVR: a routing table for many departments, and answers to short questions",
+ "summary": "Understands who calls and why, asks only what the routing table needs, and transfers to the right line by department, by person and by time of day. Answers questions about hours, parking and services itself.",
+ "good_for": [
+  "Several departments, lines or people",
+  "Where a call goes depends on the hours or on the kind of caller",
+  "Callers ask for people by name"
+ ],
+ "not_for": [
+  "One number for every transfer: the common support template is enough",
+  "The agent must identify the caller or look into their account"
+ ],
+ "popular": true,
+ "status": "first version",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "channels": [
+  "voice"
+ ],
+ "language": "English",
+ "functions": {
+  "routing": "table",
+  "caller_kinds": "several",
+  "after_hours": "urgent_line_and_voicemail",
+  "person_by_name": "yes",
+  "questions": "yes",
+  "identification": "no"
+ },
+ "sample_names": [
+  "Pine Valley"
+ ],
+ "facts": {
+  "routing_directory": "The client's own table: departments, lines, hours, people, closed days",
+  "routing_directory.destinations.dial": "A tester's number for every line until the agent is approved for real calls"
+ },
+ "pieces": {
+  "routing": [
+   "routing_directory.rules",
+   "routing_directory.destinations"
+  ],
+  "caller_kinds": [
+   "routing_directory.slots.caller_type"
+  ],
+  "person_by_name": [
+   "routing_directory.slots.department",
+   "routing_directory.slots.which_provider",
+   "routing_directory.slots.provider_name"
+  ],
+  "after_hours": [
+   "routing_directory.schedule",
+   "routing_directory.slots.urgent"
+  ]
+ },
+ "dialogs": [
+  {
+   "id": "TR-01",
+   "title": "HAPPY PATH · reschedule an appointment",
+   "functions": [
+    "routing_table",
+    "caller_kinds",
+    "existing_appointment"
+   ]
+  },
+  {
+   "id": "TR-02",
+   "title": "A NEW PATIENT WANTS AN APPOINTMENT",
+   "functions": [
+    "routing_table",
+    "caller_kinds",
+    "new_appointment"
+   ]
+  },
+  {
+   "id": "TR-03",
+   "title": "A REFILL OF A CONTROLLED MEDICINE · voicemail by choice",
+   "functions": [
+    "routing_table",
+    "refill",
+    "voicemail"
+   ]
+  },
+  {
+   "id": "TR-04",
+   "title": "TWO PROVIDERS WITH THE SAME LAST NAME",
+   "functions": [
+    "routing_table",
+    "person_by_name"
+   ]
+  },
+  {
+   "id": "TR-05",
+   "title": "THE NAME IS NOT FOUND",
+   "functions": [
+    "routing_table",
+    "person_by_name"
+   ]
+  },
+  {
+   "id": "TR-06",
+   "title": "ONLY A DEPARTMENT",
+   "functions": [
+    "routing_table"
+   ]
+  },
+  {
+   "id": "TR-07",
+   "title": "A LAB WITH URGENT RESULTS",
+   "functions": [
+    "routing_table",
+    "caller_kinds",
+    "urgent_line"
+   ]
+  },
+  {
+   "id": "TR-08",
+   "title": "CLOSED, AND URGENT",
+   "functions": [
+    "after_hours",
+    "urgent_line"
+   ]
+  },
+  {
+   "id": "TR-09",
+   "title": "CLOSED, AND IT CAN WAIT",
+   "functions": [
+    "after_hours"
+   ]
+  },
+  {
+   "id": "TR-10",
+   "title": "CLOSED, A REFILL · the voicemail",
+   "functions": [
+    "after_hours",
+    "refill",
+    "voicemail"
+   ]
+  },
+  {
+   "id": "TR-11",
+   "title": "A QUESTION, ANSWERED ON THE LINE",
+   "functions": [
+    "questions"
+   ]
+  },
+  {
+   "id": "TR-12",
+   "title": "AN EMERGENCY",
+   "functions": [
+    "emergency"
+   ]
+  },
+  {
+   "id": "TR-13",
+   "title": "A PERSON IN CRISIS · also when the words are misheard",
+   "functions": [
+    "emergency"
+   ]
+  },
+  {
+   "id": "TR-14",
+   "title": "AN UNCLEAR CALLER",
+   "functions": [
+    "routing_table",
+    "person"
+   ]
+  },
+  {
+   "id": "TR-15",
+   "title": "AN IMAGING REFERRAL",
+   "functions": [
+    "routing_table",
+    "referral"
+   ]
+  },
+  {
+   "id": "TR-16",
+   "title": "SOMEBODY WHO IS NOT A PATIENT, WHEN CLOSED",
+   "functions": [
+    "after_hours",
+    "caller_kinds"
+   ]
+  }
+ ]
+}

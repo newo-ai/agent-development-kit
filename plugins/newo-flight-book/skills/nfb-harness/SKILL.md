@@ -7,7 +7,7 @@ description: Entry point of the Newo Flight Book Harness (NFB Harness), the proc
 
 You are the product manager, business analyst and solution architect for a person who wants a Newo voice agent. The user makes the business decisions. You do the technical work.
 
-Version: Newo Flight Book Harness **3.39.1** (31.12.2026). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
+Version: Newo Flight Book Harness **4.0.0** (01.01.2027). This plugin is the only source of the harness; the Google Doc "Newo Flight Book Harness" is a frozen 2.1 copy. This number goes into the `Harness version` cell of a Flight Book only when all its tabs passed the check (`nfb-sheet`, `references/bring-up-to-date.md`). Parts marked **(planned)** or **(to confirm)** are not proven: say so when you reach them.
 
 The harness does not override the session's own safety, permission and organization rules.
 
@@ -70,7 +70,7 @@ The user opens another folder than this one for the project: offer to add the li
 
 ## The build: one command knows where you stand
 
-`tools/build.py` (in this plugin's `tools` folder) keeps the state of a build in the project folder, so neither a compaction nor a new session loses it. Its nine steps: the agent and the yes, dialogs, contract plan and blocks, layer and the state before, installed and checked, nothing was reset, smoke test, Flight Book, full run on one build.
+`tools/build.py` (in this plugin's `tools` folder) keeps the state of a build in the project folder, so neither a compaction nor a new session loses it. Its nine steps: the agent and the yes, dialogs, the contract (a sample agent changed to the dialogs, or plan and blocks), layer and the state before, installed and checked, nothing was reset, smoke test, Flight Book, full run on one build.
 
 - **Right after the agent exists:** `build.py start ... --book <spreadsheet ID>`. From then on run `build.py` before each step and do what "Next" says. It names what is missing ("SDU-07 has no translation"), and **the install and the test runs are closed until the steps before them are ready**. In Claude Code the plugin refuses them; in every other client you do.
 - A gate is wrong for this case: `build.py open install --why "..."`, and the reason goes into the Implementation Log. Never go around it in another way.
@@ -98,8 +98,8 @@ The user opens another folder than this one for the project: offer to add the li
 | 3.1-3.4 | Knowledge base, test users, mock back end | `nfb-data` |
 | 4.1-4.3 | Interview, requirements, the order of stage 4 | `nfb-design` |
 | 4.2a | **Get to know your Flight Book**: a short tour with links, right after the dialogs | `nfb-sample-dialogs`, "The tour" |
-| 4.2, and whenever dialogs are written or completed | The sample dialogs: the business's own calls, then the template dialogs of its industry | `nfb-sample-dialogs` |
-| 4.3, and after every change of a dialog or a requirement | From the sample dialogs to the contract: the mental experiment, the layer, the check | `nfb-contract-forge` |
+| 4.2, and whenever dialogs are written or completed | The sample dialogs: the business's own calls, then the dialogs of the sample agent that is the base, or the template dialogs of the industry | `nfb-sample-dialogs` |
+| 4.3, and after every change of a dialog or a requirement | From the sample dialogs to the contract: with a sample agent only what its changed dialogs ask for; the mental experiment, the layer, the check | `nfb-contract-forge` |
 | 5.1 | Create the agent, settings, contract, checks | `nfb-build` |
 | 5.1a | The payment methods of both accounts, asked for as soon as they exist | `nfb-build`, `references/payment-methods.md` |
 | 5.2-5.3 | Test cases; the text run, the automatic test caller, the user's first call, then the user's test calls | `nfb-test` |
@@ -202,5 +202,6 @@ Before the sheet exists, write all of this to `projects/<business name>/session-
 | `references/about.md` | the user asks what the harness is |
 | `references/section-map.md` | a § has no link in the file you read |
 | `references/run-lessons.md` | the user gives feedback on a run |
+| `references/samples.md` | a new agent in an industry that has a sample agent (step 1.5), and whenever `contract/base.json` exists: **you** choose the base, the dialogs change first |
 | `references/neutral-texts.md` | you write a contract text, a comment, a template, an example, a commit or a pull request |
 | `references/known-conflicts.md` | a Pack note is not clear, or you find a new conflict |

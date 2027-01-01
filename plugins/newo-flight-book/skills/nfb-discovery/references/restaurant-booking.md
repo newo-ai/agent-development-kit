@@ -24,7 +24,8 @@ Several restaurants: ask for each one, they often differ. Write the answer into 
 
 - **Phase 1 needs no access from the owner.** Do not ask for keys, passwords or a contract with the vendor now, and do not let the launch wait for them.
 - **What stays with the team in phase 1:** finding, moving and cancelling a reservation. The agent says so first, then takes the message or sends the link where the guest can do it. A time that needs a card is finished by the guest on the page. Tell the user before they agree to phase 1.
-- The dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md`; when the agent books itself, `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`.
+- **The base:** `table_booking` in `contract/requirements.json` is `link` for the page and `system` when the agent books itself; `tools/samples.py pick` then names the sample with its dialogs and contract (`../../nfb-harness/references/samples.md`).
+- More dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md`; when the agent books itself, `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`.
 - The owner wants it another way than these dialogs: `../../nfb-design/references/standard-first.md`.
 
 ## 4. How phase 2 opens

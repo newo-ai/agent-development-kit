@@ -1,0 +1,185 @@
+{
+ "_comment": "The functions a sample is chosen by. weight: how much of the agent changes when it differs. near: values that are close, worth half. The harness fills the requirements from the interview; the person is never asked to choose a sample.",
+ "industries": {
+  "restaurant": {
+   "title": "Restaurants, cafes, bars",
+   "functions": {
+    "table_booking": {
+     "weight": 10,
+     "ask": "How does a guest get a table today: on a page, by phone in a booking system, or not at all?",
+     "values": {
+      "link": "the guest books on a page; the agent texts the link",
+      "system": "the agent books in the reservation system",
+      "request": "the agent takes a request, the team confirms",
+      "none": "no reservations"
+     },
+     "near": [
+      [
+       "link",
+       "request"
+      ]
+     ]
+    },
+    "areas": {
+     "weight": 2,
+     "ask": "May a guest choose a seating area?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    },
+    "second_booking": {
+     "weight": 1,
+     "ask": "Do guests book more than one table in a call?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    },
+    "large_party": {
+     "weight": 2,
+     "ask": "From how many guests does the team arrange it, and how?",
+     "values": {
+      "message": "the agent takes a request",
+      "transfer": "the call goes to a person",
+      "same_as_table": "no limit"
+     },
+     "near": [
+      [
+       "message",
+       "transfer"
+      ]
+     ]
+    },
+    "existing_reservation": {
+     "weight": 3,
+     "ask": "A guest wants to move or cancel: who does it?",
+     "values": {
+      "message": "the team, by a message",
+      "system": "the agent, in the reservation system",
+      "link": "the guest, on a page",
+      "transfer": "a person on the line"
+     },
+     "near": [
+      [
+       "message",
+       "transfer"
+      ]
+     ]
+    },
+    "food_order": {
+     "weight": 4,
+     "ask": "Pickup and delivery: where do guests order?",
+     "values": {
+      "where_to_order": "the agent says where",
+      "takes_order": "the agent takes the order",
+      "transfer": "a person takes it",
+      "none": "no food to go"
+     },
+     "near": [
+      [
+       "where_to_order",
+       "none"
+      ],
+      [
+       "where_to_order",
+       "transfer"
+      ]
+     ]
+    },
+    "person": {
+     "weight": 2,
+     "ask": "A guest wants a person: is there somebody who picks up?",
+     "values": {
+      "message": "no, the team calls back",
+      "transfer": "yes, and in which hours"
+     },
+     "near": [
+      [
+       "message",
+       "transfer"
+      ]
+     ]
+    },
+    "questions": {
+     "weight": 1,
+     "ask": "",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    }
+   }
+  },
+  "ivr-support": {
+   "title": "Phone lines with departments: clinics, offices, service companies",
+   "functions": {
+    "routing": {
+     "weight": 10,
+     "ask": "How many numbers can a call go to, and what decides which one?",
+     "values": {
+      "table": "several, by department, person or time",
+      "one_number": "one number",
+      "none": "nobody picks up"
+     }
+    },
+    "caller_kinds": {
+     "weight": 2,
+     "ask": "Do different kinds of callers go different ways?",
+     "values": {
+      "one": "",
+      "several": ""
+     }
+    },
+    "after_hours": {
+     "weight": 3,
+     "ask": "What happens when you are closed?",
+     "values": {
+      "message": "the agent says when you are open",
+      "voicemail": "some requests go to a voicemail",
+      "urgent_line": "urgent calls go to a line",
+      "urgent_line_and_voicemail": "both"
+     },
+     "near": [
+      [
+       "urgent_line",
+       "urgent_line_and_voicemail"
+      ],
+      [
+       "voicemail",
+       "urgent_line_and_voicemail"
+      ],
+      [
+       "message",
+       "urgent_line_and_voicemail"
+      ]
+     ]
+    },
+    "person_by_name": {
+     "weight": 2,
+     "ask": "Do callers ask for people by name?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    },
+    "identification": {
+     "weight": 4,
+     "ask": "Must the agent know who is calling before it helps?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    },
+    "questions": {
+     "weight": 1,
+     "ask": "",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    }
+   }
+  }
+ }
+}

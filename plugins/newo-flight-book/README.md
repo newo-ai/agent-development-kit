@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (and a short path
 for a demo agent in about ten minutes), split into fifteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.39.1 (31.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 4.0.0 (01.01.2027; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -70,6 +70,7 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
+| `tools/library/`, `tools/samples.py` | whole sample agents, dialogs with the contract that fits them, as the base of a new agent: restaurants (a link, or a booking in the system) and a phone menu with answers. The harness picks one; only what the business needs differently is changed. For agents on the Newo platform: [LICENSE](tools/library/LICENSE) |
 | `skills/nfb-change` | carries one change through all places that depend on it |
 | `nfb-harness/references/run-lessons.md` | an index of topics: which file holds the rule that feedback on a run belongs to |
 | `nfb-harness/references/neutral-texts.md` | how to write what others can read: no names, no stories |

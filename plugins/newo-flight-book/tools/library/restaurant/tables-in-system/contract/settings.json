@@ -1,0 +1,17 @@
+{
+ "_comment": "Switched on for this sample besides the standard setup of a new agent. The address of the booking system comes from stage 3 (nfb-data): the real one, or the mock for the tests.",
+ "project_attributes_setting_support_booking_system": "True",
+ "project_attributes_setting_booking_enabled": "True",
+ "project_attributes_setting_cv2_booking_mode": "system",
+ "project_attributes_setting_booking_check_availability_enabled": "True",
+ "project_attributes_setting_booking_reschedule_enabled": "False",
+ "project_attributes_setting_booking_cancellation_enabled": "False",
+ "project_attributes_setting_booking_patient_lookup_enabled": "False",
+ "project_attributes_setting_sms_send_information_enabled": "False",
+ "project_attributes_setting_support_sales": "False",
+ "project_attributes_setting_phone_last4_check_enabled": "True",
+ "project_attributes_setting_calendar_injection_is_enabled": "True",
+ "project_attributes_setting_contract_queue_per_caller_enabled": "True",
+ "project_attributes_setting_promised_action_check_enabled": "True",
+ "project_attributes_setting_emergency_services_number": "<emergency number of the country>"
+}

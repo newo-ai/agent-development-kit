@@ -205,8 +205,19 @@ def check_public(problems):
                     problems.append(f"{rel}:{n}: {label}")  # never print the value
 
 
+def check_samples(problems):
+    """The sample agents of the Flight Book harness: dialogs, contract and routing table say the same."""
+    tool = ROOT / "plugins/newo-flight-book/tools/samples.py"
+    if not tool.exists():
+        return
+    done = subprocess.run([sys.executable, str(tool), "test"], capture_output=True, text=True)
+    if done.returncode:
+        problems.extend([line for line in done.stdout.splitlines() if line.startswith("RED")] or ["samples.py test: " + done.stderr[-300:]])
+
+
 def main():
     problems = []
+    check_samples(problems)
     check_links(problems)
     check_skills(problems)
     check_public(problems)

@@ -1,0 +1,196 @@
+{
+ "id": "restaurant/tables-in-system",
+ "industry": "restaurant",
+ "version": "1.0.0",
+ "title": "Restaurant: the agent checks the free tables and books in the call",
+ "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. A second table in the same call works. Large parties and existing reservations go to the team as a message.",
+ "good_for": [
+  "The agent is connected to the reservation system, or will be after the tests with a mock",
+  "Guests choose between seating areas",
+  "Most calls are new tables"
+ ],
+ "not_for": [
+  "There is no connection to the reservation system and none is planned",
+  "The agent must take food orders"
+ ],
+ "popular": true,
+ "status": "first version",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "channels": [
+  "voice"
+ ],
+ "language": "English",
+ "functions": {
+  "table_booking": "system",
+  "large_party": "message",
+  "existing_reservation": "message",
+  "food_order": "where_to_order",
+  "questions": "yes",
+  "person": "message",
+  "areas": "yes",
+  "second_booking": "yes"
+ },
+ "sample_names": [
+  "Harbor Grill"
+ ],
+ "facts": {
+  "fields.is_large_group.compute.default": "From how many guests is it a large party (the number only; the same as in nouns.large_party_size)",
+  "nouns.large_party_size": "The same in words",
+  "nouns.food_order_line": "Where and when guests order food",
+  "nouns.allergy_line": "What the restaurant says about allergies",
+  "nouns.late_line": "What a guest who is late may expect",
+  "nouns.no_reservation_line": "What happens to guests without a reservation"
+ },
+ "pieces": {
+  "table_booking": [
+   "native_tools.check_availability",
+   "native_tools.submit_booking",
+   "platform_tools.tool_check_availability",
+   "platform_tools.tool_create_booking",
+   "fields",
+   "gates"
+  ],
+  "areas": [
+   "fields.seating_preference"
+  ],
+  "second_booking": [
+   "scenarios.scenario_support_close.repeat_once"
+  ],
+  "large_party": [
+   "fields.is_large_group",
+   "nouns.large_party_size"
+  ],
+  "message": [
+   "native_tools.relay_message",
+   "platform_tools.tool_relay_to_manager"
+  ]
+ },
+ "needs": [
+  "An address that answers the check and the booking: the real system, or the mock of stage 3 for the tests"
+ ],
+ "dialogs": [
+  {
+   "id": "TS-01",
+   "title": "HAPPY PATH · a table for two, booked in the call",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-02",
+   "title": "A ROUGH DAY AND TIME, AND A BIRTHDAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-03",
+   "title": "THE WANTED AREA IS TAKEN",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-04",
+   "title": "A CORRECTION AFTER THE READ-BACK",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-05",
+   "title": "NOTHING FREE, AND A CLOSED DAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-06",
+   "title": "THE SYSTEM DOES NOT ANSWER",
+   "functions": [
+    "table_booking",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-07",
+   "title": "ANOTHER NUMBER INSTEAD OF A YES",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-08",
+   "title": "TWO TABLES IN ONE CALL",
+   "functions": [
+    "table_booking",
+    "second_booking"
+   ]
+  },
+  {
+   "id": "TS-09",
+   "title": "A LARGE PARTY · the team arranges it",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-10",
+   "title": "A RESERVATION THEY HAVE · move it",
+   "functions": [
+    "existing_reservation",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-11",
+   "title": "QUESTIONS, THEN A TABLE",
+   "functions": [
+    "questions",
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-12",
+   "title": "A FOOD ORDER",
+   "functions": [
+    "food_order"
+   ]
+  },
+  {
+   "id": "TS-13",
+   "title": "AN ALLERGY",
+   "functions": [
+    "questions"
+   ]
+  },
+  {
+   "id": "TS-14",
+   "title": "A PERSON IS ASKED FOR",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-15",
+   "title": "A DANGER IN THE RESTAURANT",
+   "functions": [
+    "emergency",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-16",
+   "title": "NOT FOR THIS RESTAURANT",
+   "functions": [
+    "not_ours"
+   ]
+  }
+ ]
+}

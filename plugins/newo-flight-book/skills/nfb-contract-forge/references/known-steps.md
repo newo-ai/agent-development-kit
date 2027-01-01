@@ -31,9 +31,9 @@ An empty last column is the best result.
 | **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result, then help with the link; it waits: "in about three minutes" ("After the link" below); it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
 | **A day or a time** ("Friday", "at the weekend", "in the evening") | nothing; a named day is complete | none of its own; weekday and date are said once, in the read-back | the date comes from the computed calendar, never from a question: "A day or a time" below |
 | **Phone number** | the caller ID, when there is one | to its last four digits, as a question of its own. No, or no caller ID: ask, read the new number back in full, and wait for the yes | never read out the rest; never a yes from another question. The words of the question: "The number the agent already has" below |
-| **Record a value** (name, date, number of people) | that the caller said it | none | silently, in the same turn; only what was really said, never a guess |
+| **Keep a value** (name, date, number of people) | that the caller said it | none | no tool of its own: the value goes into the action as an argument. A noting tool that is really needed: first say back what was heard, then the call (`step-text.md`, "Words before every tool"). Only what was really said, never a guess |
 | **Transfer to a person** | that the caller asked for a person, or the situation needs one | the request itself; no second question | before the routing tool: "Got it, Dental. One moment, please."; after its result one sentence that names where the call goes. Nobody answers, closed, or test mode: a line for each |
-| **Emergency** | nothing | none | the emergency number first, in the same reply; no advice; then name and number for the team |
+| **Emergency** | nothing | none | the emergency number first, in the same reply; no advice; then name and number for the team. The rule stands in the scenario that takes the **first** request, and the gate of the message opens in an emergency without a name or a number. The number comes from the setting `project_attributes_setting_emergency_services_number` |
 | **End of the call** | nothing is still running | the caller says that there is nothing else | thank and ask "anything else?" in one turn, **without** a goodbye; say goodbye only after the no; the platform hangs up after it |
 | **The caller calls again** | what the business wants remembered | that the call is about the unfinished request | a step of its own, which the template does not have: "The caller calls again" below |
 
@@ -46,6 +46,7 @@ A rule such as "do not ask for a number you already have" is not enough: while t
 1. **Take it out of the list.** The step collects only what is really missing: the name, the day, the reason.
 2. **Give it a last question of its own, word for word,** after the rest is known and before the action. Say what the number is for, so that the caller knows what they agree to:
    - a message to the team: "Can the team reach you on the number ending in [last four digits]?"
+   - a restaurant booking: "I see your phone ends in [last four digits]. May I use it for this booking?"
    - a text: "Is the number ending in [last four digits] right for the text?"
 
 No caller ID: only then does the step ask for the number.

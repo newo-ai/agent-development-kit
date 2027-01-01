@@ -1,0 +1,14 @@
+{
+ "_comment": "Switched on for this sample besides the standard setup of a new agent. <...> is filled in from the business.",
+ "project_attributes_general_appointment_url": "<https address of the page where guests book a table>",
+ "project_attributes_setting_sms_send_information_enabled": "True",
+ "project_attributes_setting_sms_send_information_allowed_content": "- Link to reserve a table: 'Please use this link to reserve a table at <restaurant>: <the same address>. Your table is reserved once you finish the booking on that page.'",
+ "project_attributes_setting_sms_send_information_allowed_content_items": "- Link to reserve a table",
+ "project_attributes_setting_support_booking_system": "False",
+ "project_attributes_setting_support_sales": "False",
+ "project_attributes_setting_phone_last4_check_enabled": "True",
+ "project_attributes_setting_calendar_injection_is_enabled": "True",
+ "project_attributes_setting_contract_queue_per_caller_enabled": "True",
+ "project_attributes_setting_promised_action_check_enabled": "True",
+ "project_attributes_setting_emergency_services_number": "<emergency number of the country>"
+}

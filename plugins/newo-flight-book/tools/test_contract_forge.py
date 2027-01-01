@@ -703,10 +703,12 @@ class WordsBeforeATool(unittest.TestCase):
         plan["actions"][0]["silent"] = True
         self.assertIn("holds the reason", " ".join(forge.plan_errors(plan)))
 
-    def test_a_recorder_needs_no_words(self):
+    def test_a_tool_that_only_notes_a_value_is_named_apart(self):
         rows = dialog("SDU-06", "A name", ("Agent", "Your name?"), ("Caller", "Dana Reed."),
                       ("Tool call", "record_name(full_name='Dana Reed')"), ("Agent", "Thank you, Dana."))
-        self.assertEqual(forge.wordless(forge.parse_dialogs(sheet(rows))), [])
+        dialogs = forge.parse_dialogs(sheet(rows))
+        self.assertEqual(forge.wordless(dialogs), [])
+        self.assertEqual([name for name, _ in forge.wordless(dialogs, None, True)], ["record_name"])  # named apart, as a LOOK
 
     def test_a_chat_lookup_answers_after_it_searches(self):
         def lookup(name):

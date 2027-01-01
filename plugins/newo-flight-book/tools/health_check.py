@@ -49,6 +49,7 @@ import sys
 import time
 
 import book_state
+import samples
 import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
                             objects, silences, stored, unread_keys, unwrap, values)
@@ -60,6 +61,8 @@ AFTER_CALL, AFTER_GOODBYE = SET + "voice_session_close_after_call_s", SET + "voi
 HEARS, SPEAKS = "genai_v2v_input_transcription_language_codes", "genai_v2v_speech_language_code"
 STANDARD = {"background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100"}
 QUIET_TOOL = re.compile(r"^(record_|note_|tool_)", re.I)  # nobody waits for these; tool_ is the platform's half of a native tool
+SAYS_FIRST = re.compile(r"(first say|say (its|the|this|that|your) (commit )?(phrase|line|words)|say (one|a) short (line|sentence)|one short line|say (it|them|what (they|you)[^.]{0,20}) back|"
+                        r"say (in a few words )?what you heard|name what (they|you)|then call it|commit phrase)", re.I)
 INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|THOUGHTS|\[STATE\])")
 HELLO = re.compile(r"\W*(hello|hi|hey|anybody|anyone)\b\W*($|are|is|can|hello|anybody|anyone)", re.I)  # a caller who asks whether the line is dead
 STILL_THERE = re.compile(r"(are you (still )?there|still with me|can you hear me)", re.I)
@@ -213,6 +216,45 @@ class Health:
         greeting = " ".join(self.get(AGENT + n) for n in ("voice_greeting_phrase", "background", "communication_style"))
         for order in dict.fromkeys(m.group(0) for m in silences(greeting)):
             self.red("H5", "the persona texts order silence (\"%s\")" % order)
+
+    def words_written(self):
+        """H44: the contract itself gives the agent its words before EVERY tool, the routing tool and the notes included."""
+        steps = {}
+        for name, scenario in self.contract.scenarios.items():
+            for phase in listed(scenario.get("phases")):
+                if isinstance(phase, dict) and phase.get("native"):
+                    steps.setdefault(phase["native"], []).append(str(phase.get("step") or phase.get("ready") or ""))
+        quiet = []
+        for name, tool in self.contract.native.items():
+            if not isinstance(tool, dict):
+                continue
+            target = self.contract.platform.get(tool.get("target") or "", {})
+            if self.may_listen(name) or (tool.get("target") and target.get("enabled") is not True):
+                continue
+            commit = tool.get("commit") or target.get("commit")
+            told = str((tool.get("schema") or {}).get("description") or "") + " " + " ".join(steps.get(name, []))
+            if isinstance(commit, dict) and commit.get("phrases") or SAYS_FIRST.search(told):
+                continue
+            if name.startswith(("record_", "note_")):
+                quiet.append(name)
+            else:
+                self.red("H44", "%s: neither a commit phrase, nor its description, nor its step gives the agent words before the call" % name)
+        if quiet:
+            self.look("H44", "tools that only note a value and start without words: %s. By voice each can cost seconds of silence. Take the value as an argument of the action "
+                      "that needs it and switch the note off, or give it words (step-text.md, \"Words before every tool\")" % ", ".join(sorted(quiet)))
+
+    def base_sample(self):
+        """H45: made from a sample of the library? Then a better version of it can be worth an update."""
+        name, _, version = str(self.contract.data.get("_sample") or "").partition(" ")
+        if not version:
+            return
+        card = samples.LIBRARY / name / "sample.json"
+        if not card.is_file():
+            return self.look("H45", "made from the sample %s %s, which this copy of the harness does not have" % (name, version))
+        newest = samples.load(card)
+        if newest["version"] != version:
+            self.look("H45", "made from the sample %s %s; the library has %s: %s. Recommend it when it repairs what the calls showed" % (
+                name, version, newest["version"], newest.get("news") or "read its dialogs.md"))
 
     def texts_seen(self):
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
@@ -637,7 +679,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}

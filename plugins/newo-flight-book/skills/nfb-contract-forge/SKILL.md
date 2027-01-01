@@ -1,6 +1,6 @@
 ---
 name: nfb-contract-forge
-description: The Contract Forge of the NFB Harness, turns sample dialogs and requirements into the contract of a Newo agent (fields, gates, tools, scenarios) with a mental experiment, line by line over all dialogs, before the first test. Use when the first contract layer of an agent is made, and again after every change of a sample dialog or a requirement (a dialog added, removed or reworded, a step moved, a webhook or field added), to decide what to add, remove or simplify, or that nothing changes. Only for a project run with a Flight Book.
+description: The Contract Forge of the NFB Harness, turns sample dialogs and requirements into the contract of a Newo agent (fields, gates, tools, scenarios) with a mental experiment, line by line over all dialogs, before the first test. With a sample agent as the base, only what a changed dialog asks for is changed. Use when the first contract layer of an agent is made, and again after every change of a sample dialog or a requirement (a dialog added, removed or reworded, a step moved, a webhook or field added), to decide what to add, remove or simplify, or that nothing changes. Only for a project run with a Flight Book.
 ---
 
 # The Contract Forge: from sample dialogs to a contract that works
@@ -20,11 +20,28 @@ Work like an experienced architect: understand all dialogs first, then build the
 | A requirement changed | `references/two-sides.md` first: does a dialog change with it? Then as above |
 | A test showed that the contract is wrong (`nfb-debug`) | The rows of the broken part, then 10 to 12 |
 
-**The installed contract is a template with a card (planned)** (`../nfb-discovery/references/template-cards.md`), and every dialog is that template's: nothing is added, and the layer stays empty. Do rows 1, 1a and 1b, decide the plan (each field has the level `template`), leave out rows 2 to 11, and do row 12 in full. A dialog that differs: rows 2 to 11 for that dialog. Similar dialogs on another template, such as the plain support template, are not this case: the whole order below.
+## With a base from the library: the short order
 
-Ask each time, in this order: can something be **removed**? Can something existing carry it? Only then: what is added? **"Nothing changes in the contract" is a good result:** write it in `build-notes.md` with the reason and stop. Never add a field, gate, tool or scenario "to be safe".
+**There is a `contract/base.json`** (`tools/samples.py start`, `../nfb-harness/references/samples.md`): a contract that fits its dialogs is here already. You do not forge a new one, you follow the dialogs:
 
-## The order
+| # | Do |
+|---|---|
+| S1 | **Put the approved dialogs beside `contract/base/dialogs.md`.** For each dialog one line in `build-notes.md`: as in the base, changed (what exactly), new, or left out. |
+| S2 | **As in the base: touch nothing.** |
+| S3 | **The facts** of `base.json`: the value into the file, its source into `value_from`. |
+| S4 | **Changed or new: rows 1 to 9 below for that dialog alone.** Find the part that carries it (`pieces` and `functions` in the card), change the smallest thing, and write the line into `changes` of `base.json`: path, because (`SDU-04` or `R-12`), what. Another sample of the same industry does this step already: take the shape from there. |
+| S5 | **Left out:** take out its words and switch its tool off. Nothing else may still speak of it. |
+| S6 | Rows 4 and 5 once over all dialogs: does the change disturb a dialog that stayed? |
+| S7 | `tools/samples.py check` (0 RED), then `tools/build.py layer`: it writes `contract/install.json` with the layer and its settings. |
+| S8 | Row 11. After the install `tools/build.py read` runs all checks; then walk through SDU-01 and every changed dialog in your head, on the installed texts ("The mental experiment" below). |
+
+`plan.json`, `blocks.json` and the comparison table belong to the long way; here they are not needed. **Most dialogs differ?** Then the wrong base was picked, or the requirements were not known: run `samples.py pick` again before you go on.
+
+**No sample for this industry: the whole order below.**
+
+**In both ways** ask each time, in this order: can something be **removed**? Can something existing carry it? Only then: what is added? **"Nothing changes in the contract" is a good result:** write it in `build-notes.md` with the reason and stop. Never add a field, gate, tool or scenario "to be safe".
+
+## The order without a base
 
 The agent exists before you start row 1: its installed contract gives the real tool names. A dialog with an invented tool name cannot be checked.
 
@@ -66,9 +83,10 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **One shared action, several purposes.** A field that a quote needs must not block a complaint sent with the same tool: use `only_when`.
 - **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`references/known-steps.md`).
 - **Two texts of one action that disagree.** The tool says "when all is known", the step says "after the yes": the model follows the one closest to the call. Put them side by side (`references/known-steps.md`, part 4).
-- **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew.
-- **A tool that starts in silence.** By default the agent says what it heard before a tool on a call: "Got it, Dental. One moment, please." A website chat lookup runs before its answer. The routing tool is the one that is forgotten: `references/step-text.md`, "Words before every tool".
-- **A whole contract or layer copied from another agent or an older core.** Keys the installed core does not read do nothing (`ignored_layer_keys` in the install report), and the old mistakes come along. Take over what the business requires, through the dialogs; the shape comes from the template and the blocks.
+- **Replacing the template's steps.** The template's step carries the tool and its commit phrase. Fill its slot; do not write `phases` anew. (A sample brings its own steps with their tools and phrases: there you change the sentence in the step.)
+- **A tool that starts in silence.** On a call the agent says what it heard before EVERY tool, one that only notes a value included: "Got it, Dental. One moment, please." A website chat lookup runs before its answer. The routing tool is the one that is forgotten: `references/step-text.md`, "Words before every tool".
+- **A whole contract or layer copied from another agent or an older core.** Keys the installed core does not read do nothing (`ignored_layer_keys` in the install report), and the old mistakes come along. Take over what the business requires, through the dialogs; the shape comes from the base, or from the template and the blocks. A sample of the library is the exception: it was made to be copied, for the core it names.
+- **A change of the base without a dialog behind it.** It worked; your improvement is not tested. `samples.py check` shows each one.
 - **A `[[placeholder|with a second text]]`.** Only `[[setting]]` is filled in; everything else is read to the caller.
 - **A day in a dialog, and no calendar in the contract.** The dialog says "Friday", the agent asks for the date. Setting, block and rule: `references/known-steps.md`, "A day or a time".
 - **A read-back written for the phone, in an agent that also has a chat.** The step says what happens by voice and what in a chat; a general rule at the top is not enough. And letters are read with one table of all 26: `references/voice-and-chat.md`.
@@ -80,12 +98,14 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 
 ## Done when
 
+**With a base:** `samples.py check` has 0 RED, every dialog has its line (S1), every change its dialog; of the list below all lines hold except the ready blocks, the comparison table and the plan file.
+
 - [ ] Every moment that a ready block covers comes from the block, with no `<...>` left (`tools/blocks.py check`, 0 RED).
 - [ ] The comparison table is filled for every other small step, and for each action "texts agree" stands in `build-notes.md`.
 - [ ] Every setting taken from the template was compared with the dialogs.
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
-- [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Other silent tools have their reason in the plan.
+- [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Only an emergency that the template orders first, and a case the owner wants silent, have their reason in the plan.
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

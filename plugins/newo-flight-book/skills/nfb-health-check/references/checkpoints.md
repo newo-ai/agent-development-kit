@@ -16,6 +16,8 @@
 | # | Must be true | What callers notice otherwise | How | Rule |
 |---|---|---|---|---|
 | H4 | **On a call the agent says what it heard before every tool**, and never the same words each time. In the last calls nobody waits more than about 6 seconds without a word. **The text of the contract proves nothing here, the calls do:** the tool counts them from the events of the voice calls (`--events`); below 90% it is a RED | silence, "hello?", hanging up | tool | `../../nfb-contract-forge/references/step-text.md` |
+| H44 | **The contract itself gives the agent words before EVERY tool:** the routing tool, the searches, the message, and a tool that only notes a value as well. Words are a commit phrase, or "FIRST say ..., THEN call it" in the tool's description or its step. Checked apart from H4: H4 counts what happened in the calls, H44 finds the tool that was never played. A noting tool without words costs seconds of silence by voice: take its value as an argument of the action and switch it off | silence before an answer, "hello?" | tool | `../../nfb-contract-forge/references/step-text.md`, "Words before every tool" |
+| H46 | **Danger comes first:** the rule for an emergency stands in the scenario that takes the FIRST request, and the message to the team about an emergency does not wait for a name or a number. The emergency number comes from the setting of the account, not from the text of an industry | in danger the agent asks for a name first | read: the first scenario, the gate of the message; then one text case | `../../nfb-contract-forge/references/known-steps.md` |
 | H5 | No text orders silence, and no call has "..." or markup as a line | the agent says "silence" aloud, or stops | tool | check H |
 | H6 | No `[[bracket]]` is left in what the model reads. Only `[[setting]]` is filled in: `[[setting\|other text]]` stays as it is | the bracket, or no value | tool | check AR |
 | H7 | What the caller must hear stands in the step, word for word; every question is written out | it is left out | tool, read | `../../nfb-contract-forge/references/step-text.md`; check V |
@@ -88,10 +90,11 @@ A conversation from before the last install shows the agent of that day: it is n
 | H32 | The last 50 to 100 conversations are read: the reasons with their shares, the grades | `call_reasons.py` | `conversations.md` |
 | H33 | The sample dialogs are well made and cover the frequent reasons | read | `dialogs-and-contract.md` |
 | H34 | The installed contract does what the dialogs say; every difference is named, none is repaired without the owner | `contract_forge.py check`, then read | `dialogs-and-contract.md` |
+| H45 | **You know which sample the agent was made from, and its version.** A newer version is an offer, never an automatic change: recommend it when it repairs what the calls showed. An agent from before the library has no sample; for a migration one is the base | tool (the installed contract names its sample), `samples.py update` | `../../nfb-harness/references/samples.md` |
 | H35 | **Every connection works:** for each action (booking, message, transfer, text, report, search) you know where it ends, that it is the real system or knowingly a mock, when it last succeeded, and what the agent says when it fails. The search finds an article for the five most frequent questions | read: the connectors' state, the log of the last ten actions, the knowledge base | `../../nfb-launch/SKILL.md`; `../../nfb-data/SKILL.md` |
 | H28 | After a fix, on the test copy: the touched cases side by side and one phone call | `../../nfb-test/references/run.md`, "All text cases side by side" | |
 
-**In this order when time is short:** H0, H4, H22, H36, H13, H29, H20, H11, H8, H35, H19. These are what callers notice first.
+**In this order when time is short:** H0, H4, H44, H46, H22, H36, H13, H29, H20, H11, H8, H35, H19. These are what callers notice first.
 
 The letters are the checks of `nfb-build` (`../../nfb-build/references/checks-a-r.md`, `checks-s-ak.md`, `checks-from-runs.md`), the pitfalls stand in `../../nfb-contract-forge/references/pitfalls.md`.
 

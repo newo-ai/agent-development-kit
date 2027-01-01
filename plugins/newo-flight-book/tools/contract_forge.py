@@ -36,6 +36,8 @@ STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
 LEVELS = {"required": "hard", "asked": "soft", "optional": "desired"}
 REQUIREMENTS = {v: k for k, v in LEVELS.items()}
 RECORDER = re.compile(r"^(note_|record_|\[)", re.I)
+NOTED = ("%s only notes a value, and the caller can wait for it in silence (%s). Take the value as an argument of the action and the tool out of the "
+         "dialog, or let the agent say back first what it heard (step-text.md, \"Words before every tool\")")
 # whole words only: "checkout_order", "waitlist_add" and "update_status" are actions
 LOOKUP = re.compile(r"^(?!update_|set_|change_|cancel_)(.*_)?(check|search|find|lookup|look_up|get|list|status|verify)(_|$)|availab", re.I)
 WHEN = re.compile(r"slot|time|start|weekday|(?<!birth_)(?<!birth)da(y|te)$", re.I)  # tells when, not for whom
@@ -267,8 +269,8 @@ def said_at(dialog, value, before=None):
     return None
 
 
-def wordless(dialogs, kinds=None):
-    """Calls without an agent line. Recorders and chat lookups can run before the answer."""
+def wordless(dialogs, kinds=None, notes=False):
+    """Calls without an agent line before them, or with notes=True the tools that only note a value. A chat lookup can run before the answer."""
     kinds = kinds or {}
     pairs = []
     for dialog in dialogs or []:
@@ -277,7 +279,7 @@ def wordless(dialogs, kinds=None):
             if chat_only(dialog["id"]) and kinds.get(tool) == "lookup":
                 continue
             spoken = next((r["who"] for r in reversed(dialog["rows"][:call["at"]]) if r["who"] in ("agent", "caller")), "")
-            if spoken == "caller" and not tool.startswith("(") and not RECORDER.match(tool):
+            if spoken == "caller" and not tool.startswith(("(", "[")) and bool(RECORDER.match(tool)) == notes:
                 pairs.append((tool, call["row"]))
     return grouped(pairs)
 
@@ -552,6 +554,8 @@ def read(dialogs, contract, layer=None):
     for name, rows in wordless(dialogs, kinds_of(plan)):
         notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>.\" "
                      "Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
+    for name, rows in wordless(dialogs, kinds_of(plan), True):
+        notes.append("LOOK " + NOTED % (name, rows))
     for name, rows in grouped(placeholders):
         notes.append("RED  %s is not a tool (%s). Create the agent first, then write the real names." % (name, rows))
     for name, rows in grouped(unknown):
@@ -1143,6 +1147,8 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if name not in silent:
             red("%s is called without a word to the caller (%s): add an agent line before it (step-text.md, \"Words before every "
                 "tool\")" % (name, rows))
+    for name, rows in wordless(dialogs, kinds, True):
+        look(NOTED % (name, rows))
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
     if report:

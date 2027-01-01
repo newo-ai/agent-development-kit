@@ -9,7 +9,8 @@ The state is worked out from files in the project folder, not from memory, so it
   python3 build.py read [--before] [--from-files]    reads the account: all settings, the installed contract, the voice connectors.
                                       --before also keeps this reading as the state before the install
                                       an agent without a build.json (a health check): --idn <IDN> --dir <private folder>
-  python3 build.py layer              the layer from contract/plan.json and contract/blocks.json
+  python3 build.py layer              an agent made from a sample (samples.py start): checks the contract and writes contract/install.json;
+                                      any other agent: the layer from contract/plan.json and contract/blocks.json
   python3 build.py plan-setting <idn> <value>      a setting that this install changes on purpose (a file: @path)
   python3 build.py result SDU-01 --grade "Success A" --session <ID> --build <install time> [--result-channel chat|voice] [--kind smoke|full] [--run-id <run column>]   one graded case
   python3 build.py aside "<start of a RED line>" --why "<the place that disproves it>"
@@ -44,6 +45,7 @@ from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
 from health_check import AGENT, CHAT, PRIVATE, SET, VOICE
+from samples import account_settings
 
 HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
@@ -143,6 +145,15 @@ class Project:
         return [line for line in lines if line.startswith("RED") and not any(line[4:].strip().startswith(a) for a in aside)]
 
 
+    def sampled(self):
+        """Was this agent made from a sample of the library (samples.py start)?"""
+        return self.path("contract/base.json").exists()
+
+    def wanted(self):
+        """The settings that this install has to leave behind: of the sample, and those planned by hand."""
+        return {**(account_settings(self.path("contract")) if self.sampled() else {}), **self.state.get("planned", {})}
+
+
 # ---------------------------------------------------------------- the nine steps: each gives what is missing
 
 def step_agent(p):
@@ -167,9 +178,18 @@ def step_dialogs(p):
     return missing, "complete these dialogs (nfb-sample-dialogs) and save the tab again"
 
 
+def step_base(p):
+    """The contract comes from a sample: every difference has its dialog, every fact its source."""
+    code, lines = p.tool("samples.py", "check", "--dir", p.folder)
+    missing = p.reds(lines) if any(re.match(r"\d+ RED", line) for line in lines) else lines[-2:] or ["samples.py check gave no result"]
+    return missing, "change contract/layer.json (settings.json, routing_directory.json) to the approved dialogs, each change with its line in contract/base.json (nfb-contract-forge)"
+
+
 def step_plan(p):
+    if p.sampled():
+        return step_base(p)
     if not p.path("contract/plan.json").exists():
-        return ["contract/plan.json"], "contract_forge.py read contract/dialogs.json --contract platform/contract.json -o contract/plan.json"
+        return ["contract/base.json (an industry with samples) or contract/plan.json"], "samples.py pick contract/requirements.json; without a sample: contract_forge.py read contract/dialogs.json --contract platform/contract.json -o contract/plan.json"
     plan = p.json("contract/plan.json") or {}
     missing = ["plan: " + e for e in plan_errors(plan)] or ["plan, still open: " + e for e in undecided(plan)][:8]
     known = {d["id"] for d in parse_dialogs(load(str(p.path("contract/dialogs.json"))))}
@@ -193,7 +213,8 @@ def step_layer(p):
     built = p.changed("contract/layer.json")
     if not built:
         return ["contract/layer.json"], "build.py layer"
-    newer = [n for n in ("contract/plan.json", "contract/blocks.json", "contract/dialogs.json") if p.changed(n) and p.changed(n) > built]
+    sources = ("contract/dialogs.json", "contract/settings.json", "contract/routing_directory.json") if p.sampled() else ("contract/plan.json", "contract/blocks.json", "contract/dialogs.json")
+    newer = [n for n in sources if p.changed(n) and p.changed(n) > built]
     if newer:
         return ["%s changed after the layer was built" % ", ".join(newer)], "build.py layer"
     settings, before = p.settings(), p.settings("platform/settings.before.json")
@@ -206,8 +227,8 @@ def step_layer(p):
 
 def step_installed(p):
     settings, before = p.settings(), p.settings("platform/settings.before.json")
-    install = ("no call or chat is open: write contract/layer.json into %s and run reinstall_agent (new hours or greeting: the account setup "
-               "instead), then build.py read" % LAYER)
+    write = "write contract/install.json with update_attributes" if p.sampled() else "write contract/layer.json into %s" % LAYER
+    install = "no call or chat is open: %s and run reinstall_agent (new hours or greeting: the account setup instead), then build.py read" % write
     if pending(p, settings):
         return ["contract/layer.json is not the installed layer yet"], install
     report = p.report(settings)
@@ -218,10 +239,13 @@ def step_installed(p):
     p.write("platform/report.json", settings.get(HIDDEN["report"]))
     files = {n: p.path("platform/%s.json" % n) for n in ("contract", "texts", "report", "settings")}
     connectors = ["--connectors", p.path("platform/connectors.json")] if p.path("platform/connectors.json").exists() and p.state.get("channel") != "chat" else []
-    checks = (
+    built = (("samples.py", ("check", "--dir", p.folder)),) if p.sampled() else (
         ("contract_forge.py", ("check", p.path("contract/plan.json"), "--dialogs", p.path("contract/dialogs.json"),
                                "--layer", p.path("contract/layer.json"), *[x for n, f in files.items() for x in ("--" + n, f)])),
         ("blocks.py", ("check", p.path("contract/blocks.json"), "--contract", files["contract"], "--settings", files["settings"])),
+    )
+    checks = (
+        *built,
         ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "", *(("--book", p.state["book"]) if p.state.get("book") else ()))),
     )
     found = []
@@ -238,7 +262,7 @@ def step_installed(p):
 
 def resets(p):
     """[(setting, before, now)] that nobody planned."""
-    settings, before, planned = p.settings(), p.settings("platform/settings.before.json"), p.state.get("planned", {})
+    settings, before, planned = p.settings(), p.settings("platform/settings.before.json"), p.wanted()
     out = []
     for idn in sorted(set(before) | set(planned)):
         if not idn.startswith(OWN) or idn == LAYER or "***" in (str(before.get(idn)), str(settings.get(idn))):
@@ -495,7 +519,27 @@ def save_account(p, settings, before):
     return 0
 
 
+def make_install(p):
+    """From a sample: the layer is edited by hand, so this only checks it and writes what goes into the account."""
+    code, lines = p.tool("samples.py", "check", "--dir", p.folder)
+    print("\n".join(lines))
+    if code and (p.reds(lines) or not any(re.match(r"\d+ RED", line) for line in lines)):
+        return 1
+    layer, live = p.json("contract/layer.json"), p.json("platform/live_layer.json") or {}
+    lost = sorted(k for k in live if not k.startswith("_") and k not in layer)
+    if lost:
+        print("LOOK the account has a layer already; these parts of it go away with the install: %s" % ", ".join(lost))
+    settings = account_settings(p.path("contract"))
+    p.write("contract/layer.json", layer)
+    p.write("contract/install.json", {"updates": [{"idn": k, "value": v} for k, v in settings.items()]
+                                      + [{"idn": LAYER, "value": json.dumps(layer, ensure_ascii=False)}]})
+    print("Written: contract/install.json, %d settings and the layer, for one update_attributes" % len(settings))
+    return 0
+
+
 def make_layer(p):
+    if p.sampled():
+        return make_install(p)
     contract, live, out = p.path("platform/contract.json"), p.path("platform/live_layer.json"), p.path("contract/layer.json")
     if not contract.exists():
         sys.exit("platform/contract.json is missing: build.py read")

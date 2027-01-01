@@ -1,0 +1,60 @@
+# The samples: whole, working agents as the base of a new one
+
+A new agent is not written from an empty page. `tools/library/` holds whole agents, without the name of any business: the sample dialogs, the contract that fits exactly these dialogs, the settings, and a card that says what the agent is good for. One of them is the base of the new agent. Its dialogs are changed to what this business needs, and the contract changes only where a dialog changed.
+
+| Industry | Samples |
+|---|---|
+| Restaurant | `restaurant/tables-by-link` (the agent texts a link to the booking page), `restaurant/tables-in-system` (the agent books in the system itself) |
+| Phone menu with answers (IVR support) | `ivr-support/routing-with-answers` |
+
+`python3 tools/samples.py list` shows what is there today. **No sample for the industry: the normal way,** with the common support template, the template dialogs and the ready blocks. Say so in `build-notes.md`; never bend a sample of another industry.
+
+## You choose, never the user
+
+**DO NOT SHOW THE USER A LIST OF SAMPLES.** They know their business, not our agents. Ask about the business, and choose yourself.
+
+1. **Step 1.5:** `samples.py questions <industry>` names the few facts that decide, the heaviest first. Most answers stand on the website or came up in the talk: take them from there and ask only what is left, one question per message.
+2. Write them into `contract/requirements.json`:
+   `{"industry": "restaurant", "functions": {"table_booking": "link", "large_party": "message"}}`
+3. `samples.py pick contract/requirements.json` names **one** base, why it fits, and what has to change in it.
+4. Tell the user in one sentence what they get, in words of their business: "Your agent will text guests the link to your booking page and help them finish there; I start from a restaurant agent that works this way." This is information, not a question.
+5. `samples.py start <sample> --why "<that sentence>"`, once the agent exists.
+
+A low fit is no reason to ask. The closest base is still better than an empty page; what differs is written anew.
+
+## The dialogs first, then the contract
+
+| # | Do | Where |
+|---|---|---|
+| 1 | The base's dialogs are the **first draft**: `contract/base/dialogs.md`. Put the business's own calls, words, facts and rules into them. Take out what the business does not have, add what its real calls show. | `nfb-sample-dialogs` |
+| 2 | The user approves them, as always. | `nfb-sample-dialogs` |
+| 3 | **The facts:** `contract/base.json` lists the places that belong to a business (the size of a large party, the address said aloud). Write the value into the file, and where it comes from into `value_from`. | `nfb-contract-forge` |
+| 4 | **A dialog that is as in the base: nothing changes in the contract.** A dialog that differs: change exactly the part that carries it, with one line in `changes`: `{"path": "native_tools.send_link", "because": "SDU-04", "what": "asks for the e-mail as well"}`. | `nfb-contract-forge` |
+| 5 | `samples.py check`: 0 RED before every install. `samples.py diff` shows all differences with their reasons. | `nfb-build` |
+
+**A difference without a dialog or a requirement behind it is a mistake.** "It seemed better" is no reason: the base works, and every free change takes away some of that.
+
+## What is in a sample
+
+| File | What it is |
+|---|---|
+| `sample.json` | the card: what it is good for and what not, its functions, its version, the core it needs, the facts to fill in, which dialog shows which function |
+| `dialogs.md` | the dialogs with the tool calls and results |
+| `contract/layer.json` | the account layer over the support template |
+| `contract/settings.json` | the settings that go with it; `<...>` is filled in |
+| `contract/routing_directory.json` | for a phone menu: departments, questions, rules |
+
+In the project, `contract/base/` keeps the sample as it was. **Never edit it:** it shows later whether a defect came with the base or with your change (`../../nfb-debug/references/mine-or-the-template.md`).
+
+## Words before every tool
+
+The one rule that every sample keeps without an exception: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no tool that only notes a value: the values travel as arguments of the action itself. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
+
+## Versions
+
+- A sample has a version, and the installed contract names it. `samples.py update` says whether the library has a newer one.
+- **Nothing changes by itself.** An agent with real callers stays as it is. Recommend the newer version when it repairs something that this agent's tests or calls showed, and bring it in with `nfb-change`: the same changes on the new base, then the cases again.
+- `"status": "first version"` in a card means: made from agents that work, and not yet played as a whole in this form. Test it like any new agent, and never tell the user a success rate that is not in the card.
+- **A defect of the sample itself** helps nobody when it is repaired in one project only. Write it under "For Newo" in `build-notes.md`, in neutral words: which sample, which dialog, what the caller said, what happened.
+
+The samples may be used and changed for agents on the Newo platform: `tools/library/LICENSE`. An agent for another platform, or a product made from the samples, is not covered.

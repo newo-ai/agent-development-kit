@@ -11,6 +11,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **YOU SEE A PROBLEM. BEFORE ANYTHING ELSE ASK: HOW CAN IT BE THAT THIS WAS NOT SOLVED BEFORE, IN ANOTHER AGENT OR ANOTHER INDUSTRY? DO NOT TRY TO CURE IT IN THE CORE. FIRST LOOK HOW THE SAME STEP IS DONE ELSEWHERE. VERY LIKELY THE SOLUTION IS THERE.** Only in the rare case that you really found a new defect do you send a ticket.
 
+**The agent was made from a sample** (`contract/base.json`)? Then the first look is the shortest: `tools/samples.py diff` shows what you changed in the base. The broken step is among it: your change is the first suspect, and the base shows how it worked. It is not: the sample has the defect (`references/mine-or-the-template.md`, "An agent made from a sample").
+
 Do it now, it takes minutes: `references/mine-or-the-template.md`, with the steps of several industries in `../nfb-contract-forge/references/known-steps.md`. **NO COMPARISON WRITTEN DOWN: NO TICKET AND NO CHANGE OF THE CORE.**
 
 ## NEVER A PATCH: THE ROOT CAUSE AND THE CLASS
@@ -63,6 +65,7 @@ Read `references/what-went-wrong.md` and `references/debugging-algorithm.md` in 
 ## Done when
 
 - [ ] No open Fail has a cause in this account.
+- [ ] An agent made from a sample: every fix of the contract has its line in `contract/base.json`, `tools/samples.py check` has 0 RED, and a defect of the sample itself was passed on to Newo.
 - [ ] Every defect has its comparison: where you looked, the text of the same step there, answer a, b or c.
 - [ ] Every defect that was fixed has its three lines: root cause, class with one other place that you looked at, guarantee. No fix is made for one phrase.
 - [ ] Every fix has its requirement, dialog line, case and grade, and the quote from the context that caused the defect.

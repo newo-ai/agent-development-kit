@@ -140,6 +140,35 @@ class BuildTest(unittest.TestCase):
         with mock.patch.object(build.Project, "tool", side_effect=results):
             self.assertEqual(self.step()[:2], (5, ["blocks.py did not complete: Traceback", "health_check.py did not complete: Error"]))
 
+    def sampled(self):
+        """A project made from a sample of the library."""
+        self.start()
+        self.p.write("contract/dialogs.json", DIALOGS)
+        self.p.write("contract/base.json", {"sample": "x/y", "version": "1.0.0", "facts": {}, "changes": []})
+        self.p.write("contract/base/layer.json", LAYER)
+        self.p.write("contract/settings.json", {"_comment": "x", build.SET + "a": "True"})
+        self.p.write("contract/layer.json", LAYER)
+
+    def test_an_agent_made_from_a_sample_needs_no_plan(self):
+        self.sampled()
+        self.assertEqual(self.step()[::2], (4, "build.py read --before"))
+        self.p.write("contract/layer.json", {"blocks": {"x": {"text": "z"}}})
+        number, missing, _ = self.step()
+        self.assertEqual((number, len(missing)), (3, 1))
+        self.assertIn("blocks.x.text differs from the base", missing[0])
+
+    def test_the_install_of_a_sample_takes_its_settings_along(self):
+        self.sampled()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.make_layer(self.p), 0)
+        written = {u["idn"]: u["value"] for u in self.p.json("contract/install.json")["updates"]}
+        self.assertEqual(written, {build.SET + "a": "True", build.LAYER: json.dumps(LAYER)})
+        self.account("2026-01-01T10:00:00", name="settings.before")
+        self.account("2026-01-01T11:00:00", LAYER)
+        self.assertEqual(build.resets(self.p), [(build.SET + "a", "True", None)])
+        self.account("2026-01-01T11:00:00", LAYER, **{build.SET + "a": "True"})
+        self.assertEqual(build.resets(self.p), [])
+
     def test_mcp_snapshot_keeps_the_unmasked_report_and_layer(self):
         self.ready()
         self.p.write("platform/settings.json", {"attributes": [
