@@ -1,0 +1,95 @@
+{
+ "source": "<staging IDN>",
+ "target": "<production IDN>",
+ "live": true,
+ "replace": [
+  [
+   "<staging IDN>",
+   "<production IDN>"
+  ]
+ ],
+ "source_marks": [
+  "<staging IDN>",
+  "<staging phone, last seven digits>",
+  "<a tester's phone>",
+  "<a tester's e-mail>"
+ ],
+ "projects": {},
+ "set": {
+  "project_attributes_setting_test_mode": "False"
+ },
+ "keep": [
+  "customer_.*",
+  "setup_persona_id",
+  "project_business_(public_phone|working_hour_escalation_phone|manager_email|top_owner_.*|expected_number_.*)",
+  "project_representative_agent_voice_phone_.*",
+  "project_attributes_setting_(voice_integration_service_bypass_phone_number|caller_id_pool|email_sender_name|booking_email|hitl_monitoring_enabled|manychat_api_token|email_signature_template)",
+  "project_attributes_setting_session_ended_(webhook_.*|report_content|report_criteria_.*template)",
+  "project_attributes_setting_outbound_(?!wait_for_hello_s$).*",
+  "project_attributes_outbound_call_table_.*",
+  "project_attributes_private_dynamic_outbound_call_table_.*",
+  "project_attributes_private_dynamic_session_ended_report_content_json",
+  "project_attributes_private_account_initialization_status",
+  "project_business_non_working_hour_escalation_phone",
+  "project_attributes_setting_hipaa_mode_enabled",
+  "project_attributes_setting_email_send_information_(enabled|allowed_content|allowed_content_items)",
+  "project_attributes_setting_session_ended_report_criteria_compiled",
+  "agent_creator_setting_(booking_email|email_sender_name)",
+  "project_attributes_setting_transfer_call_timeout"
+ ],
+ "skip": [
+  "agent_creator_(actor_id|api_key|studio_callback_webhook|voice_channel_phone|source|query_params)",
+  "project_attributes_private_dynamic_cv2_sms_warm_registry",
+  "project_attributes_private_dynamic_(phone|email|tech)_variables",
+  "agent_creator_business_info_(escalation_phone|manager_email)"
+ ],
+ "remove": [
+  "project_attributes_dental_.*",
+  "project_attributes_private_dynamic_(v2v_native|last_prepared_itm).*",
+  "project_attributes_private_(rag|v2v)_.*",
+  "project_attributes_private_feature_flag_(v2v|email).*",
+  "project_attributes_rag_.*",
+  "project_attributes_setting_(booking_success_notification|disabled_intent|follow_up_voice|sms_send_information_announcement|transfer_call_custom|v2v_native|waiting_mode_fallback).*",
+  "project_representative_agent_(chat_verbosity|voice_formatting_style|voice_greeting_phrase_.*_returning_after_transfer|voice_verbosity)"
+ ],
+ "leave": [
+  "agent_creator_.*",
+  "project_attributes_private_dynamic_(email_signature|workflow_builder_canvas_backup)",
+  "project_attributes_private_outbound_.*"
+ ],
+ "recomputed": [
+  "project_attributes_private_dynamic_(?!cv2_scenario_texts$|cv2_layouts$|cv2_commit_phrases_tr$).*",
+  "project_attributes_setting_asr_.*",
+  "project_attributes_setting_session_ended_report_criteria_compiled",
+  "project_attributes_private_account_initialization_status"
+ ],
+ "connectors": {
+  "own_settings": [
+   ".*phone_number.*",
+   ".*webhook_url.*",
+   ".*api_key.*",
+   ".*secret.*",
+   ".*token.*",
+   ".*url",
+   ".*showcase.*",
+   "area_code"
+  ],
+  "target_only": [
+   "api/.*",
+   "newo_chat/.*",
+   "newo_sms/.*",
+   "twilio_messenger/.*",
+   "sandbox/.*"
+  ],
+  "skip": [
+   "customer_intercom/agent_creator"
+  ],
+  "leave": [],
+  "set": {},
+  "titles": {},
+  "recomputed": [
+   "newo_voice/.*\\..*(instruction|vocabulary|language_code|phrase).*"
+  ]
+ },
+ "drop_projects": []
+}
