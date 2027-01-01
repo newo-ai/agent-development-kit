@@ -5,6 +5,7 @@
                           [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
                           [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
                           [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
+                          [--instructions sent1.json sent2.json ...]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -33,6 +34,7 @@
                    also opens the gate before the first test (book_state.py); a check without it does not count there
   industry         what the business is, when its settings do not say it: the sound behind the voice has to fit
   name, role       organization_name of GET /api/v1/customer/profile, and the cell Role of the Agents tab: both say PROD, RC or STAGE (roles.py)
+  instructions     what the model got in your own test calls, for the length of each layout: the head of layout_check.py says which read
   no-sound         the requirement in which the owner asks for a line without any sound; without one, silence is a mistake
   contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
                    Needs --agent. The tool then prints the body for update_attributes: project_attributes_private_health_check, which Knowledge Studio
@@ -53,6 +55,7 @@ import sys
 import time
 
 import book_state
+import layout_check
 import roles
 import samples
 import sound
@@ -132,9 +135,10 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role=""):
+    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=()):
         self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
+        self.instructions = instructions
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
         self.out, self.gaps, self.heard_calls = [], [], 0
@@ -276,7 +280,7 @@ class Health:
                 self.red("H6", "the texts use [[%s]] and the setting is empty: the caller can hear the bracket" % name)
         for name, text in self.texts.items():
             size = len(str(text.get("body") or "") if isinstance(text, dict) else str(text))
-            if size > 2 * SCENARIO_MAX:
+            if size > 2 * SCENARIO_MAX and self.contract.blocks_of(name) is None:  # with a layout H49 says it
                 self.look("H16", "%s: the model reads %d characters; above %d rules get lost" % (name, size, 2 * SCENARIO_MAX))
         own_steps = {n: listed(d.get("phases")) for n, d in objects(self.layer, "scenarios").items() if d.get("phases")}
         if own_steps:
@@ -293,6 +297,15 @@ class Health:
             self.look("H7", "the layer says \"%s\": the sentence itself is missing, so it is left out" % said)
         if DAY.search(own) and self.get(CALENDAR).lower() not in ("true", "1"):
             self.look("H10", "the layer speaks of days, and the calendar of the instruction is not switched on (%s)" % CALENDAR)
+
+    def layouts(self):
+        """H49 length, H50 too much, H51 missing: the instruction of each scenario."""
+        if not self.contract.scenarios:
+            return
+        found, left = layout_check.Layouts(self.settings, self.contract, self.instructions).run()
+        self.out += found
+        if left:
+            self.unseen("H49", "%d layouts are only an estimate from the settings: give what the model got in a test call (--instructions)" % left)
 
     def letter_table(self):
         """One word for each of the 26 letters, everywhere the same (voice-and-chat.md, part 1)."""
@@ -725,7 +738,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.layouts, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
@@ -831,6 +844,7 @@ def main():
     parser.add_argument("--no-sound", default="", metavar="REQUIREMENT")
     parser.add_argument("--name", default="")
     parser.add_argument("--role", default="")
+    parser.add_argument("--instructions", nargs="*", default=[])
     args = parser.parse_args()
     if args.contract_sha256 and not args.agent:
         parser.error("--contract-sha256 needs --agent <IDN>: the record belongs to one agent, and its last install must be known")
@@ -843,7 +857,7 @@ def main():
     health = Health(settings, connectors, [load(p) for p in args.calls],
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
                     book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
-                    args.name.strip(), args.role.strip())
+                    args.name.strip(), args.role.strip(), [load(p) for p in args.instructions])
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")
