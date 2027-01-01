@@ -35,7 +35,10 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 | Sample dialogs, test cases | none for a chat | dialogs with `(T)` after the number |
 | `project_attributes_setting_scenario_channel_versions_enabled` | `False` | `True`, core 2.1.26 or newer |
 | `project_attributes_setting_promised_action_check_enabled` | as it is | `True` |
+| `project_attributes_setting_chat_native_tools_enabled` | as it is | empty or `False`; `True` only together with the line above |
 | The look | as it is | the colour of the business, the demo page over its website (`../../nfb-build/references/settings.md`, §6.5) |
+
+**Why the two go together:** in a chat the last detail and the action often fall into the same reply. The action then has to wait until the detail is stored, and `promised_action_check_enabled` is what starts it afterwards. Without it the agent can say "I'm passing your message on" and nothing is sent.
 
 **A newly created support or sales agent has the first setting on already, so without a chat you switch it off.** It works at the next contract installation: write it, install, then test. Why this matters without a chat too: the sandbox, where the text run plays, counts as a chat. With the setting on, a dialog of a call is played there against the words of a chat, and its grade says nothing about the call (`../../nfb-test/references/run.md`, "Two versions, two runs"). An older core does not know the setting: write `chat version: not in this core` into the log and put both channels into the words of the step.
 
