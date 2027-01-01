@@ -25,6 +25,7 @@ import sys
 import time
 
 import book_state
+import chat_check
 import roles
 import tasks
 from contract_forge import DAY, case_id, chat_only
@@ -404,6 +405,33 @@ def numbered(tab, cells, header):
     return [case_id(m[1] + (m[2] or "")) for m in hits if m]
 
 
+def written_dialogs(cells):
+    """{ID: the spoken lines and the title} of the Sample Dialogs."""
+    out, now = {}, None
+    for (r, c), (t, _) in sorted(cells.items()):
+        title = NUMBERED["Sample Dialogs"].match(t) if c == 1 and r > 3 else None
+        if title:
+            now = case_id(title[1] + (title[2] or ""))
+            out[now] = t
+        elif now and c == 5:
+            out[now] += "\n" + t
+    return out
+
+
+def chat_dialogs(channels, dialogs):
+    """(FIX reasons, LOOK remarks): has a web chat of the Requirements its own (T) dialogs?"""
+    wanted, (gaps, typed) = chat_check.wants_chat(channels), chat_check.dialog_gaps(dialogs)
+    if wanted is None:
+        return [], ["\"Channels\" of the Executive Summary is empty: phone, web chat, SMS? Only with it is it known whether (T) dialogs are due"]
+    if not wanted:
+        return [], ["there are (T) dialogs (%s), and \"Channels\" of the Executive Summary names no web chat: which one is right?" % some(typed)] if typed else []
+    if not typed:
+        return ["\"Channels\" names a web chat, and no dialog is marked (T): write them (nfb-sample-dialogs/references/templates-chat.md), get them approved, then the chat sides of the contract"], []
+    needed, others = ([name for need, name in gaps if need is kind] for kind in (True, False))
+    return (["no (T) dialog in which %s, and by phone there is one: a chat does it in another way (nfb-sample-dialogs/references/templates-chat.md)" % "; or ".join(needed)] if needed else [],
+            ["no (T) dialog in which %s. Is it the same in the chat?" % "; or ".join(others)] if others else [])
+
+
 def formula_cells(sheets):
     """{(tab, row, column)} of every cell that holds a formula."""
     found = set()
@@ -560,6 +588,11 @@ def check(sheets, report):
             rough = unasked(cells, grids.get("Implementation Log", {}))
             if rough:
                 wrong.append("callers name a day, and no dialog names the template of a rough one: %s; add the dialog and its test case, or log 'No rough day G-NN: <reason>' (nfb-sample-dialogs/references/situations.md, part 4)" % ", ".join(rough))
+            told = [text("Executive Summary", r, 2) for (r, c), v in grids.get("Executive Summary", {}).items() if c == 1 and re.match(r"channels?\b", v[0], re.I)]
+            if "Executive Summary" in grids:
+                fix, remarks = chat_dialogs(" ".join(told), written_dialogs(cells))
+                wrong += fix
+                looks += ["Sample Dialogs: " + remark for remark in remarks]
         if tab == "Test Users" and due[tab]:
             missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8}, dialog)
             if missing:

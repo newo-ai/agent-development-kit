@@ -44,7 +44,7 @@ from book_check import CASE, content, grid
 from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
-from health_check import ABOUT, AGENT, CHAT, PRIVATE, SET, VOICE
+from health_check import ABOUT, AGENT, CHAT, CHAT_READS, PRIVATE, SET, VOICE
 from samples import account_settings
 import sound
 
@@ -52,7 +52,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 STATE = "build.json"
 LAYER = SET + "cv2_contract_org_layer"
 HIDDEN = {"contract": PRIVATE + "cv2_contract", "texts": PRIVATE + "cv2_scenario_texts", "report": PRIVATE + "cv2_install_report",
-          "translation": PRIVATE + "cv2_translation_report", "greeting": PRIVATE + "voice_greeting_phrase"}
+          "translation": PRIVATE + "cv2_translation_report", "greeting": PRIVATE + "voice_greeting_phrase", **CHAT_READS}
 SECRET = re.compile(r"(api_?key|token|secret|password|passwd|credential|private_key|auth)", re.I)
 OWN = (SET, AGENT, "project_business_", "project_attributes_faq")  # settings that a person writes; the rest is the platform's
 ASKED_CONNECTOR = (*(name.replace("MODE", mode) for name in VOICE_SETTINGS for mode in ("genai", "grok", "openai")), "followup_phrase", "followup_final_phrase",
@@ -247,7 +247,8 @@ def step_installed(p):
     )
     checks = (
         *built,
-        ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "", *(("--book", p.state["book"]) if p.state.get("book") else ()))),
+        ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "",
+                             *(("--chat", "no" if p.state["channel"] == "voice" else "yes") if p.state.get("channel") else ()), *(("--book", p.state["book"]) if p.state.get("book") else ()))),
     )
     found = []
     for script, args in checks:
@@ -479,6 +480,8 @@ def read_account(p, before, from_files=False):
                            part contract, scenario_texts and install_report
   platform/greeting.json, translation.json   the same tool, part greeting and translation_report. "not_found" is an answer
                            too: save it, the agent has none
+  platform/contract_chat.json, texts_chat.json, report_chat.json   an agent with a web chat: part contract_chat, scenario_texts_chat
+                           and install_report_chat
   platform/connectors.json   only the settings that health_check.py names, never a whole connector
   then run build.py read --from-files (add --before to keep a snapshot for the next install)""" % p.state.get("org"))
         return 1

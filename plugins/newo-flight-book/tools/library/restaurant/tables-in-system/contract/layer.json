@@ -20,8 +20,14 @@
   "customers": "guests",
   "customer": "guest",
   "offer_max": "three",
-  "phone_read_back": "by its last four digits only",
-  "phone_confirm": "say that you see their phone ends in and its last four digits, and ask whether you may use it for this booking - never that it is to reach or contact them. If there is no number, ask for one, read it back in full and ask whether it is right.",
+  "phone_read_back": {
+   "voice": "by its last four digits only",
+   "chat": "a phone number the guest has typed in this chat is right as it stands: use it and ask nothing. When FIELD STATE shows a number from before, ask in one short question whether it may be used for this booking. When there is none, ask for it."
+  },
+  "phone_confirm": {
+   "voice": "say that you see their phone ends in and its last four digits, and ask whether you may use it for this booking - never that it is to reach or contact them. If there is no number, ask for one, read it back in full and ask whether it is right.",
+   "chat": "a phone number the guest has typed in this chat is right as it stands: use it and ask nothing. When FIELD STATE shows a number from before, ask in one short question whether it may be used for this booking. When there is none, ask for it."
+  },
   "large_party_size": "10 guests or more",
   "food_order_line": "Say that guests order pickup on the restaurant's website, every day from noon to nine PM, and that they choose the dishes and pay there.",
   "allergy_line": "never call a dish free of something or suitable for a diet. Say that the kitchen has to confirm it for the dish, and that they please tell their server as well.",
@@ -240,6 +246,31 @@
    "requirement": "desired",
    "visible_to_agent": true,
    "description": "Why the last booking was not made, in the words of the reservation system"
+  },
+  "user_phone": {
+   "_merge": true,
+   "ask": {
+    "voice": [
+     {
+      "text": "If FIELD STATE has no number under user_phone, ask for their cell phone number and read it back one digit at a time. If it has one, do not ask for it here.",
+      "voice": true
+     },
+     {
+      "text": "Ask once more for their cell phone number, saying it is what the confirmation goes to.",
+      "voice": true
+     }
+    ],
+    "chat": [
+     {
+      "text": "If FIELD STATE has no number under user_phone, ask for their phone number. What they type is exact: do not repeat it. If it has one, do not ask for it here.",
+      "voice": true
+     },
+     {
+      "text": "Ask once more for their phone number, saying it is what the confirmation goes to.",
+      "voice": true
+     }
+    ]
+   }
   }
  },
  "gates": {
@@ -257,11 +288,17 @@
    ]
   },
   "gate_relay_details": {
-   "reqs": [
-    "user_name",
-    "user_phone",
-    "gate_phone_checked"
-   ]
+   "reqs": {
+    "voice": [
+     "user_name",
+     "user_phone",
+     "gate_phone_checked"
+    ],
+    "chat": [
+     "user_name",
+     "gate_can_be_reached"
+    ]
+   }
   },
   "gate_preference_known": {
    "_merge": true,
@@ -362,7 +399,10 @@
     "last_four_digits": "lookup_last4"
    },
    "schema": {
-    "description": "Look up a reservation the guest already has. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. The first time call it without parameters: it searches by the number they call from. When nothing is found, call it again with the other phone number they give, or with the name, the day of the reservation and the last four digits of the phone it was made with. Wait for the answer and use only what it returns.",
+    "description": {
+     "voice": "Look up a reservation the guest already has. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. The first time call it without parameters: it searches by the number they call from. When nothing is found, call it again with the other phone number they give, or with the name, the day of the reservation and the last four digits of the phone it was made with. Wait for the answer and use only what it returns.",
+     "chat": "Look up a reservation the guest already has. Its commit phrase, written in your reply, starts it. In a chat there is no number of a call, and a typed number alone proves nothing: start it only with the name, the day of the reservation and the last four digits of the phone it was made with. Use only what it returns."
+    },
     "parameters": {
      "type": "object",
      "properties": {
@@ -402,7 +442,10 @@
    },
    "confirm_what": "naming the reservation as it is and the new weekday, date and time",
    "schema": {
-    "description": "Move the reservation the guest already has to a new time in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the old and the new time in one sentence and the guest has said yes, for one exact time that check_availability offered. Wait for the answer and tell the guest exactly the outcome it returns."
+    "description": {
+     "voice": "Move the reservation the guest already has to a new time in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the old and the new time in one sentence and the guest has said yes, for one exact time that check_availability offered. Wait for the answer and tell the guest exactly the outcome it returns.",
+     "chat": "Move the reservation the guest already has to a new time in the reservation system. Its commit phrase, written in your reply, starts it. Write it only after you have named the old and the new time in one sentence and the guest has said yes, for one exact time that check_availability offered. Tell the guest exactly the outcome it returns."
+    }
    }
   },
   "cancel_appointment": {
@@ -418,7 +461,10 @@
    },
    "confirm_what": "naming the reservation's weekday, date and time and asking whether to cancel it",
    "schema": {
-    "description": "Cancel the reservation the guest already has in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the reservation and the guest has said yes to cancelling it. Wait for the answer and tell the guest exactly the outcome it returns."
+    "description": {
+     "voice": "Cancel the reservation the guest already has in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have named the reservation and the guest has said yes to cancelling it. Wait for the answer and tell the guest exactly the outcome it returns.",
+     "chat": "Cancel the reservation the guest already has in the reservation system. Its commit phrase, written in your reply, starts it. Write it only after you have named the reservation and the guest has said yes to cancelling it. Tell the guest exactly the outcome it returns."
+    }
    }
   },
   "note_intent": {
@@ -547,7 +593,10 @@
    },
    "schema": {
     "name": "check_availability",
-    "description": "Check the reservation system for open tables. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it once you know the number of guests and have a day and a clock time, your own suggestion included. The answer takes a few seconds: wait for it, then offer only times it returns.",
+    "description": {
+     "voice": "Check the reservation system for open tables. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it once you know the number of guests and have a day and a clock time, your own suggestion included. The answer takes a few seconds: wait for it, then offer only times it returns.",
+     "chat": "Check the reservation system for open tables. Its commit phrase, written in your reply, starts it. Start it once you know the number of guests and have a day and a clock time, your own suggestion included. Offer only times it returns."
+    },
     "parameters": {
      "type": "object",
      "properties": {
@@ -596,7 +645,10 @@
    },
    "schema": {
     "name": "submit_booking",
-    "description": "Book the table in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have read all details back in one sentence and the guest has said that they are right - a yes to anything else (a phone number, a time) is not a go-ahead. Pass everything the guest has said, and leave out what they have not. Wait for the answer and tell the guest exactly the outcome it returns.",
+    "description": {
+     "voice": "Book the table in the reservation system. FIRST say its commit phrase aloud, THEN call it, in the same turn: the guest must never wait in silence. Call it only after you have read all details back in one sentence and the guest has said that they are right - a yes to anything else (a phone number, a time) is not a go-ahead. Pass everything the guest has said, and leave out what they have not. Wait for the answer and tell the guest exactly the outcome it returns.",
+     "chat": "Book the table in the reservation system. Its commit phrase, written in your reply, starts it. Write it only after you have named all details in one sentence and the guest has said that they are right - a yes to anything else (a time, an area) is not a go-ahead. Pass everything the guest has written, and leave out what they have not. Tell the guest exactly the outcome it returns."
+    },
     "parameters": {
      "type": "object",
      "properties": {
@@ -618,11 +670,17 @@
       },
       "phone_number": {
        "type": "string",
-       "description": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from"
+       "description": {
+        "voice": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from",
+        "chat": "a phone number the guest has typed in this chat, digits only"
+       }
       },
       "phone_confirmed": {
        "type": "boolean",
-       "description": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet"
+       "description": {
+        "voice": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet",
+        "chat": "true as soon as the guest has typed a phone number in this chat: what they type is exact. For a number that FIELD STATE shows from before: true only after they said that it is still right"
+       }
       },
       "seating": {
        "type": "string",
@@ -651,11 +709,15 @@
     "when": "request_when",
     "phone_number": "user_phone",
     "phone_confirmed": "phone_confirmed",
-    "emergency": "is_emergency"
+    "emergency": "is_emergency",
+    "email": "user_email"
    },
    "schema": {
     "name": "relay_message",
-    "description": "Pass the guest's message to the team. FIRST say its commit phrase aloud to the end, THEN call it, in the same turn: the guest must never wait in silence. In an emergency the number of the emergency services comes before that phrase, and the call needs no name and no phone number. Otherwise call it only when you know what the team should know, the guest's name, and the guest has said yes to your question about the phone number; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that.",
+    "description": {
+     "voice": "Pass the guest's message to the team. FIRST say its commit phrase aloud to the end, THEN call it, in the same turn: the guest must never wait in silence. In an emergency the number of the emergency services comes before that phrase, and the call needs no name and no phone number. Otherwise call it only when you know what the team should know, the guest's name, and the guest has said yes to your question about the phone number; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that.",
+     "chat": "Pass the guest's message to the team. Its commit phrase, written in your reply, starts it. In an emergency the number of the emergency services comes before that phrase, and the message needs no name and no number. Otherwise write the phrase only when you know what the team should know, the guest's name, and a phone number or an e-mail address; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that."
+    },
     "parameters": {
      "type": "object",
      "properties": {
@@ -673,11 +735,24 @@
       },
       "phone_number": {
        "type": "string",
-       "description": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from"
+       "description": {
+        "voice": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from",
+        "chat": "a phone number the guest has typed in this chat, digits only"
+       }
       },
       "phone_confirmed": {
        "type": "boolean",
-       "description": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet"
+       "description": {
+        "voice": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet",
+        "chat": "true as soon as the guest has typed a phone number in this chat: what they type is exact. For a number that FIELD STATE shows from before: true only after they said that it is still right"
+       }
+      },
+      "email": {
+       "channels": [
+        "chat"
+       ],
+       "type": "string",
+       "description": "the e-mail address the guest has typed in this chat, exactly as it stands"
       },
       "emergency": {
        "type": "boolean",
@@ -743,7 +818,17 @@
     }
    },
    "resume_line": "The search has finished; the result is in FIELD STATE. Found: say the number of guests, the day, the time and the area of the reservation - nothing else. Nothing found: follow the step for a reservation that is not found. The search did not work: say so, never that there is no reservation.",
-   "stale_line": "The reservation system has not answered in time. Say plainly that you are having trouble with the reservation system and offer to pass the request to the team. Never say that they have no reservation."
+   "stale_line": "The reservation system has not answered in time. Say plainly that you are having trouble with the reservation system and offer to pass the request to the team. Never say that they have no reservation.",
+   "consumes_required": {
+    "voice": [
+     "user_phone"
+    ],
+    "chat": [
+     "user_name",
+     "lookup_date",
+     "lookup_last4"
+    ]
+   }
   },
   "tool_reschedule_booking": {
    "_merge": true,
@@ -801,7 +886,10 @@
    "awaiting_line": "The reservation system is checking the tables for that day right now. Say so in one sentence that names the day and the time. Never name a time as free or as taken until the answer is here.",
    "stale_line": "The reservation system has not answered in time. Say plainly that you are having trouble with the reservation system, so you cannot confirm a table right now, and ask whether to pass the request to the team. Never present a missing answer as a sign that there are no tables.",
    "fast_line": "This result is the restaurant's open times. If the exact time the guest asked for is in it, say in one sentence that it is free, with its weekday, name the areas that have it when there are several and ask which one they would like; with one area or none go on to the next missing detail. Do not ask yet whether to book it. Otherwise say plainly that that time is taken and name at most {noun:offer_max} times from this result, the nearest to what they asked for; ask only which time they would like. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. Never call anything unavailable that is not missing from this result. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas.",
-   "resume_line": "The check of the open tables has finished; the answer is in FIELD STATE under offered_slots - never read that list aloud, and name only times that appear in it. If FIELD STATE shows `chosen_slot`, the very time the guest asked for is free: say so in one sentence, name its seating areas when there are several, and go on to the next missing detail; do not ask yet whether to book it. Otherwise say that that time is taken and name at most {noun:offer_max} times, the nearest to what they asked for. A time on another day is named with its weekday and date. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas.",
+   "resume_line": {
+    "voice": "The check of the open tables has finished; the answer is in FIELD STATE under offered_slots - never read that list aloud, and name only times that appear in it. If FIELD STATE shows `chosen_slot`, the very time the guest asked for is free: say so in one sentence, name its seating areas when there are several, and go on to the next missing detail; do not ask yet whether to book it. Otherwise say that that time is taken and name at most {noun:offer_max} times, the nearest to what they asked for. A time on another day is named with its weekday and date. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas.",
+    "chat": "The check of the open tables has finished; the answer is in FIELD STATE under offered_slots - never write out that list, and name only times that appear in it. If FIELD STATE shows `chosen_slot`, the very time the guest asked for is free: say so in one sentence, name its seating areas when there are several, and go on to the next missing detail; do not ask yet whether to book it. Otherwise say that that time is taken and name at most {noun:offer_max} times, the nearest to what they asked for. A time on another day is named with its weekday and date. If the day has no times at all, look at your opening hours first: closed that day - say so and offer the nearest open day; open - say that you cannot find a table for them that day, and ask whether to check another time or to ask the team. When the answer lists the times per seating area, a time is free only in the areas whose list holds it: name only those areas."
+   },
    "returns": {
     "offered_slots": {
      "attribute": "booking_slots_availability_result",
@@ -887,18 +975,34 @@
    },
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
      "tool": "tool_find_appointments",
-     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns.",
+     "channels": [
+      "voice"
+     ]
+    },
+    {
+     "channels": [
+      "chat"
+     ],
+     "native": "find_appointments",
+     "step": "FIRST WHAT A SEARCH NEEDS. Whoever writes can type any number, so a number alone proves nothing: ask in one message for the name the reservation is under, its day and the last four digits of the phone it was made with. Ask only for what they have not written. When you have all three, write the commit phrase of find_appointments in that same reply: it starts the search. Found: write the number of guests, the weekday with its date, the time and the area; several: ask which one. Say only what it returns."
     },
     {
      "step": "FOUND: answer exactly what they asked. To a guest without a confirmation: the reservation stands in the system, so their table is booked."
     },
     {
      "native": "find_appointments",
-     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+     "step": {
+      "voice": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase.",
+      "chat": "A RESERVATION THAT IS NOT FOUND: say that you cannot find one with these details - never which detail did not fit - and ask them once to check the name, the day and the four digits; search once more with what they correct. Still nothing: offer to pass a message to the team. Each search starts with its commit phrase."
+     }
     },
     {
      "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
@@ -912,7 +1016,10 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too.",
+      "chat": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     }
     },
     {
      "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
@@ -972,15 +1079,31 @@
    },
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
      "tool": "tool_find_appointments",
-     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns.",
+     "channels": [
+      "voice"
+     ]
+    },
+    {
+     "channels": [
+      "chat"
+     ],
+     "native": "find_appointments",
+     "step": "FIRST WHAT A SEARCH NEEDS. Whoever writes can type any number, so a number alone proves nothing: ask in one message for the name the reservation is under, its day and the last four digits of the phone it was made with. Ask only for what they have not written. When you have all three, write the commit phrase of find_appointments in that same reply: it starts the search. Found: write the number of guests, the weekday with its date, the time and the area; several: ask which one. Say only what it returns."
     },
     {
      "native": "find_appointments",
-     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+     "step": {
+      "voice": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase.",
+      "chat": "A RESERVATION THAT IS NOT FOUND: say that you cannot find one with these details - never which detail did not fit - and ask them once to check the name, the day and the four digits; search once more with what they correct. Still nothing: offer to pass a message to the team. Each search starts with its commit phrase."
+     }
     },
     {
      "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
@@ -1011,7 +1134,10 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too.",
+      "chat": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     }
     },
     {
      "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
@@ -1060,15 +1186,31 @@
    },
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
      "tool": "tool_find_appointments",
-     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns."
+     "ready": "Say that you are looking up their reservation now, and call find_appointments in the same turn. Ask nothing before it: the number they call from is enough. Say only what it returns.",
+     "channels": [
+      "voice"
+     ]
+    },
+    {
+     "channels": [
+      "chat"
+     ],
+     "native": "find_appointments",
+     "step": "FIRST WHAT A SEARCH NEEDS. Whoever writes can type any number, so a number alone proves nothing: ask in one message for the name the reservation is under, its day and the last four digits of the phone it was made with. Ask only for what they have not written. When you have all three, write the commit phrase of find_appointments in that same reply: it starts the search. Found: write the number of guests, the weekday with its date, the time and the area; several: ask which one. Say only what it returns."
     },
     {
      "native": "find_appointments",
-     "step": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase."
+     "step": {
+      "voice": "A RESERVATION THAT IS NOT FOUND: say that you do not see one under this number, and ask whether it could be under another phone number; search once more with it. Still nothing, or they have no other number: ask for the name it is under, its day and the last four digits of the phone it was made with, in one question, and search once more. Still nothing: say that you cannot find it with these details - never which detail did not fit - and offer to pass a message to the team. Each search starts with its commit phrase.",
+      "chat": "A RESERVATION THAT IS NOT FOUND: say that you cannot find one with these details - never which detail did not fit - and ask them once to check the name, the day and the four digits; search once more with what they correct. Still nothing: offer to pass a message to the team. Each search starts with its commit phrase."
+     }
     },
     {
      "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
@@ -1089,7 +1231,10 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too.",
+      "chat": "A MESSAGE FOR THE TEAM - only after their yes to your offer, or when they want a person: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else. The reservation stays as it is until the team confirms it with them: say that too."
+     }
     },
     {
      "step": "After the outcome ask in one short question, in varied words, whether there is anything else. Move to the farewell only when they say they have nothing else."
@@ -1152,7 +1297,10 @@
    },
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
      "step": "A NEW TABLE, when it is not a large party ({noun:large_party_size}): you book it yourself, now, in the reservation system. Be glad about it, say back in two or three words what they gave, and ask, in ONE question, for what is still missing of these two: how many people will be in their party and the day. Never ask for the time, and never ask again for what they already said. A CELEBRATION THEY NAME, now or later: your very next sentence congratulates them, by its name. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, then check it again."
@@ -1171,7 +1319,10 @@
      "step": "THE SEATING AREA, only when the system names areas: the chosen time is free in more than one - name them and ask which one they would like, unless they have already said it. They do not mind: choose one yourself and say which. Free in one only: say which one and go on. Taken in the area they want: say so and ask which they prefer, the same time in the free area or the nearest time in theirs."
     },
     {
-     "step": "THEN one question per turn, and only what is missing: the name for the reservation; then whether you may use their phone number for the booking, in these words, with the last four digits of their own number: «I see your phone ends in 0142. May I use it for this booking?» This question stands alone, and a yes to it confirms the number, never the reservation; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Ask about nothing else - no allergies, no e-mail; a wish they bring up themselves goes along as a note."
+     "step": {
+      "voice": "THEN one question per turn, and only what is missing: the name for the reservation; then whether you may use their phone number for the booking, in these words, with the last four digits of their own number: «I see your phone ends in 0142. May I use it for this booking?» This question stands alone, and a yes to it confirms the number, never the reservation; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Ask about nothing else - no allergies, no e-mail; a wish they bring up themselves goes along as a note.",
+      "chat": "THEN one question per message, and only what is missing: the name for the reservation; then the phone number for it. What they type is exact: do not repeat the number and do not ask whether it is right. When FIELD STATE shows a number from before, ask in one short question whether you may use it for this booking. Ask about nothing else - no allergies, no e-mail; a wish they bring up themselves goes along as a note."
+     }
     },
     {
      "tool": "tool_create_booking",
@@ -1185,7 +1336,10 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - a large party or an event, no free time that suits them, a booking that did not go through, or a wish to talk to a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - a large party or an event, no free time that suits them, a booking that did not go through, or a wish to talk to a person: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else.",
+      "chat": "A MESSAGE FOR THE TEAM - a large party or an event, no free time that suits them, a booking that did not go through, or a wish to talk to a person: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else."
+     }
     },
     {
      "step": "After a request for a table has gone to the team, say also that it is not a reservation until the team confirms it with them. To a guest without a large party add that {noun:no_reservation_line}."
@@ -1201,7 +1355,10 @@
      "step": "SOMETHING ELSE - a reservation they already have (to find, move or cancel it, or they will be late), a food order, a lost item, a bill, a complaint: say in a few words what you heard and call note_intent in the same turn. A short question about the restaurant is answered at once from your instructions; then go on with the table."
     },
     {
-     "step": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself."
+     "step": {
+      "voice": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself.",
+      "chat": "NOT FOR THIS RESTAURANT: when somebody looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When somebody wants to sell something, thank them and say kindly that the restaurant takes no offers in this chat. No message is taken for either, also when they ask for the manager. In the same turn ask whether there is anything about the restaurant you can help with; never end the chat yourself."
+     }
     }
    ]
   },
@@ -1215,13 +1372,19 @@
    ],
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
      "step": "THEY WILL BE LATE, OR WANT ANOTHER NUMBER OF GUESTS in a reservation they already have: the team arranges that, it is a message for them. Say so in your first answer, together with the first question. Take the day and the time of the reservation, and when they will arrive or how many they will be. What they cannot tell you, leave out. Before the result of relay_message never say that it is being passed on or has gone. Late: also say that {noun:late_line}. Another number of guests: after the result say in that same answer that the reservation stays as it is until the team confirms it with them."
     },
     {
-     "step": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} Never offer to text a link for it. The same answer holds when they ask to order with you."
+     "step": {
+      "voice": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} Never offer to text a link for it. The same answer holds when they ask to order with you.",
+      "chat": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} The link for tables is not for it. The same answer holds when they ask to order with you."
+     }
     },
     {
      "step": "A DIET OR AN ALLERGY, also as the first thing they say: {noun:allergy_line} Then go on with the table when they want one."
@@ -1233,7 +1396,21 @@
       ]
      },
      "native": "lookup_knowledge",
-     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: answer from your instructions in one or two short sentences. When they do not hold the answer, FIRST say its commit phrase, then look it up in the same turn and answer only from what it returns. Nothing found: say so plainly and offer to pass the question to the team."
+     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: answer from your instructions in one or two short sentences. When they do not hold the answer, FIRST say its commit phrase, then look it up in the same turn and answer only from what it returns. Nothing found: say so plainly and offer to pass the question to the team.",
+     "channels": [
+      "voice"
+     ]
+    },
+    {
+     "channels": [
+      "chat"
+     ],
+     "enabled_when": {
+      "all": [
+       "project_attributes_private_dynamic_cv2_knowledge_search"
+      ]
+     },
+     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: one complete answer in one or two short sentences, from your instructions and from what the search has found for this message. Never write that you will look it up or check it. Nothing found: say so plainly and offer to pass the question to the team."
     },
     {
      "enabled_when": {
@@ -1248,14 +1425,20 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - a late arrival, another number of guests, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - a late arrival, another number of guests, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else.",
+      "chat": "A MESSAGE FOR THE TEAM - a late arrival, another number of guests, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else."
+     }
     },
     {
      "native": "note_intent",
      "step": "A NEW TABLE they ask for here, or A RESERVATION THEY HAVE - to find, move or cancel it: say in a few words that you are glad to help with it, and call note_intent in the same turn, with no question first."
     },
     {
-     "step": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself."
+     "step": {
+      "voice": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself.",
+      "chat": "NOT FOR THIS RESTAURANT: when somebody looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When somebody wants to sell something, thank them and say kindly that the restaurant takes no offers in this chat. No message is taken for either, also when they ask for the manager. In the same turn ask whether there is anything about the restaurant you can help with; never end the chat yourself."
+     }
     },
     {
      "step": "After each answer ask one short question inviting them to go on, in varied words. Move to the farewell only when they say they have nothing else."
@@ -1272,7 +1455,10 @@
      "step": "If they ask something new, handle it first. If they ask you to wait, say you are here."
     },
     {
-     "step": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this call: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer."
+     "step": {
+      "voice": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this call: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer.",
+      "chat": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this chat: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer."
+     }
     }
    ]
   }

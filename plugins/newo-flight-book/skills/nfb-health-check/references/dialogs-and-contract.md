@@ -7,7 +7,8 @@ You look and tell. **Nothing is repaired here**, neither a dialog nor the contra
 Read them as the caller, against `../../nfb-sample-dialogs/references/writing-dialogs.md`:
 - Each frequent reason from part 1 has a dialog, and the template dialogs of the industry are there or were declined (`../../nfb-sample-dialogs/SKILL.md`).
 - The way out is there: the caller says no, corrects a value, has a second request, the tool finds nothing or fails.
-- On a call the agent says what it heard before a tool, asks one thing at a time, and reads a phone number back. For a website chat use the checks in `../../nfb-contract-forge/references/voice-and-chat.md`.
+- On a call the agent says what it heard before a tool, asks one thing at a time, and reads a phone number back. 
+- **A web chat in the Requirements:** each dialog of a call that takes a number, an address or an identity check, sends a link, or asks for a person has its `(T)` version, and the contract does what this version says (`../../nfb-sample-dialogs/references/templates-chat.md`, the first table). `tools/book_check.py` finds the missing ones; you read whether they fit.
 - Exact values, no placeholders; the English in brackets when the agent speaks another language; a dialog in each second language.
 - Tools, fields and gates stand in their rows.
 

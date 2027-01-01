@@ -6,7 +6,7 @@ A project of its own for the Newo platform. It answers the requests of the sampl
 |---|---|---|---|
 | `get_available_slots` | free times by seating area | proven | the requests of Newo's SevenRooms integration |
 | `book_slot` | a reservation with the guest's wishes | proven | the requests of Newo's SevenRooms integration |
-| `get_patient_record` | the guest's reservations: by phone, else by name, day and the last four digits | proven | not yet proven |
+| `get_patient_record` | the guest's reservations: by phone, else by name, day and the last four digits | proven by phone; in a chat always by name, day and digits, not yet played | not yet proven |
 | `reschedule_booking` | the same reservation moves, in its own seating area | proven | not yet proven |
 | `contract_cancel_booking` | the reservation is cancelled | proven | not yet proven |
 

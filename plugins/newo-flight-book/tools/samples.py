@@ -34,6 +34,7 @@ import shutil
 import sys
 import zipfile
 
+import chat_check
 import sound
 
 LIBRARY = pathlib.Path(__file__).resolve().parent / "library"  # beside the tools: every way to install the harness brings it along
@@ -43,6 +44,7 @@ ROUTING = "project_attributes_setting_routing_directory"
 WORDS_FIRST = re.compile(r"\bfirst say\b", re.I)
 SILENT = re.compile(r"\b(silently|in silence|without (?:a word|saying)|say nothing(?! (?:of|about)))\b", re.I)
 NEVER = re.compile(r"(never|not|n't|must not)\b[^.;:]{0,40}$", re.I)
+CHAT_VERSION = "project_attributes_setting_scenario_channel_versions_enabled"
 OPEN_FACT = re.compile(r"<[^<>\n]{2,80}>")
 CALL = re.compile(r"^-> (\w+)\((.*)\)$")
 ARGUMENT = re.compile(r'(\w+)=("[^"]*"|[^,]*)')
@@ -199,6 +201,10 @@ def start(name, why, folder):
     print("      3. only then the contract: a change for every dialog that differs, each with its line in base.json, changes:")
     print('         {"path": "native_tools.send_link", "because": "SDU-04", "what": "<one line>"}')
     print("      4. samples.py check")
+    if "chat" in card.get("channels", []):
+        print("      With a web chat for customers: the (T) dialogs and the chat side of the layer are in the base. Without one: leave the (T) dialogs out, and %s is False" % CHAT_VERSION)
+    else:
+        print("      This sample has NO chat side. A web chat for customers: write the (T) dialogs and the chat side yourself (nfb-sample-dialogs/references/templates-chat.md)")
     if card.get("layout") == "long":
         print("      5. the instructions of this sample are not shortened yet: do it while you adapt it, before the first test (layouts.md of nfb-health-check)")
     return 0
@@ -240,8 +246,8 @@ def connect(name, folder):
 
 
 def wordless(layer):
-    """Tools of a layer that may run before the agent has said anything."""
-    out = []
+    """Tools of a layer that may run before the agent has said anything: by voice, in a chat the phrase itself starts them."""
+    out, layer = [], chat_check.side(layer, "voice")
     for name, tool in (layer.get("native_tools") or {}).items():
         if not isinstance(tool, dict):
             if name.startswith("record_") or tool is None:
@@ -307,6 +313,9 @@ def findings(folder):
             for left in sorted({n.lower(): n for n in base.get("sample_names", [])}.values()):
                 if left.lower() in text.lower():
                     red.append("%s %s still names the fictional business of the sample (%s)" % (name, path, left))
+    settings = load(contract / "settings.json") if (contract / "settings.json").exists() else {}
+    if str(settings.get(CHAT_VERSION)).lower() == "true" and not chat_check.has_side(layer):
+        red.append("%s is True, and the layer says nowhere what is different in a chat (nfb-contract-forge/references/voice-and-chat.md, part 2)" % CHAT_VERSION)
     red += ["words before every tool: " + line for line in wordless(layer)]
     dialogs = contract / "dialogs.json"
     if dialogs.exists():
@@ -460,6 +469,9 @@ def sample_errors(folder, library=LIBRARY):
     dialogs = parse((folder / "dialogs.md").read_text(encoding="utf-8"))
     if [(i, f) for i, f, _ in dialogs] != [(d["id"], d["functions"]) for d in card["dialogs"]]:
         red.append("dialogs.md and sample.json name different dialogs or functions")
+    chat = ["chat" in card.get("channels", []), chat_check.has_side(layer), any(i.endswith("(T)") for i, _, _ in dialogs)]
+    if len(set(chat)) > 1:
+        red.append("the web chat is there only in part: %s" % ", ".join("%s %s" % (what, "yes" if there else "no") for what, there in zip(("card", "contract", "(T) dialogs"), chat)))
     off = {n for n, t in (layer.get("native_tools") or {}).items() if t is None}
     for ident, _, lines in dialogs:
         known, expected = {}, None

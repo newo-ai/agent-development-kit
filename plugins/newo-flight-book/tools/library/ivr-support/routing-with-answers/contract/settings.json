@@ -12,5 +12,6 @@
  "project_attributes_setting_conversation_session_timeout_unfinished_voice": "10",
  "project_attributes_setting_emergency_services_number": "<emergency number of the country>",
  "project_representative_agent_voice_disclaimer_phrase": "Thank you for calling <business>! If this is a medical emergency, please hang up and dial <emergency number>.",
- "project_representative_agent_voice_greeting_phrase": "I'm <agent name>. Are you calling as a patient, or on behalf of another healthcare entity?"
+ "project_representative_agent_voice_greeting_phrase": "I'm <agent name>. Are you calling as a patient, or on behalf of another healthcare entity?",
+ "project_attributes_setting_scenario_channel_versions_enabled": "False"
 }

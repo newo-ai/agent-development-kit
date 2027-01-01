@@ -349,7 +349,7 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK), book=""), (0, line + "; not checked: H25"))
             other = run(call(*TALK), book="https://docs.google.com/spreadsheets/d/anotherSheetOfAnotherAgent12")
             self.assertEqual(other, (1, line.replace("0 RED", "1 RED")))
-            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42, H43"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42, H43, H52"))
             for nothing in (old, {"id": "x", "messages": []}):
                 code, said = run(nothing)
                 self.assertEqual(code, 1)

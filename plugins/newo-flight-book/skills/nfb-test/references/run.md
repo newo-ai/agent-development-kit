@@ -41,6 +41,7 @@ Always ask first, whatever the user said before, for: a new or changed requireme
 **Two versions, two runs.** Read `project_attributes_setting_scenario_channel_versions_enabled` first (`../../nfb-contract-forge/references/voice-and-chat.md`, part 2):
 - _Off, or empty:_ the sandbox reads the words of a call. The text run plays every case, and the caller writes as a person speaks.
 - _On:_ the sandbox reads the words of a chat. The text run plays the `(T)` cases, and the caller writes as people write in a chat. The cases of a call are played by the automatic test caller. `tools/chat_run.py` leaves them out by itself when `platform/settings.json` says that the setting is on, and names them.
+- _On, and the cases of a call in text too:_ not in this run. Play them before you switch the chat version on, or by the automatic test caller. (planned: one conversation marked as a call with `test_text_as_call`)
 - _On, and there is no chat for customers:_ switch it off and install before the first run.
 - _Chat-only agent:_ the text run covers the whole build. Pass `--chat-agent` to play all chat cases, including older IDs without `(T)`. Skip the voice run and voice invitation.
 

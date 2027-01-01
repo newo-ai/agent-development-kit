@@ -32,6 +32,8 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | 4 | **A dialog that is as in the base: nothing changes in the contract.** A dialog that differs: change exactly the part that carries it, with one line in `changes`: `{"path": "native_tools.send_link", "because": "SDU-04", "what": "asks for the e-mail as well"}`. | `nfb-contract-forge` |
 | 5 | `samples.py check`: 0 RED before every install. `samples.py diff` shows all differences with their reasons. | `nfb-build` |
 
+**A web chat?** The two restaurant samples have both sides: their `(T)` dialogs and the chat side of the layer. With a web chat in the Requirements keep them, set `project_attributes_setting_scenario_channel_versions_enabled` to `True`, and change them like the rest. Without one leave the `(T)` dialogs out and write `False`; the chat side in the layer then does nothing. **The phone menu has no chat side:** nobody can be connected in a chat, so there the agent answers and takes requests. Write it by `voice-and-chat.md`, part 2, with the dialogs of `templates-chat.md`.
+
 **A difference without a dialog or a requirement behind it is a mistake.** "It seemed better" is no reason: the base works, and every free change takes away some of that.
 
 ## What is in a sample

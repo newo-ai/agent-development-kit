@@ -25,6 +25,14 @@ Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->`
 | TS-19 | A RESERVATION THEY HAVE · not found at all | existing_reservation, message |
 | TS-20 | A RESERVATION THEY HAVE · too close to its time | existing_reservation |
 | TS-21 | A GUEST IS RUNNING LATE | message |
+| TS-22 (T) | IN THE CHAT · a table for two, booked in the chat | table_booking |
+| TS-23 (T) | IN THE CHAT · several messages in a row, a correction, a question in the middle | table_booking, questions |
+| TS-24 (T) | IN THE CHAT · a reservation they have · found by name, day and four digits, then cancelled | existing_reservation |
+| TS-25 (T) | IN THE CHAT · only a number: nothing is said about a reservation | existing_reservation |
+| TS-26 (T) | IN THE CHAT · a person is asked for | person, message |
+| TS-27 (T) | IN THE CHAT · a second table | second_booking |
+
+`(T)` after the number: the dialog of a chat on the website, written as people type. They belong to the agent only when its Requirements have a web chat; without one leave them out.
 
 ## TS-01 · HAPPY PATH · a table for two, booked in the call
 
@@ -384,4 +392,122 @@ A: I'm passing your message to the team right now.
 -> relay_message(message="Table today at 7 PM under Peter Lang: they will be about 20 minutes late", full_name="Peter Lang", phone_confirmed=true)
 <- done
 A: Your message has gone to the team, so they know when you arrive. I can't promise that the table is held. Is there anything else?
+```
+
+## TS-22 (T) · IN THE CHAT · a table for two, booked in the chat
+
+Functions: table_booking
+
+```
+A: Hi, this is Tess from Harbor Grill. How can I help?
+U: table for 2 friday 7pm pls
+A: Friday, January 8, at 7:00 PM - one moment, I'm checking the open tables now.
+-> check_availability(date=2027-01-08, time=19:00, party_size=2)
+<- 7:00 PM is free: indoors, patio
+A: 7:00 PM is free, indoors or on the patio. Which would you like?
+U: inside
+A: Indoors it is. What name is it for?
+U: Nora Whitfield
+A: Thank you, Nora. What phone number should we put on the reservation?
+U: 6505550122
+A: A table for two on Friday, January 8, at 7:00 PM, indoors, for Nora Whitfield. Did I get everything right?
+U: yes
+A: I'm booking your table right now.
+-> submit_booking(time_slot=2027-01-08 19:00, caller_agreed=true, party_size=2, full_name="Nora Whitfield", phone_number=6505550122, phone_confirmed=true, seating=indoors)
+<- booked: 2 guests, Friday January 8, 7:00 PM, indoors
+A: Wonderful, it's booked: two people on Friday, January 8, at 7:00 PM, indoors. Is there anything else?
+```
+
+## TS-23 (T) · IN THE CHAT · several messages in a row, a correction, a question in the middle
+
+Functions: table_booking, questions
+
+```
+U: hi
+U: 4 people sunday noon
+U: is there parking?
+A: Hi! Yes, there is free parking behind the restaurant. Sunday, January 3, at 12:00 PM - one moment, I'm checking the open tables now.
+-> check_availability(date=2027-01-03, time=12:00, party_size=4)
+<- 12:00 PM is free: indoors, patio
+A: 12:00 PM is free, indoors or on the patio. Which would you like?
+U: patio. sorry we are 5
+A: Five people on Sunday, January 3, at 12:00 PM - one moment, I'm checking the open tables now.
+-> check_availability(date=2027-01-03, time=12:00, party_size=5)
+<- 12:00 PM is free: indoors, patio
+A: 12:00 PM works for five on the patio as well. What name is it for?
+```
+
+## TS-24 (T) · IN THE CHAT · a reservation they have · found by name, day and four digits, then cancelled
+
+Functions: existing_reservation
+
+```
+U: need to cancel my table
+A: Cancel your reservation - of course, one moment.
+-> note_intent(intent=cancel)
+<- noted
+A: What name is it under, for which day, and what are the last four digits of the phone number it was made with?
+U: nora whitfield, friday, 0122
+A: One moment, I'm looking up your reservation now.
+-> find_appointments(name="Nora Whitfield", reservation_date=2027-01-08, last_four_digits=0122)
+<- found: 2 guests, Friday January 8, 7:00 PM, indoors, Nora Whitfield
+A: I see a table for two on Friday, January 8, at 7:00 PM. Shall I cancel it?
+U: yes
+A: I'm cancelling your reservation right now.
+-> cancel_appointment(caller_agreed=true)
+<- cancelled
+A: Your table on Friday at 7:00 PM is cancelled. I hope we see you another time! Is there anything else?
+```
+
+## TS-25 (T) · IN THE CHAT · only a number: nothing is said about a reservation
+
+Functions: existing_reservation
+
+```
+U: what time is the reservation for 650 555 0122?
+A: Whether there is a reservation - one moment.
+-> note_intent(intent=booking_question)
+<- noted
+A: To look it up I need three things: the name it is under, its day, and the last four digits of that number. What are the name and the day?
+U: dont know, its my friends
+A: I'm sorry, then I can't share anything about it. Is there anything else I can help with?
+```
+
+## TS-26 (T) · IN THE CHAT · a person is asked for
+
+Functions: person, message
+
+```
+U: can i talk to a real person about my bill
+A: A question about your bill - of course, one moment.
+-> note_intent(intent=message)
+<- noted
+A: I can't connect you from this chat, but I can pass your message to the team. What should they know about the bill?
+U: charged twice last night. victor hale, victor.hale@example.com
+A: I'm sorry about that, Victor. I'm passing your message to the team right now.
+-> relay_message(message="Was charged twice last night", full_name="Victor Hale", email="victor.hale@example.com")
+<- done
+A: Your message has gone to the team. Is there anything else?
+```
+
+## TS-27 (T) · IN THE CHAT · a second table
+
+Functions: second_booking
+
+```
+A: Wonderful, it's booked: two people on Friday, January 8, at 7:00 PM, indoors. Is there anything else?
+U: one more for sat 6pm, 3 people
+A: Another table, of course, one moment.
+-> note_intent(intent=booking)
+<- noted
+A: Saturday, January 9, at 6:00 PM - one moment, I'm checking the open tables now.
+-> check_availability_second(date=2027-01-09, time=18:00, party_size=3)
+<- 6:00 PM is free: patio
+A: 6:00 PM is free on the patio. What name is it for?
+U: Clara Whitfield
+A: A table for three on Saturday, January 9, at 6:00 PM, on the patio, for Clara Whitfield. Did I get everything right?
+U: yep
+A: I'm booking your table right now.
+-> submit_booking_second(time_slot=2027-01-09 18:00, caller_agreed=true, party_size=3, full_name="Clara Whitfield", phone_confirmed=true, seating=patio)
+<- booked: 3 guests, Saturday January 9, 6:00 PM, patio
 ```

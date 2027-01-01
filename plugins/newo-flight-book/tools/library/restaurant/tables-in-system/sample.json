@@ -1,7 +1,7 @@
 {
  "id": "restaurant/tables-in-system",
  "industry": "restaurant",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Restaurant: the agent books, finds, moves and cancels tables in the reservation system",
  "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. It finds, moves and cancels a reservation the guest has. A second table in the same call works. Large parties, late arrivals and another number of guests go to the team as a message.",
  "good_for": [
@@ -27,7 +27,8 @@
   "background_sound_volume": "low"
  },
  "channels": [
-  "voice"
+  "voice",
+  "chat"
  ],
  "language": "English",
  "functions": {
@@ -242,7 +243,51 @@
    "functions": [
     "message"
    ]
+  },
+  {
+   "id": "TS-22 (T)",
+   "title": "IN THE CHAT · a table for two, booked in the chat",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-23 (T)",
+   "title": "IN THE CHAT · several messages in a row, a correction, a question in the middle",
+   "functions": [
+    "table_booking",
+    "questions"
+   ]
+  },
+  {
+   "id": "TS-24 (T)",
+   "title": "IN THE CHAT · a reservation they have · found by name, day and four digits, then cancelled",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-25 (T)",
+   "title": "IN THE CHAT · only a number: nothing is said about a reservation",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-26 (T)",
+   "title": "IN THE CHAT · a person is asked for",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-27 (T)",
+   "title": "IN THE CHAT · a second table",
+   "functions": [
+    "second_booking"
+   ]
   }
  ],
- "news": "The agent finds, moves and cancels reservations itself; before, this was a message for the team."
+ "news": "The web chat has its own dialogs and wording: typed values are not read back, a reservation is found by name, day and the last four digits."
 }

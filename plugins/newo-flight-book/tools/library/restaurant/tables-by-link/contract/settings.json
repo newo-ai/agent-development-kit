@@ -10,5 +10,6 @@
  "project_attributes_setting_calendar_injection_is_enabled": "True",
  "project_attributes_setting_contract_queue_per_caller_enabled": "True",
  "project_attributes_setting_promised_action_check_enabled": "True",
- "project_attributes_setting_emergency_services_number": "<emergency number of the country>"
+ "project_attributes_setting_emergency_services_number": "<emergency number of the country>",
+ "project_attributes_setting_scenario_channel_versions_enabled": "<True when customers write in a web chat, False when they only call>"
 }

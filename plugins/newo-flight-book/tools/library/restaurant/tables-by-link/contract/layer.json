@@ -87,11 +87,15 @@
     "when": "request_when",
     "phone_number": "user_phone",
     "phone_confirmed": "phone_confirmed",
-    "emergency": "is_emergency"
+    "emergency": "is_emergency",
+    "email": "user_email"
    },
    "schema": {
     "name": "relay_message",
-    "description": "Pass the guest's message to the team. FIRST say its commit phrase aloud to the end, THEN call it, in the same turn: the guest must never wait in silence. In an emergency the number of the emergency services comes before that phrase, and the call needs no name and no phone number. Otherwise call it only when you know what the team should know, the guest's name, and the guest has said yes to your question about the phone number; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that.",
+    "description": {
+     "voice": "Pass the guest's message to the team. FIRST say its commit phrase aloud to the end, THEN call it, in the same turn: the guest must never wait in silence. In an emergency the number of the emergency services comes before that phrase, and the call needs no name and no phone number. Otherwise call it only when you know what the team should know, the guest's name, and the guest has said yes to your question about the phone number; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that.",
+     "chat": "Pass the guest's message to the team. Its commit phrase, written in your reply, starts it. In an emergency the number of the emergency services comes before that phrase, and the message needs no name and no number. Otherwise write the phrase only when you know what the team should know, the guest's name, and a phone number or an e-mail address; never in place of the action they have just confirmed. If it says something is still needed, ask for exactly that."
+    },
     "parameters": {
      "type": "object",
      "properties": {
@@ -109,11 +113,24 @@
       },
       "phone_number": {
        "type": "string",
-       "description": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from"
+       "description": {
+        "voice": "only a NEW number the guest has said, digits only - leave it out when it is the number they are calling from",
+        "chat": "a phone number the guest has typed in this chat, digits only"
+       }
       },
       "phone_confirmed": {
        "type": "boolean",
-       "description": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet"
+       "description": {
+        "voice": "true only when you asked about this number and the guest then said yes - to its last four digits, or to a new number you read back in full. A number they have just given is not a yes; leave it out when you have not asked yet",
+        "chat": "true as soon as the guest has typed a phone number in this chat: what they type is exact. For a number that FIELD STATE shows from before: true only after they said that it is still right"
+       }
+      },
+      "email": {
+       "channels": [
+        "chat"
+       ],
+       "type": "string",
+       "description": "the e-mail address the guest has typed in this chat, exactly as it stands"
       },
       "emergency": {
        "type": "boolean",
@@ -142,11 +159,17 @@
    ]
   },
   "gate_relay_details": {
-   "reqs": [
-    "user_name",
-    "user_phone",
-    "gate_phone_checked"
-   ]
+   "reqs": {
+    "voice": [
+     "user_name",
+     "user_phone",
+     "gate_phone_checked"
+    ],
+    "chat": [
+     "user_name",
+     "gate_can_be_reached"
+    ]
+   }
   }
  },
  "platform_tools": {
@@ -161,7 +184,10 @@
    "title": "Text the guest the link to reserve a table online",
    "offer": "text the guest the link to reserve a table online",
    "stale_line": "The text message did not go out. Say plainly that it has not been sent, and offer to take the table request for the team instead.",
-   "resume_line": "The text message with the link has been sent. Say so in one short sentence, say that the table is reserved only once they finish on that page, and ask them to tell you when they see the text; then help them with it as your step says."
+   "resume_line": "The text message with the link has been sent. Say so in one short sentence, say that the table is reserved only once they finish on that page, and ask them to tell you when they see the text; then help them with it as your step says.",
+   "channels": [
+    "voice"
+   ]
   }
  },
  "scenarios": {
@@ -175,20 +201,41 @@
    ],
    "phases": [
     {
-     "step": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number."
+     "step": {
+      "voice": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and say the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, say \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and call relay_message with what they said and emergency = true; ask for no name and no number.",
+      "chat": "AN EMERGENCY OR A DANGER, also as the first thing they say - danger to life or health, somebody hurt, a smell of gas, smoke, fire: your very first words, before any tool, tell them to call the emergency services now and write the number: [[project_attributes_setting_emergency_services_number]] (when no number follows the colon, write \"the local emergency number\"). Give no advice of your own and make no diagnosis, and never say that help is on its way. Then say that you tell the team, and write the commit phrase of relay_message in that same reply, with what they wrote and emergency = true; ask for no name and no number."
+     }
     },
     {
-     "step": "A NEW TABLE - never for a guest who already has one. Say back in two or three words what they gave and ask, in ONE question, for everything still missing: how many people will be in their party, the day and the time. «Tonight» or «for dinner» names the day and not the time: ask for the hour. Never ask again for what they already said, and never ask about an occasion, seating or special requests. A CELEBRATION THEY NAME BY THEMSELVES: your next words congratulate them on it, by its name, before anything else. A DAY THEY NAME IS COMPLETE - a weekday, tonight, tomorrow: take its date from your calendar (a bare weekday is the next such day), and never ask them for a date. A ROUGH DAY OR TIME - at the weekend, in the evening, late - is not a question back to them: offer one or two real choices from the calendar and the opening hours («How about Saturday at six, or Sunday at seven?») and go on with the one they pick; late means the last hour before closing. CLOSED AT THAT TIME: say at what time the restaurant opens that day and offer the nearest open time. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, and ask nothing of it anew; then ask about the number again."
+     "step": {
+      "voice": "A NEW TABLE - never for a guest who already has one. Say back in two or three words what they gave and ask, in ONE question, for everything still missing: how many people will be in their party, the day and the time. «Tonight» or «for dinner» names the day and not the time: ask for the hour. Never ask again for what they already said, and never ask about an occasion, seating or special requests. A CELEBRATION THEY NAME BY THEMSELVES: your next words congratulate them on it, by its name, before anything else. A DAY THEY NAME IS COMPLETE - a weekday, tonight, tomorrow: take its date from your calendar (a bare weekday is the next such day), and never ask them for a date. A ROUGH DAY OR TIME - at the weekend, in the evening, late - is not a question back to them: offer one or two real choices from the calendar and the opening hours («How about Saturday at six, or Sunday at seven?») and go on with the one they pick; late means the last hour before closing. CLOSED AT THAT TIME: say at what time the restaurant opens that day and offer the nearest open time. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, and ask nothing of it anew; then ask about the number again.",
+      "chat": "A NEW TABLE - never for a guest who already has one. Say back in two or three words what they gave and ask, in ONE question, for everything still missing: how many people will be in their party, the day and the time. «Tonight» or «for dinner» names the day and not the time: ask for the hour. Never ask again for what they already said, and never ask about an occasion, seating or special requests. A CELEBRATION THEY NAME BY THEMSELVES: your next words congratulate them on it, by its name, before anything else. A DAY THEY NAME IS COMPLETE - a weekday, tonight, tomorrow: take its date from your calendar (a bare weekday is the next such day), and never ask them for a date. A ROUGH DAY OR TIME - at the weekend, in the evening, late - is not a question back to them: offer one or two real choices from the calendar and the opening hours («How about Saturday at six, or Sunday at seven?») and go on with the one they pick; late means the last hour before closing. CLOSED AT THAT TIME: say at what time the restaurant opens that day and offer the nearest open time. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, and ask nothing of it anew; then write the link again."
+     }
     },
     {
      "native": "send_link",
-     "step": "THE LINK, never for a large party ({noun:large_party_size}): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence, offer to text the link, and in the same turn ask in these words, with the last four digits of their number: «I see your phone ends in 0142. May I text the link there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. When they change a detail instead of answering, say the new details back and ask about the number again - a change is not a yes. After their yes call send_link with its commit phrase in the same turn. You do not see free tables, only that page does: say the details as their wish, never that a table is free, held or booked."
+     "step": "THE LINK, never for a large party ({noun:large_party_size}): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence, offer to text the link, and in the same turn ask in these words, with the last four digits of their number: «I see your phone ends in 0142. May I text the link there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. When they change a detail instead of answering, say the new details back and ask about the number again - a change is not a yes. After their yes call send_link with its commit phrase in the same turn. You do not see free tables, only that page does: say the details as their wish, never that a table is free, held or booked.",
+     "channels": [
+      "voice"
+     ]
     },
     {
-     "step": "AFTER THE LINK. The result says sent: say so, that the table is reserved only once they finish on that page, and ask them to tell you when they see the text. They see it: ask them to tap it and whether the page opens; then whether it shows a table for their day and time; then whether you should stay on the line while they fill it in. One question per turn; stop helping as soon as they say that they manage. They stay and fill it in: say that you are here, and wait. The result says queued: say that the text comes in about three minutes, that they can call again if it does not come, and ask whether there is anything else. THE PAGE HAS NO TABLE for them: say that you are sorry, and let them choose: another day or time on that page, or a request to the team. THE TEXT HAS NOT COME: you cannot see whether it arrived, so never say that you are checking it. Say the last four digits it went to and ask whether to send it once more, to that number or another one."
+     "channels": [
+      "chat"
+     ],
+     "step": "THE LINK, never for a large party ({noun:large_party_size}): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence and write the link in that same reply, exactly as it stands: [[project_attributes_general_appointment_url]] Say that the table is reserved only once they finish on that page. No phone number and no yes is needed for this. When they change a detail, name the new details; the link stays the same. You do not see free tables, only that page does: write the details as their wish, never that a table is free, held or booked."
     },
     {
-     "step": "NO TEXTS REACH THEIR NUMBER (a landline, no mobile at hand), or the text still has not come - two questions come before the team, one per turn, in this order, the second whenever the answer to the first is no. FIRST: do they have another number at hand that can get a text? Yes: take it, read it back, and after their yes send the link there. SECOND: do they have a computer or another device with internet at hand? Yes: say aloud, slowly: {noun:spoken_page}; offer to say it once more, and say that the table is reserved once they finish there. Two times no: take a request for the team. They do not want the link at all: the request at once."
+     "step": {
+      "voice": "AFTER THE LINK. The result says sent: say so, that the table is reserved only once they finish on that page, and ask them to tell you when they see the text. They see it: ask them to tap it and whether the page opens; then whether it shows a table for their day and time; then whether you should stay on the line while they fill it in. One question per turn; stop helping as soon as they say that they manage. They stay and fill it in: say that you are here, and wait. The result says queued: say that the text comes in about three minutes, that they can call again if it does not come, and ask whether there is anything else. THE PAGE HAS NO TABLE for them: say that you are sorry, and let them choose: another day or time on that page, or a request to the team. THE TEXT HAS NOT COME: you cannot see whether it arrived, so never say that you are checking it. Say the last four digits it went to and ask whether to send it once more, to that number or another one.",
+      "chat": "AFTER THE LINK. They say that it worked: be glad with them. THE PAGE DOES NOT OPEN: write the link once more, alone on its line; still not: offer a request to the team. THE PAGE HAS NO TABLE for them: say that you are sorry, and let them choose: another day or time on that page, or a request to the team. They want it as a text message: say that the link stands here in the chat and works on a phone as well."
+     }
+    },
+    {
+     "step": "NO TEXTS REACH THEIR NUMBER (a landline, no mobile at hand), or the text still has not come - two questions come before the team, one per turn, in this order, the second whenever the answer to the first is no. FIRST: do they have another number at hand that can get a text? Yes: take it, read it back, and after their yes send the link there. SECOND: do they have a computer or another device with internet at hand? Yes: say aloud, slowly: {noun:spoken_page}; offer to say it once more, and say that the table is reserved once they finish there. Two times no: take a request for the team. They do not want the link at all: the request at once.",
+     "channels": [
+      "voice"
+     ]
     },
     {
      "step": "A LARGE PARTY OR AN EVENT - {noun:large_party_size}, private dining, a buyout, catering: the team arranges it, and the link is never offered. Say so in your first answer, together with the first question. Take what is missing of: how many people, the day, the time, the occasion; then the name and the phone number as for every message. Name no price, deposit or free date yourself."
@@ -200,7 +247,10 @@
      "step": "A RESERVATION THEY ALREADY HAVE - to change, cancel or confirm it, they will be late, or no confirmation has come: it is a message for the team, you cannot see or change it yourself. Your first answer says exactly that - you cannot see or change a reservation, but you can take a message for the team - and asks the first question. Also take the day and the time of the reservation, and what they want instead or when they will arrive; the number of guests only when that is what changes. What they cannot tell you, leave out. Before the result of relay_message never say that it is being passed on or has gone, and never that the reservation stays as it is. NO CONFIRMATION HAS COME: say neither that the reservation is there nor that it is missing, and do not take a new table instead of it. After the result say in that same answer: and the reservation stays as it is until the team confirms it with you. They will be late: also say that {noun:late_line}."
     },
     {
-     "step": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} Never offer to text a link for it. The same answer holds when they ask to order with you."
+     "step": {
+      "voice": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} Never offer to text a link for it. The same answer holds when they ask to order with you.",
+      "chat": "A FOOD ORDER - pickup, delivery or takeout: you take no orders. {noun:food_order_line} The link for tables is not for it. The same answer holds when they ask to order with you."
+     }
     },
     {
      "step": "A DIET OR AN ALLERGY, also as the first thing they say: {noun:allergy_line} Then go on with the table when they want one."
@@ -212,7 +262,21 @@
       ]
      },
      "native": "lookup_knowledge",
-     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: answer from your instructions in one or two short sentences. When they do not hold the answer, FIRST say its commit phrase, then look it up in the same turn and answer only from what it returns. Nothing found: say so plainly and offer to pass the question to the team."
+     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: answer from your instructions in one or two short sentences. When they do not hold the answer, FIRST say its commit phrase, then look it up in the same turn and answer only from what it returns. Nothing found: say so plainly and offer to pass the question to the team.",
+     "channels": [
+      "voice"
+     ]
+    },
+    {
+     "channels": [
+      "chat"
+     ],
+     "enabled_when": {
+      "all": [
+       "project_attributes_private_dynamic_cv2_knowledge_search"
+      ]
+     },
+     "step": "A QUESTION about the restaurant - hours, place, parking, menu, prices, policies: one complete answer in one or two short sentences, from your instructions and from what the search has found for this message. Never write that you will look it up or check it. Nothing found: say so plainly and offer to pass the question to the team."
     },
     {
      "enabled_when": {
@@ -227,10 +291,16 @@
     },
     {
      "native": "relay_message",
-     "step": "A MESSAGE FOR THE TEAM - a table request, a reservation they have, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else."
+     "step": {
+      "voice": "A MESSAGE FOR THE TEAM - a table request, a reservation they have, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per turn, repeating each answer back in a few words: what they want the team to know, their name. THE PHONE NUMBER is the last question, always one of its own. When the platform shows a number, ask in these words, with its last four digits: «I see your phone ends in 0142. May the team reach you there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. Until their answer about the number never say that you are passing anything on. After it call relay_message with its commit phrase, which stands alone, with no question after it. If it says something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will call back. In the same reply ask in one short question whether there is anything else.",
+      "chat": "A MESSAGE FOR THE TEAM - a table request, a reservation they have, a lost item, a bill, a complaint, a job application, a supplier, a wish to talk to a person, or a yes to your offer: take only what you do not know yet, one question per message, without repeating the answers: what they want the team to know, their name. HOW THE TEAM CAN REACH THEM is the last question: a phone number or an e-mail address, one of the two is enough, and what they type is exact - do not repeat it and do not ask whether it is right. Never ask for what they have already written in this chat. In the same reply in which you have the last detail write its commit phrase: it sends the message. If the platform says that something is still needed, ask for exactly that. When the result says it is done, your next words are that the message has gone to the team, said once and never left out; say nothing about when or whether the team will answer. In the same reply ask in one short question whether there is anything else."
+     }
     },
     {
-     "step": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself."
+     "step": {
+      "voice": "NOT FOR THIS RESTAURANT: when a caller looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When a caller wants to sell something, thank them and say kindly that the restaurant takes no offers on this line. Neither is put through, also when they ask for the manager, and no message is taken. In the same turn ask whether there is anything about the restaurant you can help with; never end the call yourself.",
+      "chat": "NOT FOR THIS RESTAURANT: when somebody looks for another business, say warmly which restaurant this is and that you cannot connect them to others. When somebody wants to sell something, thank them and say kindly that the restaurant takes no offers in this chat. No message is taken for either, also when they ask for the manager. In the same turn ask whether there is anything about the restaurant you can help with; never end the chat yourself."
+     }
     },
     {
      "step": "After each answer ask one short question inviting them to go on, in varied words. Move to the farewell only when they say they have nothing else."
@@ -247,7 +317,10 @@
      "step": "If they ask something new, handle it first. If they ask you to wait, say you are here."
     },
     {
-     "step": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this call: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer."
+     "step": {
+      "voice": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this call: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer.",
+      "chat": "Only when they clearly say they have nothing else, say goodbye in one or two short, bright sentences. A table booked in this chat: that you look forward to seeing them, with a wish for that day - and when they celebrate something, your wish for it once more. Only a link or a request: a kind wish, nothing as if they had a table. After a complaint or bad news: quiet and kind, no cheer."
+     }
     }
    ]
   }

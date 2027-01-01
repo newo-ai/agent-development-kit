@@ -1,7 +1,7 @@
 {
  "id": "restaurant/tables-by-link",
  "industry": "restaurant",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Restaurant: the guest books on the restaurant's own page, the agent texts the link",
  "summary": "Answers every call, texts the link to the booking page and helps the guest to finish there. Large parties, existing reservations and everything for a person go to the team as a message.",
  "good_for": [
@@ -27,7 +27,8 @@
   "background_sound_volume": "low"
  },
  "channels": [
-  "voice"
+  "voice",
+  "chat"
  ],
  "language": "English",
  "functions": {
@@ -201,6 +202,39 @@
    "functions": [
     "not_ours"
    ]
+  },
+  {
+   "id": "TL-18 (T)",
+   "title": "IN THE CHAT · a table for two, the link in the reply",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TL-19 (T)",
+   "title": "IN THE CHAT · several messages in a row, and a question in the middle",
+   "functions": [
+    "table_booking",
+    "questions"
+   ]
+  },
+  {
+   "id": "TL-20 (T)",
+   "title": "IN THE CHAT · a large party, reached by e-mail",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-21 (T)",
+   "title": "IN THE CHAT · a person is asked for",
+   "functions": [
+    "person",
+    "message"
+   ]
   }
- ]
+ ],
+ "news": "The web chat has its own dialogs and wording: the link stands in the reply, the team is reached by phone or e-mail."
 }

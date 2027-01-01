@@ -1,4 +1,12 @@
 {% set act = GetTriggeredAct() %}
 {% set payload = json.loads(act.arguments.get("payload") or "{}") %}
 {% set phone = (payload.get("phone") or _contractStateSkill(field="user_phone") or GetPersonaAttribute(id=GetUser().id | string, field="detected_phone_number_with_country_code") or "") | string | trim %}
-{{ _lookupSkill(mode="phone", date="", phone=phone, purpose="record", ctx="{}") }}
+{% set _typed = (GetPersonaAttribute(id=GetUser().id | string, field="session_current_integration_idn") or "") | string | trim in ["newo_chat", "sandbox", "api"] %}
+{% set _nm = _contractStateSkill(field="user_name") | string | trim %}
+{% set _dt = _contractStateSkill(field="lookup_date") | string | trim %}
+{% set _d4 = re.sub("[^0-9]", "", _contractStateSkill(field="lookup_last4") | string) %}
+{% if _typed and _nm and re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", _dt) and _d4 | length == 4 %}
+    {{ _lookupSkill(mode="name", date=_dt, phone=phone, purpose="record", ctx=json.dumps({"name": _nm, "last4": _d4}, ensure_ascii=False)) }}
+{% else %}
+    {{ _lookupSkill(mode="phone", date="", phone=phone, purpose="record", ctx="{}") }}
+{% endif %}

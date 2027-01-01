@@ -5,13 +5,14 @@
                           [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
                           [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
                           [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
-                          [--instructions sent1.json sent2.json ...]
+                          [--instructions sent1.json sent2.json ...] [--chat yes|no]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
                    Knowledge Studio gives in "body": part contract -> ..._cv2_contract, scenario_texts -> ..._cv2_scenario_texts,
                    install_report -> ..._cv2_install_report, translation_report -> ..._cv2_translation_report,
-                   greeting -> ..._voice_greeting_phrase. The answer "not_found": the agent has none.
+                   greeting -> ..._voice_greeting_phrase; and for an agent with a web chat contract_chat, scenario_texts_chat and
+                   install_report_chat -> ..._cv2_ and the same name. The answer "not_found": the agent has none.
                    build.py read --from-files --idn <IDN> --dir <private folder> puts the saved answers together into this file
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
@@ -34,6 +35,7 @@
                    also opens the gate before the first test (book_state.py); a check without it does not count there
   industry         what the business is, when its settings do not say it: the sound behind the voice has to fit
   name, role       organization_name of GET /api/v1/customer/profile, and the cell Role of the Agents tab: both say PROD, RC or STAGE (roles.py)
+  chat             do customers write to this agent in a web chat? The row Channels of the Executive Summary, or the user, says it
   instructions     what the model got in your own test calls, for the length of each layout: the head of layout_check.py says which read
   no-sound         the requirement in which the owner asks for a line without any sound; without one, silence is a mistake
   contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
@@ -55,6 +57,7 @@ import sys
 import time
 
 import book_state
+import chat_check
 import layout_check
 import roles
 import samples
@@ -92,6 +95,8 @@ IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
 PROMISED = SET + "promised_action_check_enabled"
 CHAT_NATIVE = SET + "chat_native_tools_enabled"
+CHAT_SMS = SET + "chat_sms_enabled"
+CHAT_READS = {"contract_chat": PRIVATE + "cv2_contract_chat", "texts_chat": PRIVATE + "cv2_scenario_texts_chat", "report_chat": PRIVATE + "cv2_install_report_chat"}
 PHRASES_FIRST = "Before %s goes on: does every commit phrase name its action? \"One moment.\" would start one at any pause (checkpoints.md, H43)" % PROMISED
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
@@ -135,10 +140,11 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=()):
+    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=(), web_chat=None):
         self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
         self.instructions = instructions
+        self.web_chat = web_chat  # what the Requirements say: True, False, or None when nobody gave it
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
         self.out, self.gaps, self.heard_calls = [], [], 0
@@ -338,9 +344,9 @@ class Health:
             self.look("H42", "chats that ask whether a typed value is right: %s" % ", ".join(self.typed[:5]))
         if self.all is None:
             return self.unseen("H42", "the connectors were not read: has the agent a chat?")
-        if not any(str(name).startswith("newo_chat/") for name in self.all):
+        if not any(str(name).startswith("newo_chat/") for name in self.all) or self.web_chat is False:
             return
-        if str(self.settings.get(CHAT_VERSION)).strip().lower() == "true":
+        if self.on(CHAT_VERSION):
             wrong = (self.report.get("channel_versions") or {}).get("conflicts")
             if wrong:
                 self.red("H42", "the chat version of the contract has conflicts: %s" % ", ".join(map(str, listed(wrong)))[:200])
@@ -362,19 +368,49 @@ class Health:
 
     def chat_promises(self):
         """An action that a chat announces also starts when its last detail came in the same reply (voice-and-chat.md, part 2)."""
-        if str(self.settings.get(PROMISED)).strip().lower() == "true":
+        if self.on(PROMISED) or self.web_chat is False:
             return
         if self.all is None:
             return self.unseen("H43", "the connectors were not read: has the agent a chat?")
         if not any(str(name).startswith("newo_chat/") for name in self.all):
             return
-        if str(self.settings.get(CHAT_NATIVE)).strip().lower() == "true":
+        if self.on(CHAT_NATIVE):
             self.red("H43", "%s is on without %s: the chat can announce a message and send nothing. Switch the first one off, or both on. %s" % (CHAT_NATIVE, PROMISED, PHRASES_FIRST))
         elif self.unread(PROMISED):
             self.unseen("H43", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % PROMISED)
         else:
             self.look("H43", "there is a web chat, and %s is off: the chat can announce a message and send nothing. A chat for customers: "
                              "recommend True (core 2.1.26 or newer). %s" % (PROMISED, PHRASES_FIRST))
+
+    def chat_version(self):
+        """A chat of the Requirements has words of its own in the contract; no chat, no such words."""
+        if self.web_chat is None:
+            if self.all is None or any(str(name).startswith("newo_chat/") for name in self.all):
+                self.unseen("H52", "nobody said whether customers write to this agent: --chat yes or no, as the Requirements have it (Executive Summary, \"Channels\")")
+            if not self.on(CHAT_VERSION):
+                return
+        elif self.unread(CHAT_VERSION):
+            return self.unseen("H52", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % CHAT_VERSION)
+        elif not self.web_chat:
+            if self.on(CHAT_VERSION):
+                self.red("H52", "no chat for customers, and %s is on: a text test reads the words of a chat and proves nothing for the calls. Switch it off and install" % CHAT_VERSION)
+            return
+        elif self.all is not None and not any(str(name).startswith("newo_chat/") for name in self.all):
+            self.red("H52", "the Requirements have a web chat, and the agent has no newo_chat connector")
+        if not self.on(CHAT_VERSION):
+            return self.red("H52", "the Requirements have a web chat, and %s is off: the chat reads the words of a call. Write the chat sides and the (T) dialogs, switch it on, install" % CHAT_VERSION)
+        hidden = [part for part, name in CHAT_READS.items() if self.unread(name)]
+        if hidden:
+            return self.unseen("H53", "what the chat reads was not read: %s (get_agent_contract, each part by its name)" % ", ".join(CHAT_READS[part].split("cv2_")[1] for part in hidden))
+        contract, texts, report = (self.json(name) for name in CHAT_READS.values())
+        if not texts or report.get("installed") is not True or (report.get("channel_versions") or {}).get("on") is not True:
+            return self.red("H52", "%s is on, and no chat version is installed: run the installation, then read contract_chat again" % CHAT_VERSION)
+        for level, text in chat_check.problems(self.layer, chat_check.merged(self.contract.data, contract), texts, read_backs, self.get(AGENT + "chat_greeting_phrase"),
+                                               self.on(CHAT_SMS), self.on(PROMISED), self.on(CHAT_NATIVE), self.texts):
+            (self.red if level == "RED" else self.look)("H53", text)
+
+    def on(self, name):
+        return str(self.settings.get(name)).strip().lower() == "true"
 
     def actions(self):
         for name, tool in self.contract.platform.items():
@@ -739,7 +775,7 @@ class Health:
 
     def run(self):
         for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.layouts, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
-                     self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
+                     self.heard, self.letter_table, self.two_channels, self.chat_promises, self.chat_version, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
@@ -845,6 +881,7 @@ def main():
     parser.add_argument("--name", default="")
     parser.add_argument("--role", default="")
     parser.add_argument("--instructions", nargs="*", default=[])
+    parser.add_argument("--chat", choices=("yes", "no"), help="do customers write to this agent in a web chat, by the Requirements?")
     args = parser.parse_args()
     if args.contract_sha256 and not args.agent:
         parser.error("--contract-sha256 needs --agent <IDN>: the record belongs to one agent, and its last install must be known")
@@ -857,7 +894,8 @@ def main():
     health = Health(settings, connectors, [load(p) for p in args.calls],
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
                     book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
-                    args.name.strip(), args.role.strip(), [load(p) for p in args.instructions])
+                    args.name.strip(), args.role.strip(), [load(p) for p in args.instructions],
+                    {"yes": True, "no": False}.get(args.chat))
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")

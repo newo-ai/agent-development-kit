@@ -97,6 +97,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
 | `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
 | `references/templates-interview.md` | a structured interview with a fixed list of questions: IV-01 to IV-12 (planned) |
+| `references/templates-chat.md` | every industry, when the Requirements have a web chat: CH-01 to CH-11, and which dialogs of the calls need a `(T)` version |
 | `references/templates-other.md` | support desks, phone menus, hotels, shops, property, outbound calls |
 
 ## Easy to get wrong
@@ -126,7 +127,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] The reactions fit the business: one dialog with a happy event (hospitality), one with trouble; the user agreed to the tone.
 - [ ] No silent record goes out in the middle of a dialog, unless the business decided it after hearing the reasons, and the Requirements name who and why.
 - [ ] Every send has its kind, inside the call or after it, agreed with the user; no information goes out twice without a row in Requirements; a caller who refuses the record has a dialog when callers of this business say so.
-- [ ] An e-mail address by voice: one dialog has an address with letters such as Y, U, W, one a correction, one an unclear answer to the read-back. The client wants a chat (the question was asked; the answer stands in Requirements): every dialog that takes a phone number, an e-mail address or an identity check, or that sends something on a call, has its `(T)` version, and so has "I want to talk to a person". No chat: no `(T)` dialogs (`../nfb-contract-forge/references/voice-and-chat.md`).
+- [ ] An e-mail address by voice: one dialog has an address with letters such as Y, U, W, one a correction, one an unclear answer to the read-back. The client wants a chat (the question was asked; the answer stands in Requirements): every dialog that takes a phone number, an e-mail address or an identity check, or that sends something on a call, has its `(T)` version, and so has "I want to talk to a person"; CH-07 and CH-08 (`references/templates-chat.md`) are there too. No chat: no `(T)` dialogs (`../nfb-contract-forge/references/voice-and-chat.md`).
 - [ ] Each phase-1 requirement is covered by at least one dialog.
 - [ ] Every line that is not in English has its English translation in brackets; the caller's values stand there literally.
 - [ ] `tools/book_check.py` has no `FIX` for the tab.

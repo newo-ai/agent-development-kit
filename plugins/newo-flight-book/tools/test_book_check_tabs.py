@@ -40,7 +40,7 @@ class Book:
         plan.update({(10, 1): "5.1a", (10, 2): "Attach your payment method", (10, 3): "In progress",
                      (10, 9): "Agent: https://portal.newo.ai/customer/%s/dashboard\nKnowledge Studio: https://app.knowledge.newo.ai/o/%s/settings/billing" % (IDN, IDN)})
         plan.update({(3, 1): "Overall progress", (3, 2): "60%", (3, 6): "Current step", (3, 7): "5.3  Test runs", (12, 1): "Stage 5", (12, 3): "In progress", (12, 4): "40%"})
-        self.tabs["Executive Summary"].update({(9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
+        self.tabs["Executive Summary"].update({(8, 1): "Channels", (8, 2): "Phone", (9, 1): "Current stage and step", (9, 2): "5.3  Test runs", (10, 1): "Overall progress", (10, 2): "60%",
                                                (11, 1): "Open decisions (OPEN requirements)", (11, 2): "0", (12, 1): "Harness version", (12, 2): book_check.current_version()})
         self.runs = {}  # (tab, row, column): textFormatRuns
         self.formulas = {("Implementation Plan", 3, 2), ("Implementation Plan", 3, 7), ("Implementation Plan", 12, 3), ("Implementation Plan", 12, 4)}

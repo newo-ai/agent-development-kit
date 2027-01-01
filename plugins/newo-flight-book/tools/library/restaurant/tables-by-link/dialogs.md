@@ -21,6 +21,12 @@ Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->`
 | TL-15 | THE LINE DROPPED · the guest calls again | table_booking |
 | TL-16 | A DANGER IN THE RESTAURANT | emergency, message |
 | TL-17 | NOT FOR THIS RESTAURANT · a sales call | not_ours |
+| TL-18 (T) | IN THE CHAT · a table for two, the link in the reply | table_booking, link_help |
+| TL-19 (T) | IN THE CHAT · several messages in a row, and a question in the middle | table_booking, questions |
+| TL-20 (T) | IN THE CHAT · a large party, reached by e-mail | large_party, message |
+| TL-21 (T) | IN THE CHAT · a person is asked for | person, message |
+
+`(T)` after the number: the dialog of a chat on the website, written as people type. They belong to the agent only when its Requirements have a web chat; without one leave them out.
 
 ## TL-01 · HAPPY PATH · a table for two, the link by text
 
@@ -284,4 +290,63 @@ Functions: not_ours
 ```
 U: I'm calling about your payment terminals. Can I have the manager?
 A: Thank you for thinking of us, but the restaurant takes no offers on this line. Is there anything about the restaurant I can help you with?
+```
+
+## TL-18 (T) · IN THE CHAT · a table for two, the link in the reply
+
+Functions: table_booking, link_help
+
+```
+A: Hi, this is Maya from Saffron Lane. How can I help?
+U: table for 2 fri 7pm
+A: Gladly! A table for two on Friday, January 8, at 7:00 PM. You can reserve it here: https://saffronlane.example/tables Your table is reserved once you finish on that page.
+U: can you make it 8
+A: Of course: two people on Friday, January 8, at 8:00 PM. Please choose 8:00 PM on the same page: https://saffronlane.example/tables Is there anything else?
+U: no thx
+A: Enjoy your evening on Friday!
+```
+
+## TL-19 (T) · IN THE CHAT · several messages in a row, and a question in the middle
+
+Functions: table_booking, questions
+
+```
+U: hi
+U: do u have parking
+U: and a table for 4 tmrw
+A: Hi! Yes, there is a free lot behind the restaurant. And a table for four tomorrow, Saturday, January 2: what time would you like?
+U: 630
+A: Four people on Saturday, January 2, at 6:30 PM. You can reserve it here: https://saffronlane.example/tables Your table is reserved once you finish on that page.
+```
+
+## TL-20 (T) · IN THE CHAT · a large party, reached by e-mail
+
+Functions: large_party, message
+
+```
+U: dinner for 14 people on jan 20, graduation
+A: Congratulations on the graduation! For a party that size our team arranges everything. What time on Wednesday, January 20, would you like?
+U: around 6
+A: What name is it for?
+U: Irene Walsh
+A: How can the team reach you, Irene: by phone or by e-mail?
+U: irene.walsh@example.com
+A: I'm passing your message to the team right now.
+-> relay_message(message="A graduation dinner for 14 on Wednesday, January 20, around 6 PM", when="Wednesday, January 20, around 6 PM", full_name="Irene Walsh", email="irene.walsh@example.com")
+<- done
+A: Your request has gone to the team. It's not a reservation until they confirm it with you. Is there anything else?
+```
+
+## TL-21 (T) · IN THE CHAT · a person is asked for
+
+Functions: person, message
+
+```
+U: can i talk to a real person
+A: I can't connect you from this chat, but I can pass your message to the team. What would you like them to know?
+U: i was charged twice last night. Oscar Lindt, 650 555 0181
+A: I'm sorry about that, Oscar. I'm passing your message to the team right now.
+-> relay_message(message="Was charged twice last night", full_name="Oscar Lindt", phone_number=6505550181, phone_confirmed=true)
+<- done
+A: Your message has gone to the team. Is there anything else?
 ```
