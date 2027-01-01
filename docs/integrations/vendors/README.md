@@ -29,9 +29,9 @@ the live Newo MCP, 2026-11-30): `api`, `apify`, `cloud9`, `connectwise`, `custom
 `newo_sms`, `newo_voice`, `program_timer`, `restaurant` (OpenTable), `sandbox`, `tableo`,
 `talking_head`, `telegram`, `ticketon`, `twilio_messenger`, `vapi`, `yelp`. With
 `integration_idn` it returns that integration's settings, events and commands. Of the vendors
-below, only Google Calendar, Mozrest, Reservours, Tableo, Telegram and Yelp are in it; for the
-rest, read the settings by name (`search_customer_attributes`, `get_customer_attribute`). Where
-this page and the platform disagree, the platform wins.
+below, only ConnectWise, Google Calendar, Mozrest, Reservours, Tableo, Telegram and Yelp are in
+it; for the rest, read the settings by name (`search_customer_attributes`,
+`get_customer_attribute`). Where this page and the platform disagree, the platform wins.
 
 ## Calendars
 
@@ -85,6 +85,12 @@ Health data: read [Health data](../README.md#health-data) before any of these.
 | PosHUB | Native module, Marketplace app + webhooks | Pastes admin login; creates the app with Newo's webhook URLs | Project, location | None stated | [poshub.md](poshub.md) |
 | Mozrest (bridge) | Native module, Mozrest connector | Confirms the restaurant is on Mozrest | Project, time zone, name, restaurant id | Connector credentials at platform level (to confirm) | [mozrest.md](mozrest.md) |
 | Reservours | Through Mozrest | As Mozrest | As Mozrest | As Mozrest | [reservours.md](reservours.md) |
+
+## IT services (PSA)
+
+| Vendor | How it connects | Partner does | Assistant does | Newo only | Page |
+|---|---|---|---|---|---|
+| ConnectWise PSA | Native module + `connectwise` connector, API member keys | Creates the API member, role and key pair; pastes the keys; names the board | Project, connector, seven timer connectors, synchronization, feature switches one by one | Restart of a failed synchronization | [connectwise.md](connectwise.md) |
 
 ## Messaging and logistics
 

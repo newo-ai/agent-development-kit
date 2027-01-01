@@ -41,8 +41,8 @@ first if it exists and compare its `Account idn`.
      `connectwise`, `customer_intercom`, `email`, `google_calendar`, `http`, `magic_api`,
      `magic_browser`, `mcp`, `mozrest`, `newo_chat`, `newo_sms`, `newo_voice`, `program_timer`,
      `restaurant` (OpenTable), `sandbox`, `tableo`, `talking_head`, `telegram`, `ticketon`,
-     `twilio_messenger`, `vapi`, `yelp`. Of the vendor pages, only Google Calendar, Mozrest (and
-     Reservours), Tableo, Telegram and Yelp are in it.
+     `twilio_messenger`, `vapi`, `yelp`. Of the vendor pages, only ConnectWise, Google Calendar,
+     Mozrest (and Reservours), Tableo, Telegram and Yelp are in it.
    - **(b) Settings.** Read each setting the page names with `search_customer_attributes` or
      `get_customer_attribute`, by name. Allowed values come from the platform and
      [reference/attributes](../../reference/attributes/index.md) (for example
