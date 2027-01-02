@@ -3,7 +3,7 @@
 The process for building a Newo voice agent, from the business website to go-live (with two short paths:
 a demo in 5 to 10 minutes, and a full agent that is built automatically), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 4.0.0 (01.01.2027; 2.1 is the frozen Google Doc).
+the chat. Version 4.0.0 (02.01.2027; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
