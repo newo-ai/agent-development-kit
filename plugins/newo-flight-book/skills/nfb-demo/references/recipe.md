@@ -48,6 +48,7 @@ Prepare the texts while the agent is being created. Then write everything in one
 | `project_attributes_setting_transfer_call_enabled` | `False` (the default without a transfer number) |
 | `project_attributes_setting_test_mode` | `False`: a demo has nothing to fake, no booking, no transfer, no texts, and its messages go to the user's own e-mail |
 | `project_attributes_setting_hipaa_mode_enabled` | `True` for a medical or dental practice, as for every agent (§6.6) |
+| `project_attributes_setting_session_ended_full_processing_enabled` and `project_attributes_setting_session_ended_on_conversation_ended_enabled` | Both `False`: no analysis after the call. Read both again after the account setup |
 | `project_attributes_setting_support_sales` | `True`: it turns on the sales manner of the support contract. New agents do not have the setting: create it |
 | `project_attributes_setting_cv2_contract_org_layer` | The layer below. Not there either: create it |
 

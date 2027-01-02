@@ -32,7 +32,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 | S3a | **A value of the business that you add or change goes into `nouns`, once** (`references/parameters.md`). |
 | S4 | **Changed or new: rows 1 to 9 below for that dialog alone.** Find the part that carries it (`pieces` and `functions` in the card), change the smallest thing, and write the line into `changes` of `base.json`: path, because (`SDU-04` or `R-12`), what. Another sample of the same industry does this step already: take the shape from there. |
 | S5 | **Left out:** take out its words and switch its tool off. Nothing else may still speak of it. |
-| S6 | Rows 4 and 5 once over all dialogs: does the change disturb a dialog that stayed? |
+| S6 | Rows 4 and 5 once over all dialogs: does the change disturb a dialog that stayed? Then row 8a. |
 | S7 | `tools/samples.py check` (0 RED), then `tools/build.py layer`: it writes `contract/install.json` with the layer and its settings. |
 | S8 | Row 11. After the install `tools/build.py read` runs all checks; then walk through SDU-01 and every changed dialog in your head, on the installed texts ("The mental experiment" below). |
 
@@ -60,6 +60,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 6 | **Seams and silences.** At each line ask: who gives the agent its next turn? At each scenario change: what is carried over, what is said meanwhile? | `references/scenarios-and-seams.md` |
 | 7 | **Step texts.** One step for one thing; what must never be skipped stands out. **An e-mail address by voice, or a chat next to the phone: `references/voice-and-chat.md`.** | `references/step-text.md` |
 | 8 | **Requirements that no line shows:** reports, webhooks, the first message of an outbound call, time limits. | `references/two-sides.md` |
+| 8a | **NO ANALYSIS AFTER THE CALL, unless a requirement asks for it.** A new agent writes no summary, category, statistics or End of Session Report. Is there a requirement in the business's own words? Yes: its number into `build.py start --analysis R-12`. No: leave both settings `False`, and do not offer it. | `references/two-kinds-of-sends.md`, "The analysis after the call" |
 | 9 | **Walk through the known pitfalls** with your draft in hand. | `references/pitfalls.md` |
 | 10 | **Build the layer** with `tools/build.py layer`: it puts the plan (`contract_forge.py layer`) and the blocks together. Add by hand only what it names. | `references/layer-rules.md` |
 | 11 | Tell the user in plain words what changes, and install (`nfb-build`, row 11). On a new test agent an explicit creation "yes" that named this install covers it. Otherwise ask first. | `../nfb-build/references/apply-rules.md` |

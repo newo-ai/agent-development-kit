@@ -175,6 +175,46 @@ class BuildTest(unittest.TestCase):
         self.account("2026-01-01T11:00:00", LAYER, **{build.SET + "a": "True"})
         self.assertEqual(build.resets(self.p), [])
 
+    def command(self, *words):
+        with mock.patch.object(build.sys, "argv", ["build.py", *words, "--dir", self.temp.name]), contextlib.redirect_stdout(io.StringIO()):
+            build.main()
+        self.p = build.Project(self.temp.name)
+
+    def test_a_new_agent_writes_no_analysis_after_a_call(self):
+        self.command("start", "--idn", IDN)
+        self.assertEqual(self.p.wanted(), build.NO_ANALYSIS)
+        self.account("2026-01-01T10:00:00", name="settings.before", **build.NO_ANALYSIS)
+        self.account("2026-01-01T11:00:00", **{**build.NO_ANALYSIS, build.CLOSE_AT_HANGUP: "True"})  # the install put one of them back
+        self.assertEqual(build.resets(self.p), [(build.CLOSE_AT_HANGUP, "False", "True")])
+        self.command("start", "--analysis", "R-12")
+        self.assertEqual(self.p.wanted(), {build.ANALYSIS: "True", build.CLOSE_AT_HANGUP: "False"})
+        self.command("start", "--name", "Mia")
+        self.assertEqual(self.p.state["analysis"], "R-12")
+
+    def test_the_health_check_of_the_build_knows_what_the_requirements_ask(self):
+        for analysis, words in ((None, []), ("off", ["--new-agent"]), ("R-12", ["--new-agent", "--analysis", "R-12"])):
+            self.ready()
+            self.start(**({"analysis": analysis} if analysis else {}))
+            self.account("2026-01-01T10:00:00", name="settings.before")
+            self.account("2026-01-01T11:00:00", LAYER)
+            with mock.patch.object(build.Project, "tool", return_value=(0, ["0 RED, 0 LOOK"])) as tool:
+                self.step()
+            given = next(c.args for c in tool.call_args_list if c.args[0] == "health_check.py")
+            self.assertEqual(words, [x for x in given if x in ("--new-agent", "--analysis", "R-12")])
+
+    def test_a_build_from_before_the_rule_keeps_its_analysis(self):
+        self.start()
+        self.command("start", "--name", "Mia")
+        self.assertEqual(self.p.wanted(), {})
+
+    def test_the_install_of_a_new_agent_from_a_sample_switches_the_analysis_off(self):
+        self.sampled()
+        self.p.state["analysis"] = "off"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.make_layer(self.p), 0)
+        written = {u["idn"]: u["value"] for u in self.p.json("contract/install.json")["updates"]}
+        self.assertEqual({**written, **build.NO_ANALYSIS}, written)
+
     def test_mcp_snapshot_keeps_the_unmasked_report_and_layer(self):
         self.ready()
         self.p.write("platform/settings.json", {"attributes": [

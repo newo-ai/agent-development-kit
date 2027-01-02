@@ -6,6 +6,7 @@
                           [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
                           [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
                           [--instructions sent1.json sent2.json ...] [--chat yes|no] [--dialogs dialogs.json] [--no-caller-id R-12]
+                          [--analysis R-12] [--new-agent]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -98,6 +99,8 @@ WRITTEN = re.compile(r"\b(chats?|typed|typing|in writing|text channel)\b", re.I)
 TYPED = re.compile(r"[\w.+-]+@[\w-]+\.\w+|(?:\d[\s().-]*){7,}")
 IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it) right|\bes correcto", re.I)
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
+ANALYSIS, CLOSE_AT_HANGUP = SET + "session_ended_full_processing_enabled", SET + "session_ended_on_conversation_ended_enabled"
+NO_ANALYSIS = {ANALYSIS: "False", CLOSE_AT_HANGUP: "False"}  # a new agent, until a requirement asks for what the analysis gives
 PROMISED = SET + "promised_action_check_enabled"
 CHAT_NATIVE = SET + "chat_native_tools_enabled"
 CHAT_SMS = SET + "chat_sms_enabled"
@@ -147,11 +150,12 @@ def parsed(value):
 
 class Health:
     def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=(), web_chat=None,
-                 dialogs=None, no_caller_id=""):
+                 dialogs=None, no_caller_id="", analysis="", new_agent=False):
         self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
         self.instructions = instructions
         self.dialogs, self.no_caller_id, self.unsure = dialogs, no_caller_id, []  # unsure: calls that ask for a number, and nobody noted whether one arrived
+        self.analysis, self.new_agent = analysis, new_agent
         self.web_chat = web_chat  # what the Requirements say: True, False, or None when nobody gave it
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
@@ -475,6 +479,24 @@ class Health:
         chat = self.seconds(SET + "conversation_session_timeout_unfinished_chat", 580)
         if chat < 580:
             self.look("H12", "an unfinished chat closes after %.0f s, the default is 580: a value of a test run that nobody put back?" % chat)
+
+    def after_the_call(self):
+        """H56: no analysis after a call, unless a requirement asks for it; and without it a dropped call stays open for the caller."""
+        finding = self.red if self.new_agent else self.look
+        if self.unread(ANALYSIS):
+            return self.unseen("H56", "%s was not read. Read it by its name; empty or missing counts as on" % ANALYSIS)
+        if self.get(ANALYSIS).lower() != "false":
+            if not self.analysis:
+                finding("H56", "after each conversation a model still writes a summary, a category and statistics, and no requirement was named that asks for it "
+                               "(--analysis). %s" % ("Set both to False: %s, %s" % (ANALYSIS, CLOSE_AT_HANGUP) if self.new_agent else
+                                                     "New agents have it off. Here it is the owner's choice: somebody may read the reports"))
+            return
+        if self.analysis:
+            self.red("H56", "%s asks for a result of the analysis after the call, and %s is False: no report, summary or category is made" % (self.analysis, ANALYSIS))
+        elif self.unread(CLOSE_AT_HANGUP):
+            self.unseen("H56", "%s was not read. Read it by its name" % CLOSE_AT_HANGUP)
+        if self.on(CLOSE_AT_HANGUP) and self.seconds(AFTER_CALL, 60) > 0:  # 0: every call is a new conversation, on purpose
+            finding("H56", "the session closes at the hang-up: a caller whose line dropped starts from zero. Set %s to False, and read it again after every install" % CLOSE_AT_HANGUP)
 
     def own_queue(self):
         if self.unread(OWN_QUEUE):
@@ -822,7 +844,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.own_number, self.texts_seen, self.layouts, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.own_number, self.texts_seen, self.layouts, self.actions, self.timings, self.after_the_call, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.chat_version, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
@@ -931,6 +953,8 @@ def main():
     parser.add_argument("--instructions", nargs="*", default=[])
     parser.add_argument("--dialogs")
     parser.add_argument("--no-caller-id", default="", metavar="REQUIREMENT")
+    parser.add_argument("--analysis", default="", metavar="REQUIREMENT", help="the requirement that asks for reports, summaries or statistics after the call")
+    parser.add_argument("--new-agent", action="store_true", help="this project builds the agent now: the standards of a new agent are a RED")
     parser.add_argument("--chat", choices=("yes", "no"), help="do customers write to this agent in a web chat, by the Requirements?")
     args = parser.parse_args()
     if args.contract_sha256 and not args.agent:
@@ -945,7 +969,8 @@ def main():
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
                     book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
                     args.name.strip(), args.role.strip(), [load(p) for p in args.instructions],
-                    {"yes": True, "no": False}.get(args.chat), parse_dialogs(load(args.dialogs)) if args.dialogs else None, args.no_caller_id.strip())
+                    {"yes": True, "no": False}.get(args.chat), parse_dialogs(load(args.dialogs)) if args.dialogs else None, args.no_caller_id.strip(),
+                    args.analysis.strip(), args.new_agent)
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")

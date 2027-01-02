@@ -21,7 +21,7 @@ CONTRACT = {
 GOOD = {
     PRIVATE + "cv2_contract": CONTRACT, PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": "Call [[emergency]]."}}, "emergency": "911",
     PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
-    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
+    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True", **h.NO_ANALYSIS,
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
     h.BOOK: "https://docs.google.com/spreadsheets/d/exampleFlightBookOfHarborGrill", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
     h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam.", "project_business_industry": "Restaurant", SET + "cv2_contract_org_layer": {}}
@@ -182,6 +182,22 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.look("H11", drop=[h.AFTER_CALL], change={old: "90"}))
         self.assertEqual(self.red("H11", change={old: "300"}), [])  # not read when the new setting is there
         self.assertTrue(self.look("H12", change={SET + "conversation_session_timeout_unfinished_chat": "60"}))
+
+    def test_no_analysis_after_a_call_unless_a_requirement_asks_for_it(self):
+        def said(change=None, **how):
+            return [" ".join(f) for f in h.Health({**GOOD, **(change or {})}, CONNECTORS, [], **how).run() if f[1].startswith("H56")]
+        on, closes = {h.ANALYSIS: "True"}, {h.CLOSE_AT_HANGUP: "True"}
+        for how, level in (({"new_agent": True}, "RED"), ({}, "LOOK")):
+            self.assertEqual([], said(**how))
+            for change, words in ((on, "no requirement was named"), ({h.ANALYSIS: ""}, "no requirement was named"), (closes, "starts from zero")):
+                with self.subTest(level=level, change=change):
+                    self.assertTrue(said(change, **how)[0].startswith(level))
+                    self.assertIn(words, said(change, **how)[0])
+            self.assertEqual([], said({**closes, h.AFTER_CALL: "0"}, **how))  # each call is a new conversation, on purpose
+            self.assertEqual([], said(on, analysis="R-12", **how))
+            self.assertIn("RED H56  R-12 asks for", said(analysis="R-12", **how)[0])
+            for name in h.NO_ANALYSIS:
+                self.assertIn("was not read", said({name: "***"}, **how)[0])
 
     def test_people_who_talk_at_the_same_time_do_not_wait_for_each_other(self):
         self.assertEqual(self.look("H40"), [])

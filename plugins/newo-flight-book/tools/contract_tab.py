@@ -56,6 +56,7 @@ ACCOUNT = {  # settings without a secret in them, shown with their value
     "project_attributes_setting_voice_session_close_after_call_s": "Seconds until a finished call is closed",
     "project_attributes_setting_voice_session_close_after_goodbye_s": "Seconds until a call is closed after the goodbye",
     "project_attributes_setting_conversation_session_timeout_unfinished_chat": "Seconds until a silent chat is closed",
+    "project_attributes_setting_session_ended_full_processing_enabled": "Analysis after each conversation: summary, category, reports",
     "project_attributes_setting_contract_queue_per_caller_enabled": "Callers do not wait for each other"}
 
 PART = 20000  # characters in one write

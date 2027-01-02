@@ -5,6 +5,7 @@ The state is worked out from files in the project folder, not from memory, so it
 
   python3 build.py start --idn <IDN> --org <organization_id> --name "Mia" --phone "+1 ..." --channel voice --language English \\
                          --yes "<the user's words>"       once, right after the agent was created
+                                      a requirement asks for reports, a summary or statistics after each call: --analysis R-12 (also later)
   python3 build.py                    the nine steps, what is missing, the next command (the same as "status")
   python3 build.py read [--before] [--from-files]    reads the account: all settings, the installed contract, the voice connectors.
                                       --before also keeps this reading as the state before the install
@@ -44,7 +45,7 @@ from book_check import CASE, content, grid
 from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
-from health_check import ABOUT, AGENT, CHAT, CHAT_READS, PRIVATE, SET, VOICE
+from health_check import ABOUT, AGENT, ANALYSIS, CHAT, CHAT_READS, CLOSE_AT_HANGUP, NO_ANALYSIS, PRIVATE, SET, VOICE
 from samples import account_settings
 import sound
 
@@ -150,9 +151,14 @@ class Project:
         """Was this agent made from a sample of the library (samples.py start)?"""
         return self.path("contract/base.json").exists()
 
+    def after_the_call(self):
+        """A build that began with this rule: no analysis after a call, until a requirement asks for it."""
+        asked = self.state.get("analysis")
+        return {} if not asked else NO_ANALYSIS if asked == "off" else {ANALYSIS: "True", CLOSE_AT_HANGUP: "False"}
+
     def wanted(self):
-        """The settings that this install has to leave behind: of the sample, and those planned by hand."""
-        return {**(account_settings(self.path("contract")) if self.sampled() else {}), **self.state.get("planned", {})}
+        """The settings that this install has to leave behind: the analysis after a call, those of the sample, and those planned by hand."""
+        return {**self.after_the_call(), **(account_settings(self.path("contract")) if self.sampled() else {}), **self.state.get("planned", {})}
 
 
 # ---------------------------------------------------------------- the nine steps: each gives what is missing
@@ -248,7 +254,9 @@ def step_installed(p):
     checks = (
         *built,
         ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "",
-                             *(("--chat", "no" if p.state["channel"] == "voice" else "yes") if p.state.get("channel") else ()), *(("--book", p.state["book"]) if p.state.get("book") else ()))),
+                             *(("--chat", "no" if p.state["channel"] == "voice" else "yes") if p.state.get("channel") else ()), *(("--book", p.state["book"]) if p.state.get("book") else ()),
+                             *(("--new-agent",) if p.state.get("analysis") else ()),
+                             *(("--analysis", p.state["analysis"]) if p.state.get("analysis", "off") != "off" else ()))),
     )
     found = []
     for script, args in checks:
@@ -533,7 +541,7 @@ def make_install(p):
     lost = sorted(k for k in live if not k.startswith("_") and k not in layer)
     if lost:
         print("LOOK the account has a layer already; these parts of it go away with the install: %s" % ", ".join(lost))
-    settings = {**account_settings(p.path("contract")), LAYER: json.dumps(layer, ensure_ascii=False)}
+    settings = {**p.after_the_call(), **account_settings(p.path("contract")), LAYER: json.dumps(layer, ensure_ascii=False)}
     p.write("contract/layer.json", layer)
     there = p.settings()
     new = sorted(k for k in settings if there and k not in there)
@@ -603,7 +611,7 @@ def main():
     parser.add_argument("--build", help="ran timestamp of the install tested")
     parser.add_argument("--result-channel", choices=("chat", "voice"), default="voice")
     parser.add_argument("--run-id", help="one shared run column ID for manually recorded full-run results")
-    for name in ("idn", "org", "name", "phone", "language", "yes", "why", "session", "book"):
+    for name in ("idn", "org", "name", "phone", "language", "yes", "why", "session", "book", "analysis"):
         parser.add_argument("--" + name)
     parser.add_argument("--channel", choices=("voice", "chat", "both"))
     parser.add_argument("--grade", choices=GOOD + ("Fail", "NOT RUN", "BLOCKED", "RETEST"))
@@ -611,7 +619,9 @@ def main():
     args = parser.parse_args()
     p = Project(args.dir)
     if args.command == "start":
-        for key in ("idn", "org", "name", "phone", "language", "channel", "book"):
+        if not p.state:
+            p.state["analysis"] = "off"  # only a new build: an agent that exists keeps what it has
+        for key in ("idn", "org", "name", "phone", "language", "channel", "book", "analysis"):
             if getattr(args, key):
                 p.state[key] = getattr(args, key)
         if args.yes:
