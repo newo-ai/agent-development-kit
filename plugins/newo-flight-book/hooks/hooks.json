@@ -58,7 +58,7 @@
         ]
       },
       {
-        "matcher": "^mcp__.*__(activate_project_version|activate_registry_module|append_values|batch_clear_values|create_connector|create_customer_attribute|delete_connector|delete_customer_attribute|get_spreadsheet|get_values|newo_request|promote_to_production|publish_project_version|publish_test|publish_to_staging|publish_version|reinstall_agent|rollback|set_customer_attribute_value|update_attribute|update_attributes|update_connector|update_connector_settings|update_formulas|update_spreadsheet|update_values|write_project_version_files)$",
+        "matcher": "^mcp__.*__(activate_project_version|activate_registry_module|append_values|batch_clear_values|create_agent|create_connector|create_customer_attribute|delete_connector|delete_customer_attribute|get_spreadsheet|get_values|newo_request|promote_to_production|publish_project_version|publish_test|publish_to_staging|publish_version|reinstall_agent|rollback|set_customer_attribute_value|update_attribute|update_attributes|update_connector|update_connector_settings|update_formulas|update_spreadsheet|update_values|write_project_version_files)$",
         "hooks": [
           {
             "type": "command",

@@ -1,0 +1,222 @@
+agents:
+  SevenroomsAgent:
+    flows:
+      ContractAdapterFlow:
+        skills:
+          GetRecordSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/GetRecordSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          CancelSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/CancelSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          LegacyCancelSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/LegacyCancelSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          RescheduleSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/RescheduleSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          RunningLateSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/RunningLateSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ApiResultSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/ApiResultSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ApiErrorSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/ApiErrorSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _lookupSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_lookupSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: phone
+                default_value: ""
+              - name: purpose
+                default_value: ""
+              - name: ctx
+                default_value: ""
+              - name: mode
+                default_value: "phone"
+              - name: date
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _contractStateSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_contractStateSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: field
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _fmtWhenSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_fmtWhenSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: date
+                default_value: ""
+              - name: time
+                default_value: ""
+              - name: party
+                default_value: ""
+              - name: area
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _matchSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_matchSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: results
+                default_value: ""
+              - name: appointment
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          AddNoteSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/AddNoteSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          VerifyBookingSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/VerifyBookingSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _nameFitsSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_nameFitsSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: wanted
+                default_value: ""
+              - name: first
+                default_value: ""
+              - name: last
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _lateAnswerSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_lateAnswerSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: outcome
+                default_value: ""
+              - name: text
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _noteAnswerSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_noteAnswerSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: outcome
+                default_value: ""
+              - name: text
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _reasonSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_reasonSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: error
+                default_value: ""
+              - name: status_code
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _clockSkill:
+            execution_path: agents/SevenroomsAgent/flows/ContractAdapterFlow/skills/_clockSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: time
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+        subscriptions:
+          - idn: contract_add_note
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: AddNoteSkill
+            state_idn: null
+          - idn: sr_verify_booking
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: VerifyBookingSkill
+            state_idn: null
+          - idn: get_patient_record
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: GetRecordSkill
+            state_idn: null
+          - idn: contract_cancel_booking
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: CancelSkill
+            state_idn: null
+          - idn: convo_agent_cancel_booking
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: LegacyCancelSkill
+            state_idn: null
+          - idn: reschedule_booking
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: RescheduleSkill
+            state_idn: null
+          - idn: contract_running_late
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: RunningLateSkill
+            state_idn: null
+          - idn: sr_contract_ok
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ApiResultSkill
+            state_idn: null
+          - idn: sr_contract_err
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ApiErrorSkill
+            state_idn: null
+        state_fields: []

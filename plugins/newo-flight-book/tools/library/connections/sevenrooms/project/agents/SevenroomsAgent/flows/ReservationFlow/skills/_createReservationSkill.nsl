@@ -1,0 +1,208 @@
+{% set venue_id = GetCustomerAttribute(field="sevenrooms_venue_id") %}
+{% set _slot = parameters.get("bookingDateTime", "") %}
+{% if not venue_id %}
+    {{ _refuseBookingSkill(reason="The venue id is not set. Nothing was sent.", slot=_slot) }}
+    {{ Return() }}
+{% endif %}
+
+{% set booking_datetime_text = parameters.bookingDateTime %}
+{% set party_size = parameters.party_size %}
+{% set customer_info = parameters.customerInfo | default({}, true) %}
+
+{% if not booking_datetime_text or not party_size %}
+    {{ _refuseBookingSkill(reason="The date and time or the number of guests is missing. Nothing was sent.", slot=_slot) }}
+    {{ Return() }}
+{% endif %}
+
+{% set missing_customer_fields = [] %}
+{% if not customer_info.get("firstName", "") %}
+    {% set _ = missing_customer_fields.append("first name") %}
+{% endif %}
+{% if not customer_info.get("lastName", "") %}
+    {% set _ = missing_customer_fields.append("last name") %}
+{% endif %}
+{% if not customer_info.get("phoneNumber", "") %}
+    {% set _ = missing_customer_fields.append("phone number") %}
+{% endif %}
+
+{% if missing_customer_fields %}
+    {{ _refuseBookingSkill(reason="These guest details are missing: " ~ (missing_customer_fields | join(", ")) ~ ". Nothing was sent.", slot=_slot) }}
+    {{ Return() }}
+{% endif %}
+
+{% set create_normalized = json.loads(_normalizePhoneSkill(
+    phone=customer_info.get("phoneNumber", "") | string,
+    default_country_code=""
+)) %}
+{% set normalized_phone = create_normalized.get("e164") if create_normalized.get("ok") else (customer_info.get("phoneNumber", "") | trim
+    | replace(" ", "")
+    | replace("-", "")
+    | replace("(", "")
+    | replace(")", "")
+    | replace(".", "")) %}
+{% if not normalized_phone.startswith("+") or not normalized_phone[1:].isdigit() %}
+    {{ _refuseBookingSkill(reason="The phone number is not complete. Nothing was sent.", slot=_slot) }}
+    {{ Return() }}
+{% endif %}
+
+{% set time_zone = GetCustomerAttribute(field="project_business_time_zone") | default("UTC", true) | trim %}
+{% set business_tz = zoneinfo.ZoneInfo(time_zone) %}
+{% set parsed_booking_datetime = datetime.datetime.fromisoformat(booking_datetime_text) %}
+{% if parsed_booking_datetime.tzinfo %}
+    {% set booking_datetime = parsed_booking_datetime.astimezone(business_tz) %}
+{% else %}
+    {% set booking_datetime = datetime.datetime.combine(
+        parsed_booking_datetime.date(),
+        parsed_booking_datetime.time(),
+        tzinfo=business_tz
+    ) %}
+{% endif %}
+{% set date_formatted = booking_datetime.strftime("%Y-%m-%d") %}
+{% set slot_key = booking_datetime.strftime("%Y-%m-%d %H:%M") %}
+{% set slot_map_raw = GetPersonaAttribute(
+    id=GetUser().id | string,
+    field="sevenrooms_availability_slot_map"
+) | default("", true) | trim %}
+{% set slot_map = json.loads(slot_map_raw) if slot_map_raw else {} %}
+{% set slot_details = slot_map.get(slot_key, {}) %}
+
+{% if not slot_details %}
+    {% set area_candidates = [] %}
+    {% for map_key, map_value in slot_map.items() %}
+        {% if map_key.startswith(slot_key ~ "|") %}
+            {% set _ = area_candidates.append(map_value) %}
+        {% endif %}
+    {% endfor %}
+    {% if area_candidates %}
+        {% set wanted_area = parameters.get("seatingArea", "") | default("", true) | string | trim | lower %}
+        {% set booking_schema_raw = GetCustomerAttribute(field="project_attributes_setting_booking_payload_schema_template") | default("", true) | string | trim %}
+        {% set booking_schema = json.loads(booking_schema_raw) if booking_schema_raw.startswith("{") else {} %}
+        {% set booking_schema_properties = booking_schema.get("properties", {}) if booking_schema.get("properties", {}) is mapping else {} %}
+        {% set place_collectable = "place" in booking_schema_properties %}
+        {% set matched = [] %}
+        {% if wanted_area and wanted_area not in ["none", "null", "undefined"] %}
+            {% for candidate in area_candidates %}
+                {% if candidate.get("area", "") | lower == wanted_area %}
+                    {% set _ = matched.append(candidate) %}
+                {% endif %}
+            {% endfor %}
+            {% if not matched %}
+                {% for candidate in area_candidates %}
+                    {% set candidate_area = candidate.get("area", "") | lower %}
+                    {% if candidate_area and (candidate_area in wanted_area or wanted_area in candidate_area) %}
+                        {% set _ = matched.append(candidate) %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {% endif %}
+        {% if matched | length == 1 %}
+            {% set slot_details = matched[0] %}
+        {% elif area_candidates | length == 1 and not wanted_area %}
+            {% set slot_details = area_candidates[0] %}
+        {% elif not wanted_area and not place_collectable %}
+            {% set slot_details = area_candidates[0] %}
+        {% else %}
+            {% set offered_areas = [] %}
+            {% for candidate in area_candidates %}
+                {% if candidate.get("area", "") and candidate.get("area", "") not in offered_areas %}
+                    {% set _ = offered_areas.append(candidate.get("area", "")) %}
+                {% endif %}
+            {% endfor %}
+            {% if wanted_area and offered_areas %}
+                {% set _pairs = [] %}
+                {% for _k, _v in slot_map.items() %}{% set _ = _pairs.append([_k.split("|")[0], _v.get("area", "")]) %}{% endfor %}
+                {% set _note = _areaNoteSkill(slots=json.dumps(_pairs, ensure_ascii=False), slot=slot_key) | string | trim %}
+                {% set _why = "This time is not free in the seating area the guest chose; it is free in: " ~ (offered_areas | join(", ")) ~ ". Nothing was sent. " ~ _note %}
+            {% else %}
+                {% set _why = "This time is free in more than one seating area (" ~ (offered_areas | join(", ")) ~ ") and the guest has not chosen one of them. Nothing was sent." %}
+            {% endif %}
+            {{ _refuseBookingSkill(reason=_why, slot=_slot) }}
+            {{ Return() }}
+        {% endif %}
+    {% endif %}
+{% endif %}
+
+{% if not slot_details %}
+    {{ _refuseBookingSkill(reason="This exact time was not among the free times the reservation system gave. Nothing was sent; check the free tables again.", slot=_slot) }}
+    {{ Return() }}
+{% endif %}
+
+{% set time_formatted = slot_details.get(
+    "time",
+    booking_datetime.strftime("%I:%M %p").lstrip("0")
+) %}
+
+{% set body = {
+    "date": date_formatted,
+    "time": time_formatted,
+    "party_size": party_size | string,
+    "first_name": customer_info.get("firstName", ""),
+    "last_name": customer_info.get("lastName", ""),
+    "phone": normalized_phone
+} %}
+{% set email = customer_info.get("email", "") | default("", true) | trim %}
+{% if email %}
+    {% set _ = body.update({"email": email}) %}
+{% endif %}
+{% set access_persistent_id = slot_details.get("access_persistent_id", "") | default("", true) | trim %}
+{% if access_persistent_id %}
+    {% set _ = body.update({"access_persistent_id": access_persistent_id}) %}
+{% endif %}
+
+{% set guest_notes = parameters.get("notes", "") | default("", true) | string | trim %}
+{% if guest_notes | lower in ["none", "null", "undefined", "n/a"] %}
+    {% set guest_notes = "" %}
+{% endif %}
+{% set guest_notes = guest_notes | replace("\r", " ") | replace("\n", " ") | replace("\t", " ") %}
+
+{% set source_label = GetCustomerAttribute(field="sevenrooms_booking_source_label") | default("", true) | string | trim %}
+{% if not source_label %}
+    {% set source_label = "Booked by AI Assistant" %}
+{% endif %}
+{% if source_label | lower != "none" %}
+    {% set _ = body.update({"notes": source_label[:200]}) %}
+{% endif %}
+
+{% set slot_area = slot_details.get("area", "") | default("", true) | string | trim %}
+{% set box_prefix = ("Preferred area: " ~ slot_area[:60]) if slot_area else "" %}
+{% if box_prefix and guest_notes %}
+    {% set box_prefix = box_prefix ~ " | " %}
+{% endif %}
+{% set box_text = box_prefix ~ guest_notes[: (500 - (box_prefix | length)) ] %}
+{% if box_text | trim %}
+    {% set _ = body.update({"internal_notes": box_text | trim}) %}
+{% endif %}
+
+{% set _ = body.update({"external_id": "newo_" ~ (uuid.uuid4() | string)}) %}
+
+{% set booking_tags = GetCustomerAttribute(field="sevenrooms_booking_tags") | default("", true) | string | trim %}
+{% if booking_tags and booking_tags | lower not in ["none", "null"] %}
+    {% set _ = body.update({"tags": booking_tags}) %}
+{% endif %}
+
+{% set request_payload = {
+    "method": "PUT",
+    "path": "/venues/" ~ venue_id ~ "/book",
+    "query": {},
+    "body": body,
+    "headers": {
+        "Content-Type": "application/x-www-form-urlencoded"
+    }
+} %}
+{% set callback_state = {
+    "success_event": "sevenrooms_reservation_success",
+    "error_event": "sevenrooms_reservation_error",
+    "party_size": party_size,
+    "venue_id": venue_id,
+    "phone": normalized_phone,
+    "slot": _slot,
+    "date": date_formatted,
+    "time": booking_datetime.strftime("%H:%M")
+} %}
+
+{{ SendSystemEvent(
+    eventIdn="api_call",
+    connectorIdn="system",
+    payload=json.dumps(request_payload, ensure_ascii=False),
+    state=json.dumps(callback_state, ensure_ascii=False)
+) }}

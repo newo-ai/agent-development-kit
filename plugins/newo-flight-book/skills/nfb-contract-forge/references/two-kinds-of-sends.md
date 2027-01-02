@@ -34,8 +34,24 @@ What you say, in the user's language and with their example:
 - **A requirement, a sample dialog or an example agent that says "send when known" is no such decision yet.** It is the reason for this talk. Until the answer is there, write the record as (b).
 
 **(planned) A tool that starts by itself when the conversation ends.** The core does not have this trigger yet. Do not promise it, do not write it into a contract and do not invent a key for it. Until this text names the core version:
-- **The End of Session Report** of the template carries what a person of the business has to read. It goes out after the session, not after each conversation, and its conditions decide who gets it (`two-sides.md`, "Sent is not arrived").
+- **The End of Session Report** of the template carries what a person of the business has to read. **It is off on a new agent** ("The analysis after the call" below): the business wants it, so that is a requirement, and it switches the analysis on. It goes out after the session, not after each conversation, and its conditions decide who gets it (`two-sides.md`, "Sent is not arrived").
 - **The business wants the record in a system of its own:** write the requirement and the last row of the dialog as (b), and tell the user that it waits for this function. They need it now: a silent action inside the call, once, with its gate, **as late as possible: after the last question, when the caller says that this is all,** never when the value is first said. Say openly that the model can miss it, and count in the test runs how often it arrived.
+
+## The analysis after the call: off, until the business asks for it
+
+After a conversation the template can let a model read it once more and write a summary, a category, lead and success statistics and the End of Session Report. Nobody on the line notices it, it costs extra on every call, and a simple booking does not need it. **So a new agent has it off, in every industry.** Do not offer it. The business asks for a report, a summary or statistics after the calls: a row in the Requirements, and then it is on.
+
+| | No requirement (the default) | A requirement asks for it |
+|---|---|---|
+| `project_attributes_setting_session_ended_full_processing_enabled` | `False` | `True` |
+| `project_attributes_setting_session_ended_on_conversation_ended_enabled` | `False` | `False` |
+| A build | `build.py start` does it: both go into the install, and `build.py` names one that came back | `build.py start --analysis R-12`, at any time. A report also needs `project_attributes_setting_session_ended_report_enabled` = `True` and its receivers |
+
+- **Both, never only the first.** With the second one `True` the session closes at the hang-up, and a caller whose line dropped starts from zero. **An install or a new version can put it back to `True`:** read both after each one. Only a line on which every call is a new conversation on purpose closes at once.
+- **What stays:** the recording, why the call ended, every message and booking of the conversation, and on a phone call the message to the team that was promised and not yet sent: it still goes out after the hang-up.
+- **What goes:** the summary, the category, the statistics, the End of Session Report, and the comparison of expected and actual result. A system that reads one of them needs the requirement.
+- **In a web chat nothing sends a promised message later.** There `project_attributes_setting_promised_action_check_enabled` is `True` (health check H43), and a test case ends right after the promise.
+- **An agent that already works keeps what it has.** Somebody may read its reports: name it, and change it only after the owner's "yes".
 
 ## Not the same information twice
 

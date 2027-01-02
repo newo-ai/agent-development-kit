@@ -14,7 +14,7 @@ _Layout._ A1 `Executive Summary · <Business name>`. A2 one grey line: "Read thi
 | Dates | Project start. Requirements agreed. First test run. Planned go-live. Actual go-live. |
 | Status | Current stage and step (formula from the Implementation Plan's current step). Overall progress (formula from the plan's overall percent). Next milestone and its date. Open decisions (formula: the count of OPEN requirements). Biggest risk, one line. |
 | Reliability | Last test run: Success rate (A+B) and Fail rate, the run's date and a link to its column in Test Cases. Production: Success rate (A+B) over the last 7 days, or N/A before go-live. Live calls in the last 24 hours and in the last 7 days (the production agent's sessions on the platform, with the time you counted them). |
-| Agents | Production agent: IDN and the public phone number to call it. Test or staging agents: IDN and phone. Each agent as on the Agents tab, which holds the full list. |
+| Agents | PROD: IDN and the public phone number to call it. RC and STAGE: IDN and phone. Each agent as on the Agents tab, which holds the full list. |
 | Contacts | Main client contact (name, role, e-mail). Main vendor contact (name, role, e-mail). Others are on the Working Group tab. |
 | Links | Website. Knowledge base. Harness version (formula from the plan's header). Last updated: date and who. |
 

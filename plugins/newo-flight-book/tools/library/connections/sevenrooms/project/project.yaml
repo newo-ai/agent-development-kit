@@ -1,0 +1,9 @@
+include:
+  - project.generated.yaml
+  - library.generated.yaml
+  - agents/SevenroomsAgent/agent.generated.yaml
+  - attributes.yaml
+name: SevenRooms Integration
+description:
+  "SevenRooms for the restaurant template: availability, booking, contract adapter, simulator"
+is_auto_update_enabled: false

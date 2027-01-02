@@ -1,0 +1,98 @@
+agents:
+  SevenroomsAgent:
+    flows:
+      AvailabilityFlow:
+        skills:
+          AvailabilityErrorSkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/AvailabilityErrorSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          AvailabilityResultSkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/AvailabilityResultSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          CheckAvailabilitySkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/CheckAvailabilitySkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          CheckAvailabilityTestSkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/CheckAvailabilityTestSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          ClearDataSkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/ClearDataSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _getAvailabilitySkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/_getAvailabilitySkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: parameters
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _areaNoteSkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/_areaNoteSkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: slots
+                default_value: ""
+              - name: slot
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+          _refuseAvailabilitySkill:
+            execution_path: agents/SevenroomsAgent/flows/AvailabilityFlow/skills/_refuseAvailabilitySkill.nsl
+            runner_type: nsl
+            parameters:
+              - name: reason
+                default_value: ""
+            default_llm_provider_idn: google
+            default_llm_model_idn: gemini35_flash_lite
+        subscriptions:
+          - idn: availability
+            integration_idn: api
+            connector_idn: webhook
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: CheckAvailabilityTestSkill
+            state_idn: null
+          - idn: end_session
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ClearDataSkill
+            state_idn: null
+          - idn: get_available_slots
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: CheckAvailabilitySkill
+            state_idn: null
+          - idn: sevenrooms_availability_error
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: AvailabilityErrorSkill
+            state_idn: null
+          - idn: sevenrooms_availability_success
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: AvailabilityResultSkill
+            state_idn: null
+        state_fields: []

@@ -1,0 +1,17 @@
+{% set act = GetTriggeredAct() %}
+{% set payload = json.loads(act.arguments.get("payload") or "{}") %}
+{% set meta = payload.get("meta") if payload.get("meta") is mapping else {} %}
+{% set rid = (meta.get("reservation_id") or meta.get("booking_id") or "") | string | trim %}
+{% if not rid %}
+    {{ SendSystemEvent(eventIdn="result_success", connectorIdn="system",
+        output=json.dumps({"targetAction": "cancel_booking", "ok": false, "error": "the booking carries no reservation id"}, ensure_ascii=False)) }}
+    {{ Return() }}
+{% endif %}
+{% set dt = (payload.get("datetime") or "") | string | trim %}
+{{ SendSystemEvent(
+    eventIdn="api_call",
+    connectorIdn="system",
+    payload=json.dumps({"method": "POST", "path": "/reservations/" ~ rid ~ "/cancel", "query": {}}, ensure_ascii=False),
+    state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": "cancel_do",
+                      "ctx": {"id": rid, "date": dt[:10], "time": dt[11:16]}}, ensure_ascii=False)
+) }}

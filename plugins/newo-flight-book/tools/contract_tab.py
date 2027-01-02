@@ -45,7 +45,9 @@ VOICE_SETTINGS = {
     "MODE_v2v_tokens_sliding_window": ("How much of the call it remembers, in tokens", {"genai": "65536"}),
     "v2v_mode_user_stt": ("A separate transcript of the caller", "None"),
     "voice_filter_krisp_noise_suppression_level": ("Noise suppression, 0 to 100", "100"),
-    "background_sound_enabled": ("A quiet office sound behind the voice", "True"),
+    "background_sound_enabled": ("A quiet sound behind the voice", "True"),
+    "background_sound_track": ("Which sound: that of the industry (sound.py)", "restaurant, reception or call_center"),
+    "background_sound_volume": ("How loud the sound is", "low"),
     "followup_enabled": ("The connector itself speaks into a silence", "False")}
 ACCOUNT = {  # settings without a secret in them, shown with their value
     "project_representative_agent_primary_language": "The main language", "project_representative_agent_secondary_languages": "Further languages",
@@ -54,6 +56,7 @@ ACCOUNT = {  # settings without a secret in them, shown with their value
     "project_attributes_setting_voice_session_close_after_call_s": "Seconds until a finished call is closed",
     "project_attributes_setting_voice_session_close_after_goodbye_s": "Seconds until a call is closed after the goodbye",
     "project_attributes_setting_conversation_session_timeout_unfinished_chat": "Seconds until a silent chat is closed",
+    "project_attributes_setting_session_ended_full_processing_enabled": "Analysis after each conversation: summary, category, reports",
     "project_attributes_setting_contract_queue_per_caller_enabled": "Callers do not wait for each other"}
 
 PART = 20000  # characters in one write

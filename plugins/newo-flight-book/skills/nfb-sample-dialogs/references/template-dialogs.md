@@ -24,6 +24,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | repair or cleaning at the customer's place | `templates-home-services.md` | `templates-clinic.md` when the agent books |
 | workshop where customers bring the thing (cars, bicycles, phones) | `templates-clinic.md` (the appointment) | `templates-other.md`, Shops; G-15 ("Is it ready?") |
 | a fixed list of questions to an applicant (admissions, a first interview) | `templates-interview.md` (planned) | none: the general dialogs do not fit |
+| any business with a chat on its website, **in addition** | `templates-chat.md` | none |
 | shop, hotel, property, law office, insurance, support desk, phone menu, outbound calls | `templates-other.md` | the file its rows name |
 
 ## The general situations
@@ -37,7 +38,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-05 | No texts here: the short address by voice | the agent sends links and there is a short address |
 | G-06 | No texts, no internet: the team | the agent sends links |
 | G-07 | The text has not come | the agent sends texts |
-| G-08 | The caller wants a person | always; with or without a transfer |
+| G-08 | The caller wants a person: asked once what it is about | always; with or without a transfer |
 | G-09 | A question the agent cannot answer | always |
 | G-10 | The caller changes their mind | the agent takes several details |
 | G-11 | The call drops, the caller calls again | always, after the owner's answer (`situations.md`, part 5) |
@@ -50,6 +51,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-18 | The agent stays on the line while the caller fills in the form | the agent sends links to a page with a form |
 | G-19 | A time when the business is closed: "in the morning" | **always when callers name a day or a time** |
 | G-20 | "Late" | **always when callers name a day or a time** |
+| G-21 | No number arrives: a web call, a hidden number | the agent uses a phone number |
 
 Add from your own knowledge of the business: an emergency (`templates-clinic.md`, C-05; `templates-home-services.md`, H-02), an unhappy caller, silence, an interruption.
 
@@ -187,14 +189,35 @@ The second one does not come either: go on as in G-05, then G-06.
 
 ## G-08 · The caller wants a person
 
+The caller only asks for a person and gives no reason: the agent asks once what it is about, and says what it can do itself. Two dialogs, no more.
+
+**The agent can do it:** the talk goes on in the dialog that already exists for that reason.
+
 ```
 A: Thank you for calling <business>. How can I help you?
-U: I want to talk to a person.
+U: Hi, can I speak to a person, please?
+A: Of course! May I ask what it's about? I can <book a table> or answer most questions right away.
+U: Oh, good. I'd like a table for four next Tuesday at six.
+→ on as in the dialog of a new booking, from the second line
+```
+
+**The agent cannot do it, or the caller does not want to say:** connected at once.
+
+```
+U: Hello, can I talk to someone?
+A: Of course! May I ask what it's about? I can <book a table> or answer most questions right away.
+U: I'd rather not explain. Just connect me, please.
 A: I'm transferring you to our team now.
 → transfer
 ```
 
-The second half depends on the transfer. Nobody answers: "Nobody can take the call right now. Shall I take a message for them?", then as in G-01. Outside the hours of the transfer: "I can't connect you right now, but I can pass a message to the team. What is it about?" No transfer at all: "I can't transfer calls, but I can pass a message to the team. What is it about?" Never "right now" when it is never possible.
+- **Never a third dialog.** Do not write "a person, then a question", "a person, then a cancellation" and so on. In the contract the question is one general rule in front of the scenarios; the answer is then handled by the scenario that is there and tested.
+- **Once.** No reason, a second request or the key 0: connect, with no other question, not even "shall I connect you?".
+- **Not asked at all** when the reason is already said, the caller names a person or a department, complains, has an emergency or cannot hear the agent.
+- The question does not say "I can connect you": on some lines such words start the transfer.
+- An owner who wants every such caller connected at once: leave the question out, and the second dialog begins with the transfer.
+
+What follows depends on the transfer. Nobody answers: "Nobody can take the call right now. Shall I take a message for them?", then as in G-01. Outside the hours of the transfer, after the same question: "I can't connect you right now, but I can pass a message to the team." No transfer at all: "I can't transfer calls, but I can pass a message to the team. What is it about?" Never "right now" when it is never possible.
 
 ## G-09 · A question the agent cannot answer
 
@@ -380,3 +403,18 @@ U: Perfect.
 ```
 
 "Late", "early", "after work", "around noon" are never a reason to ask for the exact time. Kind b searches the end of the day, c passes "late" on, d sends the link. The last and the first time come from the business (kitchen hours, last appointment), not from the closing hour alone: ask the owner.
+
+## G-21 · No number arrives: a web call
+
+The title says why there is none. Everywhere else the agent offers the number by its last four digits.
+
+```
+A: And the last question: what is your phone number, with the country code?
+U: Plus one, 650 555 0142.
+A: Plus one, six five zero, five five five, zero one four two. Is that right?
+U: Yes.
+A: Thank you, Jordan. I'm passing your message to the team right now.
+→ message to the team with phone=+1 650 555 0142; result: passed on
+```
+
+They leave the country code out: the agent takes the one of the business's country and does not ask again. In the chat a typed number is not read back (`templates-chat.md`).

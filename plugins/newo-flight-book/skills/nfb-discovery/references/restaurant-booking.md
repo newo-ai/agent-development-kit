@@ -18,13 +18,17 @@ Several restaurants: ask for each one, they often differ. Write the answer into 
 ## 3. What the first launch does
 | Found | Phase 1, the first launch | Phase 2, after it |
 |---|---|---|
-| The button, with a provider | the agent checks free times and books through the button **(planned)**. Until that is there: the next row, with the provider's booking page | a direct connection, if the business wants it |
-| No button with a provider, but a booking page | the agent texts the link to the page; the guest books there, and the agent stays on the line | a direct connection |
+| **The button, with a provider** | the agent checks free times and books on that page itself, tells the outcome on the line and by text; a guest cancels or moves the table with one text. Nothing is needed from the owner: a ready connection, `restaurant-booking-ways`, first on its simulator | a direct connection, so that the agent also finds, moves and cancels tables that it did not book itself |
+| No button with a provider, or the agent cannot read the page, but there is a booking page | the agent texts the link to the page; the guest books there, and the agent stays on the line | a direct connection |
+| **SevenRooms, and the owner can get an access** | the agent finds, books, moves and cancels itself: a ready connection, first on its simulator (`../../nfb-auto/SKILL.md`, "The simulator first"; `tools/samples.py connections` shows what is ready and what is proven) | |
 | Neither | the agent takes a request and passes it to the team; it never says that the table is booked | a booking page or a direct connection |
 
-- **Phase 1 needs no access from the owner.** Do not ask for keys, passwords or a contract with the vendor now, and do not let the launch wait for them.
+- **Phase 1 needs no access from the owner,** except in the row with the ready connection: there ask for it when the agent works on the simulator, not before, and never in the chat. Otherwise do not ask for keys, passwords or a contract with the vendor now, and do not let the launch wait for them.
+- **The automatic way decides this alone** (`../../nfb-auto/SKILL.md`): the question of part 2 is asked only when neither Google Maps nor the website names the system.
 - **What stays with the team in phase 1:** finding, moving and cancelling a reservation. The agent says so first, then takes the message or sends the link where the guest can do it. A time that needs a card is finished by the guest on the page. Tell the user before they agree to phase 1.
-- The dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md`; when the agent books itself, `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`.
+- **When the booking fails one day,** the agent has the next way by itself: the link, the team, a message. One setting switches the way, without a new install (`tools/library/connections/restaurant-booking-ways/README.md`).
+- **The base:** `table_booking` in `contract/requirements.json` is `page` for the button with a provider, `system` when the agent has an access to the booking system, `link` when it only texts a page; `tools/samples.py pick` then names the sample with its dialogs and contract (`../../nfb-harness/references/samples.md`).
+- More dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md`; when the agent books itself, `../../nfb-sample-dialogs/references/templates-restaurant-booking.md`.
 - The owner wants it another way than these dialogs: `../../nfb-design/references/standard-first.md`.
 
 ## 4. How phase 2 opens

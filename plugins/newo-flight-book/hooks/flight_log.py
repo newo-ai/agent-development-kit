@@ -5,6 +5,8 @@ It reads one hook event from stdin and may answer with JSON on stdout:
 - UserPromptSubmit: one line that reminds of the log, and the form of the message (FORM) with the step, the percent and the links of the
   book; a session that was compacted gets the form again at once;
 - PreToolUse of a tool that changes an agent: refused once, while the log was not read in this session;
+- the same call on an agent that this session did not create and that no build.json builds: refused once, when its last health check is missing,
+  older than a month or made by an older harness (wants_check() of tools/book_state.py): the check and an up-to-date book are offered first;
 - the same call, or a test run, while the gate of tools/build.py is closed: refused with what is missing (build_gate.py);
 - a run of the test caller while the call links, the settings check, Contract Design or the check of all tabs are open: refused with what
   to do (gate() of tools/book_state.py; tools/chat_run.py asks the same gate itself, in every client);
@@ -52,7 +54,7 @@ SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spr
 CONTRACT = "Contract Design"
 CONTRACT_RANGE = re.compile(r"^(?:'Contract Design'|Contract Design)!A(\d+)(?::[A-Z]+\d*)?$")
 CONTRACT_STAMP = re.compile(r"^Read back on \d{4}-\d\d-\d\d from the contract installed on the agent at \d{4}-\d\d-\d\d \d\d:\d\d UTC\b")
-STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
+STAMP = re.compile(r'''"'?\d{4}-\d\d-\d\d \d\d:\d\d''')  # the first cell of a log row; an apostrophe keeps it text in the sheet
 
 
 def own_commands():
@@ -159,6 +161,8 @@ def project_book(data, events, folder):
 
 def after_tool(tool, data, response, events, folder):
     """What a finished tool call adds to the session's file."""
+    if tool == "create_agent":
+        return ["created"]
     if tool == "Skill":
         name = str(data.get("skill", "")).split(":")[-1]
         return ["skill " + name] if name.startswith("nfb-") else []
@@ -297,6 +301,26 @@ def proven(tool, data, response, events, new, folder):
     return []
 
 
+OFFER = ("This agent exists already, and %s. Before any other work offer the user two things in one question (nfb-health-check): the health check, which changes "
+         "nothing in the agent, and bringing its Flight Book up to date; the check first is recommended. ")
+
+
+def unchecked(data, events, folder):
+    """Why the health check is offered before this agent is changed; '' for an agent that is being built, a demo, or after a fresh check."""
+    if "created" in events or "skill nfb-demo" in events or "offered" in events or not any(e.startswith("skill ") for e in events):
+        return ""
+    from build_gate import projects
+    org = data.get("target_organization_id") or data.get("organization_id")
+    for path in projects(folder):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(state, dict) and not state.get("done") and (not org or org == state.get("org")):
+            return ""
+    return tools().wants_check(tools().load(agent_of(data, events, folder)) if data else the_book(events, folder))
+
+
 FORM = ("Every message to the user, in their language: one or two emoji, a kind word where it is earned. Before work of more than five minutes: how long "
         "it takes, as a range, and that they can do something else meanwhile. Every tab, case or row you name is a link to exactly that place. The "
         "last two lines are the memo: `Stage <n> of <N> · <name> | Step <n.k>, <k> of <K> in this stage · <name> | Stage <p>% done | "
@@ -339,6 +363,10 @@ def without_memo(state, events, message):
             "the memo line and one warm line. " + tools().memo(state).replace("\n", " ")), "asked-memo"
 
 
+def deny(why):
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why.strip()}}
+
+
 def answer(event, events, folder):
     """(the reply for Claude Code or None, what to remember)"""
     kind, tool, data = event.get("hook_event_name"), str(event.get("tool_name", "")).split("__")[-1], event.get("tool_input") or {}
@@ -352,22 +380,28 @@ def answer(event, events, folder):
     if kind == "SessionStart":
         # after a compaction the log is no longer in the context
         return None, ["compact"] if events and event.get("source", "compact") == "compact" else []
+    old = unchecked(data, events, folder) if kind == "PreToolUse" and is_change(tool, data) else ""
+    old = OFFER % old + "The user has answered this already: repeat the call as it is. " if old else ""
     if not works_with_a_book(events, folder):
-        return None, []
+        return (deny("Newo Flight Book: " + old), ["offered"]) if old else (None, [])
     known = max(last(events, "read"), last(events, "row")) > last(events, "compact")
     first = "" if "skill nfb-harness" in events else "Load the skill nfb-harness first. "
     if kind == "UserPromptSubmit":
         text = first + ("" if known else "The %s was not read in this session yet: read it to the end before any change. " % LOG)
         text += newer(events)
+        why = unchecked({}, events, folder) if "told" not in events and any(e.startswith("book ") for e in events) else ""
+        text += OFFER % why if why else ""
         text += FORM + tools().memo(the_book(events, folder)).replace("\n", " ") + " Write this turn into the %s, always in English: this message before real work, at the end your reply with what was done, what came out and what failed (%s)." % (LOG, RULES)
-        return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"]
+        return {"hookSpecificOutput": {"hookEventName": kind, "additionalContext": "Newo Flight Book: " + text}}, ["turn"] + ["told"] * bool(why)
     if kind == "PreToolUse" and is_change(tool, data) and not known and last(events, "refused") <= last(events, "compact"):
-        why = ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
+        why = old + ("%sRead the %s of this agent's Flight Book to the end: somebody else may have changed the agent since, and your change "
                "must not undo theirs. Then repeat the call. The agent has no Flight Book: repeat the call as it is." % (first, LOG))
-        return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused"]
+        return deny(why), ["refused"] + ["offered"] * bool(old)
+    if old:
+        return deny("Newo Flight Book: " + old), ["offered"]
     if kind == "PreToolUse" and is_install(tool, data) and old_contract(events, project_book(data, events, folder)) and last(events, "asked-tab") > max(last(events, "install"), last(events, "refused-tab")):
         why = TAB + "Then install. The sheet cannot be written now: say so to the user, log it, and repeat the call as it is."
-        return {"hookSpecificOutput": {"hookEventName": kind, "permissionDecision": "deny", "permissionDecisionReason": why}}, ["refused-tab"]
+        return deny(why), ["refused-tab"]
     if kind == "Stop" and not event.get("stop_hook_active"):
         ask, new = unlogged_text(events)
         state = the_book(events, folder)

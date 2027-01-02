@@ -31,9 +31,9 @@ An empty last column is the best result.
 | **Text with a link** | that the caller wants it, and the number it goes to | to the number | "I'm texting you the link right now", with the call; "sent" only after the result, then help with the link; it waits: "in about three minutes" ("After the link" below); it did not go out: say so and offer the message to the team. The number cannot get texts: "No texts on that number" below |
 | **A day or a time** ("Friday", "at the weekend", "in the evening") | nothing; a named day is complete | none of its own; weekday and date are said once, in the read-back | the date comes from the computed calendar, never from a question: "A day or a time" below |
 | **Phone number** | the caller ID, when there is one | to its last four digits, as a question of its own. No, or no caller ID: ask, read the new number back in full, and wait for the yes | never read out the rest; never a yes from another question. The words of the question: "The number the agent already has" below |
-| **Record a value** (name, date, number of people) | that the caller said it | none | silently, in the same turn; only what was really said, never a guess |
+| **Keep a value** (name, date, number of people) | that the caller said it | none | no tool of its own: the value goes into the action as an argument. A noting tool that is really needed: first say back what was heard, then the call (`step-text.md`, "Words before every tool"). Only what was really said, never a guess |
 | **Transfer to a person** | that the caller asked for a person, or the situation needs one | the request itself; no second question | before the routing tool: "Got it, Dental. One moment, please."; after its result one sentence that names where the call goes. Nobody answers, closed, or test mode: a line for each |
-| **Emergency** | nothing | none | the emergency number first, in the same reply; no advice; then name and number for the team |
+| **Emergency** | nothing | none | the emergency number first, in the same reply; no advice; then name and number for the team. The rule stands in the scenario that takes the **first** request, and the gate of the message opens in an emergency without a name or a number. The number comes from the setting `project_attributes_setting_emergency_services_number` |
 | **End of the call** | nothing is still running | the caller says that there is nothing else | thank and ask "anything else?" in one turn, **without** a goodbye; say goodbye only after the no; the platform hangs up after it |
 | **The caller calls again** | what the business wants remembered | that the call is about the unfinished request | a step of its own, which the template does not have: "The caller calls again" below |
 
@@ -41,14 +41,23 @@ _Read from the template's contracts on 26.12.2026. The contract installed on you
 
 ### The number the agent already has
 
+**The rule (Newo, 02.01.2027), for every agent:** the call brings the caller's number along. The agent says only its last four digits and asks whether it may use it, and for what. It never asks for the number as if it did not know it, and never says the rest of the digits. The same when the number is known from an earlier conversation with this person.
+
 A rule such as "do not ask for a number you already have" is not enough: while the number stands in the list of what is still to be collected, the agent asks for it. Do two things:
 
 1. **Take it out of the list.** The step collects only what is really missing: the name, the day, the reason.
 2. **Give it a last question of its own, word for word,** after the rest is known and before the action. Say what the number is for, so that the caller knows what they agree to:
+   - any purpose: "I see you are calling from the number ending in [last four digits]. May I use it for [what it is for]?"
    - a message to the team: "Can the team reach you on the number ending in [last four digits]?"
+   - a restaurant booking: "I see your phone ends in [last four digits]. May I use it for this booking?"
    - a text: "Is the number ending in [last four digits] right for the text?"
 
-No caller ID: only then does the step ask for the number.
+They say no: ask for the other number, read it back in full, wait for the yes.
+
+**No number arrived.** This is normal, and by design, in three cases: a web call, a hidden number, a phone line over SIP that does not pass the number on. Only then does the step ask for it, and for all of it: "What is your phone number, with the country code?" Read it back in full and wait for the yes. They leave the country code out: take the one of the business's country, do not ask again. Write this case into the step next to the other one; a step without it leaves the model to guess. **The line never passes a number on:** write the reason into Requirements and its ID into the plan (`no_caller_id`).
+
+In the account: `project_attributes_setting_phone_last4_check_enabled` is `True`, so that the contract itself gives the model the four digits and waits for the yes (`../../nfb-design/references/interview.md`). `contract_forge.py check` is RED when a dialog or a text of the contract asks for the number without looking whether there is one.
+
 
 ### No texts on that number
 

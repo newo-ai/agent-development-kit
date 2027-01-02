@@ -1,0 +1,5 @@
+{% set arguments = GetTriggeredAct().arguments %}
+{% set payload = json.loads(arguments.payload) %}
+{% set state = json.loads(arguments.state) %}
+
+{{ _executeApiRequestSkill(payload=payload, state=state, attempt=0) }}

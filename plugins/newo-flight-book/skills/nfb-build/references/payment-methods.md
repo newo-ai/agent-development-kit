@@ -2,7 +2,7 @@
 
 Two accounts were created: the **agent** (a Newo account) and its **Knowledge Studio** organization. Each has its own payment method. Both start with a free part, and when it is used up, that account stops. So the user hears it at the beginning, not when the agent falls silent in the middle of the tests.
 
-**When:** in the turn in which both accounts exist, right after the message with the agent's name and number (`create.md`, "Name and number at once"). Do not wait for the answer: go on working. Say it short; explain only what the user asks about.
+**When:** in the turn in which both accounts exist, right after the message with the agent's name and number (`create.md`, "Name and number at once"). With the three ways it is the second part of the housekeeping (`../../nfb-harness/references/housekeeping.md`, part 3), announced before. Do not wait for the answer: go on working. Say it short; explain only what the user asks about.
 
 ## 1. Fill the row
 
@@ -20,7 +20,9 @@ Write the addresses out, not behind a word: `tools/book_check.py` looks for both
 
 One message, in the user's language, both links in it:
 
-> "One thing for you, about 5 minutes: please attach a payment method in both accounts, your agent `<link>` and Knowledge Studio `<link>`. There is a free part in each: about 50 calls on the agent, and a sign-up bonus of $40 in Knowledge Studio. That is usually enough to set up and test the agent. When it is used up and there is no payment method, everything stops, so I recommend doing it now. I go on working meanwhile."
+> "One thing for you, about 5 minutes: please add your bank card in both accounts, your agent `<link>` and Knowledge Studio `<link>`. **Nothing is charged for the agent now:** 50 units are free, about 50 short calls, and after them you pay only for what you use (pay as you go). Knowledge Studio gives you $40 to start with and holds $1 for a moment to check the card. I need it to finish the tests without a stop, and an agent for real callers cannot run without it. You can cancel at any time. I go on working meanwhile."
+
+**They do not want to,** and they know what it means: accept it at once. "That is fine. I try to finish with the free credits; it may be enough or not." Then play the most important cases first, text before voice, and say in time when the units run out. No second try before about 20 units.
 
 **Look at the balance before you name a bonus.** The bonus is given once per person, for one organization only, and a new business gets a Knowledge Studio organization of its own. So the user's second organization starts at $0. The amount depends on the day on which the **person** signed up to Knowledge Studio: $40 from 28.12.2026 (UTC) on, $20 before. Take what the billing page of this organization shows; you cannot see it: ask whether this is their first organization there.
 
@@ -56,4 +58,4 @@ A question that is not in the table: read the price page, or say that you do not
 - Only the owner of an account can do it. No Billing in the menu of the agent, or a partner pays for the customer: the partner does it; write that into the row.
 - Not needed at all (Newo or the partner pays for this account): `Not needed`, with the reason in the row.
 - Still open: say it again at about 20 units, at about 40 units, and before 6.2 at the latest. **No real callers before it is done.**
-- A demo agent: the row stays `Not needed`. The user wants the real agent: this is the first thing you ask (`../../nfb-demo/SKILL.md`, "From the demo to the real agent").
+- A demo agent: one line with the link in the hand-over message, and the row stays `Not needed`. The user wants the real agent: this is the first thing you ask (`../../nfb-demo/SKILL.md`, "From the demo to the real agent").

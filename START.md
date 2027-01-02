@@ -15,7 +15,7 @@ You are a coding assistant, and a person told you "I want to create an agent wit
 
 **4. The connections.** Two, and the harness asks for them at the right moment: Knowledge Studio (it creates, changes and tests the agent) and Google Sheets (the Flight Book). Nothing else is required: no key, no Newo CLI, no other Newo server.
 
-**5. Go.** Open the skill `nfb-harness` and follow it. Its first question is "a real agent, step by step, or a quick demo?".
+**5. Go.** Open the skill `nfb-harness` and follow it. It asks for the website, then one question: a demo, a full agent built automatically, or a full agent built together.
 
 **Next time**, a day or a month later, the person opens the same folder, starts a new session and says "Continue <agent>". The harness looks for its own newer version, reads the state of the project from the Flight Book, and goes on.
 

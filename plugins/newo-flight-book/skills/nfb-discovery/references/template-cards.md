@@ -1,5 +1,7 @@
 # Template cards: the short path for a known type of agent
 
+**A restaurant or a phone menu has a whole sample agent instead of a card:** `../../nfb-harness/references/samples.md`. The card here is for the interview only.
+
 A type of agent that has a tested template is not designed again: the template brings the contract, the dialogs and the test cases, and a new client brings facts. Each card says when the type fits, what to ask the owner, and what it cannot do.
 
 **(planned: the templates named here come to an account with Newo's standard base. Once the agent is created, look in its installed contract whether the one you need is there. Until you have seen it there, and when it is not: go the normal way, with the whole interview, and take the card as a help for good questions.)**
@@ -80,55 +82,5 @@ Say to the owner: "The questions are read out as you write them. Please read the
 **The people who are interviewed** learn at the start that an AI speaks, that the call is recorded and that people review the answers. The owner checks which rules on recording and on automated interviews apply to them; you give no legal advice. Never leave these sentences out of the greeting.
 
 **What the team gets** (planned): the standard e-mail after the call, with each question and the answer word for word.
-
-<!-- card: restaurant -->
-
-## Card: restaurant
-
-**(planned: not in the standard base yet)**
-
-**It fits when:**
-
-- The business is a restaurant, a bar or a café.
-- The calls are about tables, large parties, hours and the menu.
-
-**Not for:**
-
-- Orders of food by phone as the main call.
-
-**It does:**
-
-- Takes the way to a table that this restaurant has: the agent books itself, a link, or a request to the team.
-- Passes a large party to the team.
-- Answers questions from the facts.
-- Understands "at the weekend" and "late" without asking for the exact day.
-
-**It does not:**
-
-- Promise a table that no system confirmed.
-- Take food orders.
-- Promise anything about allergies.
-
-**Languages:**
-
-- the main language of the restaurant
-- one second language that guests really use
-
-| Ask the owner | Needed | Without an answer |
-|---|---|---|
-| How guests book a table: look first, then ask (`restaurant-booking.md`). The button (planned), a direct connection, a link to a page, or a request to the team | yes | a request to the team |
-| From how many people the team takes over | no | the standard number **(planned: not decided yet)** |
-| Where requests go, and who sees one for the same evening in time | yes | no agent |
-| The opening hours, the last time for a table, and the days without service | yes, show it and get the "yes" | what the website shows, once the owner said "yes" to it |
-| What to offer when no table is free | no | a request to the team |
-| The name of the agent | no | the standard name |
-| The voice | no | the standard voice |
-| The main language | yes | ask first: languages are never guessed |
-| Is there a second language that guests really use? Which one? | no | no second language |
-| A guest calls again shortly after a call: should the agent know them, within what time, and what does it remember? | yes | ask first: G-11 is written from the answer |
-
-**The dialogs:** always RS-03, RS-05 to RS-10, RB-13, RB-14, G-01, G-03, G-08 to G-11, G-13, G-14, G-19, G-20; with `second_language` G-12; with `way_to_book=button or direct` RB-01 to RB-08, RB-12; with `way_to_book=button or direct or link` G-02, G-04 to G-07, G-16 to G-18; with `way_to_book=button or link or request` RS-04; with `way_to_book=direct` RB-09 to RB-11; with `way_to_book=link` RS-01, RS-02; with `way_to_book=request` RS-11.
-
-<!-- end of card -->
 
 Dialogs: `../../nfb-sample-dialogs/references/templates-restaurant.md` (RS), `../../nfb-sample-dialogs/references/templates-restaurant-booking.md` (RB), `../../nfb-sample-dialogs/references/template-dialogs.md` (G).

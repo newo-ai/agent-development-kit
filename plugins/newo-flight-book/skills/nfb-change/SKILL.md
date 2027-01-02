@@ -19,6 +19,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
 
+**NO COPY, NO UPDATE. The change goes to a production account?** First a full copy of it on this computer and its row in the Implementation Log, also for one setting: `../nfb-launch/references/move-to-production.md`, "The day", steps 1 and 2.
+
 ## Steps
 
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: has somebody solved it already (`../nfb-debug/references/mine-or-the-template.md`)?
@@ -27,7 +29,7 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 4. **Change the documents first:** Requirements → every sample dialog that shows the behaviour, not only the one the user named → Test Cases. Same cells, translations included. Test Cases, column C: write with `tools/dialog_cells.py write`, then `check`, or the user lines lose their bold blue and a voice case's link `CLICK HERE TO CALL` plays the old dialog.
 5. **Ask the other side, then the contract.** A changed requirement: does a dialog change? A changed dialog: is there a requirement for it? (`../nfb-contract-forge/references/two-sides.md`.) Then load `nfb-contract-forge` and run it for what changed: something may go, something may be simpler, often nothing changes, and then you write that down. **A new requirement changes dialogs, layer and cases in one go, never only the case.** Also: the reconciliation and self-check in `../nfb-design/references/contract.md`, and `../nfb-sample-dialogs/references/collecting-data.md` when the change touches a question or a greeting.
 6. **Get the "yes", then change the agent.** Several changes: one list, one "yes", one install. Show the list of places, old → new, in plain words. After the "yes", when no call is open: contract layer, then settings, then connectors. Follow `../nfb-build/references/apply-rules.md`.
-6a. After the install `tools/contract_forge.py check` prints 0 RED before the next test.
+6a. After the install `tools/contract_forge.py check` prints 0 RED before the next test. New facts or answers that callers rarely ask for go into the knowledge base, not into the instruction; a change that takes a layout over its limit needs the user's decision first (`../nfb-health-check/references/layouts.md`, "Above the limit").
 7. **Read back every place on the list.** Search for the old text again: there must be no hit. A masked value (`***`) cannot be read, so it counts as **not verified** until a call proves it.
 8. **Test each channel with a new conversation:** one chat and one phone call, and a call-back if the returning greeting changed. A chat test proves nothing about the phone.
 9. **Report** what changed, what you verified and in which channel, and what is not verified yet.

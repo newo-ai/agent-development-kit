@@ -1,0 +1,27 @@
+{% set venue_id = GetCustomerAttribute(field="sevenrooms_venue_id") | default("", true) | string | trim %}
+{% set tz = zoneinfo.ZoneInfo(GetCustomerAttribute(field="project_business_time_zone") | default("America/Los_Angeles", true) | trim) %}
+{% set _tc = GetPersonaAttribute(id=GetUser().id, field="test_clock") | default("", true) | string | trim if GetUser() else "" %}
+{% set _tc = json.loads(_tc) if _tc.startswith("{") else {} %}
+{% set _shift = _tc.get("shift_s", 0) | int if (_tc.get("until") or "") | string > datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") else 0 %}
+{% set today = (datetime.datetime.now(tz) + datetime.timedelta(seconds=_shift)).date().isoformat() %}
+{% set _ctx = json.loads(ctx) if (ctx | default("", true) | string).startswith("{") else {} %}
+{% set _mode = mode | default("phone", true) | string %}
+{% set _ = _ctx.update({"mode": _mode, "phone": phone | default("", true) | string}) %}
+{% if _mode == "name" %}
+    {% set _day = date | default("", true) | string | trim or today %}
+    {% set _ = _ctx.update({"day": _day}) %}
+    {% set _query = {"venue_id": venue_id, "from_date": _day, "to_date": _day, "limit": 400} %}
+{% elif re.sub("[^0-9]", "", phone | default("", true) | string) | length < 7 %}
+    {{ SendSystemEvent(eventIdn="sr_contract_ok", connectorIdn="system",
+        response=json.dumps({"status_code": 200, "body": {"data": {"results": []}}}, ensure_ascii=False),
+        state=json.dumps({"purpose": purpose, "ctx": _ctx}, ensure_ascii=False)) }}
+    {{ Return() }}
+{% else %}
+    {% set _query = {"venue_id": venue_id, "phone_number": phone | default("", true) | string, "from_date": today} %}
+{% endif %}
+{{ SendSystemEvent(
+    eventIdn="api_call",
+    connectorIdn="system",
+    payload=json.dumps({"method": "GET", "path": "/reservations", "query": _query}, ensure_ascii=False),
+    state=json.dumps({"success_event": "sr_contract_ok", "error_event": "sr_contract_err", "purpose": purpose, "ctx": _ctx}, ensure_ascii=False)
+) }}

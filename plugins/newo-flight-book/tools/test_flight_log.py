@@ -17,6 +17,7 @@ sys.path.insert(0, str(HOOKS))
 import flight_log
 
 BOOK = "sheet-1"
+OFFERED = "offer the user two things in one question"
 ROW = [["2026-12-28 10:00", "sam@example.com", "User", "Change the greeting"]]
 
 
@@ -28,6 +29,48 @@ class Session(unittest.TestCase):
         self.root = pathlib.Path(folder.name)
         self.project = self.root / "project"
         self.project.mkdir()
+        self.agent("Z_NE_BOOKED", book=BOOK)
+
+    def agent(self, idn, **facts):
+        """What is known about an agent on this computer: a fresh health check, unless the test says otherwise."""
+        (self.root / "state").mkdir(exist_ok=True)
+        fresh = {"at": int(time.time()), "red": 0, "link": True, "harness": flight_log.tools().harness()}
+        (self.root / "state" / (idn + ".json")).write_text(json.dumps(dict({"idn": idn, "health": fresh}, **facts)))
+
+    def reason(self, reply):
+        return reply["hookSpecificOutput"]["permissionDecisionReason"] if self.refused(reply) else ""
+
+    def test_an_agent_that_exists_gets_the_offer_of_a_health_check_first(self):
+        old = {"at": int(time.time()), "red": 0, "link": True, "harness": "3.1.0"}
+        for facts, words in (({"health": {}}, "no health check"), ({"health": old}, "made by 3.1.0"), ({"health": dict(old, harness=flight_log.tools().harness(), at=5)}, "older than a month"), ({}, "")):
+            with self.subTest(words=words):
+                shutil.rmtree(self.root / "data", ignore_errors=True)
+                self.agent("Z_NE_BOOKED", book=BOOK, **facts)
+                self.load("nfb-harness")
+                self.read_log()
+                told = [OFFERED in self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"] for _ in range(2)]
+                self.assertEqual([bool(words), False], told)
+                first, second = self.change("PreToolUse"), self.change("PreToolUse")
+                self.assertIn(words, self.reason(first))
+                self.assertEqual(bool(words), self.refused(first))
+                self.assertFalse(self.refused(second))
+
+    def test_without_a_book_the_harness_alone_offers_it_too(self):
+        self.load("nfb-harness")
+        self.assertIn(OFFERED, self.reason(self.change("PreToolUse")))
+        self.assertIsNone(self.change("PreToolUse"))
+
+    def test_an_agent_of_this_session_a_demo_and_a_build_hear_no_offer(self):
+        self.load("nfb-harness")
+        self.send("PostToolUse", "mcp__newo-knowledge__create_agent", {"business_name": "x"})
+        self.assertIsNone(self.change("PreToolUse"))
+        shutil.rmtree(self.root / "data")
+        self.load("nfb-demo")
+        self.assertIsNone(self.change("PreToolUse"))
+        shutil.rmtree(self.root / "data")
+        self.load("nfb-harness")
+        self.build()
+        self.assertIsNone(self.change("PreToolUse"))
 
     def send(self, kind, tool="", data=None, off="", **more):
         event = dict({"session_id": "s-1", "cwd": str(self.project), "hook_event_name": kind, "tool_name": tool, "tool_input": data or {}}, **more)
@@ -60,7 +103,6 @@ class Session(unittest.TestCase):
 
     def test_a_newer_harness_is_said_once_a_day(self):
         self.load("nfb-build")
-        (self.root / "state").mkdir()
         (self.root / "state" / "harness-version.txt").write_text("%d 99.0.0" % time.time())
         said = [self.send("UserPromptSubmit")["hookSpecificOutput"]["additionalContext"] for _ in range(2)]
         self.assertEqual([True, False], ["Harness 99.0.0 is published" in text for text in said])
@@ -182,6 +224,13 @@ class Session(unittest.TestCase):
         self.assertIsNone(self.send("Stop"))  # asked once for one set of changes
         self.change()
         self.write_log()
+        self.assertIsNone(self.send("Stop"))
+
+    def test_a_date_that_is_kept_as_text_in_the_sheet_is_a_row_too(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.change()
+        self.send("PostToolUse", "mcp__sheets__append_values", {"spreadsheetId": BOOK, "range": "'Implementation Log'!A:D", "values": [["'" + ROW[0][0]] + ROW[0][1:]]})
         self.assertIsNone(self.send("Stop"))
 
     def install(self, kind="PostToolUse"):

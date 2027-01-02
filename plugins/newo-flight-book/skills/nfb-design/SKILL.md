@@ -20,7 +20,7 @@ The order is fixed: **requirements (R1) → sample dialogs (R2) → contract lay
 
 ## Step 4.2: sample dialogs (the most important step)
 
-**The dialogs are written with the skill `nfb-sample-dialogs`.** Load it now. It takes the calls as the business sees them, compares them with the template dialogs of this industry and similar ones, adds the usual defaults (no texts on this number, a second language, a rough day, a caller who calls again), has the user approve both, and writes the tab in four passes. The agent is created inside this step, after the first pass.
+**The dialogs are written with the skill `nfb-sample-dialogs`.** Load it now. It takes the calls as the business sees them, takes the dialogs of the closest sample agent as the first draft (`../nfb-harness/references/samples.md`), compares them with the template dialogs of this industry and similar ones, adds the usual defaults (no texts on this number, a second language, a rough day, a caller who calls again), has the user approve both, and writes the tab in four passes. The agent is created inside this step, after the first pass.
 
 Read `references/method-checklist.md` once for the project.
 
@@ -29,7 +29,7 @@ Read `references/method-checklist.md` once for the project.
 **The contract is made with the skill `nfb-contract-forge`.** Load it now. It walks through all dialogs line by line, finds the fewest fields, gates, tools and scenarios that carry them, builds the layer with a script and checks it. Run it again after every later change of a dialog or a requirement.
 
 1. Read `references/contract.md`: the rules behind it. **Before anything is written:** how do the template and other industries do the same small steps (`../nfb-contract-forge/references/known-steps.md`)?
-2. Start from the contract the agent already has, never from an empty file. For a new agent this means: it is created before pass (b) of the dialogs, and its installed contract is the base.
+2. **An industry with a sample agent: its contract is the base,** and only what a changed dialog asks for is changed. Otherwise start from the contract the agent already has, never from an empty file. For a new agent this means: it is created before pass (b) of the dialogs, and its installed contract is the base.
 3. Reconcile R2 with the fields and gates. Run the self-check from its three angles and write the answers down.
 4. The Contract Design tab is filled from the **installed** contract, so for a new agent it is filled in step 5.1, right after the install, not here. If the agent already exists, fill it now.
 5. Build R3 with `references/scenario-blocks.md` after the layer is installed, from the live texts and later from a real call.

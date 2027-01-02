@@ -1,0 +1,4 @@
+{% set _raw = GetPersonaAttribute(id=GetUser().id | string, field="cv2_state") | default("", true) | string | trim %}
+{% set _f = (json.loads(_raw).get("f", {}) if _raw.startswith("{") else {}) or {} %}
+{% set _w = _f.get(field) %}
+{{ Return(val=((_w.get("v", "") if _w is mapping else "") | default("", true) | string | trim)) }}

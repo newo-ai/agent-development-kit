@@ -36,10 +36,15 @@ A link that nobody opens is a lost booking. So the agent does not end the call w
 
 ## 2. The agent uses a phone number
 
-For a text, a call back or a message to the team. Two dialogs, because each shows a fault that the happy path hides:
+For a booking, a text, a call back or a message to the team. **The number is already there:** the call brings it along. In every dialog of a call the agent says its last four digits and asks for permission: "I see you are calling from the number ending in 0142. May I use it for this booking?" It never asks "What is your phone number?" and never says all the digits; nor does it when the number is known from an earlier call.
+
+Three dialogs, because each shows a fault that the happy path hides:
 
 1. _Another number instead of a yes_ (G-03). The agent asks about the last four digits, and the caller answers with a different number. The agent reads the new number back in full, waits for the yes, and the text or message carries the **new** number (its digits stand in the tool's row).
 2. _"The text has not come"_ (G-07). The agent does not say that it is checking, unless a tool can check. It names the last digits of the number the text went to, and offers to send it again or to take another number. The second text does not come either: no third one, but the short address and then the team, as in part 1.
+3. _No number arrives_ (G-21): a web call, a hidden number, a phone line that does not pass it on. Only here does the agent ask for the number, for all of it, with the country code. Write into the title why there is none; `tools/contract_forge.py` and the health check read it there.
+
+Ask the business once whether its line passes the caller's number on (SIP lines and some forwardings do not). It never does: a requirement says so, and G-21 becomes the way of every dialog.
 
 ## 3. Languages
 
@@ -93,3 +98,5 @@ Write the date the agent says as a real one that fits, and say in column F `date
 ## 6. Closed now
 
 Callers phone at night and on Sundays, and the agent answers. It says that the business is closed and when it opens, and goes on helping: questions, the link and messages work at any hour. What it does not do: transfer, or promise a call "soon". The message ends with "The team will get it when we open on Monday", without a promise when they answer. One dialog, when the agent takes messages or transfers: G-01 or G-08 at night. An urgent case at night has its own line: who is on duty.
+
+**A transfer at night names who answers.** Somebody is on duty and the agent does connect: the dialog says who it is, "We are closed now. I'm connecting you with our after-hours manager." "We are closed" and then "I'm connecting you with a manager" contradict each other, and the caller does not know whom they will reach. The phrase of the transfer in the contract is the same one; when day and night differ, each has its own.

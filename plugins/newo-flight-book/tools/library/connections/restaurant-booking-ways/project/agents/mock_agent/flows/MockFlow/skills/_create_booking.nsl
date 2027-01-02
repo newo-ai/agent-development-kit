@@ -1,0 +1,87 @@
+{% set user_id = GetUser().id ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value="")}}
+{{SetPersonaAttribute(id=user_id, field="mock_page_help", value="")}}
+{% set raw = GetPersonaAttribute(id=user_id, field="cv2_state") or "{}" %}
+{% set f = json.loads(raw).get("f") or {} %}
+{% set date = (((f.get("res_date") or {}).get("v") or "") ~ "").strip() %}
+{% set time_raw = (((f.get("res_time") or {}).get("v") or "") ~ "").strip() %}
+{% set party = (((f.get("res_party") or {}).get("v") or "") ~ "").strip() %}
+{% set time = ("0" ~ time_raw)[-5:] %}
+{% set phone_raw = (((f.get("user_phone") or {}).get("v") or "") ~ "").strip() %}
+{% set dg = [] %}{% for c in phone_raw %}{% if c in "0123456789" %}{% set _ = dg.append(c) %}{% endif %}{% endfor %}
+{% set digits = dg | join("") %}
+{% if digits | length == 10 and not phone_raw.startswith("+") %}{% set phone = "+1" ~ digits %}{% elif digits | length >= 8 %}{% set phone = "+" ~ digits %}{% else %}{% set phone = "" %}{% endif %}
+{% set name = ((((f.get("user_name") or {}).get("v") or "") ~ "").strip()).split() %}
+{% set note = ((((f.get("res_note") or {}).get("v") or "") ~ "").strip())[:130] %}
+{% set seen = json.loads(GetPersonaAttribute(id=user_id, field="ot_slots") or "{}") %}
+{% set pick = namespace(s={}) %}
+{% if seen.get("date") == date and (seen.get("party") ~ "") == party %}
+{% for s in seen.get("slots") or [] %}
+{% if s.get("time") == time and not pick.s %}{% set pick.s = s %}{% endif %}
+{% endfor %}
+{% endif %}
+{% set path = ((GetCustomerAttribute(field="project_attributes_setting_booking_path") or "") ~ "").strip().lower() %}
+{% if path not in ["google_maps", "link", "transfer", "message"] %}{% set path = "system" %}{% endif %}
+{% set other = {"link": "BY LINK. Right now a table is booked by the guest on the restaurant's reservation page, which shows the free times.", "transfer": "BY THE TEAM. Right now the restaurant's team takes the tables by phone.", "message": "BY MESSAGE. Right now the manager takes the wish for a table. It is not a reservation until the team confirms it."}.get(path, "") %}
+{% set talk = (GetPersonaAttribute(id=user_id, field="cv2_transcript") or "") ~ "" %}
+{# the yes to a text message counts when the text was named in the last question; for a card, when the link was named #}
+{% set texts = namespace(ok=false, any=false) %}
+{% set system = _own(noun="table_system").lower().replace(" ", "") %}
+{% for l in talk.split("\n") %}
+{% if l.strip().startswith("Agent:") %}
+{% set named = system in l.lower().replace(" ", "") %}
+{% if named %}{% set texts.any = true %}{% endif %}
+{% if "?" in l %}{% set texts.ok = named %}{% endif %}
+{% endif %}
+{% endfor %}
+{% if pick.s.get("card") %}{% set texts.ok = texts.any %}{% else %}{# the guest hears about the text in the last line, so the system has to send it #}{% set texts.ok = true %}{% endif %}
+{% set stop = namespace(say="") %}
+{% set done = json.loads(GetPersonaAttribute(id=user_id, field="ot_booked") or "{}") %}
+{% set same_key = date ~ "|" ~ time ~ "|" ~ party ~ "|" ~ phone ~ "|" ~ (GetPersonaAttribute(id=user_id, field="cv2_session_id") or "") %}
+{% if done.get("key") == same_key %}{% set stop.say = done.get("say") ~ " It is the same booking as before, nothing was booked a second time." %}
+{% elif other != "" %}{% set stop.say = "failed: " ~ other ~ " Nothing is booked." %}
+{% elif name | length < 2 %}{% set stop.say = "failed: NAME INCOMPLETE, the first and the last name are needed. Nothing is booked." %}
+{% elif phone == "" %}{% set stop.say = "failed: PHONE NOT VALID. Nothing is booked." %}
+{% elif path == "google_maps" and pick.s.get("card") %}{% set stop.say = "failed: BY LINK. This time needs a card, so the guest books it on the restaurant's reservation page. Nothing is booked." %}
+{% elif pick.s.get("card") and not texts.ok %}{% set stop.say = "failed: the guest has not agreed to the text message with the card link yet. Nothing is booked." %}
+{% endif %}
+{% if stop.say != "" %}
+{{_page_help(user_id=user_id, say=stop.say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=stop.say)}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{% set order = {"rid": rid, "date": date, "time": time, "party": party, "card": pick.s.get("card") or false, "first": name[0], "last": name[1:] | join(" "), "phone": phone, "note": note, "sms": "true" if texts.ok else "false", "key": same_key} %}
+{% if path == "google_maps" %}
+{# one request at a time: a booking whose outcome is not known is never sent again #}
+{% set tz = (GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "" %}
+{% set page = ((GetCustomerAttribute(field="project_attributes_restaurant_googlemaps_reservation_url") or "") ~ "").strip().split("?")[0].rstrip("/") %}
+{% set before = json.loads(GetPersonaAttribute(id=user_id, field="gm_book") or "{}") %}
+{% set same = before.get("date") == date and before.get("time") == time and before.get("party") == party and before.get("phone") == phone %}
+{% if same and before.get("state") in ["sent", "booked", "unclear"] %}
+{% set old = before.get("state") == "sent" and (before.get("sent_at") or "") < (datetime.datetime.now() - datetime.timedelta(minutes=5)).isoformat() %}
+{% if before.get("state") == "booked" %}{% set told = "booked: this table is booked already, the guest got a text message with the link to change or cancel it. Nothing was booked a second time." %}
+{% elif before.get("state") == "sent" and not old %}{% set told = "placed: this table was sent a moment ago. Not booked yet. The guest gets a text message with the outcome. Nothing was sent a second time." %}
+{% else %}{% set told = "failed: NOT CONFIRMED. There was no confirmation for this table, so the team checks it. Nothing was sent a second time." %}{% endif %}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=told)}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% if not pick.s %}
+{{SetPersonaAttribute(id=user_id, field="ot_check", value=json.dumps(order, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="get_restaurant_availability", integrationIdn="magic_browser", connectorIdn="magic_browser_connector", persona_id=user_id, persona_name=(GetUser().name or "Guest") ~ "", session_name=user_id ~ "_" ~ rid[-6:], payload=json.dumps({"date": date, "time": time, "dateTime": date ~ " " ~ time, "partySize": party, "timeZone": tz, "restaurantId": page.split("/")[-1], "timeFormat": "12", "bookingWindow": "12", "use12h": true}, ensure_ascii=False, indent=2), targetAction="gm_prebook", personaId=user_id, requestId=rid)}}
+{{Return()}}
+{% endif %}
+{% set _ = order.update({"place": pick.s.get("place") or ""}) %}
+{{_google_book(order=json.dumps(order, ensure_ascii=False, indent=2), user_id=user_id)}}
+{{Return()}}
+{% endif %}
+{% if not pick.s %}
+{# this time was not among the free times of the last answer: look it up, the answer books it #}
+{{SetPersonaAttribute(id=user_id, field="ot_prebook", value=json.dumps(order, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="get_availability", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, date=date, time=time, party_size=party, days="1", include_offers="false", targetAction="ot_prebook", requestId=rid)}}
+{{Return()}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="ot_book", value=json.dumps(order, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="create_booking", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, date=date, time=time, party_size=party, first_name=name[0], last_name=name[1:] | join(" "), phone=phone, note=note, sms_opt_in="true" if texts.ok else "false", terms_accepted="true", area_id=(pick.s.get("area") or "") ~ "", table_type=(pick.s.get("type") or "default") ~ "", targetAction="ot_book", requestId=rid)}}

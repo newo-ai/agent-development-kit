@@ -35,12 +35,14 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 | Sample dialogs, test cases | none for a chat | dialogs with `(T)` after the number |
 | `project_attributes_setting_scenario_channel_versions_enabled` | `False` | `True`, core 2.1.26 or newer |
 | `project_attributes_setting_promised_action_check_enabled` | as it is | `True` |
-| `project_attributes_setting_chat_native_tools_enabled` | as it is | empty or `False`; `True` only together with the line above |
+| `project_attributes_setting_chat_native_tools_enabled` | as it is | empty or `False`; `True` only by the rule below |
 | The look | as it is | the colour of the business, the demo page over its website (`../../nfb-build/references/settings.md`, §6.5) |
 
 **Why the two go together:** in a chat the last detail and the action often fall into the same reply. The action then has to wait until the detail is stored, and `promised_action_check_enabled` is what starts it afterwards. Without it the agent can say "I'm passing your message on" and nothing is sent.
 
-**A newly created support or sales agent has the first setting on already, so without a chat you switch it off.** It works at the next contract installation: write it, install, then test. Why this matters without a chat too: the sandbox, where the text run plays, counts as a chat. With the setting on, a dialog of a call is played there against the words of a chat, and its grade says nothing about the call (`../../nfb-test/references/run.md`, "Two versions, two runs"). An older core does not know the setting: write `chat version: not in this core` into the log and put both channels into the words of the step.
+**Write the first setting for every agent, `True` or `False`, and never trust what a new agent came with:** that depends on its template. It works at the next contract installation: write it, install, then test. Why this matters without a chat too: the sandbox, where the text run plays, counts as a chat. With the setting on, a dialog of a call is played there against the words of a chat, and its grade says nothing about the call (`../../nfb-test/references/run.md`, "Two versions, two runs"). An older core does not know the setting: write `chat version: not in this core` into the log and put both channels into the words of the step.
+
+**When the chat model calls its tools itself** (`chat_native_tools_enabled`, core 2.1.27). It helps when one action follows another in the same reply, for example the identity check and then the record: without it only the first one starts. Switch it on only when all three are true: `promised_action_check_enabled` is on; **one scenario serves the whole chat,** or the contract has a tool that routes (`routes`), because without one the chat stays in its first scenario; and the (T) cases with a message, a booking and a record passed with it. An agent whose scenarios change by a noting tool (`note_intent`, as in the restaurant that books itself) keeps it off.
 
 **How it is written.** One scenario, both wordings in the same place of the account layer, never a second scenario for the chat:
 
@@ -49,7 +51,7 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 {"channels": ["chat"], "step": "Write the booking link in your reply, exactly as it stands: [[project_attributes_general_appointment_url]]"}
 ```
 
-- `{"voice": ..., "chat": ...}` stands wherever a text or a list of texts stands. A side that is missing is left out in that channel; a plain text holds for both.
+- `{"voice": ..., "chat": ...}` stands wherever a text or a list of texts stands. A side that is missing is left out in that channel, **also when the template has a text there**: write both sides. A plain text holds for both, and it replaces both sides of the template.
 - `"channels": ["voice"]` or `["chat"]` stands on a step, a guard, an outcome, a rule, a gate or a tool. Without it: both. `"chat_when"` next to `["voice"]` is a condition under which it holds in a chat too.
 - **Fields are the same for both:** the conversation keeps what it knows when the person changes the channel. No `channels` on a field.
 - A layer with these pairs needs core 2.1.26. On an older one it is not understood.
@@ -74,10 +76,34 @@ Two standards for every agent that takes an e-mail address by voice, or that ans
 
 **Close the transfer in the chat yourself.** The core does not do it: with transfers on, the agent offers one in a chat too. Put `"channels": ["voice"]` on the transfer tool (`tool_transfer_call`), and give the scenario a chat step that takes a phone number or an e-mail address for the team. Then play the `(T)` dialog in which the person asks for somebody: no transfer is announced, and the request reaches the team.
 
+**What of the contract needs a chat side.** Go through this list for every agent with a chat, whatever its industry. "Same" is an answer, forgetting is not:
+
+| Part | What the chat side says |
+|---|---|
+| Who the agent is, the rules for every turn, the style | writes, does not speak; one question in a message; no "line", "call", "calling from" |
+| Greeting and goodbye | `project_representative_agent_chat_greeting_phrase`, `..._chat_speaking_style`, `..._chat_formatting_style`; never "thank you for calling" |
+| Emergency, crisis | the number is written, in the first sentence; then the message to the team, without a question |
+| The first request | answers and takes the request at once; no "one moment" |
+| Questions about prices, hours, services | a step without the search tool: the search has run before the reply |
+| Collecting details | a phone number or an e-mail address, as typed; `nouns.phone_ask`, `phone_confirm`, `phone_read_back` with both sides when the layer has them; `ask` of a field too (its two sides, in a field with `"_merge": true`) |
+| The identity check | one value in each message, no read-back and no spelling; the check starts in the reply to the last value; "verified" only after the answer |
+| A record they have | by the identity check, or by name, day and last four digits: `consumes_required` of the search gets both sides |
+| Each action | a phrase that names it; the step keeps `"tool"` when a second booking is possible (`repeat_once`): the second one is built from it |
+| Descriptions of the tools and of each argument | `phone_confirmed` is true as soon as the number was typed; an argument `email`, with its field |
+| `awaiting_line`, `resume_line`, `stale_line`, blocked lines | no silence, no "stay on the line" |
+| Gates and `consumes_required` | open with a phone number **or** an e-mail address (`gate_can_be_reached`); nothing waits for a confirmation that nobody asks for |
+| Transfer | `"channels": ["voice"]`; its place takes a request to the team |
+| Links and texts | `"channels": ["voice"]` on the sending tool; the link is written. A field that says "the link was given" names it in `written_links` |
+| What the back end reads | the fields of the contract, not the number of a call: in a chat there is none |
+| The last scenario, the goodbye | the background can move a chat there at any time: the rules above hold there too |
+| After the conversation | a report or a lead at the end works in a chat as well; it ends by the pauses for a chat (`two-kinds-of-sends.md`) |
+
+`tools/health_check.py --chat yes` looks for the ones it can see (H52, H53). Ready texts for all of it: the two restaurant samples (`../../nfb-harness/references/samples.md`).
+
 **The gate must open in both.** A gate that waits for "the number was read back and confirmed" stays closed in a chat where nobody reads it back: a typed value counts as confirmed. Walk one `(T)` dialog through each such gate (`contract_forge.py walk`).
 
 **After the install** the report has `channel_versions` with `on: true` and an empty `conflicts`. Then read what the chat really gets: `get_agent_contract` with `part: "contract_chat"` (only what differs from the call) and, for each scenario with a chat wording, `idn` → `scenario_text_chat`. **What `contract_chat` leaves out is the same as in the call,** so look for it in `part: "contract"`. Look for four things: no order to read a typed value back; the transfer closed, which stands in `contract_chat` as `tool_transfer_call` with `enabled: false` (transfers are on in the call and it is not there: the chat offers them too); the links written out; a commit phrase for each action. `not_found`: the chat version is not installed (`../../nfb-harness/references/platform-tools.md`, "Reading the installed contract"). The proof stays the `(T)` cases.
 
-**In the sample dialogs:** `SDU-04 (T) · ...`, for every dialog that takes a phone number, an e-mail address or an identity check, every one that sends a link or a text on a call, and one in which the person asks for somebody from the team. A chat has situations of its own, too: several quick messages in a row, a new topic in the middle, one-word answers, another language, somebody who comes back later. A `(T)` dialog is usually shorter than the call, with the same end.
+**In the sample dialogs:** `SDU-04 (T) · ...`, for every dialog that takes a phone number, an e-mail address or an identity check, every one that sends a link or a text on a call, and one in which the person asks for somebody from the team. Ready ones for every industry, and the situations that only a chat has: `../../nfb-sample-dialogs/references/templates-chat.md`. A `(T)` dialog is usually shorter than the call, with the same end.
 
-**Known limits.** Text message threads and messengers do not count as a chat yet. A person who answers at once while the platform is slow may be asked once more for a name already given; the message still goes out once.
+**Known limits.** A step with `"tool"` keeps some words of a call in the chat ("the caller waits in silence"): harmless, and nothing to repair in the layer. Text message threads and messengers do not count as a chat yet. A person who answers at once while the platform is slow may be asked once more for a name already given; the message still goes out once.

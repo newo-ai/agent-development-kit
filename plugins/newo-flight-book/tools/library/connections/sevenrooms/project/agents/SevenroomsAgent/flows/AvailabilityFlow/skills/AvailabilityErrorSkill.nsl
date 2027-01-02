@@ -1,0 +1,22 @@
+{% set arguments = GetTriggeredAct().arguments %}
+{% set response = json.loads(arguments.response) %}
+{% set state = json.loads(arguments.state) %}
+{% set user_id = GetUser().id | string %}
+{% set callback_run_id = state.get("run_id", "") | default("", true) | string | trim %}
+{% set active_run_id = GetPersonaAttribute(
+    id=user_id,
+    field="sevenrooms_availability_active_run_id"
+) | default("", true) | string | trim %}
+
+{% if not callback_run_id or callback_run_id != active_run_id %}
+    {{ DUMMY("[Availability] Ignoring stale error callback run_id=" ~ callback_run_id) }}
+    {{ Return() }}
+{% endif %}
+
+{{ DUMMY("[ERROR] SevenRooms availability failed: " ~ response.error) }}
+{{ SetPersonaAttribute(id=user_id, field="sevenrooms_availability_active_run_id", value="") }}
+{{ SendSystemEvent(
+    eventIdn="result_error",
+    connectorIdn="system",
+    output=json.dumps({"targetAction": "check_availability"}, ensure_ascii=False)
+) }}

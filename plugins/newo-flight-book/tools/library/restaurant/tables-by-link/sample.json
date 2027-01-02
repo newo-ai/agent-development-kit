@@ -1,0 +1,247 @@
+{
+ "id": "restaurant/tables-by-link",
+ "industry": "restaurant",
+ "version": "1.2.0",
+ "title": "Restaurant: the guest books on the restaurant's own page, the agent texts the link",
+ "summary": "Answers every call, texts the link to the booking page and helps the guest to finish there. Large parties, existing reservations and everything for a person go to the team as a message.",
+ "good_for": [
+  "The restaurant has a booking page, and the agent has no connection to the booking system",
+  "Most calls are new tables and short questions",
+  "Nobody at the restaurant can pick up a transferred call"
+ ],
+ "not_for": [
+  "The agent must book the table itself",
+  "The agent must take food orders"
+ ],
+ "popular": true,
+ "status": "first version",
+ "layout": "long",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "restaurant",
+  "background_sound_volume": "low"
+ },
+ "channels": [
+  "voice",
+  "chat"
+ ],
+ "language": "English",
+ "functions": {
+  "table_booking": "link",
+  "large_party": "message",
+  "existing_reservation": "message",
+  "food_order": "where_to_order",
+  "questions": "yes",
+  "person": "message",
+  "areas": "no",
+  "second_booking": "no"
+ },
+ "sample_names": [
+  "Saffron Lane",
+  "saffron lane"
+ ],
+ "facts": {
+  "nouns.large_party_from": "From how many guests does the team arrange it? The number only; it fills every text, the computed field and the settings of a connection",
+  "nouns.spoken_page": "The short web address as it is said aloud, and the button to press there",
+  "nouns.food_order_line": "Where and when guests order pickup and delivery",
+  "nouns.allergy_line": "What the restaurant says about allergies",
+  "nouns.late_line": "What a guest who is late may expect",
+  "nouns.no_reservation_line": "What happens to guests without a reservation"
+ },
+ "pieces": {
+  "table_booking": [
+   "native_tools.send_link",
+   "platform_tools.tool_send_link",
+   "nouns.spoken_page"
+  ],
+  "large_party": [
+   "nouns.large_party_from"
+  ],
+  "food_order": [
+   "nouns.food_order_line"
+  ],
+  "message": [
+   "native_tools.relay_message",
+   "gates",
+   "platform_tools.tool_relay_to_manager"
+  ]
+ },
+ "dialogs": [
+  {
+   "id": "TL-01",
+   "title": "HAPPY PATH · a table for two, the link by text",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TL-02",
+   "title": "ALL IN ONE SENTENCE, AND A BIRTHDAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TL-03",
+   "title": "A CHANGE IS NOT A YES · another time instead of the answer",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TL-04",
+   "title": "ANOTHER NUMBER · the caller is on a landline",
+   "functions": [
+    "table_booking",
+    "no_text"
+   ]
+  },
+  {
+   "id": "TL-05",
+   "title": "NO TEXT POSSIBLE · the short address, then the team",
+   "functions": [
+    "table_booking",
+    "no_text",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-06",
+   "title": "THE PAGE SHOWS NO TABLE",
+   "functions": [
+    "table_booking",
+    "link_help",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-07",
+   "title": "THE TEXT HAS NOT COME",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TL-08",
+   "title": "A ROUGH TIME, AND A CLOSED ONE",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TL-09",
+   "title": "A LARGE PARTY · the team arranges it",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-10",
+   "title": "A RESERVATION THEY HAVE · cancel it",
+   "functions": [
+    "existing_reservation",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-11",
+   "title": "RUNNING LATE",
+   "functions": [
+    "existing_reservation",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-12",
+   "title": "QUESTIONS, AND AN ALLERGY",
+   "functions": [
+    "questions"
+   ]
+  },
+  {
+   "id": "TL-13",
+   "title": "A FOOD ORDER",
+   "functions": [
+    "food_order"
+   ]
+  },
+  {
+   "id": "TL-14",
+   "title": "A PERSON IS ASKED FOR",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-15",
+   "title": "THE LINE DROPPED · the guest calls again",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TL-16",
+   "title": "A DANGER IN THE RESTAURANT",
+   "functions": [
+    "emergency",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-17",
+   "title": "NOT FOR THIS RESTAURANT · a sales call",
+   "functions": [
+    "not_ours"
+   ]
+  },
+  {
+   "id": "TL-18 (T)",
+   "title": "IN THE CHAT · a table for two, the link in the reply",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TL-19 (T)",
+   "title": "IN THE CHAT · several messages in a row, and a question in the middle",
+   "functions": [
+    "table_booking",
+    "questions"
+   ]
+  },
+  {
+   "id": "TL-20 (T)",
+   "title": "IN THE CHAT · a large party, reached by e-mail",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-21 (T)",
+   "title": "IN THE CHAT · a person is asked for",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TL-22",
+   "title": "NO NUMBER ARRIVES · a web call",
+   "functions": [
+    "table_booking"
+   ]
+  }
+ ],
+ "news": "The number the guest calls from is offered by its last four digits; only when none arrives (a web call, a hidden number) the agent asks for the whole number, with the country code. Before: The web chat has its own dialogs and wording: the link stands in the reply, the team is reached by phone or e-mail."
+}

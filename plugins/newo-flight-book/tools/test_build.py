@@ -140,6 +140,92 @@ class BuildTest(unittest.TestCase):
         with mock.patch.object(build.Project, "tool", side_effect=results):
             self.assertEqual(self.step()[:2], (5, ["blocks.py did not complete: Traceback", "health_check.py did not complete: Error"]))
 
+    def sampled(self):
+        """A project made from a sample of the library."""
+        self.start()
+        self.p.write("contract/dialogs.json", DIALOGS)
+        self.p.write("contract/base.json", {"sample": "x/y", "version": "1.0.0", "facts": {}, "changes": []})
+        self.p.write("contract/base/layer.json", LAYER)
+        self.p.write("contract/settings.json", {"_comment": "x", build.SET + "a": "True"})
+        self.p.write("contract/layer.json", LAYER)
+
+    def test_an_agent_made_from_a_sample_needs_no_plan(self):
+        self.sampled()
+        self.assertEqual(self.step()[::2], (4, "build.py read --before"))
+        self.p.write("contract/layer.json", {"blocks": {"x": {"text": "z"}}})
+        number, missing, _ = self.step()
+        self.assertEqual((number, len(missing)), (3, 1))
+        self.assertIn("blocks.x.text differs from the base", missing[0])
+
+    def test_the_install_of_a_sample_takes_its_settings_along(self):
+        self.sampled()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.make_layer(self.p), 0)
+        written = {u["idn"]: u["value"] for u in self.p.json("contract/install.json")["updates"]}
+        self.assertEqual(written, {build.SET + "a": "True", build.LAYER: json.dumps(LAYER)})
+        self.account("2026-01-01T10:00:00")  # an account that does not know one of the names: that one is created, not written
+        with contextlib.redirect_stdout(io.StringIO()):
+            build.make_layer(self.p)
+        new = [u["idn"] for u in self.p.json("contract/create.json")]
+        self.assertIn(build.SET + "a", new)
+        self.assertEqual(set(), set(new) & {u["idn"] for u in self.p.json("contract/install.json")["updates"]})
+        self.account("2026-01-01T10:00:00", name="settings.before")
+        self.account("2026-01-01T11:00:00", LAYER)
+        self.assertEqual(build.resets(self.p), [(build.SET + "a", "True", None)])
+        self.account("2026-01-01T11:00:00", LAYER, **{build.SET + "a": "True"})
+        self.assertEqual(build.resets(self.p), [])
+
+    def command(self, *words):
+        with mock.patch.object(build.sys, "argv", ["build.py", *words, "--dir", self.temp.name]), contextlib.redirect_stdout(io.StringIO()):
+            build.main()
+        self.p = build.Project(self.temp.name)
+
+    def test_a_new_agent_writes_no_analysis_after_a_call(self):
+        self.command("start", "--idn", IDN)
+        self.assertEqual(self.p.wanted(), build.NO_ANALYSIS)
+        self.account("2026-01-01T10:00:00", name="settings.before", **build.NO_ANALYSIS)
+        self.account("2026-01-01T11:00:00", **{**build.NO_ANALYSIS, build.CLOSE_AT_HANGUP: "True"})  # the install put one of them back
+        self.assertEqual(build.resets(self.p), [(build.CLOSE_AT_HANGUP, "False", "True")])
+        self.command("start", "--analysis", "R-12")
+        self.assertEqual(self.p.wanted(), {build.ANALYSIS: "True", build.CLOSE_AT_HANGUP: "False"})
+        self.command("start", "--name", "Mia")
+        self.assertEqual(self.p.state["analysis"], "R-12")
+
+    def test_the_health_check_of_the_build_knows_what_the_requirements_ask(self):
+        for analysis, words in ((None, []), ("off", ["--new-agent"]), ("R-12", ["--new-agent", "--analysis", "R-12"])):
+            self.ready()
+            self.start(**({"analysis": analysis} if analysis else {}))
+            self.account("2026-01-01T10:00:00", name="settings.before")
+            self.account("2026-01-01T11:00:00", LAYER)
+            with mock.patch.object(build.Project, "tool", return_value=(0, ["0 RED, 0 LOOK"])) as tool:
+                self.step()
+            given = next(c.args for c in tool.call_args_list if c.args[0] == "health_check.py")
+            self.assertEqual(words, [x for x in given if x in ("--new-agent", "--analysis", "R-12")])
+
+    def test_the_health_check_reads_the_projects_beside_the_template(self):
+        self.assertEqual([], self.p.code())
+        self.p.path("code").mkdir(parents=True)
+        self.assertEqual(["none"], self.p.code())
+        self.p.path("mock").mkdir()
+        self.p.path("mock/HandleSkill.nsl").write_text("x", encoding="utf-8")
+        self.assertEqual([str(self.p.path("mock"))], self.p.code())
+        self.p.path("connection").mkdir()
+        self.p.path("connection/adapter.py").write_text("x", encoding="utf-8")
+        self.assertEqual([str(self.p.path("connection")), str(self.p.path("mock"))], self.p.code())
+
+    def test_a_build_from_before_the_rule_keeps_its_analysis(self):
+        self.start()
+        self.command("start", "--name", "Mia")
+        self.assertEqual(self.p.wanted(), {})
+
+    def test_the_install_of_a_new_agent_from_a_sample_switches_the_analysis_off(self):
+        self.sampled()
+        self.p.state["analysis"] = "off"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(build.make_layer(self.p), 0)
+        written = {u["idn"]: u["value"] for u in self.p.json("contract/install.json")["updates"]}
+        self.assertEqual({**written, **build.NO_ANALYSIS}, written)
+
     def test_mcp_snapshot_keeps_the_unmasked_report_and_layer(self):
         self.ready()
         self.p.write("platform/settings.json", {"attributes": [

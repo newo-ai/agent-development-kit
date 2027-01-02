@@ -1,0 +1,90 @@
+{% set triggered_act = GetTriggeredAct() %}
+{% set arguments = triggered_act.arguments %}
+{% set command_act = GetAct(id=triggered_act.commandActId) %}
+{% set request_parameters = json.loads(command_act.arguments.request_parameters) %}
+{% set payload = request_parameters.payload %}
+{% set state = request_parameters.state %}
+{% set attempt = request_parameters.attempt | int %}
+{% set status_code = arguments.statusCode | int %}
+{% set raw_body = arguments.body %}
+
+{% if status_code == 401 %}
+    {% if attempt >= 1 %}
+        {% set response = {
+            "status_code": status_code,
+            "body": {},
+            "raw_body": raw_body,
+            "error": "SevenRooms authentication failed after token refresh."
+        } %}
+        {% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}
+    {% else %}
+        {{ _refreshTokenSkill(payload=payload, state=state, attempt=attempt + 1) }}
+    {% endif %}
+    {{ Return() }}
+{% endif %}
+
+{% set parsed_body = {} %}
+{% if raw_body is mapping %}
+    {% set parsed_body = raw_body %}
+{% elif raw_body and raw_body.startswith("{") %}
+    {% set parsed_body = json.loads(raw_body) %}
+{% elif raw_body %}
+    {% set parsed_body = {"raw_body": raw_body} %}
+{% endif %}
+
+{% set response = {
+    "status_code": status_code,
+    "body": parsed_body
+} %}
+
+{% if status_code < 200 or status_code >= 300 %}
+    {% set _ = response.update({"error": "SevenRooms returned a non-success HTTP status."}) %}
+    {% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}
+{% else %}
+    {% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.success_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.success_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}
+{% endif %}

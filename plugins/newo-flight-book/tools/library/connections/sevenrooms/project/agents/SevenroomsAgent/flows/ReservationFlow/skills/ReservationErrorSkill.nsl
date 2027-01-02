@@ -1,0 +1,12 @@
+{% set arguments = GetTriggeredAct().arguments %}
+{% set response = json.loads(arguments.response) %}
+{% set state = json.loads(arguments.get("state") or "{}") %}
+{% set _code = (response.get("status_code") or 0) | int %}
+{{ DUMMY("[ERROR] SevenRooms reservation failed: " ~ _code ~ " " ~ (response.get("error") or "")) }}
+{% if (_code == 0 or _code >= 500) and state.get("phone") %}
+    {{ SendSystemEvent(eventIdn="sr_verify_booking", connectorIdn="system",
+        ctx=json.dumps({"phone": state.get("phone"), "date": state.get("date"), "time": state.get("time"), "slot": state.get("slot"), "party_size": state.get("party_size")}, ensure_ascii=False)) }}
+    {{ Return() }}
+{% endif %}
+{% set _body = response.get("body") if response.get("body") is mapping else {} %}
+{{ _refuseBookingSkill(slot=state.get("slot") or "", reason=(_body.get("error") or _body.get("msg") or _body.get("message") or response.get("error") or "the reservation system refused the booking") | string) }}

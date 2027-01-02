@@ -29,6 +29,10 @@ import json
 import re
 import sys
 
+import caller_number
+import parameters
+import speech_words
+
 SWITCH_S = 3.0  # seconds a scenario change costs, measured 2.5 to 3.8
 STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
 # required: no action without it. asked: asked every time, a refusal is an answer. optional: never holds anything back.
@@ -36,6 +40,8 @@ STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
 LEVELS = {"required": "hard", "asked": "soft", "optional": "desired"}
 REQUIREMENTS = {v: k for k, v in LEVELS.items()}
 RECORDER = re.compile(r"^(note_|record_|\[)", re.I)
+NOTED = ("%s only notes a value, and the caller can wait for it in silence (%s). Take the value as an argument of the action and the tool out of the "
+         "dialog, or let the agent say back first what it heard (step-text.md, \"Words before every tool\")")
 # whole words only: "checkout_order", "waitlist_add" and "update_status" are actions
 LOOKUP = re.compile(r"^(?!update_|set_|change_|cancel_)(.*_)?(check|search|find|lookup|look_up|get|list|status|verify)(_|$)|availab", re.I)
 WHEN = re.compile(r"slot|time|start|weekday|(?<!birth_)(?<!birth)da(y|te)$", re.I)  # tells when, not for whom
@@ -53,6 +59,7 @@ DAY = re.compile(
     r"in (?:an?|a few|two|three|\d+) (?:hours?|days?|weeks?))\b", re.I)
 DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
 UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
+EMPTY = re.compile(r"\b(?:write|give|put|record|use|say)\s+[\"'“«](none|unknown|null|undefined|n/a|na|tbd|-)[\"'”»]", re.I)  # the platform drops these words
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
@@ -267,8 +274,8 @@ def said_at(dialog, value, before=None):
     return None
 
 
-def wordless(dialogs, kinds=None):
-    """Calls without an agent line. Recorders and chat lookups can run before the answer."""
+def wordless(dialogs, kinds=None, notes=False):
+    """Calls without an agent line before them, or with notes=True the tools that only note a value. A chat lookup can run before the answer."""
     kinds = kinds or {}
     pairs = []
     for dialog in dialogs or []:
@@ -277,7 +284,7 @@ def wordless(dialogs, kinds=None):
             if chat_only(dialog["id"]) and kinds.get(tool) == "lookup":
                 continue
             spoken = next((r["who"] for r in reversed(dialog["rows"][:call["at"]]) if r["who"] in ("agent", "caller")), "")
-            if spoken == "caller" and not tool.startswith("(") and not RECORDER.match(tool):
+            if spoken == "caller" and not tool.startswith(("(", "[")) and bool(RECORDER.match(tool)) == notes:
                 pairs.append((tool, call["row"]))
     return grouped(pairs)
 
@@ -552,6 +559,8 @@ def read(dialogs, contract, layer=None):
     for name, rows in wordless(dialogs, kinds_of(plan)):
         notes.append("RED  %s is called without a word to the caller (%s). Add an agent line before the call: \"Got it, <their need>.\" "
                      "Silent on purpose: \"silent\": \"<why>\" at this action in the plan." % (name, rows))
+    for name, rows in wordless(dialogs, kinds_of(plan), True):
+        notes.append("LOOK " + NOTED % (name, rows))
     for name, rows in grouped(placeholders):
         notes.append("RED  %s is not a tool (%s). Create the agent first, then write the real names." % (name, rows))
     for name, rows in grouped(unknown):
@@ -571,6 +580,9 @@ def read(dialogs, contract, layer=None):
                         open_questions.setdefault(plain(question), (question.strip(), row["id"]))
     plan["questions_without_field"] = [{"question": q, "row": r, "decision": "<field, choice, or not a value>"}
                                        for q, r in open_questions.values()]
+    plan["parameters"] = parameters.in_dialogs(dialogs)
+    plan["no_caller_id"] = ""  # the requirement that says why no call of this agent ever brings a number
+    notes += ["%s: %s" % found for found in caller_number.in_dialogs(dialogs)]
     return plan, list(dict.fromkeys(notes))
 
 
@@ -586,6 +598,7 @@ def worksheet(plan, notes):
         print("\n%s" % title)
         for item in plan[key]:
             print("  " + show(item))
+    print("\nValues of the business that the agent says: %s" % (", ".join("%s (%s)" % (p["says"], ", ".join(p["rows"])) for p in plan["parameters"]) or "none"))
     print("\nQuestions with no field: %d (in the plan file)" % len(plan["questions_without_field"]))
     print("\nFindings")
     print("\n".join("  " + n for n in notes) or "  none")
@@ -647,6 +660,10 @@ def plan_errors(plan):
                     out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
                 if "silent" in item and not (isinstance(item["silent"], str) and len(item["silent"].split()) > 2):
                     out.append("actions[%d] (%s): \"silent\" holds the reason in words" % (i, item.get("tool")))
+    for i, item in enumerate(listed(plan.get("parameters"))):
+        name = str(item.get("name", "")) if isinstance(item, dict) else ""
+        if not name.startswith("<") and not (parameters.NAME.match(name) and str(item.get("value") or "").strip()):
+            out.append("parameters[%d] needs \"name\" (small letters and _, or fact) and \"value\"" % i)
     if not out:
         tools = {a["tool"] for a in listed(plan.get("actions"))}
         out += ["field %s: its action %s is not in the plan" % (f["name"], f["action"]) for f in listed(plan.get("fields"))
@@ -657,6 +674,11 @@ def plan_errors(plan):
 
 def ask_text(question):
     return 'Ask once, word for word: "%s"' % question
+
+
+def named(plan):
+    """{name: value} of the parameters of the plan; "fact" is only told, from the knowledge."""
+    return {p["name"]: str(p["value"]) for p in listed(plan.get("parameters")) if p["name"] != "fact"}
 
 
 def build_layer(plan, contract, live):
@@ -673,6 +695,12 @@ def build_layer(plan, contract, live):
         if plan["start"] not in contract.scenarios:
             problems.append("start: no scenario %s in the contract" % plan["start"])
         layer["initial_scenario"] = plan["start"]
+    for name, value in named(plan).items():
+        old = part("nouns").get(name)
+        if old not in (None, value):
+            problems.append("BY HAND nouns.%s: the layer says \"%s\", the plan \"%s\". Which one is right today?" % (name, old, value))
+        else:
+            part("nouns")[name] = value
     for action in plan["actions"]:
         if action["kind"] != "action":
             continue
@@ -944,6 +972,11 @@ def days_in(dialogs, plan, contract):
     return [(n, rows, True) for n, rows in used] + [(n, rows, False) for n, rows in passed]
 
 
+def settings_of(settings):
+    """{name: value}, whatever form the settings were saved in; what was not given stays out."""
+    return {caller_number.SWITCH: setting(settings, caller_number.SWITCH)} if settings else {}
+
+
 def check_days(dialogs, plan, contract, texts, settings, red, look):
     """A caller names a day: is the calendar computed, does it reach the model, does a rule say what to do with it?"""
     days = days_in(dialogs, plan, contract)
@@ -974,6 +1007,44 @@ def check_days(dialogs, plan, contract, texts, settings, red, look):
             red("%s: callers name a day there (%s) and no step says what to do with a weekday or a rough day (%s)" % (name, rows, how))
 
 
+# an order to speak first, as it stands in the description of a tool or in a general rule
+SPEAK_FIRST = re.compile(r"\bFIRST say\b|\bsay (?:its|your|the) commit phrase\b|\btogether with (?:its|the) commit phrase\b|NO SILENCE BEFORE A TOOL|"
+                         r"\bsay\b(?:\"[^\"]{0,300}\"|[^.\"]){0,160}\b(?:(?:and|then) call|in the same turn)\b", re.I)
+QUIET = re.compile(r"^(record_|note_|tool_)", re.I)  # the agent goes on speaking: nobody waits for these
+GENERAL_RULES = ("standing_rules", "global_rules", "turn_rules")
+
+
+def without_words(contract, silent=()):
+    """Tools that the model may call without a word: [(tool, scenarios)].
+
+    A commit phrase in the contract is not enough: the model has to read the order to say it. It stands in the tool's own
+    description, or in a general rule that the layout of the scenario really shows. A layout without the block of the rules, or a
+    layer that took the rule out to save room, leaves the tool silent, although its phrase is still in the contract.
+    """
+    rules = json.dumps([contract.data.get(k) for k in ("standing_rules", "standing_rules_lean", "prompt_lean")], ensure_ascii=False)
+    general = bool(re.search(r"NO SILENCE BEFORE A TOOL", rules))
+    found = {}
+    for scenario, data in contract.scenarios.items():
+        blocks = contract.blocks_of(scenario)
+        if general and (blocks is None or any(b in blocks for b in GENERAL_RULES[:2])):
+            continue
+        for name in dict.fromkeys(str(t) for t in contract.tools_of(scenario)):
+            tool = contract.native.get(name) or {}
+            if QUIET.match(name) or name in silent or not tool:
+                continue
+            target = contract.platform.get(tool.get("target") or "", {})
+            if tool.get("target") and target.get("enabled") is not True:
+                continue
+            read = (tool.get("schema") or tool.get("default_schema") or {}).get("description")
+            if not read:
+                continue  # these files do not show what the model reads: the missing phrase is reported on its own
+            read = read if isinstance(read, str) else json.dumps(read, ensure_ascii=False)  # one text per condition
+            steps = " ".join(str(p.get("step", "")) for p in listed(data.get("phases")) if isinstance(p, dict) and p.get("native") == name)
+            if not SPEAK_FIRST.search(read) and not SPEAK_FIRST.search(steps):
+                found.setdefault(name, []).append(scenario)
+    return list(found.items())
+
+
 def check(plan, contract, dialogs, texts, report, layer, settings=None):
     out = []
 
@@ -983,6 +1054,10 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
     def look(text):
         out.append(("LOOK", text))
 
+    silent = [contract.real.get(a["tool"], a["tool"]) for a in plan.get("actions", []) if a.get("silent")]
+    for name, places in without_words(contract, silent):
+        red("%s may be called without a word (%s): neither its description nor a general rule that this layout shows orders the line first. "
+            "A commit phrase alone is not read as an order (step-text.md, \"Words before every tool\")" % (name, ", ".join(places)))
     left = undecided(plan)
     if left:
         red("the plan is not decided: %s" % ", ".join(left[:8]))
@@ -1143,6 +1218,11 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if name not in silent:
             red("%s is called without a word to the caller (%s): add an agent line before it (step-text.md, \"Words before every "
                 "tool\")" % (name, rows))
+    for name, rows in wordless(dialogs, kinds, True):
+        look(NOTED % (name, rows))
+    no_number = str(plan.get("no_caller_id") or "")
+    out += caller_number.in_dialogs(dialogs, no_number)
+    out += caller_number.in_contract({**contract.data, "_texts": None, "texts": texts, "layer": layer}, settings_of(settings), no_number)
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
     if report:
@@ -1155,10 +1235,20 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
                 red("install report, %s: %s" % (key, item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)))
     for key in unread_keys(layer):
         red("the layer key %s is not read: its text never reaches the model" % key)
+    if layer:
+        out += parameters.check(layer, {**contract.data, "_texts": texts})
+        out += speech_words.in_layer(layer)
+        for name, value in named(plan).items():
+            if objects_or_plain(layer.get("nouns")).get(name) != value:
+                red("the parameter %s of the plan (%s) does not stand in \"nouns\" of the layer with this value" % (name, value))
     for name, scenario in objects(layer, "scenarios").items():
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
+    for name, field in objects(layer, "fields").items():
+        for match in list(EMPTY.finditer(str(field.get("description", ""))))[:1]:
+            red("%s: the description orders the value \"%s\". The platform takes this word for an empty answer and drops it, so a gate that waits "
+                "for the field never opens. Write words that say it (\"has no insurance\"), or make it a yes/no field of its own" % (name, match.group(1)))
     for match in silences(own)[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
     for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):

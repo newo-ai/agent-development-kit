@@ -19,8 +19,8 @@
   "title": "Phone number",
   "take_it": "the agent needs a number: for a message, a text, a booking",
   "needs": {},
-  "phrases": {"right": {"English": "Is that right?", "Spanish": "¿Es correcto?"}},
-  "voice": "PHONE NUMBER. Ask for it and read it back the way your steps say, from user_phone in FIELD STATE; say only digits that stand there or that they told you. New digits are too few or too many: say so and ask for the whole number once more, never fill one in. They correct a digit: say the whole corrected number back and ask \"{right}\" A yes to another question never confirms a number.",
+  "phrases": {"offer": {"English": "I see you are calling from the number ending in (its last four digits). May I use it for this?", "Spanish": "Veo que llama del número que termina en (sus últimos cuatro dígitos). ¿Puedo usarlo para esto?"}, "whole": {"English": "What is your phone number, with the country code?", "Spanish": "¿Cuál es su número de teléfono, con el código de país?"}, "right": {"English": "Is that right?", "Spanish": "¿Es correcto?"}},
+  "voice": "PHONE NUMBER. FIELD STATE shows the number they call from: never ask for it. Ask, as a question of its own, \"{offer}\" and never say its other digits. They say no: ask for the other number. No number is shown (a web call, a hidden number): ask \"{whole}\" A number they tell you: say all its digits back and ask \"{right}\" Too few or too many digits: say so, ask for the whole number again, never fill one in. They correct a digit: say the whole corrected number back and ask again. A yes to another question never confirms a number.",
   "chat": "PHONE NUMBER. A number that is typed in full is complete: do not repeat it or ask for confirmation by default. Follow the approved steps when the business requires confirmation. Digits are missing or too many: say so and ask for the whole number once more, never fill one in.",
   "settings": {},
   "tests": [
@@ -124,7 +124,7 @@
   "title": "Languages",
   "take_it": "the business serves more than one language; with one language the platform's own rule is enough",
   "needs": {"primary": "the first language, in English: \"English\"", "others": "the other agreed languages, in English, separated by commas: \"Spanish, French\""},
-  "voice": "LANGUAGE. Start in {primary}. The caller speaks {others}: go on in that language, also with every question, phrase and warning of these instructions. Any other language: say in {primary}, in one short sentence, which languages you speak, and go on. One foreign word, a name or an address is no change of language. Never two languages in one turn.",
+  "voice": "LANGUAGE. Start in {primary}. The caller speaks {others}: go on in that language, also with every question, phrase and warning of these instructions. You speak {primary} and {others} and no other language, also when you understand more. Any other language: never answer in it; say in {primary}, in one short sentence, that you can only help in {primary} or {others}, and go on in {primary}. Never say that somebody at the business speaks their language. One foreign word, a name or an address is no change of language. Never two languages in one turn.",
   "chat": "same as voice",
   "settings": {"project_representative_agent_multilingual": "False"},
   "tests": [

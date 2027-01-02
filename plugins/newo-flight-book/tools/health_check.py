@@ -3,24 +3,29 @@
 
   python3 health_check.py settings.json [--connectors connectors.json] [--calls call1.json call2.json ...]
                           [--events events1.json events2.json ...] [--silent <tool> ...] --agent <IDN> --book <link or ID of the Flight Book>
-                          [--contract-sha256 <contract_sha256>]
+                          [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
+                          [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
+                          [--instructions sent1.json sent2.json ...] [--chat yes|no] [--dialogs dialogs.json] [--no-caller-id R-12]
+                          [--analysis R-12] [--new-agent] [--code <folder or .zip> ...|none]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
                    Knowledge Studio gives in "body": part contract -> ..._cv2_contract, scenario_texts -> ..._cv2_scenario_texts,
                    install_report -> ..._cv2_install_report, translation_report -> ..._cv2_translation_report,
-                   greeting -> ..._voice_greeting_phrase. The answer "not_found": the agent has none.
+                   greeting -> ..._voice_greeting_phrase; and for an agent with a web chat contract_chat, scenario_texts_chat and
+                   install_report_chat -> ..._cv2_ and the same name. The answer "not_found": the agent has none.
                    build.py read --from-files --idn <IDN> --dir <private folder> puts the saved answers together into this file
   connectors.json  {"voice": {"newo_voice_connector": {...}, "newo_voice_connector_web": {...}}, "all": ["program_timer/notification_timer", ...]}
                    Only these settings of the voice connectors, never the whole connector (it holds a key): v2v_mode, <v2v_mode>_v2v_voice,
                    genai_v2v_model, genai_v2v_input_transcription_language_codes, genai_v2v_speech_language_code, v2v_mode_user_stt,
-                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, voice_filter_krisp_noise_suppression_level,
+                   followup_enabled, followup_phrase, followup_final_phrase, background_sound_enabled, background_sound_track, background_sound_volume, voice_filter_krisp_noise_suppression_level,
                    and for the Contract Design tab the other names of VOICE_SETTINGS in contract_tab.py: temperature, top-p, sensitivities
                    The web chat, when there is a connector newo_chat/...: "chat": {"<connector>": {"color", "client_website_url", "agent_name",
                    "greeting_phrase"}}, only these four: its other settings hold a secret
   calls            one file for each conversation: {"id": "<session>", "channel": "voice" or "text", "messages": [{"datetime": "2026-12-30T10:00:00",
                    "role": "user" or "agent", "text": "..."}]}, from GET /api/v1/chat/history through newo_request (an answer of
-                   get_session has this form already). They stay on this computer
+                   get_session has this form already). They stay on this computer. "caller_id": true or false, did this call bring a phone
+                   number? caller_number.py mark writes it from the list of sessions; never write the number itself
   events           voice calls only: does the agent really speak before it calls a tool? Only when the Newo MCP is connected already; never ask
                    the user for it, listen to five calls instead. Two answers of search_conversations, both
                    with turn_type custom, connector "newo_voice/*", flow_idn CAFollowUpFlow and the time of these calls:
@@ -30,6 +35,13 @@
   silent           a tool that the owner wants without words
   agent, book      the agent, and its Flight Book as you opened it: the agent must hold the link to exactly this sheet. With --agent the result
                    also opens the gate before the first test (book_state.py); a check without it does not count there
+  industry         what the business is, when its settings do not say it: the sound behind the voice has to fit
+  name, role       organization_name of GET /api/v1/customer/profile, and the cell Role of the Agents tab: both say PROD, RC or STAGE (roles.py)
+  chat             do customers write to this agent in a web chat? The row Channels of the Executive Summary, or the user, says it
+  instructions     what the model got in your own test calls, for the length of each layout: the head of layout_check.py says which read
+  dialogs          get_values of the tab Sample Dialogs, range A1:J, as it is
+  no-caller-id     the requirement that says why no call ever brings a number (a SIP line that does not pass it on, only web calls)
+  no-sound         the requirement in which the owner asks for a line without any sound; without one, silence is a mistake
   contract-sha256  the field contract_sha256 of a get_agent_contract answer that is newer than the last install, as it stands, "null" too.
                    Needs --agent. The tool then prints the body for update_attributes: project_attributes_private_health_check, which Knowledge Studio
                    reads before test calls. It prints the reason instead when the contract was not read, or was installed after this read
@@ -49,17 +61,28 @@ import sys
 import time
 
 import book_state
+import caller_number
+import chat_check
+import layout_check
+import parameters
+import roles
+import samples
+import sound
+import speech_words
 import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
-                            objects, silences, stored, unread_keys, unwrap, values)
+                            objects, parse_dialogs, silences, stored, unread_keys, unwrap, values, without_words)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
 VOICE = ("newo_voice_connector", "newo_voice_connector_web")
 AFTER_CALL, AFTER_GOODBYE = SET + "voice_session_close_after_call_s", SET + "voice_session_close_after_goodbye_s"
 HEARS, SPEAKS = "genai_v2v_input_transcription_language_codes", "genai_v2v_speech_language_code"
-STANDARD = {"background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100"}
+STANDARD = {"voice_filter_krisp_noise_suppression_level": "100"}
+ABOUT = ("project_business_industry", "project_business_type", "project_business_name", "project_business_story")  # what the business is, in this order
 QUIET_TOOL = re.compile(r"^(record_|note_|tool_)", re.I)  # nobody waits for these; tool_ is the platform's half of a native tool
+SAYS_FIRST = re.compile(r"(first say|say (its|the|this|that|your) (commit )?(phrase|line|words)|say (one|a) short (line|sentence)|one short line|say (it|them|what (they|you)[^.]{0,20}) back|"
+                        r"say (in a few words )?what you heard|name what (they|you)|then call it|commit phrase)", re.I)
 INTERNAL = re.compile(r"^\s*(→|System log:|Debug log:|THOUGHTS|\[STATE\])")
 HELLO = re.compile(r"\W*(hello|hi|hey|anybody|anyone)\b\W*($|are|is|can|hello|anybody|anyone)", re.I)  # a caller who asks whether the line is dead
 STILL_THERE = re.compile(r"(are you (still )?there|still with me|can you hear me)", re.I)
@@ -77,11 +100,16 @@ WRITTEN = re.compile(r"\b(chats?|typed|typing|in writing|text channel)\b", re.I)
 TYPED = re.compile(r"[\w.+-]+@[\w-]+\.\w+|(?:\d[\s().-]*){7,}")
 IS_RIGHT = re.compile(r"\bis (that|this|it) (right|correct)|\bdid i get (that|it) right|\bes correcto", re.I)
 OWN_QUEUE = SET + "contract_queue_per_caller_enabled"
+ANALYSIS, CLOSE_AT_HANGUP = SET + "session_ended_full_processing_enabled", SET + "session_ended_on_conversation_ended_enabled"
+NO_ANALYSIS = {ANALYSIS: "False", CLOSE_AT_HANGUP: "False"}  # a new agent, until a requirement asks for what the analysis gives
 PROMISED = SET + "promised_action_check_enabled"
 CHAT_NATIVE = SET + "chat_native_tools_enabled"
+CHAT_SMS = SET + "chat_sms_enabled"
+CHAT_READS = {"contract_chat": PRIVATE + "cv2_contract_chat", "texts_chat": PRIVATE + "cv2_scenario_texts_chat", "report_chat": PRIVATE + "cv2_install_report_chat"}
 PHRASES_FIRST = "Before %s goes on: does every commit phrase name its action? \"One moment.\" would start one at any pause (checkpoints.md, H43)" % PROMISED
 QUEUED_S = 300  # a text that still waits to go out keeps the session open, this long at most
 CHAT = ("color", "client_website_url", "agent_name", "greeting_phrase")
+PLATFORM_CHATS = ("vibe_agent", "workflow_builder")  # the chats of the platform's own builder, on a newo.ai page: no caller sees them
 CONTRAST = 4.5  # white letters on the brand colour, the usual measure for readable text
 BOOK = "project_attributes_agent_flight_book_url"
 RECORD = "project_attributes_private_health_check"  # the last check, for Knowledge Studio
@@ -122,8 +150,14 @@ def parsed(value):
 
 
 class Health:
-    def __init__(self, settings, connectors, calls, events=None, silent=(), book=""):
+    def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=(), web_chat=None,
+                 dialogs=None, no_caller_id="", analysis="", new_agent=False, code=None):
+        self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
+        self.instructions = instructions
+        self.dialogs, self.no_caller_id, self.unsure = dialogs, no_caller_id, []  # unsure: calls that ask for a number, and nobody noted whether one arrived
+        self.analysis, self.new_agent, self.code = analysis, new_agent, code  # code: the account's own projects; [] when there are none
+        self.web_chat = web_chat  # what the Requirements say: True, False, or None when nobody gave it
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
         self.out, self.gaps, self.heard_calls = [], [], 0
@@ -206,6 +240,9 @@ class Health:
                 continue  # a phrase here would call the tool twice
             if not ((tool.get("commit") or target.get("commit") or {}).get("phrases")):
                 self.look("H4", "%s has no words before the call. Does a step give them?" % name)
+        for name, places in without_words(self.contract, self.silent):
+            self.red("H44", "%s may be called without a word (%s): neither its description nor a general rule that the layout shows orders the line first"
+                     % (name, ", ".join(places)))
         own = json.dumps(self.layer, ensure_ascii=False)
         for name, scenario in self.contract.scenarios.items():
             for order in dict.fromkeys(m.group(0) for m in silences(json.dumps(scenario, ensure_ascii=False))):
@@ -213,6 +250,75 @@ class Health:
         greeting = " ".join(self.get(AGENT + n) for n in ("voice_greeting_phrase", "background", "communication_style"))
         for order in dict.fromkeys(m.group(0) for m in silences(greeting)):
             self.red("H5", "the persona texts order silence (\"%s\")" % order)
+
+    def words_written(self):
+        """H44: the contract itself gives the agent its words before EVERY tool, the routing tool and the notes included."""
+        steps = {}
+        for name, scenario in self.contract.scenarios.items():
+            for phase in listed(scenario.get("phases")):
+                if isinstance(phase, dict) and phase.get("native"):
+                    steps.setdefault(phase["native"], []).append(str(phase.get("step") or phase.get("ready") or ""))
+        quiet = []
+        for name, tool in self.contract.native.items():
+            if not isinstance(tool, dict):
+                continue
+            target = self.contract.platform.get(tool.get("target") or "", {})
+            if self.may_listen(name) or (tool.get("target") and target.get("enabled") is not True):
+                continue
+            commit = tool.get("commit") or target.get("commit")
+            told = str((tool.get("schema") or {}).get("description") or "") + " " + " ".join(steps.get(name, []))
+            if isinstance(commit, dict) and commit.get("phrases") or SAYS_FIRST.search(told):
+                continue
+            if name.startswith(("record_", "note_")):
+                quiet.append(name)
+            else:
+                self.red("H44", "%s: neither a commit phrase, nor its description, nor its step gives the agent words before the call" % name)
+        if quiet:
+            self.look("H44", "tools that only note a value and start without words: %s. By voice each can cost seconds of silence. Take the value as an argument of the action "
+                      "that needs it and switch the note off, or give it words (step-text.md, \"Words before every tool\")" % ", ".join(sorted(quiet)))
+
+    def base_sample(self):
+        """H45: made from a sample of the library? Then a better version of it can be worth an update."""
+        name, _, version = str(self.contract.data.get("_sample") or "").partition(" ")
+        if not version:
+            return
+        card = samples.LIBRARY / name / "sample.json"
+        if not card.is_file():
+            return self.look("H45", "made from the sample %s %s, which this copy of the harness does not have" % (name, version))
+        newest = samples.load(card)
+        if newest["version"] != version:
+            self.look("H45", "made from the sample %s %s; the library has %s: %s. Recommend it when it repairs what the calls showed" % (
+                name, version, newest["version"], newest.get("news") or "read its dialogs.md"))
+
+    def one_place(self):
+        """H54: a parameter of the business stands once, in "nouns" of the layer."""
+        if self.unread(SET + "cv2_contract_org_layer"):
+            return self.unseen("H54", "the layer was not read, and the installed contract no longer shows which values were filled in")
+        for level, text in parameters.check(self.layer or {}, {**self.contract.data, "_texts": self.texts}, {"project_attributes_faq": self.get("project_attributes_faq")}):
+            (self.red if level == "RED" else self.look)("H54", text)
+
+    def own_number(self):
+        """H55: the number the caller rings from is offered by its last four digits, never asked for; in the dialogs, the contract and the calls."""
+        found = caller_number.in_contract({**self.contract.data, "texts": self.texts, "layer": self.layer}, {caller_number.SWITCH: self.get(caller_number.SWITCH)}, self.no_caller_id)
+        if self.dialogs is not None:
+            found += [(level, "sample dialogs, " + text) for level, text in caller_number.in_dialogs(self.dialogs, self.no_caller_id)]
+        elif self.book:
+            self.unseen("H55", "the sample dialogs were not given (--dialogs), so they are not checked for a question for a number that is already there")
+        for level, text in found:
+            (self.red if level == "RED" else self.look)("H55", text)
+
+    def one_number(self, name, call, rows):
+        lines = [("agent" if r == "agent" else "caller", t) for _, r, t in rows if r in ("agent", "user") and not INTERNAL.match(t)]
+        known = call.get("caller_id")
+        if self.no_caller_id or known is False:
+            return
+        wrong = caller_number.faults(lines)
+        if wrong and known is not True and not caller_number.shows_number(lines):
+            return self.unsure.append(name)
+        spoken = [d for d, r, t in rows if r in ("agent", "user") and not INTERNAL.match(t)]
+        for at, kind in wrong[:2]:
+            self.red("H55", "call %s: at %s the agent %s" % (name, clock(spoken[at]), "said the whole number the caller rings from; only its last four digits"
+                     if kind == "whole" else "asked for the phone number, and the call had brought it. Right: " + caller_number.RIGHT))
 
     def texts_seen(self):
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
@@ -226,7 +332,7 @@ class Health:
                 self.red("H6", "the texts use [[%s]] and the setting is empty: the caller can hear the bracket" % name)
         for name, text in self.texts.items():
             size = len(str(text.get("body") or "") if isinstance(text, dict) else str(text))
-            if size > 2 * SCENARIO_MAX:
+            if size > 2 * SCENARIO_MAX and self.contract.blocks_of(name) is None:  # with a layout H49 says it
                 self.look("H16", "%s: the model reads %d characters; above %d rules get lost" % (name, size, 2 * SCENARIO_MAX))
         own_steps = {n: listed(d.get("phases")) for n, d in objects(self.layer, "scenarios").items() if d.get("phases")}
         if own_steps:
@@ -243,6 +349,15 @@ class Health:
             self.look("H7", "the layer says \"%s\": the sentence itself is missing, so it is left out" % said)
         if DAY.search(own) and self.get(CALENDAR).lower() not in ("true", "1"):
             self.look("H10", "the layer speaks of days, and the calendar of the instruction is not switched on (%s)" % CALENDAR)
+
+    def layouts(self):
+        """H49 length, H50 too much, H51 missing: the instruction of each scenario."""
+        if not self.contract.scenarios:
+            return
+        found, left = layout_check.Layouts(self.settings, self.contract, self.instructions).run()
+        self.out += found
+        if left:
+            self.unseen("H49", "%d layouts are only an estimate from the settings: give what the model got in a test call (--instructions)" % left)
 
     def letter_table(self):
         """One word for each of the 26 letters, everywhere the same (voice-and-chat.md, part 1)."""
@@ -275,9 +390,9 @@ class Health:
             self.look("H42", "chats that ask whether a typed value is right: %s" % ", ".join(self.typed[:5]))
         if self.all is None:
             return self.unseen("H42", "the connectors were not read: has the agent a chat?")
-        if not any(str(name).startswith("newo_chat/") for name in self.all):
+        if not any(str(name).startswith("newo_chat/") for name in self.all) or self.web_chat is False:
             return
-        if str(self.settings.get(CHAT_VERSION)).strip().lower() == "true":
+        if self.on(CHAT_VERSION):
             wrong = (self.report.get("channel_versions") or {}).get("conflicts")
             if wrong:
                 self.red("H42", "the chat version of the contract has conflicts: %s" % ", ".join(map(str, listed(wrong)))[:200])
@@ -299,19 +414,49 @@ class Health:
 
     def chat_promises(self):
         """An action that a chat announces also starts when its last detail came in the same reply (voice-and-chat.md, part 2)."""
-        if str(self.settings.get(PROMISED)).strip().lower() == "true":
+        if self.on(PROMISED) or self.web_chat is False:
             return
         if self.all is None:
             return self.unseen("H43", "the connectors were not read: has the agent a chat?")
         if not any(str(name).startswith("newo_chat/") for name in self.all):
             return
-        if str(self.settings.get(CHAT_NATIVE)).strip().lower() == "true":
+        if self.on(CHAT_NATIVE):
             self.red("H43", "%s is on without %s: the chat can announce a message and send nothing. Switch the first one off, or both on. %s" % (CHAT_NATIVE, PROMISED, PHRASES_FIRST))
         elif self.unread(PROMISED):
             self.unseen("H43", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % PROMISED)
         else:
             self.look("H43", "there is a web chat, and %s is off: the chat can announce a message and send nothing. A chat for customers: "
                              "recommend True (core 2.1.26 or newer). %s" % (PROMISED, PHRASES_FIRST))
+
+    def chat_version(self):
+        """A chat of the Requirements has words of its own in the contract; no chat, no such words."""
+        if self.web_chat is None:
+            if self.all is None or any(str(name).startswith("newo_chat/") for name in self.all):
+                self.unseen("H52", "nobody said whether customers write to this agent: --chat yes or no, as the Requirements have it (Executive Summary, \"Channels\")")
+            if not self.on(CHAT_VERSION):
+                return
+        elif self.unread(CHAT_VERSION):
+            return self.unseen("H52", "%s was not read. Read it by its name; if the account does not have it, it counts as off" % CHAT_VERSION)
+        elif not self.web_chat:
+            if self.on(CHAT_VERSION):
+                self.red("H52", "no chat for customers, and %s is on: a text test reads the words of a chat and proves nothing for the calls. Switch it off and install" % CHAT_VERSION)
+            return
+        elif self.all is not None and not any(str(name).startswith("newo_chat/") for name in self.all):
+            self.red("H52", "the Requirements have a web chat, and the agent has no newo_chat connector")
+        if not self.on(CHAT_VERSION):
+            return self.red("H52", "the Requirements have a web chat, and %s is off: the chat reads the words of a call. Write the chat sides and the (T) dialogs, switch it on, install" % CHAT_VERSION)
+        hidden = [part for part, name in CHAT_READS.items() if self.unread(name)]
+        if hidden:
+            return self.unseen("H53", "what the chat reads was not read: %s (get_agent_contract, each part by its name)" % ", ".join(CHAT_READS[part].split("cv2_")[1] for part in hidden))
+        contract, texts, report = (self.json(name) for name in CHAT_READS.values())
+        if not texts or report.get("installed") is not True or (report.get("channel_versions") or {}).get("on") is not True:
+            return self.red("H52", "%s is on, and no chat version is installed: run the installation, then read contract_chat again" % CHAT_VERSION)
+        for level, text in chat_check.problems(self.layer, chat_check.merged(self.contract.data, contract), texts, read_backs, self.get(AGENT + "chat_greeting_phrase"),
+                                               self.on(CHAT_SMS), self.on(PROMISED), self.on(CHAT_NATIVE), self.texts):
+            (self.red if level == "RED" else self.look)("H53", text)
+
+    def on(self, name):
+        return str(self.settings.get(name)).strip().lower() == "true"
 
     def actions(self):
         for name, tool in self.contract.platform.items():
@@ -336,12 +481,80 @@ class Health:
         if chat < 580:
             self.look("H12", "an unfinished chat closes after %.0f s, the default is 580: a value of a test run that nobody put back?" % chat)
 
+    def after_the_call(self):
+        """H56: no analysis after a call, unless a requirement asks for it; and without it a dropped call stays open for the caller."""
+        finding = self.red if self.new_agent else self.look
+        if self.unread(ANALYSIS):
+            return self.unseen("H56", "%s was not read. Read it by its name; empty or missing counts as on" % ANALYSIS)
+        if self.get(ANALYSIS).lower() != "false":
+            if not self.analysis:
+                finding("H56", "after each conversation a model still writes a summary, a category and statistics, and no requirement was named that asks for it "
+                               "(--analysis). %s" % ("Set both to False: %s, %s" % (ANALYSIS, CLOSE_AT_HANGUP) if self.new_agent else
+                                                     "New agents have it off. Here it is the owner's choice: somebody may read the reports"))
+            return
+        if self.analysis:
+            self.red("H56", "%s asks for a result of the analysis after the call, and %s is False: no report, summary or category is made" % (self.analysis, ANALYSIS))
+        elif self.unread(CLOSE_AT_HANGUP):
+            self.unseen("H56", "%s was not read. Read it by its name" % CLOSE_AT_HANGUP)
+        if self.on(CLOSE_AT_HANGUP) and self.seconds(AFTER_CALL, 60) > 0:  # 0: every call is a new conversation, on purpose
+            finding("H56", "the session closes at the hang-up: a caller whose line dropped starts from zero. Set %s to False, and read it again after every install" % CLOSE_AT_HANGUP)
+
+    def by_state(self):
+        """H57: nothing decides by the wording of what was said, in the code of the account's own projects and in the conditions of its layer."""
+        if self.code is None:
+            self.unseen("H57", "the code of the account's own projects was not given (--code; none when it has only the template), so it is not checked for conditions on spoken words")
+        for path in self.code or ():
+            number, hits = speech_words.in_code(path)
+            if not number:
+                self.unseen("H57", "%s holds no .nsl code, so nothing was checked there" % path)
+            for name, line, expression in hits:
+                self.red("H57", "%s:%d decides by the words of a line: %s" % (name, line, expression))
+        for level, text in speech_words.in_layer(self.layer):
+            self.look("H57", text)
+
     def own_queue(self):
         if self.unread(OWN_QUEUE):
             self.unseen("H40", "%s was not read. Read it by its name; if the account does not have it, its core is older than 2.1.25" % OWN_QUEUE)
         elif self.get(OWN_QUEUE).lower() != "true":
             self.look("H40", "all conversations of the account share one queue: with several at once the agent works late with what a person said. "
                              "Recommend True for %s (core 2.1.25 or newer)" % OWN_QUEUE)
+
+    def who_is_who(self):
+        """H48: the name of the account and the Agents tab say PROD, RC or STAGE, and the same."""
+        if not self.name:
+            return self.unseen("H48", "the name of the account was not given (--name, --role)")
+        for why in (roles.wrong_role(self.role) if self.role else "", roles.wrong_name(self.name, self.role if self.role in roles.ALL else "")):
+            if why:
+                self.look("H48", why + ". Recommend it strongly: everybody must see at once which agent real callers reach")
+
+    def behind_the_voice(self):
+        """H47: a quiet sound that fits the place, on the phone and on the web."""
+        layer = self.get(SET + "cv2_contract_org_layer")
+        name = re.search(r"""["']_sample["']:\s*["']([\w-]+)/""", layer)
+        known = [name[1] if name else ""] + [self.get(k) for k in ABOUT]
+        fits = sound.fitting(self.industry) if self.industry else sound.fitting(*known[:3]) or sound.fitting(*known[3:])
+        for connector in VOICE:
+            got = self.voice.get(connector)
+            if got is None:
+                continue
+            if sound.ON not in got:
+                self.unseen("H47", "%s: %s was not read" % (connector, sound.ON))
+            elif str(got[sound.ON]).lower() != "true":
+                if self.no_sound:
+                    self.look("H47", "%s: no sound behind the voice, as the owner asked in %s" % (connector, self.no_sound))
+                else:
+                    self.red("H47", "%s: no sound behind the voice, so a pause sounds like a lost call. Recommend %s, volume low. Only the owner's own wish, "
+                                    "in Requirements, makes silence right (--no-sound <requirement>)" % (connector, fits[0] if fits else "the sound of the industry"))
+            elif sound.TRACK not in got:
+                self.unseen("H47", "%s: %s was not read" % (connector, sound.TRACK))
+            else:
+                now = str(got[sound.TRACK] or "").strip() or "reception"  # the connector's own default
+                if not fits:
+                    self.look("H47", "%s: the sound is %s. Does it fit this business? Its settings do not name the industry (--industry)" % (connector, now))
+                elif now not in fits:
+                    self.red("H47", "%s: the sound is %s, and this business sounds like %s. Recommend the change" % (connector, now, fits[0]))
+                if str(got.get(sound.VOLUME, "low")).strip().lower() not in ("low", ""):
+                    self.look("H47", "%s: the sound is %s; the standard is low, so that the words stay clear" % (connector, got[sound.VOLUME]))
 
     def sound(self):
         if not self.voice:
@@ -375,6 +588,7 @@ class Health:
             for key, right in STANDARD.items():
                 if key in got and not str(got.get(key)).startswith(right):
                     self.look("H14", "%s: %s is %s, the standard is %s" % (name, key, got.get(key), right))
+        self.behind_the_voice()
         if len(self.voice) == 2:
             phone, web = (self.voice[n] for n in VOICE)
             other = sorted(k for k in set(phone) & set(web) if re.search("v2v|language|krisp|background", k) and phone[k] != web[k])
@@ -392,6 +606,8 @@ class Health:
             if missing:
                 self.unseen("H39", "%s: not read: %s" % (name, ", ".join(missing)))
             color, there = str(got.get("color") or "").strip(), str(got.get("client_website_url") or "").strip()
+            if name in PLATFORM_CHATS and there and all(host(page).endswith(".newo.ai") for page in there.split(",")):
+                continue
             if "color" in got and not color:
                 (self.red if site or there else self.look)("H39", "%s has no colour, so the chat shows the standard blue and not the colour of the business" % name)
             elif color and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
@@ -512,7 +728,7 @@ class Health:
             rows = [(when(m.get("datetime")), m.get("role"), str(m.get("text") or "")) for m in listed(call.get("messages") if isinstance(call, dict) else None)
                     if isinstance(m, dict)]
             if rows:
-                channels[str(call.get("id") or "a call")[:8]] = call.get("channel")
+                channels[str(call.get("id") or "a call")[:8]] = call
                 calls.append((str(call.get("id") or "a call")[:8], sorted(rows, key=lambda r: r[0] or datetime.datetime.max)))
         if len(calls) < len(self.calls):
             self.look("H19", "%d of %d files hold no conversation: not checked" % (len(self.calls) - len(calls), len(self.calls)))
@@ -524,8 +740,13 @@ class Health:
         for name, rows in (c for c in calls if c not in old):
             self.heard_calls += 1
             self.one_call(name, rows)
-            if channels.get(name) == "text":
+            if channels[name].get("channel") == "text":
                 self.one_chat(name, rows)
+            else:
+                self.one_number(name, channels[name], rows)
+        if self.unsure:
+            self.unseen("H55", "%d calls ask for a phone number, and nobody noted whether the call had brought one (%s): run caller_number.py mark with the list of "
+                               "sessions, then this check again" % (len(self.unsure), ", ".join(self.unsure[:5])))
         if not self.heard_calls:
             self.gaps.append("H19")
 
@@ -637,8 +858,8 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.installed, self.words, self.texts_seen, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
-                     self.heard, self.letter_table, self.two_channels, self.chat_promises, self.spoken):
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.own_number, self.texts_seen, self.layouts, self.actions, self.timings, self.after_the_call, self.by_state, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+                     self.heard, self.letter_table, self.two_channels, self.chat_promises, self.chat_version, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
         return sorted(dict.fromkeys(self.out), key=lambda f: (order[f[0]], int(re.search(r"\d+", f[1]).group(0))))
@@ -739,6 +960,17 @@ def main():
     parser.add_argument("--agent", default="")
     parser.add_argument("--book", default="")
     parser.add_argument("--contract-sha256", type=contract_hash)
+    parser.add_argument("--industry", default="")
+    parser.add_argument("--no-sound", default="", metavar="REQUIREMENT")
+    parser.add_argument("--name", default="")
+    parser.add_argument("--role", default="")
+    parser.add_argument("--instructions", nargs="*", default=[])
+    parser.add_argument("--dialogs")
+    parser.add_argument("--no-caller-id", default="", metavar="REQUIREMENT")
+    parser.add_argument("--code", nargs="+", help="the code of the account's own projects, all except the template; none: it has no other project")
+    parser.add_argument("--analysis", default="", metavar="REQUIREMENT", help="the requirement that asks for reports, summaries or statistics after the call")
+    parser.add_argument("--new-agent", action="store_true", help="this project builds the agent now: the standards of a new agent are a RED")
+    parser.add_argument("--chat", choices=("yes", "no"), help="do customers write to this agent in a web chat, by the Requirements?")
     args = parser.parse_args()
     if args.contract_sha256 and not args.agent:
         parser.error("--contract-sha256 needs --agent <IDN>: the record belongs to one agent, and its last install must be known")
@@ -750,7 +982,10 @@ def main():
     connectors = load_object(args.connectors, "the connectors", "voice", "all", "chat")
     health = Health(settings, connectors, [load(p) for p in args.calls],
                     None if args.events is None else events_of([load(p) for p in args.events]), args.silent,
-                    book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""))
+                    book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
+                    args.name.strip(), args.role.strip(), [load(p) for p in args.instructions],
+                    {"yes": True, "no": False}.get(args.chat), parse_dialogs(load(args.dialogs)) if args.dialogs else None, args.no_caller_id.strip(),
+                    args.analysis.strip(), args.new_agent, [] if args.code == ["none"] else args.code)
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")
@@ -761,7 +996,7 @@ def main():
     at = int(min(time.time(), os.path.getmtime(args.settings)))  # the moment of the read: an old read proves nothing about a new install
     if args.agent:
         book_state.save(args.agent, book=health.book, health={
-            "at": at, "red": red, "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
+            "at": at, "red": red, "harness": stay_current.version(), "link": bool(health.book) and book_state.book_id(settings.get(BOOK) or "") == health.book})
     gaps = sorted(set(health.gaps), key=lambda point: int(point[1:]))
     if args.contract_sha256:
         # A hash beside a contract that nobody checked would make Studio silent.

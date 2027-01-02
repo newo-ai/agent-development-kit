@@ -1,0 +1,210 @@
+{% set act = GetTriggeredAct() %}
+{% set args = act.arguments %}
+{% if not act["commandActId"] %}{{Return()}}{% endif %}
+{% set cmd = GetAct(id=act["commandActId"]).arguments %}
+{% set kind = (cmd.get("targetAction") or "") ~ "" %}
+{% if kind not in ["ot_check", "ot_prebook", "ot_book", "ot_find", "ot_find_terms", "ot_cancel", "ot_change"] %}{{Return()}}{% endif %}
+{% set user_id = cmd.get("personaId") ~ "" %}
+{% set slot = "ot_find" if kind == "ot_find_terms" else kind %}
+{% set req = json.loads(GetPersonaAttribute(id=user_id, field=slot) or "{}") %}
+{# the answer of an older request never replaces the newest one #}
+{% if req.get("rid") != cmd.get("requestId") %}{{Return()}}{% endif %}
+{% set err = (args.get("error_code") or "") ~ "" %}
+{% set msg = (args.get("error_message") or "") ~ "" %}
+{% set rj = (args.get("result_json") or "") ~ "" %}
+{% set res = json.loads(rj) if rj.startswith("{") else {} %}
+{% if err == "" and not res %}{% set err = "invalid_response" %}{% endif %}
+{% set tz = (GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "" %}
+{% set now = datetime.datetime.now(zoneinfo.ZoneInfo(tz)).replace(tzinfo=None) %}
+{% if kind in ["ot_check", "ot_prebook"] %}
+{% set hit = namespace(s={}) %}
+{% set d = datetime.date.fromisoformat(req.get("date")) %}{% set day = d.strftime("%A, %B ") ~ d.day ~ ", " ~ d.year %}
+{% set clock = datetime.time.fromisoformat(req.get("time")).strftime("%I:%M %p").lstrip("0") %}
+{% set head = day ~ " at " ~ clock ~ " for " ~ req.get("party") ~ (" guest" if req.get("party") == "1" else " guests") %}
+{% if err != "" and err not in ["no_availability", "slot_taken"] %}
+{% if err in ["outside_booking_window", "invalid_date", "invalid_time", "party_size_out_of_range"] %}
+{% set say = "full: " ~ head ~ " cannot be booked online (" ~ err.replace("_", " ") ~ "). Offer another day or time, or the manager." %}
+{% else %}
+{% set say = "error: the booking system could not check " ~ head ~ "." %}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="ot_slots", value="{}")}}
+{% else %}
+{# filters, not loops: a day can hold several hundred slots #}
+{% set open_day = (res.get("slots") or []) | selectattr("kind", "equalto", "standard") | rejectattr("bookable", "equalto", false) | selectattr("date", "equalto", req.get("date")) | list %}
+{% set want = (req.get("time")[:2] | int) * 60 + (req.get("time")[3:5] | int) %}
+{% set offs = [] %}
+{% for t in open_day | map(attribute="time") | list | unique | list %}
+{% set m = (t[:2] | int) * 60 + (t[3:5] | int) %}
+{% set off = m - want if m >= want else want - m %}
+{% if off < 200 and off > 0 %}{% set _ = offs.append([off, t]) %}{% endif %}
+{% endfor %}
+{% set wanted = [req.get("time")] %}
+{% for o in (offs | sort)[:4] %}{% set _ = wanted.append(o[1]) %}{% endfor %}
+{% set best = [] %}
+{% for w in wanted %}
+{% set plain_ones = [] %}{% set others = [] %}
+{% for s in open_day | selectattr("time", "equalto", w) | list %}
+{% set a = s.get("area") or {} %}
+{% set an = (a.get("name") or "") ~ "" %}
+{% set one = {"time": w, "area": (a.get("id") or "") ~ "", "room": "" if an.lower() == "other" else an, "type": s.get("table_type") or "default", "out": true if "out" in ((a.get("environment") or "") ~ (s.get("table_type") or "")).lower() else false, "card": true if s.get("requires_card") else false, "policy": s.get("policy") or {}} %}
+{% if one.type == "default" and "out" not in ((a.get("environment") or "") ~ "").lower() and not one.card %}{% set _ = plain_ones.append(one) %}{% else %}{% set _ = others.append(one) %}{% endif %}
+{% endfor %}
+{% if plain_ones or others %}
+{% set one = (plain_ones + others)[0] %}
+{% set p = one.policy %}
+{% set cur = p.get("currency") or "US dollars" %}
+{% set per = " per guest" if p.get("per") == "per_guest" else " in total" %}
+{% set c = p.get("cutoff") or {} %}
+{% set t = namespace(x="the restaurant asks for a card to hold this table", y="") %}
+{% if c.get("type") == "days_before" and c.get("days_before") is not none %}{% set t.y = " less than " ~ c.get("days_before") ~ (" day" if (c.get("days_before") | int) == 1 else " days") ~ " before" %}
+{% elif c.get("type") == "day_of" %}{% set t.y = " on the day itself" %}{% endif %}
+{% if p.get("type") == "hold" and p.get("hold_cancel_penalty_units") is not none %}{% set t.x = p.get("hold_cancel_penalty_units") ~ " " ~ cur ~ per ~ ", charged only if the guest cancels" ~ (t.y or " late") ~ " or does not come" %}
+{% elif p.get("type") in ["deposit", "prepayment"] and p.get("amount_minor") is not none %}{% set t.x = "a " ~ p.get("type") ~ " of " ~ (p.get("amount_minor") / (p.get("denominator") or 100)) | round(2) ~ " " ~ cur ~ per ~ ((", not returned if the guest cancels" ~ t.y ~ " or does not come") if t.y else "") %}{% endif %}
+{% set _ = one.update({"terms": t.x, "clock": datetime.time.fromisoformat(w).strftime("%I:%M %p").lstrip("0")}) %}
+{% set _ = best.append(one) %}
+{% if w == req.get("time") %}{% set hit.s = one %}{% endif %}
+{% endif %}
+{% endfor %}
+{# every free time named to the guest can be booked without a second look #}
+{{SetPersonaAttribute(id=user_id, field="ot_slots", value=json.dumps({"date": req.get("date"), "party": req.get("party"), "slots": best}, ensure_ascii=False, indent=2))}}
+{% if hit.s %}
+{% set where = (", in " ~ hit.s.room) if hit.s.room else "" %}
+{% set seat = {"bar": ", at the bar", "counter": ", at the counter", "hightop": ", at a high-top table", "outdoor": ", outdoors"}.get(((hit.s.type) ~ "").lower().replace("_", ""), ", outdoors" if hit.s.out else "") %}
+{% if hit.s.card %}
+{% set say = "free: " ~ head ~ " is free" ~ where ~ seat ~ ". CARD NEEDED: " ~ hit.s.terms ~ ". " ~ (_own(noun="table_system") or "The booking system") ~ " texts the guest a secure link for the card after the booking." %}
+{% else %}
+{% set say = "free: " ~ head ~ " is free" ~ where ~ seat ~ ". No card is needed." %}
+{% endif %}
+{% else %}
+{% set names = best | sort(attribute="time") | map(attribute="clock") | list %}
+{% set cards = [] %}
+{% for g in best | selectattr("card", "equalto", true) | list | map(attribute="terms") | list | unique | list %}{% set _ = cards.append(" CARD NEEDED for " ~ (best | selectattr("card", "equalto", true) | list | selectattr("terms", "equalto", g) | list | sort(attribute="time") | map(attribute="clock") | list | join(", ")) ~ ": " ~ g ~ ".") %}{% endfor %}
+{% if cards %}{% set _ = cards.append(" " ~ (_own(noun="table_system") or "The booking system") ~ " texts the guest a secure link for the card after the booking.") %}{% endif %}
+{% set why = " is too soon to book, it is " ~ req.get("soon") ~ " now" if req.get("soon") else " is taken" %}
+{% set outs = best | selectattr("out", "equalto", true) | list | sort(attribute="time") | map(attribute="clock") | list %}
+{% if names %}{% set say = "full: " ~ head ~ why ~ ". Free on that day: " ~ names | join(", ") ~ "." ~ ((" OUTDOORS ONLY: " ~ outs | join(", ") ~ ".") if outs else "") ~ cards | join("") %}
+{% else %}{% set say = "full: " ~ head ~ why ~ ", and there is no other free time within three hours of it." %}{% endif %}
+{% endif %}
+{% endif %}
+{% if kind == "ot_prebook" %}
+{% if hit.s and not hit.s.card %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{% set _ = req.update({"rid": rid}) %}
+{{SetPersonaAttribute(id=user_id, field="ot_book", value=json.dumps(req, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="create_booking", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, date=req.get("date"), time=req.get("time"), party_size=req.get("party"), first_name=req.get("first"), last_name=req.get("last"), phone=req.get("phone"), note=req.get("note"), sms_opt_in=req.get("sms"), terms_accepted="true", area_id=(hit.s.get("area") or "") ~ "", table_type=(hit.s.get("type") or "default") ~ "", targetAction="ot_book", requestId=rid)}}
+{{Return()}}
+{% endif %}
+{% if hit.s %}{% set lost = "failed: CARD NEEDED, nothing is booked yet. The terms: " ~ hit.s.terms ~ "." %}
+{% elif say.startswith("error:") %}{% set lost = "failed: " ~ head ~ ": the booking system gave no confirmation." %}
+{% else %}{% set lost = "failed: JUST TAKEN. Nothing is booked. " ~ say[6:] %}{% endif %}
+{{_page_help(user_id=user_id, say=lost)}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=lost)}}
+{% endif %}
+{# the day is named in the answer, so a day misheard or miscounted is seen before it is offered #}
+{% if say[:5] in ["free:", "full:"] %}{% set near = {0: "TODAY", 1: "TOMORROW", 2: "THE DAY AFTER TOMORROW, not tomorrow"}.get((d - now.date()).days) %}
+{% if near %}{% set say = say ~ " (For you only: this day is " ~ near ~ ". Did the guest mean another day? Then check the right day first and do not offer this one.)" %}{% endif %}{% endif %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_result", value=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% if kind == "ot_book" %}
+{% set d = datetime.date.fromisoformat(req.get("date")) %}{% set day = d.strftime("%A, %B ") ~ d.day ~ ", " ~ d.year %}
+{% set clock = datetime.time.fromisoformat(req.get("time")).strftime("%I:%M %p").lstrip("0") %}
+{% set head = day ~ " at " ~ clock ~ " for " ~ req.get("party") ~ (" guest" if req.get("party") == "1" else " guests") %}
+{% if err == "" and res.get("booking_id") %}
+{% set say = "booked: " ~ head ~ ". Confirmation number " ~ (res.get("confirmation_code") or "is not given") ~ "." %}
+{% if req.get("card") %}{% set say = say ~ " CARD STILL NEEDED: " ~ (_own(noun="table_system") or "The booking system") ~ " is texting the guest a secure link now; the table is confirmed once the card is entered there." %}{% endif %}
+{% if not req.get("card") and req.get("sms") == "true" %}{% set say = say ~ " THE SYSTEM TEXTS the guest the confirmation." %}{% endif %}
+{{SetPersonaAttribute(id=user_id, field="ot_booked", value=json.dumps({"key": req.get("key"), "say": say}, ensure_ascii=False, indent=2))}}
+{% elif err in ["slot_taken", "no_availability", "hold_expired"] %}{% set say = "failed: JUST TAKEN, " ~ head ~ " was taken by another guest a moment ago. Nothing is booked." %}
+{% elif err == "invalid_phone" %}{% set say = "failed: PHONE NOT VALID, the booking system does not accept this number. Nothing is booked." %}
+{% else %}{% set say = "failed: " ~ head ~ ": the booking system gave no confirmation." %}{% endif %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=say)}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% if kind in ["ot_find", "ot_find_terms"] %}
+{% if err != "" and kind == "ot_find" %}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value="error: the booking system could not look for the reservation.")}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% set today = now.strftime("%Y-%m-%d") %}
+{% set lst = req.get("list") or [] %}
+{% set todo = req.get("todo") or [] %}
+{% for b in res.get("bookings") or [] %}
+{% if (b.get("date") or "") >= today and (b.get("status") or "confirmed") not in ["cancelled", "no_show", "completed"] %}
+{% if kind == "ot_find" %}
+{% set _ = lst.append(b) %}
+{% if ((b.get("policy") or {}).get("type") or "unknown") == "unknown" and b.get("date") not in todo and todo | length < 3 %}{% set _ = todo.append(b.get("date")) %}{% endif %}
+{% else %}
+{% for old in lst %}{% if old.get("booking_id") == b.get("booking_id") %}{% set _ = old.update(b) %}{% endif %}{% endfor %}
+{% endif %}
+{% endif %}
+{% endfor %}
+{% if todo %}
+{# the terms of a reservation come only with a search for its own day #}
+{% set next_day = todo[0] %}
+{{SetPersonaAttribute(id=user_id, field="ot_find", value=json.dumps({"rid": req.get("rid"), "phone": req.get("phone"), "list": lst, "todo": todo[1:]}, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="search_bookings", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, days="30", phone=req.get("phone"), date=next_day, targetAction="ot_find_terms", requestId=req.get("rid"))}}
+{{Return()}}
+{% endif %}
+{% set out = [] %}
+{% set says = [] %}
+{% for b in lst %}
+{% set p = b.get("policy") or {} %}
+{% set pt = p.get("type") or "unknown" %}
+{% set cut = p.get("cutoff") or {} %}
+{% set cur = p.get("currency") or "US dollars" %}
+{% set per = " per guest" if p.get("per") == "per_guest" else " in total" %}
+{% set o = namespace(fee="", team=false, free="") %}
+{% if pt == "hold" and p.get("hold_cancel_penalty_units") is not none %}{% set o.fee = p.get("hold_cancel_penalty_units") ~ " " ~ cur ~ per %}
+{% elif pt in ["deposit", "prepayment"] and p.get("amount_minor") is not none %}{% set o.fee = "the paid " ~ pt ~ " of " ~ (p.get("amount_minor") / (p.get("denominator") or 100)) | round(2) ~ " " ~ cur ~ per %}
+{% elif pt != "none" %}{% set o.team = true %}
+{% endif %}
+{% if o.fee != "" %}
+{% if cut.get("type") == "cancellable_anytime" %}{% set o.fee = "" %}
+{% elif cut.get("type") == "days_before" and cut.get("days_before") is not none and now.date() <= datetime.date.fromisoformat(b.get("date")) - datetime.timedelta(days=cut.get("days_before") | int) %}{% set o.fee = "" %}
+{% elif cut.get("type") == "day_of" and now.strftime("%Y-%m-%d") < b.get("date") %}{% set o.fee = "" %}
+{% endif %}
+{% endif %}
+{% if b.get("offer_id") %}{% set o.team = true %}{% endif %}
+{% set d = datetime.date.fromisoformat(b.get("date")) %}{% set day = d.strftime("%A, %B ") ~ d.day ~ ", " ~ d.year %}
+{% set clock = datetime.time.fromisoformat(b.get("time")).strftime("%I:%M %p").lstrip("0") %}
+{% set pp = b.get("party") or {} %}
+{% set n = (pp.get("adults") or 0) + (pp.get("children") or 0) %}
+{% set one = day ~ " at " ~ clock ~ " for " ~ n ~ (" guest" if n == 1 else " guests") %}
+{% set _ = out.append({"id": b.get("booking_id"), "date": b.get("date"), "say": one, "fee": o.fee, "team": o.team}) %}
+{% set _ = says.append((loop.index ~ "") ~ ") " ~ one ~ (", only the team can cancel or change it" if o.team else (", cancellation fee: " ~ (o.fee or "none"))) ~ ".") %}
+{% endfor %}
+{{SetPersonaAttribute(id=user_id, field="ot_found", value=json.dumps({"phone": req.get("phone"), "list": out}, ensure_ascii=False, indent=2))}}
+{% set say = ("found: " ~ says | join(" ")) if says else "none: no reservation with the number ending in " ~ (req.get("phone") ~ "")[-4:] ~ "." %}
+{# a reservation of the restaurant's own system: the fact that opens the scenario of a reservation they have #}
+{% if says %}{{SetPersonaAttribute(id=user_id, field="mock_own_help", value="found " ~ datetime.datetime.now().isoformat())}}{% endif %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% if kind == "ot_cancel" %}
+{% if err == "" %}{{SetPersonaAttribute(id=user_id, field="ot_booked", value="{}")}}{% endif %}
+{% set say = ("cancelled: " ~ req.get("say") ~ ".") if err == "" else ("failed: the booking system did not cancel it, only the team can. The reservation still stands.") %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_cancel_result", value=say)}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% if kind == "ot_change" %}
+{% if err == "" %}{{SetPersonaAttribute(id=user_id, field="ot_booked", value="{}")}}{% endif %}
+{% set d = datetime.date.fromisoformat(req.get("date")) %}{% set day = d.strftime("%A, %B ") ~ d.day ~ ", " ~ d.year %}
+{% set clock = datetime.time.fromisoformat(req.get("time")).strftime("%I:%M %p").lstrip("0") %}
+{% set say = ("changed: " ~ day ~ " at " ~ clock ~ " for " ~ req.get("party") ~ " guests.") if err == "" else ("failed: the booking system did not accept the change. The reservation stays as it was.") %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_change_result", value=say)}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{% endif %}

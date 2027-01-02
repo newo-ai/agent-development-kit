@@ -1,0 +1,63 @@
+{% set triggered_act = GetTriggeredAct() %}
+{% set arguments = triggered_act.arguments %}
+{% set command_act = GetAct(id=triggered_act.commandActId) %}
+{% set request_parameters = json.loads(command_act.arguments.request_parameters) %}
+{% set payload = request_parameters.payload %}
+{% set state = request_parameters.state %}
+{% set attempt = request_parameters.attempt | int %}
+{% set raw_body = arguments.body %}
+{% set body = json.loads(raw_body) if raw_body and raw_body.startswith("{") else {} %}
+
+{% if arguments.statusCode | int < 200 or arguments.statusCode | int >= 300 %}
+    {% set response = {
+        "status_code": arguments.statusCode | int,
+        "body": body,
+        "raw_body": raw_body,
+        "error": "SevenRooms token refresh returned a non-success HTTP status."
+    } %}
+    {% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}
+    {{ Return() }}
+{% endif %}
+
+{% set saved = _saveTokenSkill(input=body) %}
+{% if saved != "True" %}
+    {% set response = {
+        "status_code": arguments.statusCode | int,
+        "body": body,
+        "error": "SevenRooms token response did not contain a token."
+    } %}
+    {% if state.emit_global | default(false, true) %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        global="True",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% else %}
+    {{ SendSystemEvent(
+        eventIdn=state.error_event,
+        connectorIdn="system",
+        response=json.dumps(response, ensure_ascii=False),
+        state=json.dumps(state, ensure_ascii=False)
+    ) }}
+{% endif %}
+    {{ Return() }}
+{% endif %}
+
+{{ _executeApiRequestSkill(payload=payload, state=state, attempt=attempt) }}

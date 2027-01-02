@@ -1,0 +1,61 @@
+{# one page of a booking was read (page: what it says), or the look begins (page empty). Reads the next page, or writes the answer.
+   A training booking has no page: it counts as cancelled once its link was asked for #}
+{% set look = json.loads(GetPersonaAttribute(id=user_id, field="gm_look") or "{}") %}
+{% if look.get("rid") != rid %}{{Return()}}{% endif %}
+{% set items = look.get("list") %}
+{% if page %}
+{% set b = items[look.get("i")] %}
+{% set gone = ">Canceled<" in page or ">Cancelled<" in page %}
+{% set _ = b.update({"gone": "yes" if gone else "no", "seen": "yes" if gone or ">Modify<" in page else "no"}) %}
+{% set _ = look.update({"i": look.get("i") + 1}) %}
+{% endif %}
+{% set next = namespace(i=-1) %}
+{% for b in items %}
+{% if b.get("real") != "yes" %}{% set _ = b.update({"gone": "yes" if b.get("asked") else "no", "seen": "yes"}) %}
+{% elif next.i < 0 and loop.index0 >= look.get("i") %}{% set next.i = loop.index0 %}{% endif %}
+{% endfor %}
+{% if next.i >= 0 %}{% set _ = look.update({"i": next.i}) %}{% endif %}
+{{SetPersonaAttribute(id=user_id, field="gm_look", value=json.dumps(look, ensure_ascii=False, indent=2))}}
+{% if next.i >= 0 %}
+{{SendCommand(commandIdn="send_request", integrationIdn="http", connectorIdn="http_connector", userPersonaId=user_id, method="GET", url=items[next.i].get("manage") ~ "&hl=en", headers=json.dumps({"Accept": "text/html", "Accept-Language": "en-US", "User-Agent": "Mozilla/5.0"}, ensure_ascii=False, indent=2), targetAction="gm_look", personaId=user_id, requestId=rid)}}
+{{Return()}}
+{% endif %}
+{% set stand = [] %}{% set off = [] %}{% set unread = namespace(n=0) %}
+{% for b in items %}
+{% set d = datetime.date.fromisoformat(b.get("date")) %}
+{% set head = d.strftime("%A, %B ") ~ d.day ~ " at " ~ datetime.time.fromisoformat(b.get("time")).strftime("%I:%M %p").lstrip("0") ~ " for " ~ b.get("party") ~ (" guest" if b.get("party") ~ "" == "1" else " guests") ~ " (" ~ b.get("date") ~ ")" %}
+{% if b.get("gone") == "yes" %}{% set _ = off.append(head) %}{% else %}{% set _ = stand.append(head) %}{% if b.get("seen") != "yes" %}{% set unread.n = unread.n + 1 %}{% endif %}{% endif %}
+{% endfor %}
+{% set mine = json.loads(GetPersonaAttribute(id=user_id, field="gm_book") or "{}") %}
+{% for b in items %}
+{% if b.get("gone") == "yes" and mine.get("date") == b.get("date") and mine.get("time") == b.get("time") and mine.get("state") == "booked" %}
+{% set _ = mine.update({"state": "cancelled"}) %}{{SetPersonaAttribute(id=user_id, field="gm_book", value=json.dumps(mine, ensure_ascii=False, indent=2))}}
+{% endif %}
+{% endfor %}
+{# to cancel or change it: the link of that table goes out right here, once in a call #}
+{% set link = namespace(say=" BY ITS LINK: it is changed or cancelled on its own page; find_reservation with purpose cancel or change texts the guest that link.") %}
+{% if stand and look.get("what") in ["cancel", "change"] %}
+{% set open = [] %}{% set that = [] %}
+{% for b in items %}{% if b.get("gone") != "yes" %}{% set _ = open.append(b) %}{% if b.get("date") == look.get("day") %}{% set _ = that.append(b) %}{% endif %}{% endif %}{% endfor %}
+{% set pick = that if that else open %}
+{% if pick | length == 1 %}{% set link.say = " " ~ (_google_link(user_id=user_id, day=pick[0].get("date"), what=look.get("what")) ~ "").strip() | replace("failed: ", "") %}
+{% else %}{% set link.say = " SEVERAL TABLES: ask which one they mean, nothing is texted yet." %}{% endif %}
+{% endif %}
+{% if stand %}
+{% set say = "found: " ~ stand | join("; ") ~ "." ~ (" IT IS THE ONLY TABLE THIS GUEST HAS." if stand | length == 1 else "") ~ link.say ~ (" THE PAGE COULD NOT BE READ just now, so it is not known whether it was cancelled meanwhile." if unread.n else "") ~ ((" ALREADY CANCELLED, it is no table any more, never offer or count it: " ~ off | join("; ") ~ ".") if off else "") %}
+{% elif mine.get("state") == "sent" %}
+{% set d = datetime.date.fromisoformat(mine.get("date")) %}
+{% set say = "error: the order for " ~ d.strftime("%A, %B ") ~ d.day ~ " at " ~ datetime.time.fromisoformat(mine.get("time")).strftime("%I:%M %p").lstrip("0") ~ " for " ~ mine.get("party") ~ " guests is still ON ITS WAY, the text message tells the outcome." %}
+{% elif off %}
+{% set say = "none: ALREADY CANCELLED: " ~ off | join("; ") ~ ". The page of the reservation says so. There is no other one that you booked for this guest." %}
+{% else %}
+{% set say = "error: ONLY THE TEAM. You have booked no table for this guest, so there is no link; the restaurant's team finds the reservation and changes or cancels it." %}
+{% endif %}
+{% set to = ((((json.loads(GetPersonaAttribute(id=user_id, field="cv2_state") or "{}").get("f") or {}).get("user_phone") or {}).get("v") or "") ~ "").strip().lstrip("+") %}
+{% set own = [] %}
+{% for b in items %}{% if b.get("gone") != "yes" and b.get("manage") and to and to == ((b.get("phone") or "") ~ "").strip().lstrip("+") %}{% set _ = own.append(b.get("date") ~ " at " ~ b.get("time") ~ " for " ~ b.get("party") ~ ": " ~ b.get("manage")) %}{% endif %}{% endfor %}
+{{SetPersonaAttribute(id=user_id, field="sms_send_information_allowed_dynamic_content", value=("THE TABLE THAT THIS CALLER HAS: to cancel or change it, send exactly this link, as it stands, and no other link; the text says: open the link and tap Cancel or Modify. " ~ own | join("; ")) if own else "")}}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}

@@ -1,0 +1,92 @@
+{% set venue_id = GetCustomerAttribute(field="sevenrooms_venue_id") %}
+
+{% if not venue_id %}
+    {{ _refuseAvailabilitySkill(reason="the venue id is not set") }}
+    {{ Return() }}
+{% endif %}
+
+{% set requested_date = parameters.date %}
+{% set requested_time = parameters.time %}
+{% set party_size = parameters.party_size %}
+{% set time_zone = GetCustomerAttribute(field="project_business_time_zone") | default("UTC", true) | trim %}
+{% set configured_search_radius_hours = GetCustomerAttribute(
+    field="sevenrooms_availability_search_radius_hours"
+) | default("3", true) | int %}
+{% set search_radius_hours = 0 if configured_search_radius_hours < 0 else configured_search_radius_hours %}
+
+{% set missing_fields = [] %}
+{% if not requested_date %}
+    {% set _ = missing_fields.append("preferred date") %}
+{% endif %}
+{% if not requested_time %}
+    {% set _ = missing_fields.append("preferred time") %}
+{% endif %}
+{% if not party_size %}
+    {% set _ = missing_fields.append("number of guests") %}
+{% endif %}
+
+{% if missing_fields %}
+    {{ _refuseAvailabilitySkill(reason="missing: " ~ (missing_fields | join(", "))) }}
+    {{ Return() }}
+{% endif %}
+
+{% set business_tz = zoneinfo.ZoneInfo(time_zone) %}
+{% set requested_datetime = datetime.datetime.combine(
+    datetime.date.fromisoformat(requested_date),
+    datetime.time.fromisoformat(requested_time),
+    tzinfo=business_tz
+).astimezone(business_tz) %}
+{% set day_start = datetime.datetime.combine(
+    requested_datetime.date(),
+    datetime.time(0, 0),
+    tzinfo=business_tz
+).astimezone(business_tz) %}
+{% set day_end = datetime.datetime.combine(
+    requested_datetime.date(),
+    datetime.time(23, 59),
+    tzinfo=business_tz
+).astimezone(business_tz) %}
+{% set requested_start_datetime = requested_datetime - datetime.timedelta(hours=search_radius_hours) %}
+{% set requested_end_datetime = requested_datetime + datetime.timedelta(hours=search_radius_hours) %}
+{% set start_datetime = day_start if requested_start_datetime < day_start else requested_start_datetime %}
+{% set end_datetime = day_end if requested_end_datetime > day_end else requested_end_datetime %}
+
+{% set request_payload = {
+    "method": "GET",
+    "path": "/venues/" ~ venue_id ~ "/availability",
+    "query": {
+        "date": requested_date,
+        "party_size": party_size,
+        "start_time": start_datetime.strftime("%H:%M"),
+        "end_time": end_datetime.strftime("%H:%M")
+    }
+} %}
+
+{% set run_id = uuid.uuid4() | string %}
+{% set callback_state = {
+    "success_event": "sevenrooms_availability_success",
+    "error_event": "sevenrooms_availability_error",
+    "run_id": run_id,
+    "requested_date": requested_date,
+    "requested_time": requested_time,
+    "party_size": party_size,
+    "venue_id": venue_id
+} %}
+
+{{ SetPersonaAttribute(
+    id=GetUser().id | string,
+    field="sevenrooms_availability_slot_map",
+    value=""
+) }}
+{{ SetPersonaAttribute(
+    id=GetUser().id | string,
+    field="sevenrooms_availability_active_run_id",
+    value=run_id
+) }}
+
+{{ SendSystemEvent(
+    eventIdn="api_call",
+    connectorIdn="system",
+    payload=json.dumps(request_payload, ensure_ascii=False),
+    state=json.dumps(callback_state, ensure_ascii=False)
+) }}

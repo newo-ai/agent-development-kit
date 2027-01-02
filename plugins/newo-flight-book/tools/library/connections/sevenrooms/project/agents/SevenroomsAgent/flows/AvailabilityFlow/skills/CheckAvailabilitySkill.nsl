@@ -1,0 +1,12 @@
+{% set sevenrooms_enable_availability = GetCustomerAttribute(field="sevenrooms_enable_availability") %}
+
+{% if sevenrooms_enable_availability != "True" %}
+    {{ Return() }}
+{% endif %}
+
+{% set arguments = GetTriggeredAct().arguments %}
+{% set payload = json.loads(arguments.payload) %}
+{% set _p = payload.sevenrooms if payload.sevenrooms is mapping else {
+    "date": payload.get("date", ""), "time": payload.get("time", ""),
+    "party_size": payload.get("party_size") or payload.get("partySize") or ""} %}
+{{ _getAvailabilitySkill(parameters=_p) }}

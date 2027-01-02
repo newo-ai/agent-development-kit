@@ -1,9 +1,9 @@
 # Newo Flight Book Harness (plugin)
 
-The process for building a Newo voice agent, from the business website to go-live (and a short path
-for a demo agent in about ten minutes), split into fifteen
+The process for building a Newo voice agent, from the business website to go-live (with two short paths:
+a demo in 5 to 10 minutes, and a full agent that is built automatically), split into sixteen
 skills. The project's state lives in its Flight Book (a Google Sheet) and in `build-notes.md`, not in
-the chat. Version 3.39.1 (31.12.2026; 2.1 is the frozen Google Doc).
+the chat. Version 4.0.0 (02.01.2027; 2.1 is the frozen Google Doc).
 
 **Where it runs.** Only in a desktop coding agent with a project folder on the user's own computer: the
 Claude desktop app (Code tab, local session), Claude Code in a terminal, the Codex desktop app or CLI, or
@@ -37,13 +37,13 @@ here, as a pull request.
   Then say: "I want to create an agent for <business>", or "Continue <business>" with the Flight Book
   link. `nfb-harness` starts first and loads one stage skill at a time.
 - **The ADK folder itself:** open a clone or a ZIP of this repository as the project folder. No plugin
-  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) asks "a real agent or a
-  quick demo?" when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
+  install is needed for the skills: [AGENTS.md](../../AGENTS.md#2-find-your-path) offers the three ways
+  when a person wants a new agent, and opens `nfb-harness` as a file. Project files go to `work/<business name>/`.
   `newo-knowledge` is still needed to create the agent.
 - **Codex and other clients:** `python3 stay_current.py install "<project folder>"` (where to get it: [START.md](../../START.md), step 3) puts the skills into the project's
   `.agents/skills/`, the tools into `.agents/tools/`, and one line into its `AGENTS.md` and `CLAUDE.md`. The same command updates; it replaces
-  only the harness itself. **No Python:** copy the fifteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
-  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all fifteen side by
+  only the harness itself. **No Python:** copy the sixteen `skills/nfb-*` folders to the project's `.agents/skills/` and the folder `tools` to
+  `.agents/tools/`, and add to its `AGENTS.md` the line of [nfb-harness](skills/nfb-harness/SKILL.md), "The project folder". Keep all sixteen side by
   side: they link to each other. An update is the same copy again.
 - **Antigravity:** the same folders, `.agents/skills/` and `.agents/tools/` in the project. Knowledge Studio is connected separately;
   the steps, with what is on the screen, are in
@@ -66,10 +66,13 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 |---|---|
 | `skills/nfb-harness` | always first: the rules that always apply, the stage finder, the message format |
 | `skills/nfb-health-check` | an agent that already exists, before it is improved or migrated, and in short form the agent a project builds, before its first test and its launch: why people call and how it ends, the known mistakes, its Flight Book, dialogs against contract; changes nothing in how the agent works |
-| `skills/nfb-demo` | the short path: a simple demo agent in about ten minutes, almost without questions |
+| `skills/nfb-demo` | the short path: a simple demo agent in 5 to 10 minutes, almost without questions |
+| `skills/nfb-auto` | the automatic path: a full agent in one to two hours, almost without questions, for an industry that has a sample agent; a simulator first, then the real system |
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
+| `tools/library/`, `tools/samples.py` | whole sample agents, dialogs with the contract that fits them, as the base of a new agent: restaurants (a booking on the reservation page with other ways when it fails, a booking in the system, or a link) and a phone menu with answers. The harness picks one; only what the business needs differently is changed. For agents on the Newo platform: [LICENSE](tools/library/LICENSE) |
+| `tools/library/connections/` | reservation systems that are ready to connect, each with a simulator: SevenRooms, and the booking ways of a restaurant (its reservation page on Google, OpenTable, a link, the team, a message) |
 | `skills/nfb-change` | carries one change through all places that depend on it |
 | `nfb-harness/references/run-lessons.md` | an index of topics: which file holds the rule that feedback on a run belongs to |
 | `nfb-harness/references/neutral-texts.md` | how to write what others can read: no names, no stories |
@@ -87,10 +90,13 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `tools/contract_forge.py` | reads the sample dialogs into a plan, builds the contract layer from it, checks an installed contract against the dialogs and walks a dialog through it; tests in `tools/test_contract_forge.py` |
 | `tools/languages_check.py` | compares the agreed languages with the dialogs, the account and both voice connectors; tests in `tools/test_languages_check.py` |
 | `tools/health_check.py` | looks up the known mistakes in the settings, the languages, the voice connectors and the last calls of an existing agent; reads files only; tests in `tools/test_health_check.py` |
+| `tools/caller_number.py` | the number the caller rings from is offered by its last four digits and never asked for; used by the forge, the samples and the health check (H55); `mark` notes in saved calls whether a number arrived; tests in `tools/test_caller_number.py` |
+| `tools/parameters.py` | one parameter, one place: finds a value of the business that is written out twice in a contract layer, and names that nobody defined; used by the forge, the samples and the health check; tests in `tools/test_parameters.py` |
 | `tools/call_reasons.py` | counts why people call and how it ended, from the rows written while reading; refuses rows with personal data; tests in `tools/test_call_reasons.py` |
 | `tools/sheet_sync.py` | writes into a tab: a new or generated tab whole, later only the changed cells in one batch, found by row ID and column header; never over a change of somebody else; the text travels in a carrier file, so the model does not type it; tests in `tools/test_sheet_sync.py` |
 | `tools/book_state.py` | what is proven about a Flight Book and what is open; written by the other tools into `~/.newo/flight-book/`, names, times and sheet IDs only; `chat_run.py` and the hook ask it before a run |
 | `tools/call_links.py` | the content of the links `CLICK HERE TO CALL`, taken from the tabs; used by `sheet_sync.py links` |
+| `tools/promote_agent.mjs` | moves a tested agent from `[STAGE]` to `[PROD]` in one step: plan, code loaded ahead, full copy of production, switch, comparison, way back; refuses without a fresh copy that is named in the Flight Book; the manifest starts from `templates/promote-manifest.json`; how: `nfb-launch`, `references/move-to-production.md`; tests in `tools/promote_agent.test.mjs` |
 | `tools/tasks.py` | the tasks that coding agents leave for each other in the Implementation Log: lists them, writes a new one and the answers |
 | `tools/contract_tab.py` | makes the Contract Design tab from the contract installed on the agent; `sheet_sync.py whole` writes it |
 | `tools/stay_current.py` | says whether a newer harness is published and how to update this copy; installs and updates it in a project folder for Codex and Antigravity |

@@ -13,7 +13,7 @@ import health_check as h
 
 SET, PRIVATE = h.SET, h.PRIVATE
 VOICE = {"v2v_mode": "genai", "genai_v2v_model": "gemini-3.8-live", h.HEARS: "en-US", h.SPEAKS: "en-US", "v2v_mode_user_stt": "None", "followup_enabled": "False", "genai_v2v_voice": "Alnilam",
-         "background_sound_enabled": "True", "voice_filter_krisp_noise_suppression_level": "100.0"}
+         "background_sound_enabled": "True", "background_sound_track": "restaurant", "background_sound_volume": "low", "voice_filter_krisp_noise_suppression_level": "100.0"}
 CONTRACT = {
     "scenarios": {"scenario_main": {"phases": [{"step": "Ask for the day."}]}},
     "native_tools": {"record_user_phone": {}, "check_table": {"target": "tool_check", "commit": {"phrases": {"English": "Saturday at seven, let me look."}}}},
@@ -21,10 +21,11 @@ CONTRACT = {
 GOOD = {
     PRIVATE + "cv2_contract": CONTRACT, PRIVATE + "cv2_scenario_texts": {"scenario_main": {"body": "Call [[emergency]]."}}, "emergency": "911",
     PRIVATE + "cv2_install_report": {"installed": True, "ran": "2026-12-20T10:00:00", "ignored_layer_keys": [], "flag_warnings": []},
-    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
+    SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True", **h.NO_ANALYSIS,
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
     h.BOOK: "https://docs.google.com/spreadsheets/d/exampleFlightBookOfHarborGrill", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
-    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam."}
+    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam.", "project_business_industry": "Restaurant", SET + "cv2_contract_org_layer": {}}
+NAME = "Harbor Grill [STAGE]"
 CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
 
 
@@ -53,8 +54,78 @@ class HealthTest(unittest.TestCase):
     def look(self, point, **how):
         return [f for f in self.found(**how) if f.startswith("LOOK %s " % point)]
 
+    def sounds(self, change=None, voice=None, **how):
+        settings = {**GOOD, **(change or {})}
+        both = {n: dict(VOICE, **(voice or {})) for n in h.VOICE}
+        return [f for f in ("%s %s" % g for g in h.Health(settings, {"voice": both, "all": []}, [], **how).run()) if " H47 " in f]
+
+    def test_every_line_has_the_sound_of_its_industry(self):
+        self.assertEqual([], self.sounds())
+        for change, voice, how, words in (
+                ({}, {"background_sound_enabled": "False"}, {}, "RED H47 newo_voice_connector: no sound behind the voice"),
+                ({}, {"background_sound_track": "call_center"}, {}, "Recommend the change"),
+                ({}, {"background_sound_track": ""}, {}, "the sound is reception"),
+                ({}, {"background_sound_volume": "high"}, {}, "LOOK H47 newo_voice_connector: the sound is high"),
+                ({"project_business_industry": "", "project_business_name": ""}, {}, {}, "do not name the industry"),
+                ({}, {}, {"industry": "dental clinic"}, "sounds like reception"),
+                ({}, {"background_sound_enabled": "False"}, {"no_sound": "R-12"}, "LOOK H47 newo_voice_connector: no sound behind the voice, as the owner asked in R-12")):
+            with self.subTest(words=words):
+                self.assertIn(words, "\n".join(self.sounds(change, voice, **how)).replace("  ", " "))
+
+    def test_the_name_of_the_account_says_its_role(self):
+        said = lambda name, role: [f[1] for f in h.Health(GOOD, CONNECTORS, [], name=name, role=role).run() if f[1].startswith("H48")]
+        self.assertEqual([], said(NAME, "STAGE"))
+        self.assertIn("rename it to 'Harbor Grill [PROD]'", said(NAME, "PROD")[0])
+        self.assertIn("no official role", said(NAME, "testing")[0])
+        self.assertIn("not given", said("", "")[0])
+
+    def test_a_parameter_stands_in_one_place(self):
+        layer = lambda *steps: {"change": {SET + "cv2_contract_org_layer": {"nouns": {"late_minutes": "15"}, "slots": {"main.extra": [{"step": t} for t in steps]}}}}
+        self.assertEqual([], self.red("H54", **layer("Held {noun:late_minutes} minutes.", "After {noun:late_minutes} minutes it is gone.")))
+        self.assertIn("15 minutes is written out in 2 places", self.red("H54", **layer("Held 15 minutes.", "After 15 minutes it is gone."))[0])
+        self.assertIn("late_minute}", self.red("H54", **layer("Held {noun:late_minute} minutes."))[0])
+        self.assertTrue(any("H54" in f for f in self.look("H54", **layer("Held 15 minutes."))))
+
+    def test_the_callers_own_number_is_offered_and_never_asked_for(self):
+        asks = call(*TALK[:2], (7, "agent", "What is the best phone number to reach you?"), (10, "user", "650 555 0142"))
+        named = call(*TALK[:2], (7, "agent", "I see your phone ends in 0142. May I use it?"), (10, "user", "Yes."), (12, "agent", "And what is your phone number?"))
+        for known in (dict(asks, caller_id=True), named):
+            found = self.red("H55", calls=[known])
+            self.assertEqual(len(found), 1)
+            self.assertIn("asked for the phone number", found[0])
+            self.assertNotIn("0142", found[0])
+        self.assertEqual(self.red("H55", calls=[dict(asks, caller_id=False)]), [])  # a web call
+        self.assertEqual(self.red("H55", calls=[dict(asks, channel="text")]), [])
+        self.assertEqual(self.red("H55", calls=[asks]), [])
+        self.assertTrue(any("caller_number.py mark" in f for f in self.look("H55", calls=[asks])))
+        step = {"scenarios": {"scenario_support_care": {"phases": [{"step": "Say that you are writing it down, take the name, then ask for the phone number."}]}}}
+        self.assertEqual(len(self.red("H55", **self.contract(**step))), 1)
+
     def test_a_healthy_agent_has_no_red_line(self):
         self.assertEqual([f for f in self.found() if f.startswith("RED")], [])
+
+    def contract(self, **change):
+        contract = copy.deepcopy(CONTRACT)
+        for part, value in change.items():
+            contract[part] = {**contract[part], **value} if isinstance(value, dict) else value
+        return {"change": {PRIVATE + "cv2_contract": contract}}
+
+    def test_the_contract_gives_words_before_every_tool(self):
+        self.assertEqual(1, len(self.look("H44")))  # record_user_phone
+        self.assertEqual([], self.look("H44", **self.contract(native_tools={"record_user_phone": None})))
+        silent = {"route_call": {"schema": {"description": "Finds the department."}}}
+        self.assertIn("route_call", self.red("H44", **self.contract(native_tools=silent))[0])
+        for text in ("FIRST say what you heard, THEN call it, in the same turn.",):
+            spoken = {"route_call": {"schema": {"description": text}}}
+            self.assertEqual([], self.red("H44", **self.contract(native_tools=spoken)))
+
+    def test_a_newer_sample_is_named(self):
+        name = "restaurant/tables-by-link"
+        now = h.samples.load(h.samples.LIBRARY / name / "sample.json")["version"]
+        self.assertEqual([], self.look("H45"))
+        self.assertEqual([], self.look("H45", **self.contract(_sample="%s %s" % (name, now))))
+        self.assertEqual(1, len(self.look("H45", **self.contract(_sample=name + " 0.1.0"))))
+        self.assertEqual(1, len(self.look("H45", **self.contract(_sample="restaurant/gone 1.0.0"))))
 
     def test_words_before_a_tool(self):
         contract = copy.deepcopy(CONTRACT)
@@ -111,6 +182,37 @@ class HealthTest(unittest.TestCase):
         self.assertTrue(self.look("H11", drop=[h.AFTER_CALL], change={old: "90"}))
         self.assertEqual(self.red("H11", change={old: "300"}), [])  # not read when the new setting is there
         self.assertTrue(self.look("H12", change={SET + "conversation_session_timeout_unfinished_chat": "60"}))
+
+    def test_no_analysis_after_a_call_unless_a_requirement_asks_for_it(self):
+        def said(change=None, **how):
+            return [" ".join(f) for f in h.Health({**GOOD, **(change or {})}, CONNECTORS, [], **how).run() if f[1].startswith("H56")]
+        on, closes = {h.ANALYSIS: "True"}, {h.CLOSE_AT_HANGUP: "True"}
+        for how, level in (({"new_agent": True}, "RED"), ({}, "LOOK")):
+            self.assertEqual([], said(**how))
+            for change, words in ((on, "no requirement was named"), ({h.ANALYSIS: ""}, "no requirement was named"), (closes, "starts from zero")):
+                with self.subTest(level=level, change=change):
+                    self.assertTrue(said(change, **how)[0].startswith(level))
+                    self.assertIn(words, said(change, **how)[0])
+            self.assertEqual([], said({**closes, h.AFTER_CALL: "0"}, **how))  # each call is a new conversation, on purpose
+            self.assertEqual([], said(on, analysis="R-12", **how))
+            self.assertIn("RED H56  R-12 asks for", said(analysis="R-12", **how)[0])
+            for name in h.NO_ANALYSIS:
+                self.assertIn("was not read", said({name: "***"}, **how)[0])
+
+    def test_nothing_decides_by_the_words_that_were_said(self):
+        def said(code, layer=None):
+            change = {SET + "cv2_contract_org_layer": layer} if layer else {}
+            return [" ".join(f) for f in h.Health({**GOOD, **change}, CONNECTORS, [], code=code).run() if f[1].startswith("H57")]
+        line = '{% set t = act.arguments.get("transcript") %}{% if '
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("holds no .nsl code", said([folder])[0])
+            for condition, level in (('t.endswith("good day")', "RED H57"), ('status == "closing_done"', None)):
+                with open(os.path.join(folder, "EndSkill.nsl"), "w", encoding="utf-8") as f:
+                    f.write(line + condition + " %}")
+                self.assertEqual([level] if level else [], [f[:7] for f in said([folder])])
+        self.assertIn("was not given", said(None)[0])
+        self.assertEqual([], said([]))
+        self.assertIn("LOOK H57", said([], {"scenarios": {"scenario_end": {"applies_when": ['The caller says "that is all".']}}})[0])
 
     def test_people_who_talk_at_the_same_time_do_not_wait_for_each_other(self):
         self.assertEqual(self.look("H40"), [])
@@ -281,13 +383,16 @@ class HealthTest(unittest.TestCase):
         for message in old["messages"]:
             message["datetime"] = "2020" + message["datetime"][4:]
         with tempfile.TemporaryDirectory() as folder:
-            def run(*calls, connectors=CONNECTORS, book=GOOD[h.BOOK]):
+            def run(*calls, connectors=CONNECTORS, book=GOOD[h.BOOK], dialogs=True):
+                sheet = os.path.join(folder, "dialogs.json")
+                with open(sheet, "w", encoding="utf-8") as f:
+                    json.dump({"values": [["SDU-01 · HAPPY PATH"], ["SDU-01.1", "", "", "Agent", "Good morning."]]}, f)
                 names = []
                 for i, data in enumerate((settings, connectors) + calls):
                     names.append(os.path.join(folder, "%d.json" % i))
                     with open(names[-1], "w", encoding="utf-8") as f:
                         json.dump(data, f)
-                argv = ["health_check.py", names[0]] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                argv = ["health_check.py", names[0], "--code", "none", "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--dialogs", sheet] if dialogs else []) + (["--calls"] + names[2:] if calls else [])
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()
@@ -297,10 +402,11 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK)), (0, line))
             self.assertEqual(run(old, call(*TALK)), (0, line))
             self.assertEqual(run(), (0, line + "; not checked: H19"))
+            self.assertEqual(run(call(*TALK), dialogs=False), (0, line + "; not checked: H55"))
             self.assertEqual(run(call(*TALK), book=""), (0, line + "; not checked: H25"))
             other = run(call(*TALK), book="https://docs.google.com/spreadsheets/d/anotherSheetOfAnotherAgent12")
             self.assertEqual(other, (1, line.replace("0 RED", "1 RED")))
-            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42, H43"))
+            self.assertEqual(run(connectors=None), (0, line + "; not checked: H3, H13, H19, H42, H43, H52"))
             for nothing in (old, {"id": "x", "messages": []}):
                 code, said = run(nothing)
                 self.assertEqual(code, 1)
@@ -412,6 +518,16 @@ class HealthTest(unittest.TestCase):
         self.assertIn("was not read", out()[0])
         self.assertEqual(out(every=("program_timer/notification_timer",)), [])
         self.assertTrue(out({"color": "", "client_website_url": ""}, settings={})[0].startswith("LOOK"))
+        builder = {"color": "", "client_website_url": "https://builder.newo.ai, https://portal.newo.ai", "agent_name": "", "greeting_phrase": ""}
+
+        def named(name, **change):
+            health = h.Health(dict(GOOD, **site), {"all": ["newo_chat/" + name], "chat": {name: dict(builder, **change)}}, [])
+            health.chat_widget()
+            return [" ".join(f) for f in health.out]
+        for name in h.PLATFORM_CHATS:
+            self.assertEqual(named(name), [])  # the builder's own chat: nobody who visits the business sees it
+            self.assertTrue(named(name, client_website_url="https://other.example"))  # the same name on a business page is checked
+        self.assertEqual(len(named("newo_chat")), 2)  # the chat of the business left on the builder's page stays a finding
         self.assertAlmostEqual(h.contrast("#000000"), 21, 1)
         self.assertAlmostEqual(h.contrast("#FFFFFF"), 1, 2)
 

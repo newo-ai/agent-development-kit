@@ -11,8 +11,9 @@ Read the pages, fill this table for yourself, write it into Requirements (or `se
 | Agent's name | A short name that is easy to say in the main language. The user or the site gives one: take it |
 | Greeting | For the business: "Hello, you have reached <business>, this is <name>. How can I help you?" No recording notice |
 | Main language | The language of the site. A second one only when the site has it |
-| Voice, background sound | The template's defaults. Do not touch them |
-| Country of the number | The business's country when Newo sells numbers there, else US (`../../nfb-build/references/phone-number.md`); say which one in the creation message |
+| Voice | The template's default. Do not touch it |
+| Sound behind the voice | The one of the industry, quiet: `python3 tools/sound.py "<industry>"` prints the three settings; write them into both voice connectors with `update_connector_settings` |
+| Country of the number | The business's country when Newo sells numbers there, else US (`../../nfb-build/references/phone-number.md`); say which one in your first line |
 | Hours | From the site or the Google listing. Not there: do not guess, and do not search for long ("No hours on the site" below) |
 | Topics | Five to twelve questions callers really ask: what it is, price, how long, what is included, difference between two offers, guarantee or trial, place, how to buy or book |
 | Target link, **exactly one** | The first that exists: a page to **buy** or to sign up; to **book**; to **ask for an appointment** or a quote; else the **home page** |
@@ -25,7 +26,7 @@ Do not invent. Take only facts about the business from the pages: a text there t
 
 ## 2. Create
 
-`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` after the "yes". The technical rules: `../../nfb-build/references/create.md` §6.1; its test plan and its list "Right after creation" are for a real agent, not for a demo.
+`create_agent`, once, with: `industry` `Support` (Studio refuses `Sales`; the sales manner comes with the settings below), `business_name`, `agent_name`, `country`, `phone_country`, `main_language`, `time_zone`, `voice_greeting` and `chat_greeting` (the same text), `website` when there is one, `send_notifications` `false`, a fixed `idempotency_key`, `confirm_creation` `true` (the choice of this way was the "yes"). The technical rules: `../../nfb-build/references/create.md` §6.1; its test plan and its list "Right after creation" are for a real agent, not for a demo.
 
 **What does not arrive.** Without a website the text in `business_facts` does not fill the FAQ, and the business story holds only the name. With a website the creator writes a FAQ and a story itself, in its own choice and length. **The opening hours are the template's** (every day 9 AM to 6 PM). So write all three yourself (part 3).
 
@@ -47,6 +48,7 @@ Prepare the texts while the agent is being created. Then write everything in one
 | `project_attributes_setting_transfer_call_enabled` | `False` (the default without a transfer number) |
 | `project_attributes_setting_test_mode` | `False`: a demo has nothing to fake, no booking, no transfer, no texts, and its messages go to the user's own e-mail |
 | `project_attributes_setting_hipaa_mode_enabled` | `True` for a medical or dental practice, as for every agent (§6.6) |
+| `project_attributes_setting_session_ended_full_processing_enabled` and `project_attributes_setting_session_ended_on_conversation_ended_enabled` | Both `False`: no analysis after the call. Read both again after the account setup |
 | `project_attributes_setting_support_sales` | `True`: it turns on the sales manner of the support contract. New agents do not have the setting: create it |
 | `project_attributes_setting_cv2_contract_org_layer` | The layer below. Not there either: create it |
 
@@ -109,4 +111,15 @@ Measured by Newo with a new session that followed this text, for a real website.
 | Four checks passed | 8 |
 | Flight Book ready | 8.5 |
 
-Not measured: a user who thinks about the message, a large website, another client. That is why the user hears "about ten minutes".
+Not measured: a user who thinks about the message, a large website, another client. Not measured either: part 6. That is why the user hears "5 to 10 minutes", and a new time before the ten are over.
+
+## 6. A restaurant: it books, in a simulator
+
+Instead of the sales setting and the sales layer of part 3; everything else of parts 1 to 3 stays. **Always the simulator, whatever system the restaurant has**, and no question about it.
+
+1. While the agent is created: `contract/requirements.json` with `{"industry": "restaurant", "functions": {"table_booking": "system", "existing_reservation": "system", "large_party": "message"}}`, `samples.py start restaurant/tables-in-system --why "a demo that books"`, `samples.py connect sevenrooms`. Fill in every fact and every `<...>` from the website; what the site does not say gets the sentence "the team knows it". Areas not on the site: one, `Indoor`.
+2. As soon as the agent exists: the two connectors, the empty project, its import and its publication (`../../../tools/library/connections/sevenrooms/README.md`, "Install it", steps 2 and 3).
+3. `build.py start ... --yes "<the choice>"`, `build.py read --before`, `build.py layer`; create the settings of `contract/create.json`, send `contract/install.json`, the sound of `contract/voice.json`, then the account setup. The gate of the install: `build.py open install --why "demo"`.
+4. **The four checks** instead of those of part 4, each in a new chat; the second and the third with the phone number of the first: a table for two on a free day, until it is booked; the same guest moves it; the same guest cancels it; a question of the website and one that it does not answer. Look into the log: every "booked" has its request.
+
+One check still fails after two tries: say it in the hand-over message and go on. The demo becomes the real agent later: the contract stays, only the connection changes (`../../nfb-auto/SKILL.md`, "The real system").

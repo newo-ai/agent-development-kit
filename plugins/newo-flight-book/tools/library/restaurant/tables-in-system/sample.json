@@ -1,0 +1,299 @@
+{
+ "id": "restaurant/tables-in-system",
+ "industry": "restaurant",
+ "version": "1.3.0",
+ "title": "Restaurant: the agent books, finds, moves and cancels tables in the reservation system",
+ "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. It finds, moves and cancels a reservation the guest has. A second table in the same call works. Large parties, late arrivals and another number of guests go to the team as a message.",
+ "good_for": [
+  "The agent is connected to the reservation system, or will be after the tests with a mock",
+  "Guests choose between seating areas",
+  "Most calls are new tables"
+ ],
+ "not_for": [
+  "There is no connection to the reservation system and none is planned",
+  "The agent must take food orders"
+ ],
+ "popular": true,
+ "status": "first version",
+ "layout": "long",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "restaurant",
+  "background_sound_volume": "low"
+ },
+ "channels": [
+  "voice",
+  "chat"
+ ],
+ "language": "English",
+ "functions": {
+  "table_booking": "system",
+  "large_party": "message",
+  "existing_reservation": "system",
+  "food_order": "where_to_order",
+  "questions": "yes",
+  "person": "message",
+  "areas": "yes",
+  "second_booking": "yes"
+ },
+ "sample_names": [
+  "Harbor Grill"
+ ],
+ "facts": {
+  "nouns.large_party_from": "From how many guests does the team arrange it? The number only; it fills every text, the computed field and the settings of a connection",
+  "nouns.food_order_line": "Where and when guests order food",
+  "nouns.allergy_line": "What the restaurant says about allergies",
+  "nouns.late_line": "What a guest who is late may expect",
+  "nouns.no_reservation_line": "What happens to guests without a reservation"
+ },
+ "pieces": {
+  "table_booking": [
+   "native_tools.check_availability",
+   "native_tools.submit_booking",
+   "platform_tools.tool_check_availability",
+   "platform_tools.tool_create_booking",
+   "fields",
+   "gates"
+  ],
+  "areas": [
+   "fields.seating_preference"
+  ],
+  "second_booking": [
+   "scenarios.scenario_support_close.repeat_once"
+  ],
+  "large_party": [
+   "fields.is_large_group",
+   "nouns.large_party_from"
+  ],
+  "message": [
+   "native_tools.relay_message",
+   "platform_tools.tool_relay_to_manager"
+  ],
+  "existing_reservation": [
+   "native_tools.find_appointments",
+   "native_tools.reschedule_appointment",
+   "native_tools.cancel_appointment",
+   "platform_tools.tool_find_appointments",
+   "scenarios.scenario_support_upcoming_booking",
+   "scenarios.scenario_support_rescheduling",
+   "scenarios.scenario_support_canceling",
+   "gates.gate_own_reservation_open"
+  ]
+ },
+ "needs": [
+  "A connection to the reservation system that answers five requests: free tables, book, find, move, cancel. Ready ones stand in library/connections/, each with a simulator for the tests"
+ ],
+ "dialogs": [
+  {
+   "id": "TS-01",
+   "title": "HAPPY PATH · a table for two, booked in the call",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-02",
+   "title": "A ROUGH DAY AND TIME, AND A BIRTHDAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-03",
+   "title": "THE WANTED AREA IS TAKEN",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-04",
+   "title": "A CORRECTION AFTER THE READ-BACK",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-05",
+   "title": "NOTHING FREE, AND A CLOSED DAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-06",
+   "title": "THE SYSTEM DOES NOT ANSWER",
+   "functions": [
+    "table_booking",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-07",
+   "title": "ANOTHER NUMBER INSTEAD OF A YES",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-08",
+   "title": "TWO TABLES IN ONE CALL",
+   "functions": [
+    "table_booking",
+    "second_booking"
+   ]
+  },
+  {
+   "id": "TS-09",
+   "title": "A LARGE PARTY · the team arranges it",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-10",
+   "title": "A RESERVATION THEY HAVE · move it",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-11",
+   "title": "QUESTIONS, THEN A TABLE",
+   "functions": [
+    "questions",
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-12",
+   "title": "A FOOD ORDER",
+   "functions": [
+    "food_order"
+   ]
+  },
+  {
+   "id": "TS-13",
+   "title": "AN ALLERGY",
+   "functions": [
+    "questions"
+   ]
+  },
+  {
+   "id": "TS-14",
+   "title": "A PERSON IS ASKED FOR",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-15",
+   "title": "A DANGER IN THE RESTAURANT",
+   "functions": [
+    "emergency",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-16",
+   "title": "NOT FOR THIS RESTAURANT",
+   "functions": [
+    "not_ours"
+   ]
+  },
+  {
+   "id": "TS-17",
+   "title": "A RESERVATION THEY HAVE · cancel it",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-18",
+   "title": "A RESERVATION THEY HAVE · is it there? Found under another number",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-19",
+   "title": "A RESERVATION THEY HAVE · not found at all",
+   "functions": [
+    "existing_reservation",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-20",
+   "title": "A RESERVATION THEY HAVE · too close to its time",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-21",
+   "title": "A GUEST IS RUNNING LATE",
+   "functions": [
+    "message"
+   ]
+  },
+  {
+   "id": "TS-22 (T)",
+   "title": "IN THE CHAT · a table for two, booked in the chat",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TS-23 (T)",
+   "title": "IN THE CHAT · several messages in a row, a correction, a question in the middle",
+   "functions": [
+    "table_booking",
+    "questions"
+   ]
+  },
+  {
+   "id": "TS-24 (T)",
+   "title": "IN THE CHAT · a reservation they have · found by name, day and four digits, then cancelled",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-25 (T)",
+   "title": "IN THE CHAT · only a number: nothing is said about a reservation",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TS-26 (T)",
+   "title": "IN THE CHAT · a person is asked for",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TS-27 (T)",
+   "title": "IN THE CHAT · a second table",
+   "functions": [
+    "second_booking"
+   ]
+  },
+  {
+   "id": "TS-28",
+   "title": "NO NUMBER ARRIVES · a web call",
+   "functions": [
+    "table_booking"
+   ]
+  }
+ ],
+ "news": "The number the guest calls from is offered by its last four digits; only when none arrives (a web call, a hidden number) the agent asks for the whole number, with the country code. Before: The web chat has its own dialogs and wording: typed values are not read back, a reservation is found by name, day and the last four digits."
+}

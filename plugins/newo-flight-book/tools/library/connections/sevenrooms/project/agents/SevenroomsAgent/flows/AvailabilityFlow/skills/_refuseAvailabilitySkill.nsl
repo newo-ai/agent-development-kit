@@ -1,0 +1,5 @@
+{{ SetPersonaAttribute(id=GetUser().id | string, field="booking_slots_availability_checking_status", value="False") }}
+{{ SetPersonaAttribute(id=GetUser().id | string, field="action_state_booking_submitting", value="") }}
+{{ DUMMY("[sevenrooms availability] not sent: " ~ reason) }}
+{{ SendSystemEvent(eventIdn="result_error", connectorIdn="system",
+    output=json.dumps({"targetAction": "check_availability", "error": reason | string}, ensure_ascii=False)) }}

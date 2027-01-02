@@ -1,0 +1,13 @@
+{% set user_id = GetUser().id | string %}
+
+{{ SetPersonaAttribute(
+    id=user_id,
+    field="sevenrooms_availability_slot_map",
+    value=""
+) }}
+{{ SetPersonaAttribute(
+    id=user_id,
+    field="sevenrooms_availability_active_run_id",
+    value=""
+) }}
+{% for _f in ["restaurant_area_note", "restaurant_booking_refusal"] %}{{ SetPersonaAttribute(id=user_id, field=_f, value="") }}{% endfor %}

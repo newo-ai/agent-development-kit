@@ -1,0 +1,178 @@
+{% set arguments = GetTriggeredAct().arguments %}
+{% set response = json.loads(arguments.response) %}
+{% set state = json.loads(arguments.state) %}
+{% set body = response.body %}
+{% set user_id = GetUser().id | string %}
+{% set callback_run_id = state.get("run_id", "") | default("", true) | string | trim %}
+{% set active_run_id = GetPersonaAttribute(
+    id=user_id,
+    field="sevenrooms_availability_active_run_id"
+) | default("", true) | string | trim %}
+
+{% if not callback_run_id or callback_run_id != active_run_id %}
+    {{ DUMMY("[Availability] Ignoring stale success callback run_id=" ~ callback_run_id) }}
+    {{ Return() }}
+{% endif %}
+
+{% if body.error %}
+    {{ SetPersonaAttribute(id=user_id, field="sevenrooms_availability_active_run_id", value="") }}
+    {{ SendSystemEvent(
+        eventIdn="result_error",
+        connectorIdn="system",
+        output=json.dumps({"targetAction": "check_availability"}, ensure_ascii=False)
+    ) }}
+    {{ Return() }}
+{% endif %}
+
+{% set time_zone = GetCustomerAttribute(field="project_business_time_zone") | default("UTC", true) | trim %}
+{% set business_tz = zoneinfo.ZoneInfo(time_zone) %}
+{% set venue_id = state.venue_id | default(GetCustomerAttribute(field="sevenrooms_venue_id"), true) | string %}
+{% set location_name = GetCustomerAttribute(field="project_business_name") | default("", true) | trim %}
+{% if not location_name %}
+    {% set location_name = venue_id %}
+{% endif %}
+
+{% set availability_raw = body.get("data", {}).get("availability", []) | default([], true) %}
+{% set slot_groups = availability_raw.values() | list if availability_raw is mapping else availability_raw %}
+{% set availability_map = {} %}
+{% set slot_booking_map = {} %}
+{% set payment_required_slots = [] %}
+
+{% set area_names = [] %}
+{% for slot_group in slot_groups %}
+    {% set times_raw = slot_group.get("times", []) | default([], true) %}
+    {% set time_slots = times_raw.values() | list if times_raw is mapping else times_raw %}
+    {% for time_slot in time_slots %}
+        {% set cc_raw = time_slot.get("require_credit_card", false) %}
+        {% if time_slot.get("type", "") | lower == "book" and not (cc_raw == true or cc_raw | string | lower == "true") %}
+            {% set rule_raw = time_slot.get("access_rule", {}) %}
+            {% set found_area = (rule_raw.get("table_area_selection_display", "") if rule_raw is mapping else "") | default("", true) | string | trim %}
+            {% if found_area and found_area not in area_names %}
+                {% set _ = area_names.append(found_area) %}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+{% set multi_area = area_names | length > 1 %}
+
+{% for slot_group in slot_groups %}
+    {% set times_raw = slot_group.get("times", []) | default([], true) %}
+    {% set time_slots = times_raw.values() | list if times_raw is mapping else times_raw %}
+    {% for time_slot in time_slots %}
+        {% set require_credit_card_raw = time_slot.get("require_credit_card", false) %}
+        {% set requires_credit_card = (
+            require_credit_card_raw == true
+            or require_credit_card_raw | string | lower == "true"
+        ) %}
+        {% if time_slot.get("type", "") | lower == "book" and not requires_credit_card %}
+            {% set slot_datetime = none %}
+            {% set local_datetime_raw = time_slot.get("real_datetime_of_slot", "") | default("", true) | trim %}
+            {% set time_iso_raw = time_slot.get("time_iso", "") | default("", true) | trim %}
+            {% set time_raw = time_slot.get("time", "") | default("", true) | trim %}
+
+            {% if local_datetime_raw %}
+                {% set parsed_local = datetime.datetime.fromisoformat(local_datetime_raw) %}
+                {% if parsed_local.tzinfo %}
+                    {% set slot_datetime = parsed_local.astimezone(business_tz) %}
+                {% else %}
+                    {% set slot_datetime = datetime.datetime.combine(
+                        parsed_local.date(),
+                        parsed_local.time(),
+                        tzinfo=business_tz
+                    ) %}
+                {% endif %}
+            {% elif state.requested_date and time_iso_raw %}
+                {% set slot_datetime = datetime.datetime.combine(
+                    datetime.date.fromisoformat(state.requested_date),
+                    datetime.time.fromisoformat(time_iso_raw),
+                    tzinfo=business_tz
+                ) %}
+            {% elif state.requested_date and time_raw %}
+                {% if time_raw | upper | trim | last == "M" %}
+                    {% set parsed_time = datetime.datetime.strptime(time_raw | upper, "%I:%M %p").time() %}
+                {% else %}
+                    {% set parsed_time = datetime.time.fromisoformat(time_raw) %}
+                {% endif %}
+                {% set slot_datetime = datetime.datetime.combine(
+                    datetime.date.fromisoformat(state.requested_date),
+                    parsed_time,
+                    tzinfo=business_tz
+                ) %}
+            {% endif %}
+
+            {% if slot_datetime %}
+                {% set slot_datetime = slot_datetime.astimezone(business_tz) %}
+                {% set slot_date = slot_datetime.strftime("%Y-%m-%d") %}
+                {% set display_time = slot_datetime.strftime("%I:%M %p") %}
+                {% set slot_key = slot_datetime.strftime("%Y-%m-%d %H:%M") %}
+                {% set slot_rule_raw = time_slot.get("access_rule", {}) %}
+                {% set slot_area = (slot_rule_raw.get("table_area_selection_display", "") if slot_rule_raw is mapping else "") | default("", true) | string | trim %}
+                {% set use_area = multi_area and slot_area != "" %}
+                {% set availability_key = slot_date ~ "|" ~ venue_id ~ (("|" ~ slot_area) if use_area else "") %}
+                {% set map_key = slot_key ~ (("|" ~ (slot_area | lower)) if use_area else "") %}
+                {% if availability_map.get(availability_key) is none %}
+                    {% set _ = availability_map.update({
+                        availability_key: {
+                            "location": slot_area if use_area else location_name,
+                            "locationId": venue_id,
+                            "date": slot_date,
+                            "availableTimeSlots": []
+                        }
+                    }) %}
+                {% endif %}
+                {% if display_time not in availability_map[availability_key].availableTimeSlots %}
+                    {% set _ = availability_map[availability_key].availableTimeSlots.append(display_time) %}
+                {% endif %}
+                {% if slot_booking_map.get(map_key) is none %}
+                    {% set provider_time = time_raw if time_raw else slot_datetime.strftime("%I:%M %p").lstrip("0") %}
+                    {% set slot_details = {
+                        "time": provider_time,
+                        "type": "book",
+                        "venue_id": venue_id,
+                        "party_size": state.get("party_size", 0) | int
+                    } %}
+                    {% set access_persistent_id = time_slot.get("access_persistent_id", "") | default("", true) | trim %}
+                    {% if access_persistent_id %}
+                        {% set _ = slot_details.update({"access_persistent_id": access_persistent_id}) %}
+                    {% endif %}
+                    {% if use_area %}
+                        {% set _ = slot_details.update({"area": slot_area}) %}
+                    {% endif %}
+                    {% set _ = slot_booking_map.update({map_key: slot_details}) %}
+                {% endif %}
+            {% endif %}
+        {% elif time_slot.get("type", "") | lower == "book" and requires_credit_card %}
+            {% set _ = payment_required_slots.append(time_slot.get("time", time_slot.get("time_iso", ""))) %}
+        {% endif %}
+    {% endfor %}
+{% endfor %}
+
+{% set aggregated_availability = availability_map.values() | list %}
+{% set _pairs = [] %}
+{% for _k, _v in slot_booking_map.items() %}{% set _ = _pairs.append([_k.split("|")[0], _v.get("area", "")]) %}{% endfor %}
+{% set _note = _areaNoteSkill(slots=json.dumps(_pairs, ensure_ascii=False),
+    slot=(state.get("requested_date", "") ~ " " ~ (state.get("requested_time", "") | default("", true) | string)[:5])) | string | trim %}
+{{ SetPersonaAttribute(id=user_id, field="restaurant_area_note", value=_note) }}
+{{ SetPersonaAttribute(
+    id=user_id,
+    field="sevenrooms_availability_slot_map",
+    value=json.dumps(slot_booking_map, ensure_ascii=False)
+) }}
+{{ SetPersonaAttribute(id=user_id, field="sevenrooms_availability_active_run_id", value="") }}
+{% if payment_required_slots %}
+    {{ DUMMY(
+        "[INFO] SevenRooms payment-required slots were excluded because card payment is not supported: "
+        ~ (payment_required_slots | join(", "))
+    ) }}
+{% endif %}
+
+{% set output = {
+    "targetAction": "check_availability",
+    "availability": aggregated_availability
+} %}
+{{ SendSystemEvent(
+    eventIdn="result_success",
+    connectorIdn="system",
+    userId=user_id,
+    output=json.dumps(output, ensure_ascii=False)
+) }}

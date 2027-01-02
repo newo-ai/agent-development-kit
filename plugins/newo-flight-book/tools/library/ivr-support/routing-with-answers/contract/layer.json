@@ -1,0 +1,16 @@
+{
+ "_comment": "Sample ivr-support/routing-with-answers. The table in routing_directory.json decides where a call goes; the model only understands the caller. The layer is small on purpose: no tool that runs without words, no second scenario for questions.",
+ "disabled_tools": [
+  "tool_send_sms",
+  "tool_send_email"
+ ],
+ "native_tools": {
+  "record_caller_name": null,
+  "record_user_email": null,
+  "record_user_phone": null
+ },
+ "scenarios": {
+  "scenario_support_answering_questions": null
+ },
+ "skip_operating_phrase": true
+}

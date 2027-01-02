@@ -1,0 +1,3 @@
+{% set _a = GetTriggeredAct().arguments %}
+{% set _ctx = json.loads(_a.get("ctx") or "{}") %}
+{{ _lookupSkill(phone=_ctx.get("phone", ""), purpose="book_verify", ctx=json.dumps(_ctx, ensure_ascii=False), mode="phone", date="") }}

@@ -1,0 +1,7 @@
+{% set today = datetime.datetime.now().strftime("%Y-%m-%d") %}
+{% set payload = {
+    "date": today,
+    "time": "19:00",
+    "party_size": 4
+} %}
+{{ _getAvailabilitySkill(parameters=payload) }}

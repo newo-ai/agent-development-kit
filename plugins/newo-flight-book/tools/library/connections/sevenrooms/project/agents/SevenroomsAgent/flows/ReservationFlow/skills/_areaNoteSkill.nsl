@@ -1,0 +1,20 @@
+{% set _list = json.loads(slots or "[]") %}
+{% set _areas = [] %}
+{% for _s in _list %}{% if _s[1] and _s[1] not in _areas %}{% set _ = _areas.append(_s[1]) %}{% endif %}{% endfor %}
+{% if _areas | length < 2 or not re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$", slot) %}{{ Return(val="") }}{% endif %}
+{% set _want = (slot[11:13] | int) * 60 + (slot[14:16] | int) %}
+{% set _free = [] %}{% set _taken = [] %}
+{% for _a in _areas %}
+    {% set _near = [] %}{% set _hit = namespace(v=false) %}
+    {% for _s in _list %}{% if _s[1] == _a and _s[0][:10] == slot[:10] %}
+        {% set _m = (_s[0][11:13] | int) * 60 + (_s[0][14:16] | int) %}
+        {% if _m == _want %}{% set _hit.v = true %}{% elif [(_m - _want) | abs, _m] not in _near %}{% set _ = _near.append([(_m - _want) | abs, _m]) %}{% endif %}
+    {% endif %}{% endfor %}
+    {% if _hit.v %}{% set _ = _free.append(_a) %}{% else %}
+        {% set _say = [] %}
+        {% for _n in (_near | sort)[:2] | sort(attribute=1) %}{% set _ = _say.append("%d:%02d %s" | format((_n[1] // 60 % 12) or 12, _n[1] % 60, "PM" if _n[1] >= 720 else "AM")) %}{% endfor %}
+        {% set _ = _taken.append(_a ~ ((" (nearest there " ~ (_say | join(", ")) ~ ")") if _say else " (nothing near)")) %}
+    {% endif %}
+{% endfor %}
+{% set _at = slot[:10] ~ " " ~ ("%d:%02d %s" | format((_want // 60 % 12) or 12, _want % 60, "PM" if _want >= 720 else "AM")) %}
+{{ Return(val=_at ~ " is " ~ (("free in: " ~ (_free | join(", "))) if _free else "free in no area") ~ "." ~ ((" Taken in: " ~ (_taken | join(", ")) ~ ".") if _taken else "")) }}

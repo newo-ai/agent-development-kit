@@ -1,0 +1,8 @@
+{% set _d = datetime.date.fromisoformat(date) if re.match("^[0-9]{4}-[0-9]{2}-[0-9]{2}$", date | default("", true) | string) else none %}
+{% set _t = re.match("^([0-9]{1,2}):([0-9]{2})", time | default("", true) | string) %}
+{% if not _d or not _t %}{{ Return(val="") }}{% endif %}
+{% set _dt = datetime.datetime.combine(_d, datetime.time(_t.group(1) | int, _t.group(2) | int)) %}
+{% set _extra = [] %}
+{% if (party | default("", true) | string | trim) not in ["", "0"] %}{{ _extra.append((party | string | trim) ~ " guests") }}{% endif %}
+{% if area | default("", true) | string | trim %}{{ _extra.append(area | string | trim) }}{% endif %}
+{{ Return(val=_dt.strftime("%A, ") ~ _dt.day | string ~ _dt.strftime(" %B at ") ~ _dt.strftime("%I:%M %p").lstrip("0") ~ ((" (" ~ (_extra | join(", ")) ~ ")") if _extra else "")) }}

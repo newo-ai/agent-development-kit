@@ -1,0 +1,56 @@
+{% set group = "Module - SevenRooms" %}
+
+{% for legacy_idn in ["sevenrooms_readme", "sevenrooms_changelog"] %}
+    {% if GetCustomerAttribute(field=legacy_idn) %}
+        {{ SetCustomerMetadataAttribute(idn=legacy_idn, field="is_hidden", value=true) }}
+        {{ SetCustomerMetadataAttribute(idn=legacy_idn, field="group", value=group) }}
+    {% endif %}
+{% endfor %}
+
+{% set project_info_description %}
+# SevenRooms Integration
+
+Connects SevenRooms with the Newo AI agent so callers and chat visitors can check table availability, make reservations, find upcoming reservations, reschedule them, and cancel them without waiting for restaurant staff.
+
+What the AI can do:
+- Check live table availability for a preferred date, time, and party size, and present bookable times in the venue's local time zone.
+- Create a reservation after the guest chooses an available time and confirms.
+- Offer each seating area (for example Indoor and Patio) separately and book the one the guest chooses.
+- Pass the guest's requests (allergies, a dog, an occasion) to the venue in the reservation notes, marked with a "Booked by" label.
+- Recognize returning callers by quietly loading their upcoming SevenRooms reservations when a phone number is identified.
+- Find reservations in chat using the phone number already in the conversation, and ask for one when it is missing.
+- Handle multiple upcoming reservations safely by listing the matches and asking which one to act on.
+- Reschedule an existing reservation to a live, confirmed replacement slot after explicit guest confirmation.
+- Cancel a confirmed reservation after final guest approval.
+
+Common use cases:
+- A guest asks to book a table for a specific date, time, and party size.
+- A returning caller wants to find, change, or cancel a reservation made under their phone number.
+- A guest's cancellation request arrives too close to the reservation time and the venue's own cancellation policy refuses it.
+
+Requirements:
+- SevenRooms Client ID, Client Secret, and Venue ID from your SevenRooms representative.
+- The project's Business Time Zone matching the SevenRooms venue.
+
+Key settings:
+- Enable Availability Check / Enable Reservation / Enable Cancellation / Enable Reservation Rescheduling / Enable Booking Lookup — on by default, each independently toggle one action.
+- Availability Search Radius (Hours) — how far before/after the requested time to search (default 3).
+- Cancellation Cut-Off Window (Hours) — used only to word the message when SevenRooms refuses a cancellation as too close to the reservation time (default 24).
+- Booking Source Label — label written on every AI reservation (default "Booked by AI Assistant"; set your own brand, or `none` to send no label).
+
+Not supported yet:
+- Reserving slots that require card payment (payment collection and card tokenization are not supported).
+- Managing several venues from one integration instance (one Venue ID per instance).
+
+{% endset %}
+
+{% set existing_value = GetCustomerAttribute(field="sevenrooms_project_info") %}
+{% if not existing_value %}
+    {{ SetCustomerAttribute(field="sevenrooms_project_info", value="") }}
+{% endif %}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="title", value="Project Info") }}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="group", value=group) }}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="value_type", value="string") }}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="is_hidden", value=false) }}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="is_read_only", value=true) }}
+{{ SetCustomerMetadataAttribute(idn="sevenrooms_project_info", field="description", value=project_info_description | trim) }}

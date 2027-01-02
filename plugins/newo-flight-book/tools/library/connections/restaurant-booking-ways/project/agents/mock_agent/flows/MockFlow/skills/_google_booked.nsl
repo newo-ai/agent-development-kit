@@ -1,0 +1,52 @@
+{# the outcome of a booking on the page. A guest who is still waiting on the line hears it, and every guest gets a text message whose
+   first words say it: BOOKED, with the link to change or cancel; NOT BOOKED or NOT CONFIRMED, with the page on which the day, the
+   time and the guests are filled in. The page says a booking with its link or its day and time, often without the word
+   "success"; a clear "no" always wins. An order is never sent again #}
+{% set o = json.loads(GetPersonaAttribute(id=user_id, field="gm_book") or "{}") %}
+{# an answer that comes after all still counts when it is a booking #}
+{% if o.get("rid") != rid or o.get("state") not in ["sent", "unclear"] %}{{Return()}}{% endif %}
+{% set res = json.loads(output) %}
+{% set ok = (res.get("success") ~ "").lower() %}
+{% set d = datetime.date.fromisoformat(o.get("date")) %}
+{% set head = d.strftime("%A, %B ") ~ d.day ~ " at " ~ datetime.time.fromisoformat(o.get("time")).strftime("%I:%M %p").lstrip("0") ~ ", " ~ o.get("party") ~ (" guest" if o.get("party") == "1" else " guests") %}
+{% set page = ((GetCustomerAttribute(field="project_attributes_restaurant_googlemaps_reservation_url") or "") ~ "").strip().split("?")[0].rstrip("/") %}
+{% set tz = (GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "" %}
+{% set link = page ~ "?ssst=" ~ datetime.datetime.fromisoformat(o.get("date") ~ "T" ~ o.get("time")).replace(tzinfo=zoneinfo.ZoneInfo(tz)).astimezone(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:00.000Z") ~ "&ps=" ~ o.get("party") %}
+{% set name = ((GetCustomerAttribute(field="project_business_name") or "") ~ "").strip() %}
+{% set manage = ((res.get("manage_booking_url") or "") ~ "").strip() %}
+{% set told = ((res.get("booking_date_time") or "") ~ "").strip() %}
+{% if ok != "false" and (ok == "true" or manage or told) %}
+{% set state = "booked" %}
+{% set text = "BOOKED: " ~ name ~ ", " ~ head ~ ", under " ~ o.get("first") ~ " " ~ o.get("last") ~ "." ~ ((" Change or cancel it here: " ~ manage) if manage else "") %}
+{% set say = "booked: " ~ head ~ "." ~ (" THE LINK IS TEXTED, to change or cancel it." if manage else "") %}
+{% set aloud = "Wonderful news, " ~ o.get("first") ~ ": your table is booked! You'll get a text message with " ~ ("a link to change or cancel it" if manage else "the details") ~ ". We can't wait to welcome you on " ~ d.strftime("%A, %B ") ~ d.day ~ "!" %}
+{% else %}
+{% if o.get("state") == "unclear" %}{{Return()}}{% endif %}
+{% set state = "refused" if ok == "false" else "unclear" %}
+{% if state == "refused" %}{% set text = "NOT BOOKED! ACTION NEEDED! " ~ name ~ ": your table for " ~ head ~ " is not booked. Please book it yourself here, everything is filled in: " ~ link ~ " Or call us again." %}
+{% else %}{% set text = "NOT CONFIRMED! ACTION NEEDED! " ~ name ~ ": we have no confirmation for " ~ head ~ " yet. Please call us, so that our team can check it, before you book it again." %}{% endif %}
+{% if state == "refused" %}{% set aloud = "I'm so sorry, " ~ o.get("first") ~ ", this table is not booked yet. I've just texted you a link where the day, the time and the guests are already filled in. Shall we finish it together now?" %}
+{% else %}{% set aloud = "I'm so sorry, " ~ o.get("first") ~ ", I have no confirmation for this table yet, so please don't count on it. Our team can check it. Shall I connect you to them?" %}{% endif %}
+{% set say = "failed: NOT BOOKED, THE LINK IS TEXTED. " ~ head ~ " is not booked. The guest got a text message with the reservation page; the day, the time and the guests are filled in there." if state == "refused" else "failed: NOT CONFIRMED. It is not known whether " ~ head ~ " is booked. The team checks it; this time is never booked a second time." %}
+{% endif %}
+{% set _ = o.update({"state": state, "manage": manage, "why": ((res.get("error") or res.get("message") or "") ~ "")[:200]}) %}
+{{SetPersonaAttribute(id=user_id, field="gm_book", value=json.dumps(o, ensure_ascii=False, indent=2))}}
+{# the page of every booking is kept with the guest: it is the only key to change or cancel it #}
+{% if state == "booked" and manage %}
+{% set kept = json.loads(GetPersonaAttribute(id=user_id, field="gm_list") or "[]") %}
+{% set _ = kept.append({"date": o.get("date"), "time": o.get("time"), "party": o.get("party"), "phone": o.get("phone"), "manage": manage, "real": real}) %}
+{{SetPersonaAttribute(id=user_id, field="gm_list", value=json.dumps(kept[-10:], ensure_ascii=False, indent=2))}}
+{% endif %}
+{# a guest who is still on the line hears the outcome at once #}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=say)}}
+{% if ((GetPersonaAttribute(id=user_id, field="previous_session_ended") or "") ~ "").strip().lower() != "true" %}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{_google_say(user_id=user_id, line=aloud)}}
+{% endif %}
+{# a real booking gets a real text, also on an agent in test mode #}
+{% if real == "yes" %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=text, phone_number=o.get("phone"), notify="false", session_test_mode="False")}}
+{% else %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=text, phone_number=o.get("phone"), notify="false", session_test_mode="True")}}
+{% endif %}

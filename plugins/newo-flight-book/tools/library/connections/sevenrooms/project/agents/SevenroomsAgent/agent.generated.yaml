@@ -1,0 +1,10 @@
+include:
+  - flows/ApiFlow/flow.generated.yaml
+  - flows/AvailabilityFlow/flow.generated.yaml
+  - flows/ReservationFlow/flow.generated.yaml
+  - flows/MetadataFlow/flow.generated.yaml
+  - flows/ContractAdapterFlow/flow.generated.yaml
+agents:
+  SevenroomsAgent:
+    title: SevenRooms Agent
+    description: SevenRooms Agent

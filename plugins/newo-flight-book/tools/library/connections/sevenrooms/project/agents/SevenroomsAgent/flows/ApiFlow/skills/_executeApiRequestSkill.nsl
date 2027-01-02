@@ -1,0 +1,101 @@
+{% set _mode = GetCustomerAttribute(field="sevenrooms_mode") | default("", true) | string | trim | lower %}
+{% if _mode != "live" %}
+    {% if _mode == "simulator" %}
+        {% set _sim = json.loads(_simulateApiSkill(payload=payload, state=state)) %}
+    {% else %}
+        {% set _sim = {"status_code": 0, "body": {"error": "The reservation system is not set up: sevenrooms_mode has to be simulator or live."}} %}
+    {% endif %}
+    {% set _ok = _sim.status_code >= 200 and _sim.status_code < 300 %}
+    {% set _resp = {"status_code": _sim.status_code, "body": _sim.body} %}
+    {% if not _ok %}{% set _ = _resp.update({"error": (_sim.body.get("error") if _sim.body is mapping else "") or "SevenRooms returned a non-success HTTP status."}) %}{% endif %}
+    {% if state.emit_global | default(false, true) %}
+        {{ SendSystemEvent(eventIdn=(state.success_event if _ok else state.error_event), connectorIdn="system", global="True",
+            response=json.dumps(_resp, ensure_ascii=False), state=json.dumps(state, ensure_ascii=False)) }}
+    {% else %}
+        {{ SendSystemEvent(eventIdn=(state.success_event if _ok else state.error_event), connectorIdn="system",
+            response=json.dumps(_resp, ensure_ascii=False), state=json.dumps(state, ensure_ascii=False)) }}
+    {% endif %}
+    {{ Return() }}
+{% endif %}
+{% set access_token = GetCustomerAttribute(field="sevenrooms_access_token") %}
+
+{% if not access_token %}
+    {{ _refreshTokenSkill(payload=payload, state=state, attempt=attempt) }}
+    {{ Return() }}
+{% endif %}
+
+{% set base_url = GetCustomerAttribute(field="sevenrooms_base_url") %}
+{% if not base_url %}
+    {% set response = {
+        "status_code": 0,
+        "body": {},
+        "error": "SevenRooms base URL is not configured."
+    } %}
+    {% if state.emit_global | default(false, true) %}
+        {{ SendSystemEvent(
+            eventIdn=state.error_event,
+            connectorIdn="system",
+            global="True",
+            response=json.dumps(response, ensure_ascii=False),
+            state=json.dumps(state, ensure_ascii=False)
+        ) }}
+    {% else %}
+        {{ SendSystemEvent(
+            eventIdn=state.error_event,
+            connectorIdn="system",
+            response=json.dumps(response, ensure_ascii=False),
+            state=json.dumps(state, ensure_ascii=False)
+        ) }}
+    {% endif %}
+    {{ Return() }}
+{% endif %}
+
+{% set method = payload.method | upper %}
+{% set url = base_url ~ payload.path %}
+{% if payload.query %}
+    {% set url = url ~ "?" ~ (payload.query | urlencode) %}
+{% endif %}
+
+{% set headers = {
+    "Accept": "application/json",
+    "Authorization": access_token
+} %}
+{% if payload.headers %}
+    {% set _ = headers.update(payload.headers) %}
+{% endif %}
+
+{% set request_parameters = {
+    "payload": payload,
+    "state": state,
+    "attempt": attempt
+} %}
+{% if state.emit_global | default(false, true) %}
+    {% set _upi = state.user_persona_id | default("", true) | string %}
+    {% if not _upi %}
+        {% set _upi = GetAgentPersona().id | string %}
+    {% endif %}
+{% else %}
+    {% set _upi = GetUser().id | string %}
+{% endif %}
+{% set command_arguments = {
+    "commandIdn": "send_request",
+    "integrationIdn": "http",
+    "connectorIdn": "sevenrooms_connector",
+    "userPersonaId": _upi,
+    "method": method,
+    "url": url,
+    "headers": json.dumps(headers, ensure_ascii=False),
+    "parameters": json.dumps(state, ensure_ascii=False),
+    "request_parameters": json.dumps(request_parameters, ensure_ascii=False)
+} %}
+
+{% if method != "GET" and payload.body is defined and payload.body %}
+    {% set content_type = headers.get("Content-Type", "") | lower %}
+    {% if "application/x-www-form-urlencoded" in content_type %}
+        {% set _ = command_arguments.update({"data": json.dumps(payload.body, ensure_ascii=False)}) %}
+    {% else %}
+        {% set _ = command_arguments.update({"body": json.dumps(payload.body, ensure_ascii=False)}) %}
+    {% endif %}
+{% endif %}
+
+{{ SendCommand(**command_arguments) }}

@@ -168,6 +168,16 @@ class Fields(unittest.TestCase):
         self.assertEqual(fields["machines"]["level"], "asked")
         self.assertEqual(fields["user_name"]["level"], "template")
 
+    def test_a_call_that_asks_for_the_number_it_came_from(self):
+        ask = ["SDU-09.1", "", "", "Agent", "What is your phone number?"]
+        phone, web = ([["SDU-09 · %s" % title], ask] for title in ("HAPPY PATH · a call back", "NO NUMBER ARRIVES · a web call"))
+        told = lambda rows: [t for t in red(forge.parse_dialogs(sheet(REQUEST, rows)), self.plan, CONTRACT) if "the call brings it along" in t]
+        self.assertIn("SDU-09.1", told(phone)[0])
+        self.assertEqual(told(web), [])
+        self.assertTrue([n for n in forge.read(forge.parse_dialogs(sheet(phone)), forge.Contract(CONTRACT))[1] if "SDU-09.1" in n and "phone number" in n])
+        self.plan["no_caller_id"] = "R-12"
+        self.assertEqual(told(phone), [])
+
     def test_new_fields_are_red_before_the_layer(self):
         self.assertTrue([t for t in red(self.dialogs, self.plan, CONTRACT) if "company" in t and "not a field" in t])
 
@@ -373,12 +383,30 @@ class Layer(unittest.TestCase):
         self.assertIn("scenarios.care.extra_steps", found)
         self.assertEqual(forge.unread_keys({"voice_tools": [{"enabled_when": {}, "value": {}}], "initial_scenario": "care"}), [])
 
+    def test_a_parameter_of_the_plan_goes_into_nouns(self):
+        contract = forge.Contract(CONTRACT)
+        plan = {"decided": True, "actions": [], "fields": [], "parameters": [{"name": "late_minutes", "value": "15"}, {"name": "fact", "value": "$5"}]}
+        self.assertEqual([], forge.plan_errors(plan))
+        layer, problems = forge.build_layer(plan, contract, {})
+        self.assertEqual(({"late_minutes": "15"}, []), (layer["nouns"], problems))
+        self.assertIn("BY HAND", forge.build_layer(plan, contract, {"nouns": {"late_minutes": "20"}})[1][0])
+        self.assertTrue(any("does not stand in" in t for _, t in forge.check(plan, contract, [], None, None, {"nouns": {"late_minutes": "20"}})))
+        self.assertTrue(forge.plan_errors({**plan, "parameters": [{"name": "Late Minutes", "value": "15"}]}))
+        self.assertTrue(forge.undecided({**plan, "parameters": [{"name": "<a name>", "value": "15"}]}))
+
     def test_order_of_silence_and_example_digits(self):
         plan = {"decided": True}
         layer = {"fields": {"user_phone": {"ask": [{"text": "For example 650 555 0142"}]}}, "standing_rules": ["Stay silent until it answers"]}
         found = " ".join(t for _, t in forge.check(plan, forge.Contract(CONTRACT), [], None, None, layer))
         self.assertIn("orders silence", found)
         self.assertIn("digits of an example", found)
+
+    def test_a_value_that_the_platform_drops_is_red(self):
+        def found(text):
+            layer = {"fields": {"insurance": {"description": text}}}
+            return " ".join(t for _, t in forge.check({"decided": True}, forge.Contract(CONTRACT), [], None, None, layer))
+        self.assertIn('orders the value "none"', found('No insurance is an answer: write "none".'))
+        self.assertNotIn("orders the value", found('No insurance is an answer: write "has no insurance", never a single word like none.'))
 
     def test_impossible_numbers(self):
         def row(text):
@@ -690,6 +718,25 @@ class WordsBeforeATool(unittest.TestCase):
         self.assertIn("the step of care orders silence", shown)
         self.assertIn("route_call: no commit phrase", shown)
 
+    def test_a_phrase_alone_is_not_an_order(self):
+        """The phrase is in the contract, but nothing that the model reads tells it to say the phrase first."""
+        def quiet(description="Finds the department.", step="Find the department.", blocks=None, rules=None):
+            tool = {"schema": {"name": "route_call", "description": description}, "commit": {"phrases": {"English": "One moment, please."}}}
+            care = {"phases": [{"slot": "routing", "native": "route_call", "step": step}]}
+            data = {**self.CONTRACT, "native_tools": {"route_call": tool}, "scenarios": {"care": care}}
+            data["standing_rules"] = rules or []
+            if blocks:
+                data.update(default_layout="short", layouts={"short": {"blocks": blocks}})
+            return [name for name, _ in forge.without_words(forge.Contract(data))]
+        self.assertEqual(["route_call"], quiet())
+        self.assertEqual([], quiet("FIRST say what you heard, THEN call it, in the same turn."))
+        self.assertEqual([], quiet({"cases": [{"value": "Say one short line and call it in the same turn."}]}))
+        self.assertEqual([], quiet(step='Say "One moment, please." and call route_call in the same turn.'))
+        rule = ["NO SILENCE BEFORE A TOOL: say its commit phrase first."]
+        self.assertEqual([], quiet(rules=rule))
+        self.assertEqual(["route_call"], quiet(rules=rule, blocks=["role", "scenario"]))
+        self.assertEqual([], quiet(rules=rule, blocks=["role", "standing_rules"]))
+
     def test_a_short_answer_before_the_call_is_right(self):
         spoken = copy.deepcopy(self.SILENT)
         spoken.insert(4, ["SDU-05.025", "0", "1", "Agent", "Got it, Dental. One moment, please.", "", "", "", ""])
@@ -703,10 +750,12 @@ class WordsBeforeATool(unittest.TestCase):
         plan["actions"][0]["silent"] = True
         self.assertIn("holds the reason", " ".join(forge.plan_errors(plan)))
 
-    def test_a_recorder_needs_no_words(self):
+    def test_a_tool_that_only_notes_a_value_is_named_apart(self):
         rows = dialog("SDU-06", "A name", ("Agent", "Your name?"), ("Caller", "Dana Reed."),
                       ("Tool call", "record_name(full_name='Dana Reed')"), ("Agent", "Thank you, Dana."))
-        self.assertEqual(forge.wordless(forge.parse_dialogs(sheet(rows))), [])
+        dialogs = forge.parse_dialogs(sheet(rows))
+        self.assertEqual(forge.wordless(dialogs), [])
+        self.assertEqual([name for name, _ in forge.wordless(dialogs, None, True)], ["record_name"])  # named apart, as a LOOK
 
     def test_a_chat_lookup_answers_after_it_searches(self):
         def lookup(name):

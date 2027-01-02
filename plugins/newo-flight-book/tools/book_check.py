@@ -25,6 +25,8 @@ import sys
 import time
 
 import book_state
+import chat_check
+import roles
 import tasks
 from contract_forge import DAY, case_id, chat_only
 from dialog_cells import CALL, PLACEHOLDER, USER, call_problems, lines_of, link_of, link_parts, name as cell_name, runs_of, split_call, wrong_lines
@@ -268,6 +270,18 @@ def unchecked(log, last, steps):
     return lacks
 
 
+def uncopied(log):
+    """Updates of production without the row of their copy before them (nfb-launch, move-to-production.md): nobody would know who can bring the old agent back."""
+    copies, lacks = set(), []
+    for (r, _), (text, _) in sorted(log.items()):
+        copies.update(re.findall(r"Production copy: (PROD_\w+\.zip)", text))
+        for m in re.finditer(r"Production updated:(.*)", text, re.S):
+            named = re.search(r"Way back: (PROD_\w+\.zip)", m.group(1))
+            if not named or named.group(1) not in copies:
+                lacks.append("row %d: %s" % (r, "no row 'Production copy: %s' before it" % named.group(1) if named else "it does not name its copy ('Way back: PROD_....zip')"))
+    return lacks
+
+
 def unpaid(plan, header):
     """What the row 5.1a lacks once the agent exists. A link is written as an address, so that it can be read here."""
     row = next((r for (r, c), t in plan.items() if c == 1 and r > header and t[0] == PAYMENT), 0)
@@ -403,6 +417,33 @@ def numbered(tab, cells, header):
     return [case_id(m[1] + (m[2] or "")) for m in hits if m]
 
 
+def written_dialogs(cells):
+    """{ID: the spoken lines and the title} of the Sample Dialogs."""
+    out, now = {}, None
+    for (r, c), (t, _) in sorted(cells.items()):
+        title = NUMBERED["Sample Dialogs"].match(t) if c == 1 and r > 3 else None
+        if title:
+            now = case_id(title[1] + (title[2] or ""))
+            out[now] = t
+        elif now and c == 5:
+            out[now] += "\n" + t
+    return out
+
+
+def chat_dialogs(channels, dialogs):
+    """(FIX reasons, LOOK remarks): has a web chat of the Requirements its own (T) dialogs?"""
+    wanted, (gaps, typed) = chat_check.wants_chat(channels), chat_check.dialog_gaps(dialogs)
+    if wanted is None:
+        return [], ["\"Channels\" of the Executive Summary is empty: phone, web chat, SMS? Only with it is it known whether (T) dialogs are due"]
+    if not wanted:
+        return [], ["there are (T) dialogs (%s), and \"Channels\" of the Executive Summary names no web chat: which one is right?" % some(typed)] if typed else []
+    if not typed:
+        return ["\"Channels\" names a web chat, and no dialog is marked (T): write them (nfb-sample-dialogs/references/templates-chat.md), get them approved, then the chat sides of the contract"], []
+    needed, others = ([name for need, name in gaps if need is kind] for kind in (True, False))
+    return (["no (T) dialog in which %s, and by phone there is one: a chat does it in another way (nfb-sample-dialogs/references/templates-chat.md)" % "; or ".join(needed)] if needed else [],
+            ["no (T) dialog in which %s. Is it the same in the chat?" % "; or ".join(others)] if others else [])
+
+
 def formula_cells(sheets):
     """{(tab, row, column)} of every cell that holds a formula."""
     found = set()
@@ -492,7 +533,7 @@ def check(sheets, report):
     # In progress is not enough: a requirement or a dialog may just have been started.
     done = lambda step: steps.get(step) == "Done"
     named = bool(IDN.search(" ".join(text("Implementation Plan", 2, c) for c in range(6, 9))))
-    built = [t[0] for (r, c), t in grids.get("Agents", {}).items() if c == 1 and IDN.match(t[0]) and re.match("tested agent", text("Agents", r, 4), re.I)]
+    built = [t[0] for (r, c), t in grids.get("Agents", {}).items() if c == 1 and IDN.match(t[0]) and re.match(r"(STAGE|RC)$|tested agent", text("Agents", r, 4).strip(), re.I)]
     agent = named or bool(built)  # a plan that does not name the agent must not hide an empty Contract Design
     _, dialog, runs_from = case_columns(grids.get("Test Cases", {}))
     grades = [t[0] for (r, c), t in grids.get("Test Cases", {}).items() if r > 8 and c >= runs_from and re.match(r"(Fail|Success)", t[0])]
@@ -559,6 +600,11 @@ def check(sheets, report):
             rough = unasked(cells, grids.get("Implementation Log", {}))
             if rough:
                 wrong.append("callers name a day, and no dialog names the template of a rough one: %s; add the dialog and its test case, or log 'No rough day G-NN: <reason>' (nfb-sample-dialogs/references/situations.md, part 4)" % ", ".join(rough))
+            told = [text("Executive Summary", r, 2) for (r, c), v in grids.get("Executive Summary", {}).items() if c == 1 and re.match(r"channels?\b", v[0], re.I)]
+            if "Executive Summary" in grids:
+                fix, remarks = chat_dialogs(" ".join(told), written_dialogs(cells))
+                wrong += fix
+                looks += ["Sample Dialogs: " + remark for remark in remarks]
         if tab == "Test Users" and due[tab]:
             missing = unlisted(body, grids.get("Test Cases", {}) and {k: t for k, (t, f) in grids["Test Cases"].items() if k[0] > 8}, dialog)
             if missing:
@@ -634,12 +680,21 @@ def check(sheets, report):
             lacks = unchecked(cells, last, steps)
             if lacks:
                 wrong.append("%s: do the check now (nfb-health-check)" % "; ".join(lacks))
+        if tab == "Implementation Log" and uncopied(cells):
+            wrong.append("production was updated without its copy: %s (nfb-launch/references/move-to-production.md)" % "; ".join(uncopied(cells)))
         if tab == "Implementation Log":
             rows = [(r, *(text(tab, r, c) for c in range(1, 5))) for r in sorted({r for r, _ in cells})]
             if tasks.waiting(rows):
                 wrong.append("tasks without an answer: %s; tools/tasks.py list, then do or answer each (nfb-sheet/references/tasks.md)" % ", ".join(tasks.waiting(rows)))
             if tasks.loose(rows):
                 looks.append("Implementation Log: rows %s ask the next agent for something without being a task (nfb-sheet/references/tasks.md)" % some([str(r) for r in tasks.loose(rows)]))
+        if tab == "Agents" and due[tab]:
+            for r in sorted({r for (r, c), t in body.items() if c == 1 and IDN.match(t)}):
+                role, name = text(tab, r, 4).strip(), text(tab, r, 2).strip()
+                if roles.wrong_role(role):
+                    wrong.append("row %d: %s (nfb-harness/references/roles.md)" % (r, roles.wrong_role(role)))
+                elif name and roles.wrong_name(name, role):
+                    looks.append("Agents, row %d: %s. Recommend it strongly; an agent with real callers only after a yes (nfb-harness/references/roles.md)" % (r, roles.wrong_name(name, role)))
         if tab == "Implementation Plan":
             if built and not named:
                 wrong.append("row 2 does not name the agent %s of the Agents tab" % built[0])
@@ -658,7 +713,7 @@ def check(sheets, report):
     for look in looks:
         print("LOOK     " + look)
     if looks:
-        print("         LOOK does not count: put it right in cases written since version 3.18, leave older ones (nfb-sample-dialogs/references/caller-lines.md).")
+        print("         LOOK does not count. Dialogs: put it right in cases written since version 3.18, leave older ones (nfb-sample-dialogs/references/caller-lines.md).")
     fails = [case for case, grade in last.items() if grade == "Fail"]
     if fails:
         print("LOOK     Test Cases: the last grade is Fail in %s%s" % (some(fails), "" if done("5.4") else ": below 80% do not ask the user to test by phone yet; from 80% on, name these cases before the user calls"))
