@@ -43,6 +43,9 @@ The setting of the booking way decides which of them a guest meets: the reservat
 | TF-35 | A LOST JACKET, AND THE RESTAURANT IS CLOSED | message |
 | TF-36 | DANGER · the emergency number first, then the team | emergency, message |
 | TF-37 | NO NUMBER ARRIVES · a web call | table_booking |
+| TF-38 | A PERSON IS ASKED FOR, AND THE RESTAURANT IS CLOSED | person, message |
+| TF-39 | THE TRANSFER DID NOT COME THROUGH · the guest calls again and is connected again | person |
+| TF-40 | THE KEY 0, OR "HOSTESS" · the same as asking for a person | person |
 
 ## TF-01 · HAPPY PATH · the agent books on the reservation page and tells the outcome on the line
 
@@ -535,7 +538,7 @@ Functions: existing_reservation, person
 ```
 A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
 U: Can I speak to a person, please?
-A: Of course! May I ask what it's about? I can book a table or answer most questions right away.
+A: Of course! I can book, change or cancel a reservation, and answer most questions right away. May I ask what it's about?
 U: I need to cancel my reservation.
 A: I can take care of that for you right now. One moment, I'm looking up your reservation now.
 -> find_reservation(purpose="cancel", times_done=0)
@@ -783,7 +786,7 @@ Functions: person
 ```
 A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
 U: Can I speak to a person, please?
-A: Of course! May I ask what it's about? I can book a table or answer most questions right away.
+A: Of course! I can book, change or cancel a reservation, and answer most questions right away. May I ask what it's about?
 U: I'd rather just talk to someone.
 A: I'm transferring you to our team now.
 -> transfer_call(asked_what_it_is_about="I asked and they gave no reason", reason="gave no reason when asked")
@@ -835,7 +838,7 @@ Functions: message
 ```
 A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
 U: I think I left my jacket at the restaurant last night.
-A: I'm so sorry about that. I can't connect you right now, but I can pass a message to the manager. What does the jacket look like?
+A: I'm so sorry about that. We're closed right now, so I can't connect you; we open at eleven tomorrow morning. I can pass a message to the manager. What does the jacket look like?
 U: It's dark blue, with a silver zipper.
 A: What's your first and last name, please?
 U: William Hart.
@@ -887,4 +890,59 @@ A: Wonderful, I'm booking your table right now!
 -> book_table(full_name="Nora Whitfield", date=2027-01-08, time=19:30, guests=2, phone_confirmed=true, phone_number="16505550122", caller_agreed=true)
 <- placed: the order is on its way, not booked yet
 A: It takes about half a minute. While we wait: have you dined with us before?
+```
+
+## TF-38 · A PERSON IS ASKED FOR, AND THE RESTAURANT IS CLOSED
+
+Functions: person, message
+
+Before the call: the restaurant is closed.
+
+```
+A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
+U: Hostess, please.
+A: We're closed right now, so I can't connect you; we open at eleven tomorrow morning. Shall I pass a message to the manager, or can I help you myself?
+U: A message, please. I'd like to know if you have a place for a stroller.
+A: What's your first and last name, please?
+U: Olivia Marsh.
+A: Can the team reach you on the number ending in 0128?
+U: Yes.
+A: So you would like to know whether there is a place for a stroller. Shall I pass this to the manager?
+U: Yes, please.
+A: I'm passing it to the manager right now.
+-> relay_message(message="question: is there a place for a stroller", full_name="Olivia Marsh", phone_confirmed=true, caller_agreed=true)
+<- the message is passed on
+A: The manager has your message. Is there anything else I can help you with?
+U: No, thank you.
+A: It was a pleasure, Olivia. Have a wonderful evening!
+```
+
+## TF-39 · THE TRANSFER DID NOT COME THROUGH · the guest calls again and is connected again
+
+Functions: person
+
+Before the call: the restaurant is open. The guest was transferred a minute ago, and nobody picked up.
+
+```
+A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
+U: I was just cut off. I need to talk to somebody, please.
+A: I'm transferring you to our team now.
+-> transfer_call(asked_what_it_is_about="they told me the reason", reason="was transferred a minute ago and the call was cut off")
+[the call is put through]
+```
+
+## TF-40 · THE KEY 0, OR "HOSTESS" · the same as asking for a person
+
+Functions: person
+
+Before the call: the restaurant is open.
+
+```
+A: Thank you for calling Harbor Grill! I'm Tess. How can I help you?
+[the caller presses the key 0]
+A: Of course! I can book, change or cancel a reservation, and answer most questions right away. May I ask what it's about?
+U: The hostess, please.
+A: I'm transferring you to our team now.
+-> transfer_call(asked_what_it_is_about="I asked and they gave no reason", reason="gave no reason when asked")
+[the call is put through]
 ```
