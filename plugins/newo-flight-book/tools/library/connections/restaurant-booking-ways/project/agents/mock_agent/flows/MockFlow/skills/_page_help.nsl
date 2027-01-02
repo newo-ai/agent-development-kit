@@ -1,0 +1,12 @@
+{# the guest finishes on a page (a link, a card, a cancellation by link): the fact that opens the scenario "help on the page".
+   Read from the key words of the adapter's own answers. While a reservation is being changed, a free time with a card is
+   only a wish, so the guest stays in the scenario of that reservation #}
+{% set s = say ~ "" %}
+{# what comes next for a new table, from what this call already knows #}
+{% set next = _then_ask(user_id=user_id, say=s) %}
+{{SetPersonaAttribute(id=user_id, field="mock_then_ask", value=next)}}
+{% set way = "card" if "CARD STILL NEEDED" in s else ("sent" if "NOT BOOKED, THE LINK IS TEXTED" in s or "THE LINK IS TEXTED NOW" in s or "THE LINK WAS TEXTED BEFORE" in s else ("link" if "BY LINK" in s and "BY LINK, for a card, only" not in s else "")) %}
+{% if way == "" %}{{Return()}}{% endif %}
+{% set cur = ((json.loads(GetPersonaAttribute(id=user_id, field="cv2_state") or "{}").get("sc") or {}).get("cur") or "") ~ "" %}
+{% if way == "link" and s[:5] in ["free:", "other"] and cur == "scenario_support_care" %}{{Return()}}{% endif %}
+{{SetPersonaAttribute(id=user_id, field="mock_page_help", value=way ~ " " ~ datetime.datetime.now().isoformat())}}

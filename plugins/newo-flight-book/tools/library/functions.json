@@ -10,6 +10,7 @@
      "values": {
       "link": "the guest books on a page; the agent texts the link",
       "system": "the agent books in the reservation system",
+      "page": "the agent books on the restaurant's reservation page on Google (the button \"Reserve a table\"), with a link, the team or a message when that fails",
       "request": "the agent takes a request, the team confirms",
       "none": "no reservations"
      },
@@ -17,6 +18,14 @@
       [
        "link",
        "request"
+      ],
+      [
+       "page",
+       "link"
+      ],
+      [
+       "page",
+       "system"
       ]
      ]
     },

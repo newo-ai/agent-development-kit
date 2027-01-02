@@ -1,0 +1,43 @@
+{% set user_id = GetUser().id ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value="")}}
+{{SetPersonaAttribute(id=user_id, field="mock_page_help", value="")}}
+{{SetPersonaAttribute(id=user_id, field="mock_own_help", value="")}}
+{% set path = ((GetCustomerAttribute(field="project_attributes_setting_booking_path") or "") ~ "").strip().lower() %}
+{% if path not in ["google_maps", "link", "transfer", "message"] %}{% set path = "system" %}{% endif %}
+{# a table that was booked through the page on Google keeps its own page, whatever the way of booking is today #}
+{% set today = datetime.datetime.now(zoneinfo.ZoneInfo((GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "")).strftime("%Y-%m-%d") %}
+{% set own = namespace(n=0) %}
+{% for b in json.loads(GetPersonaAttribute(id=user_id, field="gm_list") or "[]") %}{% if b.get("date") >= today %}{% set own.n = own.n + 1 %}{% endif %}{% endfor %}
+{% if path == "google_maps" or own.n %}{{_google_look(user_id=user_id)}}{{Return()}}{% endif %}
+{% if path != "system" %}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value="error: ONLY THE TEAM. The reservation cannot be looked up from here right now; the restaurant's team finds it and changes or cancels it.")}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% set raw = GetPersonaAttribute(id=user_id, field="cv2_state") or "{}" %}
+{% set f = json.loads(raw).get("f") or {} %}
+{% set na_raw = ((GetTriggeredAct().arguments.get("native_args") or "") ~ "").strip() %}
+{% set na = json.loads(na_raw) if na_raw.startswith("{") else {} %}
+{% for k, v in na.items() %}
+{% if (v ~ "").strip() != "" %}{% set _ = f.update({k: {"v": v ~ ""}}) %}{% endif %}
+{% endfor %}
+{% set phone_raw = (((f.get("user_phone") or {}).get("v") or "") ~ "").strip() %}
+{% set dg = [] %}{% for c in phone_raw %}{% if c in "0123456789" %}{% set _ = dg.append(c) %}{% endif %}{% endfor %}
+{% set digits = dg | join("") %}
+{% if digits | length == 10 and not phone_raw.startswith("+") %}{% set phone = "+1" ~ digits %}{% elif digits | length >= 8 %}{% set phone = "+" ~ digits %}{% else %}{% set phone = "" %}{% endif %}
+{# privacy: only the phone the guest is calling from, or the number of a table this guest ordered here #}
+{% set line_raw = ((GetPersonaAttribute(id=user_id, field="detected_phone_number_with_country_code") or "") ~ "").strip() %}
+{% set ld = [] %}{% for c in line_raw %}{% if c in "0123456789" %}{% set _ = ld.append(c) %}{% endif %}{% endfor %}
+{% set line = ("+1" if ld | length == 10 and not line_raw.startswith("+") else "+") ~ ld | join("") if ld | length >= 8 else "" %}
+{% set ordered = ((json.loads(GetPersonaAttribute(id=user_id, field="ot_book") or "{}").get("phone") or "") ~ "").strip() %}
+{% if phone == "" or phone != ordered %}{% set phone = line %}{% endif %}
+{% if phone == "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_find_result", value="error: OTHER NUMBER. A reservation can be spoken about only with the phone it was booked from. The guest calls from that number.")}}
+{{SetPersonaAttribute(id=user_id, field="mock_find_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="ot_find", value=json.dumps({"rid": rid, "phone": phone, "list": [], "todo": []}, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="search_bookings", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, days="30", phone=phone, targetAction="ot_find", requestId=rid)}}

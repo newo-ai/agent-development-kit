@@ -1,0 +1,37 @@
+{# the restaurant's own link by text: the page for food orders, or the page where the guest books the table of this call. The words
+   are fixed, no model writes them. A number that is not warmed up yet gets its text later by a timer; the agent goes on at once #}
+{% set user_id = GetUser().id ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_result", value="")}}
+{% set f = json.loads(GetPersonaAttribute(id=user_id, field="cv2_state") or "{}").get("f") or {} %}
+{% set na_raw = ((GetTriggeredAct().arguments.get("native_args") or "") ~ "").strip() %}
+{% set na = json.loads(na_raw) if na_raw.startswith("{") else {} %}
+{% for k, v in na.items() %}{% if (v ~ "").strip() != "" %}{% set _ = f.update({k: {"v": v ~ ""}}) %}{% endif %}{% endfor %}
+{% set what = (((f.get("link_for") or {}).get("v") or "") ~ "").strip().lower() %}
+{% set lang = (((f.get("link_language") or {}).get("v") or "") ~ "").strip().lower()[:2].replace("sp", "es") %}
+{% set raw = (((f.get("user_phone") or {}).get("v") or GetPersonaAttribute(id=user_id, field="detected_phone_number_with_country_code") or "") ~ "").strip() %}
+{% set dg = [] %}{% for c in raw %}{% if c in "0123456789" %}{% set _ = dg.append(c) %}{% endif %}{% endfor %}
+{% set phone = ("+1" if dg | length == 10 and not raw.startswith("+") else "+") ~ dg | join("") if dg | length >= 8 else "" %}
+{% set name = ((GetCustomerAttribute(field="project_business_name") or "") ~ "").strip() %}
+{% if what == "table" %}
+{% set url = ((GetPersonaAttribute(id=user_id, field="mock_table_link") or GetCustomerAttribute(field="project_attributes_restaurant_googlemaps_reservation_url") or "") ~ "").strip() %}
+{% set words = {"es": "la mesa aún NO está reservada. Termine la reserva en esta página: ", "ru": "столик ещё НЕ забронирован. Завершите бронирование на этой странице: ", "uk": "столик ще НЕ заброньовано. Завершіть бронювання на цій сторінці: "}.get(lang, "your table is NOT booked yet. Please finish the booking on this page: ") %}
+{% else %}
+{% set url = ((GetCustomerAttribute(field="project_attributes_general_purchase_url") or "") ~ "").strip() %}
+{% set words = {"es": "haga aquí su pedido, a domicilio o para recoger: ", "ru": "заказ с доставкой или на вынос здесь: ", "uk": "замовлення з доставкою або на виніс тут: "}.get(lang, "order here, for delivery or pick-up: ") %}
+{% endif %}
+{% if phone == "" or url == "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_result", value="error: " ~ ("there is no number for the text." if url else "there is no such link."))}}
+{% else %}
+{% set text = name ~ ": " ~ words ~ url %}
+{% set warm = ((GetPersonaAttribute(id=user_id, field="cv2_sms_warm_ready_ts") or "") ~ "").strip() %}
+{% set left = (datetime.datetime.fromisoformat(warm) - datetime.datetime.now(zoneinfo.ZoneInfo("UTC"))).total_seconds() | int if "T" in warm and ("+" in warm) else 0 %}
+{% if left > 0 %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_due", value=json.dumps({"phone": phone, "text": text}, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="text_link_due", timerName="text_link_due", personaId=user_id, interval=(left if left < 240 else 240) ~ "", enabled="True")}}
+{% else %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=text, phone_number=phone, notify="false")}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_result", value="sent: the text is on its way.")}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the link was texted")}}

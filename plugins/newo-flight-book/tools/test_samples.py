@@ -4,12 +4,14 @@ import copy
 import io
 import json
 import pathlib
+import re
 import tempfile
 import unittest
 
 import samples as s
 
 LINK, SYSTEM, PHONE = "restaurant/tables-by-link", "restaurant/tables-in-system", "ivr-support/routing-with-answers"
+PAGE = "restaurant/tables-with-fallbacks"
 
 
 def quiet(work, *args):
@@ -58,7 +60,7 @@ class SamplesTest(unittest.TestCase):
     def test_no_sample_holds_a_tool_that_only_notes_a_value(self):
         for folder, card in s.cards():
             tools = s.load(folder / "contract" / "layer.json").get("native_tools", {})
-            self.assertEqual([], [n for n, t in tools.items() if n.startswith("record_") and t is not None], card["id"])
+            self.assertEqual([], [n for n, t in tools.items() if n.startswith("record_") and t is not None and not s.WORDS_FIRST.search(json.dumps(t))], card["id"])
 
     # ---------- the choice
 
@@ -118,6 +120,18 @@ class SamplesTest(unittest.TestCase):
         self.assertEqual(("13", "12"), (got["sevenrooms_large_party_from"], got["sevenrooms_sim_max_party"]))
         self.edit("layer.json", lambda layer: layer["nouns"].pop("large_party_from"))
         self.assertTrue(any("sevenrooms_sim_max_party" in r for r in self.red()))
+
+    def test_the_reservation_page_has_a_base_and_a_connection_of_its_own(self):
+        self.assertEqual((PAGE, 1.0, []), self.choose(table_booking="page", existing_reservation="link", large_party="transfer", person="transfer"))
+        self.assertIn("Do not shorten", quiet(s.start, PAGE, "the page", self.folder)[1])
+        quiet(s.connect, "restaurant-booking-ways", self.folder)
+        mine = s.load(self.contract / "settings.json")
+        self.assertEqual(("google_maps", "simulator"), (mine["project_attributes_setting_booking_path"], mine["google_booking_mode"]))
+        self.assertTrue(any("googlemaps_reservation_url" in r for r in self.red()))  # the page of this restaurant is a fact
+        # the booking ways read the values of the restaurant from the contract; none of them is written out in the code
+        code = "".join(p.read_text(encoding="utf-8") for p in (s.LIBRARY / "connections" / "restaurant-booking-ways").rglob("*.nsl"))
+        read = set(re.findall(r'_own\(noun="(\w+)"\)', code))
+        self.assertEqual({"manager_from", "manager_to", "table_system"}, read & set(s.load(self.contract / "layer.json")["nouns"]))
 
     def test_a_connection_needs_the_base_it_was_made_for(self):
         self.started(LINK)

@@ -1,0 +1,8 @@
+{# the number is warmed up now: the text with the link that waited for it goes out, once #}
+{% set user_id = GetUser().id ~ "" %}
+{% set due = json.loads(GetPersonaAttribute(id=user_id, field="mock_link_due") or "{}") %}
+{{SetPersonaAttribute(id=user_id, field="mock_link_due", value="")}}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="text_link_due", timerName="text_link_due", personaId=user_id, interval="-1", enabled="False")}}
+{% if due.get("phone") and due.get("text") %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=due.get("text"), phone_number=due.get("phone"), notify="false")}}
+{% endif %}

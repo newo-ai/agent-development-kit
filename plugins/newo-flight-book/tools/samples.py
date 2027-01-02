@@ -206,7 +206,9 @@ def start(name, why, folder):
         print("      With a web chat for customers: the (T) dialogs and the chat side of the layer are in the base. Without one: leave the (T) dialogs out, and %s is False" % CHAT_VERSION)
     else:
         print("      This sample has NO chat side. A web chat for customers: write the (T) dialogs and the chat side yourself (nfb-sample-dialogs/references/templates-chat.md)")
-    if card.get("layout") == "long":
+    if card.get("layout_note"):
+        print("      5. the length of the instructions: %s" % card["layout_note"])
+    elif card.get("layout") == "long":
         print("      5. the instructions of this sample are not shortened yet: do it while you adapt it, before the first test (layouts.md of nfb-health-check)")
     return 0
 

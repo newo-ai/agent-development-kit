@@ -1,0 +1,26 @@
+{# texts the guest the page of one reservation again, only to the number the table was booked with. Returns what the agent reads #}
+{% set kept = json.loads(GetPersonaAttribute(id=user_id, field="gm_list") or "[]") %}
+{% set hit = [] %}
+{% for b in json.loads(GetPersonaAttribute(id=user_id, field="gm_look") or "{}").get("list") or [] %}
+{% if b.get("date") == day and b.get("gone") != "yes" %}{% set _ = hit.append(b) %}{% endif %}
+{% endfor %}
+{% if hit | length != 1 %}
+{{Return(val=("failed: no such reservation on " ~ day ~ ". Nothing was sent.") if not hit else "failed: ONLY THE TEAM. There are several reservations on that day.")}}
+{% endif %}
+{% set b = hit[0] %}
+{% set call = ((GetPersonaAttribute(id=user_id, field="cv2_session_id") or "") ~ "").strip() %}
+{% set before = namespace(v="") %}
+{% for k in kept %}{% if k.get("manage") == b.get("manage") and k.get("date") == b.get("date") and k.get("time") == b.get("time") and call and k.get("texted") == call %}{% set before.v = "yes" %}{% endif %}{% endfor %}
+{% if before.v %}{{Return(val="failed: THE LINK WAS TEXTED BEFORE in this call, no new text goes out. The table still stands until the guest taps Cancel or Modify on that page.")}}{% endif %}
+{% for k in kept %}{% if k.get("manage") == b.get("manage") and k.get("date") == b.get("date") and k.get("time") == b.get("time") %}{% set _ = k.update({"texted": call, "asked": "yes" if what == "cancel" else ""}) %}{% endif %}{% endfor %}
+{{SetPersonaAttribute(id=user_id, field="gm_list", value=json.dumps(kept, ensure_ascii=False, indent=2))}}
+{% set d = datetime.date.fromisoformat(b.get("date")) %}
+{% set head = d.strftime("%A, %B ") ~ d.day ~ " at " ~ datetime.time.fromisoformat(b.get("time")).strftime("%I:%M %p").lstrip("0") ~ ", " ~ b.get("party") ~ (" guest" if b.get("party") ~ "" == "1" else " guests") %}
+{% set name = ((GetCustomerAttribute(field="project_business_name") or "") ~ "").strip() %}
+{% set text = name ~ ": your table is for " ~ head ~ ". To cancel or change it, open this link and tap Cancel or Modify: " ~ b.get("manage") %}
+{% if b.get("real") == "yes" %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=text, phone_number=b.get("phone"), notify="false", session_test_mode="False")}}
+{% else %}
+{{SendSystemEvent(eventIdn="sms_worker_send_sms", connectorIdn="system", sms_text=text, phone_number=b.get("phone"), notify="false", session_test_mode="True")}}
+{% endif %}
+{{Return(val="failed: THE LINK IS TEXTED NOW to the number of the booking. The table for " ~ head ~ " still stands until the guest taps Cancel or Modify on that page.")}}

@@ -4,7 +4,7 @@ A new agent is not written from an empty page. `tools/library/` holds whole agen
 
 | Industry | Samples |
 |---|---|
-| Restaurant | `restaurant/tables-by-link` (the agent texts a link to the booking page), `restaurant/tables-in-system` (the agent finds, books, moves and cancels in the system itself) |
+| Restaurant | `restaurant/tables-with-fallbacks` (**the usual one:** the agent books on the restaurant's reservation page on Google or in its booking system, and has a link, the team or a message when that fails), `restaurant/tables-in-system` (the agent finds, books, moves and cancels in the system itself), `restaurant/tables-by-link` (the agent only texts a link to the booking page) |
 | Phone menu with answers (IVR support) | `ivr-support/routing-with-answers` |
 
 `python3 tools/samples.py list` shows what is there today. **No sample for the industry: the normal way,** with the common support template, the template dialogs and the ready blocks. Say so in `build-notes.md`; never bend a sample of another industry.
@@ -32,7 +32,7 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | 4 | **A dialog that is as in the base: nothing changes in the contract.** A dialog that differs: change exactly the part that carries it, with one line in `changes`: `{"path": "native_tools.send_link", "because": "SDU-04", "what": "asks for the e-mail as well"}`. | `nfb-contract-forge` |
 | 5 | `samples.py check`: 0 RED before every install. `samples.py diff` shows all differences with their reasons. | `nfb-build` |
 
-**A web chat?** The two restaurant samples have both sides: their `(T)` dialogs and the chat side of the layer. With a web chat in the Requirements keep them, set `project_attributes_setting_scenario_channel_versions_enabled` to `True`, and change them like the rest. Without one leave the `(T)` dialogs out and write `False`; the chat side in the layer then does nothing. **The phone menu has no chat side:** nobody can be connected in a chat, so there the agent answers and takes requests. Write it by `voice-and-chat.md`, part 2, with the dialogs of `templates-chat.md`.
+**A web chat?** `tables-in-system` and `tables-by-link` have both sides: their `(T)` dialogs and the chat side of the layer. With a web chat in the Requirements keep them, set `project_attributes_setting_scenario_channel_versions_enabled` to `True`, and change them like the rest. Without one leave the `(T)` dialogs out and write `False`; the chat side in the layer then does nothing. **`tables-with-fallbacks` is for calls only so far;** a restaurant that needs a web chat in the first phase takes one of the other two. **The phone menu has no chat side:** nobody can be connected in a chat, so there the agent answers and takes requests. Write it by `voice-and-chat.md`, part 2, with the dialogs of `templates-chat.md`.
 
 **A difference without a dialog or a requirement behind it is a mistake.** "It seemed better" is no reason: the base works, and every free change takes away some of that.
 
@@ -47,17 +47,19 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | `contract/routing_directory.json` | for a phone menu: departments, questions, rules |
 | `voice` in the card, `contract/voice.json` in the project | the quiet sound of this industry, for both voice connectors |
 
-**Connections:** `tools/library/connections/` holds the systems that a sample can talk to, each with a simulator. `samples.py connections` lists them and what is proven, `samples.py connect sevenrooms` writes the project as a ZIP and its settings into the project folder; the steps stand in its `README.md`. The contract is the same on the simulator and on the real system: only the mode changes.
+**Connections:** `tools/library/connections/` holds the systems that a sample can talk to, each with a simulator. `samples.py connections` lists them and what is proven, `samples.py connect <name>` writes the project as a ZIP and its settings into the project folder; the steps stand in its `README.md`. The contract is the same on the simulator and on the real system: only the mode changes.
 
 In the project, `contract/base/` keeps the sample as it was. **Never edit it:** it shows later whether a defect came with the base or with your change (`../../nfb-debug/references/mine-or-the-template.md`).
 
 ## Words before every tool
 
-The one rule that every sample keeps without an exception: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no tool that only notes a value: the values travel as arguments of the action itself. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
+The one rule that every sample keeps without an exception: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no silent tool that only notes a value: the values travel as arguments of the action itself. The one that saves another phone number says "Thank you." first. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
 
 ## Short instructions
 
-The short layout is the standard of every sample, and what you add keeps it short: a booking up to 13,000 characters, questions up to 10,000, a phone menu up to 6,000. What this business says often goes into its facts; what callers rarely ask goes into the knowledge base. The two restaurant samples are not shortened yet: do it while you adapt them, before the first test (`../../nfb-health-check/references/layouts.md`).
+The short layout is the standard of every sample, and what you add keeps it short: a booking up to 13,000 characters, questions up to 10,000, a phone menu up to 6,000. What this business says often goes into its facts; what callers rarely ask goes into the knowledge base. `tables-in-system` and `tables-by-link` are not shortened yet: do it while you adapt them, before the first test (`../../nfb-health-check/references/layouts.md`).
+
+**`tables-with-fallbacks` is shortened already** and stays as it is: four scenarios, each with about 9,000 characters of steps, up to about 17,000 with everything around them. That is above the usual limit, it was decided for this sample, and H49 needs no question to the user as long as it stays below 17,000. Keep it there with the facts: `business_context` up to 1,500 characters, the menu and the long answers in the knowledge base.
 
 ## Versions
 

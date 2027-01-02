@@ -1,0 +1,7 @@
+include:
+- agents/mock_agent/agent.yaml
+name: BackendMock
+description: The booking ways of a restaurant - its booking system, its reservation page, a link, the team, a message. With a simulator.
+is_auto_update_enabled: false
+attributes: []
+libraries: {}
