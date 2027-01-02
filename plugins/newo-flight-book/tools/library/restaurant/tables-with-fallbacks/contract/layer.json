@@ -1480,7 +1480,7 @@
    "_merge": true,
    "schema": {
     "name": "record_user_phone",
-    "description": "Save another phone number that the caller said, after you read it back and they said yes. FIRST say \"Thank you.\", in the caller's language, THEN call it, in the same turn, and go straight on with the next question or action; never mention the tool.",
+    "description": "Save another phone number. When they say one, your whole answer is the number, digit by digit, and \"Is that right?\"; then wait for their answer, this tool comes later. With their yes to these digits: FIRST say \"Thank you.\", in the caller's language, THEN call it, in the same turn, and go straight on with the next question or action. A number that was not read back is never saved. Never mention the tool.",
     "parameters": {
      "type": "object",
      "properties": {
