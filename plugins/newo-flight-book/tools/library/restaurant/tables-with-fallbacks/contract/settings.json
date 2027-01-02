@@ -8,6 +8,8 @@
  "project_attributes_setting_sms_send_information_allowed_content": "- Link to book a table, for a caller who wants a TABLE (never the website): '<name of the restaurant>: your table is NOT booked yet. Please finish it here:' and then the filled-in reservation link given for this caller, exactly as it stands, to its last character. Only when no filled-in link is given: <link of the reservation page on Google> with the day, the time and the number of guests to choose there. Never write that the table is booked\n- Link to order food online: 'Order from <name of the restaurant> here: <link of the page where guests order food>'\n- Basic contact details if requested: <address of the restaurant>, <website>",
  "project_attributes_setting_transfer_call_enabled": "<True when somebody can take calls, with a test number first; otherwise False>",
  "project_attributes_setting_transfer_call_criteria": "- Confirm an existing reservation, a reservation from another number, running late, lost items, ticketed events\n- The caller asks for a person without giving a reason, or asks again\n- Large groups, private dining and catering from {noun:manager_from} to {noun:manager_to}, after the details are collected",
+ "project_attributes_setting_transfer_call_phone_numbers": "",
+ "project_business_non_working_hour_escalation_phone": "",
  "project_attributes_setting_return_after_transfer_enabled": "True",
  "project_attributes_setting_transfer_call_destination_availability_check_enabled": "True",
  "project_attributes_setting_phone_last4_check_enabled": "True",

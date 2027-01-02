@@ -64,7 +64,9 @@ The rule that every sample keeps: the agent says that it heard the request, and 
 
 The short layout is the standard of every sample, and what you add keeps it short: a booking up to 13,000 characters, questions up to 10,000, a phone menu up to 6,000. What this business says often goes into its facts; what callers rarely ask goes into the knowledge base. `tables-in-system` and `tables-by-link` are not shortened yet: do it while you adapt them, before the first test (`../../nfb-health-check/references/layouts.md`).
 
-**`tables-with-fallbacks` is shortened already** and stays as it is: four scenarios, each with about 9,000 characters of steps, up to about 17,000 with everything around them. That is above the usual limit, it was decided for this sample, and H49 needs no question to the user as long as it stays below 17,000. Keep it there with the facts: `business_context` up to 1,500 characters, the menu and the long answers in the knowledge base.
+**`tables-with-fallbacks` is shortened already** and stays as it is. The start holds the first request, the questions and the way to a person, with under 5,000 characters of steps; the booking, a reservation they have, the page and the large groups are scenarios of their own. With everything around the steps the start is about 12,000 characters. Keep it there with the facts: `business_context` up to 1,500 characters, the menu and the long answers in the knowledge base.
+
+**Two settings of it decide every transfer.** One transfer phone for everything: leave the list `setting_transfer_call_phone_numbers` empty, so that the platform takes the working-hours phone by rule; with a list a second model chooses, and it may choose none. The phone for closed hours stays empty too, unless somebody really answers there.
 
 ## Versions
 

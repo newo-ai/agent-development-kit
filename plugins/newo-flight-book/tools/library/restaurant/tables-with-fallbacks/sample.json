@@ -1,7 +1,7 @@
 {
  "id": "restaurant/tables-with-fallbacks",
  "industry": "restaurant",
- "version": "1.0.0",
+ "version": "1.1.0",
  "title": "Restaurant: the agent books on the reservation page, and has another way when one fails",
  "summary": "Finds free tables and books them while the guest is on the line: on the restaurant's reservation page on Google, or in its booking system. When that does not work, it texts the link, connects to the team or takes a message: one setting decides, the contract stays the same. A guest cancels or moves a table with one text. Large parties and catering go to the manager, food orders to a page.",
  "good_for": [
@@ -17,8 +17,8 @@
  ],
  "popular": true,
  "status": "first version",
- "layout": "long",
- "layout_note": "About 9,000 characters of steps in each scenario, measured and played in this length. Do not shorten or reword them; change only what a dialog of this business needs.",
+ "layout": "short",
+ "layout_note": "Short already: the start has under 5,000 characters of steps, the booking has a scenario of its own. Measured and played in this length. Do not shorten or reword the steps; change only what a dialog of this business needs.",
  "core": {
   "module": "the shared base agent of Newo",
   "min_version": "2.1.27",
@@ -376,6 +376,29 @@
    "functions": [
     "table_booking"
    ]
+  },
+  {
+   "id": "TF-38",
+   "title": "A PERSON IS ASKED FOR, AND THE RESTAURANT IS CLOSED",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-39",
+   "title": "THE TRANSFER DID NOT COME THROUGH · the guest calls again and is connected again",
+   "functions": [
+    "person"
+   ]
+  },
+  {
+   "id": "TF-40",
+   "title": "THE KEY 0, OR \"HOSTESS\" · the same as asking for a person",
+   "functions": [
+    "person"
+   ]
   }
- ]
+ ],
+ "news": "1.1.0: a short start (under 5,000 characters) with a scenario of its own for the booking; open and closed hours are told apart in the first words; a transfer may run again; one transfer number by rule."
 }
