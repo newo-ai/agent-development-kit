@@ -29,6 +29,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 | S1 | **Put the approved dialogs beside `contract/base/dialogs.md`.** For each dialog one line in `build-notes.md`: as in the base, changed (what exactly), new, or left out. |
 | S2 | **As in the base: touch nothing.** |
 | S3 | **The facts** of `base.json`: the value into the file, its source into `value_from`. |
+| S3a | **A value of the business that you add or change goes into `nouns`, once** (`references/parameters.md`). |
 | S4 | **Changed or new: rows 1 to 9 below for that dialog alone.** Find the part that carries it (`pieces` and `functions` in the card), change the smallest thing, and write the line into `changes` of `base.json`: path, because (`SDU-04` or `R-12`), what. Another sample of the same industry does this step already: take the shape from there. |
 | S5 | **Left out:** take out its words and switch its tool off. Nothing else may still speak of it. |
 | S6 | Rows 4 and 5 once over all dialogs: does the change disturb a dialog that stayed? |
@@ -52,6 +53,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 1a | **FIND WHAT EXISTS, BEFORE YOU WRITE.** For each small step of the dialogs (a booking, a text, a phone number, a message to the team, a transfer, the ending) look how the template and other industries do it, and fill the comparison table. A contract starts from what was already learned. **The same for its settings:** each one you take from the template is compared with what the dialogs need (part 2a there). | `references/known-steps.md` |
 | 1b | **Languages.** Take the answer from the languages row of the Requirements tab, never from an earlier agent: primary, secondary, multilingual yes or no, each with its source. The dialogs show the same languages. Differences go to the owner before you go on. | `../nfb-design/references/languages.md` |
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
+| 2a | **ONE PARAMETER, ONE PLACE.** A value the business sets (from how many guests, how many minutes, a fee, the team's hours, a link) is generalised into one entry of `nouns`; every step, description, gate, computed field and adapter uses its name. Decide `parameters` in the plan. | `references/parameters.md` |
 | 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. **For everything that is sent out: which of the two kinds is it, does the same information go out twice, what does a refusal stop?** Tell the user once more, with your recommendation. **The requirements or an example agent send a lead in the middle of the call: explain kindly why the end is better, before you build it** (the reasons and the words are in the file). | `references/worksheet.md`, `references/two-kinds-of-sends.md` |
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
 | 5 | **Scenarios: the fewest that work.** Start from one. Each further one needs a reason. | `references/scenarios-and-seams.md` |
@@ -92,6 +94,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **A read-back written for the phone, in an agent that also has a chat.** The step says what happens by voice and what in a chat; a general rule at the top is not enough. And letters are read with one table of all 26: `references/voice-and-chat.md`.
 - **"Say so" in a step.** What must be said stands there word for word (`references/step-text.md`).
 - **The reactions are lost on the way.** The dialogs congratulate, the contract only asks. Give each its place: `references/step-text.md`, "Reactions".
+- **The same number in two texts.** "10 guests" in the step, 10 in the computed field, 11 in the adapter: one is changed, the others stay. `references/parameters.md`.
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.
 - **A fix made of more text.** What holds: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom help with counting, completeness, number formats and scenario changes.
 - **Green is not proof.** The script compares; it does not think. A green check with an unread dialog is worth nothing.
@@ -107,6 +110,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Only an emergency that the template orders first, and a case the owner wants silent, have their reason in the plan.
+- [ ] Every value the business may change stands once in `nouns`, and nowhere written out (`tools/parameters.py`, 0 RED).
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

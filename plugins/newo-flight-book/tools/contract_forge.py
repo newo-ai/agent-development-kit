@@ -29,6 +29,8 @@ import json
 import re
 import sys
 
+import parameters
+
 SWITCH_S = 3.0  # seconds a scenario change costs, measured 2.5 to 3.8
 STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
 # required: no action without it. asked: asked every time, a refusal is an answer. optional: never holds anything back.
@@ -575,6 +577,7 @@ def read(dialogs, contract, layer=None):
                         open_questions.setdefault(plain(question), (question.strip(), row["id"]))
     plan["questions_without_field"] = [{"question": q, "row": r, "decision": "<field, choice, or not a value>"}
                                        for q, r in open_questions.values()]
+    plan["parameters"] = parameters.in_dialogs(dialogs)
     return plan, list(dict.fromkeys(notes))
 
 
@@ -590,6 +593,7 @@ def worksheet(plan, notes):
         print("\n%s" % title)
         for item in plan[key]:
             print("  " + show(item))
+    print("\nValues of the business that the agent says: %s" % (", ".join("%s (%s)" % (p["says"], ", ".join(p["rows"])) for p in plan["parameters"]) or "none"))
     print("\nQuestions with no field: %d (in the plan file)" % len(plan["questions_without_field"]))
     print("\nFindings")
     print("\n".join("  " + n for n in notes) or "  none")
@@ -651,6 +655,10 @@ def plan_errors(plan):
                     out.append("actions[%d] (%s) names no scenario" % (i, item.get("tool")))
                 if "silent" in item and not (isinstance(item["silent"], str) and len(item["silent"].split()) > 2):
                     out.append("actions[%d] (%s): \"silent\" holds the reason in words" % (i, item.get("tool")))
+    for i, item in enumerate(listed(plan.get("parameters"))):
+        name = str(item.get("name", "")) if isinstance(item, dict) else ""
+        if not name.startswith("<") and not (parameters.NAME.match(name) and str(item.get("value") or "").strip()):
+            out.append("parameters[%d] needs \"name\" (small letters and _, or fact) and \"value\"" % i)
     if not out:
         tools = {a["tool"] for a in listed(plan.get("actions"))}
         out += ["field %s: its action %s is not in the plan" % (f["name"], f["action"]) for f in listed(plan.get("fields"))
@@ -661,6 +669,11 @@ def plan_errors(plan):
 
 def ask_text(question):
     return 'Ask once, word for word: "%s"' % question
+
+
+def named(plan):
+    """{name: value} of the parameters of the plan; "fact" is only told, from the knowledge."""
+    return {p["name"]: str(p["value"]) for p in listed(plan.get("parameters")) if p["name"] != "fact"}
 
 
 def build_layer(plan, contract, live):
@@ -677,6 +690,12 @@ def build_layer(plan, contract, live):
         if plan["start"] not in contract.scenarios:
             problems.append("start: no scenario %s in the contract" % plan["start"])
         layer["initial_scenario"] = plan["start"]
+    for name, value in named(plan).items():
+        old = part("nouns").get(name)
+        if old not in (None, value):
+            problems.append("BY HAND nouns.%s: the layer says \"%s\", the plan \"%s\". Which one is right today?" % (name, old, value))
+        else:
+            part("nouns")[name] = value
     for action in plan["actions"]:
         if action["kind"] != "action":
             continue
@@ -1161,6 +1180,11 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
                 red("install report, %s: %s" % (key, item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)))
     for key in unread_keys(layer):
         red("the layer key %s is not read: its text never reaches the model" % key)
+    if layer:
+        out += parameters.check(layer, {**contract.data, "_texts": texts})
+        for name, value in named(plan).items():
+            if objects_or_plain(layer.get("nouns")).get(name) != value:
+                red("the parameter %s of the plan (%s) does not stand in \"nouns\" of the layer with this value" % (name, value))
     for name, scenario in objects(layer, "scenarios").items():
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)

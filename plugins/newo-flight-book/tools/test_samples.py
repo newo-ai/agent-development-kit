@@ -110,6 +110,15 @@ class SamplesTest(unittest.TestCase):
         with s.zipfile.ZipFile(str(self.folder / "connection" / "sevenrooms.zip")) as z:
             self.assertTrue(z.namelist() and not any(n.startswith(("/", "project/")) for n in z.namelist()))
 
+    def test_a_connection_gets_the_limit_of_the_contract(self):
+        self.started(SYSTEM)
+        quiet(s.connect, "sevenrooms", self.folder)
+        self.edit("layer.json", lambda layer: layer["nouns"].update(large_party_from="13"))
+        got = s.account_settings(self.contract)
+        self.assertEqual(("13", "12"), (got["sevenrooms_large_party_from"], got["sevenrooms_sim_max_party"]))
+        self.edit("layer.json", lambda layer: layer["nouns"].pop("large_party_from"))
+        self.assertTrue(any("sevenrooms_sim_max_party" in r for r in self.red()))
+
     def test_a_connection_needs_the_base_it_was_made_for(self):
         self.started(LINK)
         with self.assertRaises(SystemExit):

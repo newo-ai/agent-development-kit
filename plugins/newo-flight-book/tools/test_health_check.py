@@ -24,7 +24,7 @@ GOOD = {
     SET + "voice_session_close_after_call_s": "", SET + "voice_session_close_after_goodbye_s": "", SET + "test_mode": "True", h.OWN_QUEUE: "True",
     SET + "conversation_session_timeout_unfinished_chat": "580", h.AGENT + "primary_language": "English",
     h.BOOK: "https://docs.google.com/spreadsheets/d/exampleFlightBookOfHarborGrill", h.AGENT + "gender": "male", h.AGENT + "name": "Sam",
-    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam.", "project_business_industry": "Restaurant"}
+    h.AGENT + "voice_greeting_phrase": "Harbor Grill, this is Sam.", PRIVATE + "voice_greeting_phrase": "Harbor Grill, this is Sam.", "project_business_industry": "Restaurant", SET + "cv2_contract_org_layer": {}}
 NAME = "Harbor Grill [STAGE]"
 CONNECTORS = {"voice": {n: VOICE for n in h.VOICE}, "all": ["program_timer/notification_timer"]}
 
@@ -78,6 +78,13 @@ class HealthTest(unittest.TestCase):
         self.assertIn("rename it to 'Harbor Grill [PROD]'", said(NAME, "PROD")[0])
         self.assertIn("no official role", said(NAME, "testing")[0])
         self.assertIn("not given", said("", "")[0])
+
+    def test_a_parameter_stands_in_one_place(self):
+        layer = lambda *steps: {"change": {SET + "cv2_contract_org_layer": {"nouns": {"late_minutes": "15"}, "slots": {"main.extra": [{"step": t} for t in steps]}}}}
+        self.assertEqual([], self.red("H54", **layer("Held {noun:late_minutes} minutes.", "After {noun:late_minutes} minutes it is gone.")))
+        self.assertIn("15 minutes is written out in 2 places", self.red("H54", **layer("Held 15 minutes.", "After 15 minutes it is gone."))[0])
+        self.assertIn("late_minute}", self.red("H54", **layer("Held {noun:late_minute} minutes."))[0])
+        self.assertTrue(any("H54" in f for f in self.look("H54", **layer("Held 15 minutes."))))
 
     def test_a_healthy_agent_has_no_red_line(self):
         self.assertEqual([f for f in self.found() if f.startswith("RED")], [])

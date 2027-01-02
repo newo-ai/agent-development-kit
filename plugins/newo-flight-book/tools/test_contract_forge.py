@@ -373,6 +373,17 @@ class Layer(unittest.TestCase):
         self.assertIn("scenarios.care.extra_steps", found)
         self.assertEqual(forge.unread_keys({"voice_tools": [{"enabled_when": {}, "value": {}}], "initial_scenario": "care"}), [])
 
+    def test_a_parameter_of_the_plan_goes_into_nouns(self):
+        contract = forge.Contract(CONTRACT)
+        plan = {"decided": True, "actions": [], "fields": [], "parameters": [{"name": "late_minutes", "value": "15"}, {"name": "fact", "value": "$5"}]}
+        self.assertEqual([], forge.plan_errors(plan))
+        layer, problems = forge.build_layer(plan, contract, {})
+        self.assertEqual(({"late_minutes": "15"}, []), (layer["nouns"], problems))
+        self.assertIn("BY HAND", forge.build_layer(plan, contract, {"nouns": {"late_minutes": "20"}})[1][0])
+        self.assertTrue(any("does not stand in" in t for _, t in forge.check(plan, contract, [], None, None, {"nouns": {"late_minutes": "20"}})))
+        self.assertTrue(forge.plan_errors({**plan, "parameters": [{"name": "Late Minutes", "value": "15"}]}))
+        self.assertTrue(forge.undecided({**plan, "parameters": [{"name": "<a name>", "value": "15"}]}))
+
     def test_order_of_silence_and_example_digits(self):
         plan = {"decided": True}
         layer = {"fields": {"user_phone": {"ask": [{"text": "For example 650 555 0142"}]}}, "standing_rules": ["Stay silent until it answers"]}

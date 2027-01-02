@@ -19,7 +19,7 @@
   "Business": "Restaurant",
   "customers": "guests",
   "customer": "guest",
-  "large_party_size": "10 guests or more",
+  "large_party_from": "10",
   "spoken_page": "saffron lane dot com, slash tables, and then the button Book a table",
   "food_order_line": "Say that guests order pickup and delivery on the restaurant's website, every day from five PM to nine PM, and that they choose the dishes and pay there.",
   "allergy_line": "never call a dish free of something or suitable for a diet. Say that the kitchen has to confirm it for the dish, and offer to pass the question to the team.",
@@ -214,7 +214,7 @@
     },
     {
      "native": "send_link",
-     "step": "THE LINK, never for a large party ({noun:large_party_size}): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence, offer to text the link, and in the same turn ask in these words, with the last four digits of their number: «I see your phone ends in 0142. May I text the link there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. When they change a detail instead of answering, say the new details back and ask about the number again - a change is not a yes. After their yes call send_link with its commit phrase in the same turn. You do not see free tables, only that page does: say the details as their wish, never that a table is free, held or booked.",
+     "step": "THE LINK, never for a large party ({noun:large_party_from} or more guests): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence, offer to text the link, and in the same turn ask in these words, with the last four digits of their number: «I see your phone ends in 0142. May I text the link there?»; when they say no, or the platform has no number, ask for the number, read it back in full and ask whether it is right - it counts only after their yes. Never say the other digits of a number you see, in any language. When they change a detail instead of answering, say the new details back and ask about the number again - a change is not a yes. After their yes call send_link with its commit phrase in the same turn. You do not see free tables, only that page does: say the details as their wish, never that a table is free, held or booked.",
      "channels": [
       "voice"
      ]
@@ -223,7 +223,7 @@
      "channels": [
       "chat"
      ],
-     "step": "THE LINK, never for a large party ({noun:large_party_size}): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence and write the link in that same reply, exactly as it stands: [[project_attributes_general_appointment_url]] Say that the table is reserved only once they finish on that page. No phone number and no yes is needed for this. When they change a detail, name the new details; the link stays the same. You do not see free tables, only that page does: write the details as their wish, never that a table is free, held or booked."
+     "step": "THE LINK, never for a large party ({noun:large_party_from} or more guests): the guest reserves on the restaurant's own page. When you know the number of people, the day and the time, name all three in one sentence and write the link in that same reply, exactly as it stands: [[project_attributes_general_appointment_url]] Say that the table is reserved only once they finish on that page. No phone number and no yes is needed for this. When they change a detail, name the new details; the link stays the same. You do not see free tables, only that page does: write the details as their wish, never that a table is free, held or booked."
     },
     {
      "step": {
@@ -238,7 +238,7 @@
      ]
     },
     {
-     "step": "A LARGE PARTY OR AN EVENT - {noun:large_party_size}, private dining, a buyout, catering: the team arranges it, and the link is never offered. Say so in your first answer, together with the first question. Take what is missing of: how many people, the day, the time, the occasion; then the name and the phone number as for every message. Name no price, deposit or free date yourself."
+     "step": "A LARGE PARTY OR AN EVENT - {noun:large_party_from} or more guests, private dining, a buyout, catering: the team arranges it, and the link is never offered. Say so in your first answer, together with the first question. Take what is missing of: how many people, the day, the time, the occasion; then the name and the phone number as for every message. Name no price, deposit or free date yourself."
     },
     {
      "step": "A TABLE REQUEST FOR THE TEAM - a large party, or a guest for whom the link does not work: it is a message with the number of people, the day, the time and the occasion. After the result say that the request has gone to the team, that it is not a reservation until the team confirms it with them, and that you cannot promise when that will be. To a guest without a large party also say that {noun:no_reservation_line}."

@@ -28,7 +28,7 @@
    "voice": "say that you see their phone ends in and its last four digits, and ask whether you may use it for this booking - never that it is to reach or contact them. If there is no number, ask for one, read it back in full and ask whether it is right.",
    "chat": "a phone number the guest has typed in this chat is right as it stands: use it and ask nothing. When FIELD STATE shows a number from before, ask in one short question whether it may be used for this booking. When there is none, ask for it."
   },
-  "large_party_size": "10 guests or more",
+  "large_party_from": "10",
   "food_order_line": "Say that guests order pickup on the restaurant's website, every day from noon to nine PM, and that they choose the dishes and pay there.",
   "allergy_line": "never call a dish free of something or suitable for a diet. Say that the kitchen has to confirm it for the dish, and that they please tell their server as well.",
   "late_line": "the team knows when they arrive, but you cannot promise that the table is held",
@@ -129,7 +129,7 @@
    "compute": {
     "from": "party_size",
     "op": ">=",
-    "default": "10"
+    "default": "{noun:large_party_from}"
    },
    "description": "Computed by the platform: the number of guests is a large party, which the team arranges"
   },
@@ -1109,7 +1109,7 @@
      "step": "THE SEARCH DID NOT WORK (the system did not answer): say that you are having trouble with the reservation system, never that there is no reservation, and offer to pass the request to the team."
     },
     {
-     "step": "THE SAME RESERVATION MOVES: never book a new one, and take the number of guests and the seating area from it without asking. Ask only for the new day and the new time, in one question, when they have not said them. They named only a day: keep the time of the reservation. A reservation of {noun:large_party_size} is moved by the team: take a message."
+     "step": "THE SAME RESERVATION MOVES: never book a new one, and take the number of guests and the seating area from it without asking. Ask only for the new day and the new time, in one question, when they have not said them. They named only a day: keep the time of the reservation. A reservation of {noun:large_party_from} or more guests is moved by the team: take a message."
     },
     {
      "tool": "tool_check_availability",
@@ -1303,7 +1303,7 @@
      }
     },
     {
-     "step": "A NEW TABLE, when it is not a large party ({noun:large_party_size}): you book it yourself, now, in the reservation system. Be glad about it, say back in two or three words what they gave, and ask, in ONE question, for what is still missing of these two: how many people will be in their party and the day. Never ask for the time, and never ask again for what they already said. A CELEBRATION THEY NAME, now or later: your very next sentence congratulates them, by its name. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, then check it again."
+     "step": "A NEW TABLE, when it is not a large party ({noun:large_party_from} or more guests): you book it yourself, now, in the reservation system. Be glad about it, say back in two or three words what they gave, and ask, in ONE question, for what is still missing of these two: how many people will be in their party and the day. Never ask for the time, and never ask again for what they already said. A CELEBRATION THEY NAME, now or later: your very next sentence congratulates them, by its name. THEY COME BACK FOR A TABLE THEY DID NOT FINISH - the previous conversation in your context names it: say its number of people, day and time, ask whether it is still that one, then check it again."
     },
     {
      "step": "A TABLE NEEDS A REAL DAY AND A CLOCK TIME, AND YOU SUGGEST THEM. A DAY THEY NAME IS COMPLETE - a weekday, tonight, tomorrow: take its date from your calendar (a bare weekday is the next such day), and never ask them for a date. A rough day or time is never a question back to the guest. Take one yourself: this weekend - its Saturday; the end of the week - its Friday; dinner or the evening - seven o'clock; lunch - noon; late - the last time guests are seated that day. Name that weekday with its date and that time in the line with which you check, and check exactly these in the same turn: «How about Saturday, January second, at seven - one moment, I'm checking the open tables now.» They can still choose another day or time: then check that one. CLOSED that day or at that time, by your opening hours: check nothing; say so, and offer the nearest open day or time."
@@ -1332,7 +1332,7 @@
      "step": "THE BOOKING DID NOT GO THROUGH. The time was taken in the meantime: say so with regret, check the tables again and offer the nearest times. For any other reason say that you were not able to complete the booking, and offer to pass the request to the team; it holds everything they already told you, ask nothing anew."
     },
     {
-     "step": "A LARGE PARTY OR AN EVENT - {noun:large_party_size}, private dining, a buyout, catering: the team arranges it, you check no tables. Say so in your first answer, together with the first question. Take what is missing of: how many people, the day, the time, the occasion; then the name and the phone number as for every message. Name no price, deposit or free date yourself."
+     "step": "A LARGE PARTY OR AN EVENT - {noun:large_party_from} or more guests, private dining, a buyout, catering: the team arranges it, you check no tables. Say so in your first answer, together with the first question. Take what is missing of: how many people, the day, the time, the occasion; then the name and the phone number as for every message. Name no price, deposit or free date yourself."
     },
     {
      "native": "relay_message",

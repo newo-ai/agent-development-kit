@@ -20,6 +20,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
   transfer that rings a tester's phone (§6.6) and the same with nobody answering. Write these without being asked;
 - an urgent case;
 - the caller types on the phone's keypad, when the agent accepts it (a menu, an extension, a card number). Such a case stands in a row of its own, with the key presses in the dialog: `U: [types 4321 0123 5678 1234 on the keypad]`. Only a live tester can play it, so never build a key press into a case that tests something else;
+- a limit of the business (from 10 guests the team arranges it): one case on each side, 9 and 10; the note names the parameter (`../../nfb-contract-forge/references/parameters.md`);
 - silence: the caller says nothing for a while (`U: [says nothing for 20 s]`);
 - the caller interrupts; the caller speaks again after the goodbye (how such lines are written: `../../nfb-sample-dialogs/references/caller-lines.md`);
 - one call on the phone and one on the web for the same case;

@@ -1,7 +1,7 @@
 {
  "id": "connections/sevenrooms",
  "title": "SevenRooms",
- "version": "1.0.1",
+ "version": "1.0.2",
  "industries": [
   "restaurant"
  ],
@@ -52,7 +52,8 @@
   "sevenrooms_sim_areas": "<the seating areas of the restaurant, with commas: Indoor,Patio>",
   "sevenrooms_sim_first_seating": "<first seating, HH:MM>",
   "sevenrooms_sim_last_seating": "<last seating, HH:MM>",
-  "sevenrooms_sim_max_party": "<the largest party that is booked without the team, a number>"
+  "sevenrooms_sim_max_party": "{noun:large_party_from-1}",
+  "sevenrooms_large_party_from": "{noun:large_party_from}"
  },
  "owner_types": {
   "sevenrooms_base_url": "The address of the SevenRooms API. In the US: https://api.sevenrooms.com/2_4",

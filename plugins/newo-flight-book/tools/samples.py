@@ -35,6 +35,7 @@ import sys
 import zipfile
 
 import chat_check
+import parameters
 import sound
 
 LIBRARY = pathlib.Path(__file__).resolve().parent / "library"  # beside the tools: every way to install the harness brings it along
@@ -316,6 +317,11 @@ def findings(folder):
     settings = load(contract / "settings.json") if (contract / "settings.json").exists() else {}
     if str(settings.get(CHAT_VERSION)).lower() == "true" and not chat_check.has_side(layer):
         red.append("%s is True, and the layer says nowhere what is different in a chat (nfb-contract-forge/references/voice-and-chat.md, part 2)" % CHAT_VERSION)
+    for idn, value in account_settings(contract).items():
+        if isinstance(value, str) and parameters.MARK.search(value):
+            red.append("settings.json %s: %s is no number or no name in \"nouns\" of the layer" % (idn, parameters.MARK.search(value).group(0)))
+    for level, line in parameters.check(layer):
+        (red if level == "RED" else look).append("one parameter, one place: " + line)
     red += ["words before every tool: " + line for line in wordless(layer)]
     dialogs = contract / "dialogs.json"
     if dialogs.exists():
@@ -340,7 +346,8 @@ def check(folder):
 def account_settings(contract):
     """{setting: value} that the account gets besides the layer: the switches, and the routing table as one string."""
     path, table = contract / "settings.json", contract / "routing_directory.json"
-    out = {k: v for k, v in (load(path) if path.exists() else {}).items() if not k.startswith("_")}
+    nouns = (load(contract / "layer.json").get("nouns") or {}) if (contract / "layer.json").exists() else {}
+    out = {k: parameters.fill(v, nouns) if isinstance(v, str) else v for k, v in (load(path) if path.exists() else {}).items() if not k.startswith("_")}
     if table.exists():
         out[ROUTING] = json.dumps(load(table), ensure_ascii=False, separators=(",", ":"))
     return out
@@ -462,6 +469,7 @@ def sample_errors(folder, library=LIBRARY):
         red.append("sample.json: the voice is not the sound of the industry: %s" % json.dumps(sound.settings(card["industry"])))
     layer = load(folder / "contract" / "layer.json")
     red += ["words before every tool: " + line for line in wordless(layer)]
+    red += ["one parameter, one place: " + line for level, line in parameters.check(layer) if level == "RED"]
     table = load(folder / "contract" / "routing_directory.json") if (folder / "contract" / "routing_directory.json").exists() else None
     if table:
         red += table_errors(table)

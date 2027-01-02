@@ -59,6 +59,7 @@ import time
 import book_state
 import chat_check
 import layout_check
+import parameters
 import roles
 import samples
 import sound
@@ -273,6 +274,13 @@ class Health:
         if newest["version"] != version:
             self.look("H45", "made from the sample %s %s; the library has %s: %s. Recommend it when it repairs what the calls showed" % (
                 name, version, newest["version"], newest.get("news") or "read its dialogs.md"))
+
+    def one_place(self):
+        """H54: a parameter of the business stands once, in "nouns" of the layer."""
+        if self.unread(SET + "cv2_contract_org_layer"):
+            return self.unseen("H54", "the layer was not read, and the installed contract no longer shows which values were filled in")
+        for level, text in parameters.check(self.layer or {}, {**self.contract.data, "_texts": self.texts}, {"project_attributes_faq": self.get("project_attributes_faq")}):
+            (self.red if level == "RED" else self.look)("H54", text)
 
     def texts_seen(self):
         body = json.dumps(self.texts, ensure_ascii=False) + self.get(PRIVATE + "voice_greeting_phrase")
@@ -774,7 +782,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.texts_seen, self.layouts, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.texts_seen, self.layouts, self.actions, self.timings, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.chat_version, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
