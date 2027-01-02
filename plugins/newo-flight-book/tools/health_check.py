@@ -614,8 +614,9 @@ class Health:
                 self.red("H39", "%s: the colour \"%s\" is not of the form #RRGGBB" % (name, color[:20]))
             elif color and contrast(color) < CONTRAST:
                 self.look("H39", "%s: white letters on %s are hard to read (%.1f to 1, at least %.1f): take the darker brand colour" % (name, color, contrast(color), CONTRAST))
-            if site and there and not same_site(site, there):
-                self.red("H39", "%s stands on the website %s, and the business has %s" % (name, host(there), host(site)))
+            pages = [page for page in there.split(",") if page.strip() and not host(page).endswith(".newo.ai")]
+            if site and there and not any(same_site(site, page) for page in pages):
+                self.red("H39", "%s stands on the website %s, and the business has %s" % (name, ", ".join(host(page) for page in pages or [there]), host(site)))
             for key, setting in (("agent_name", AGENT + "name"), ("greeting_phrase", AGENT + "chat_greeting_phrase")):
                 own = self.get(setting)
                 if own and str(got.get(key) or "").strip() and " ".join(str(got[key]).split()) != " ".join(own.split()):

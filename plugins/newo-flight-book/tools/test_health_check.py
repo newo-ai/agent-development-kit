@@ -508,6 +508,7 @@ class HealthTest(unittest.TestCase):
             return [" ".join(f) for f in health.out]
         self.assertEqual(out({}), [])
         self.assertEqual(out({"client_website_url": "https://order.harbor.example"}), [])
+        self.assertEqual(out({"client_website_url": "https://www.harbor.example, https://portal.newo.ai"}), [])
         for change, level, text in (({"color": ""}, "RED", "has no colour"), ({"color": "red"}, "RED", "#RRGGBB"), ({"color": "#FFCC00"}, "LOOK", "hard to read"),
                                     ({"client_website_url": "https://other.example"}, "RED", "other.example"), ({"agent_name": "Mia"}, "RED", "agent_name"),
                                     ({"greeting_phrase": "Welcome to the other one"}, "RED", "greeting_phrase"), ({"color": None}, "LOOK", "not read: color")):
