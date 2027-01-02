@@ -15,7 +15,7 @@
 
 | # | Must be true | What callers notice otherwise | How | Rule |
 |---|---|---|---|---|
-| H4 | **On a call the agent says what it heard before every tool**, and never the same words each time. In the last calls nobody waits more than about 6 seconds without a word. **The text of the contract proves nothing here, the calls do:** the tool counts them from the events of the voice calls (`--events`); below 90% it is a RED | silence, "hello?", hanging up | tool | `../../nfb-contract-forge/references/step-text.md` |
+| H4 | **On a call the agent says what it heard before every tool**, and never the same words each time. In the last calls nobody waits more than about 6 seconds without a word. **The text of the contract proves nothing here, the calls do:** the tool counts them from the events of the voice calls (`--events`); below 90% it is a RED. One thing the text does prove: a tool that **nothing orders to speak first** is a RED before any call. The order stands in the tool's own description, in its step, or in a general rule that the layout of the scenario really shows; a commit phrase alone is not an order | silence, "hello?", hanging up | tool | `../../nfb-contract-forge/references/step-text.md` |
 | H5 | No text orders silence, and no call has "..." or markup as a line | the agent says "silence" aloud, or stops | tool | check H |
 | H6 | No `[[bracket]]` is left in what the model reads. Only `[[setting]]` is filled in: `[[setting\|other text]]` stays as it is | the bracket, or no value | tool | check AR |
 | H7 | What the caller must hear stands in the step, word for word; every question is written out | it is left out | tool, read | `../../nfb-contract-forge/references/step-text.md`; check V |
