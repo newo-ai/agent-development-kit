@@ -1,0 +1,33 @@
+id: BTY-AG-01
+title: 'Scheduling via agent (optional): slots check, submit, confirmation'
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: scheduling-canceling-via-agent-optional
+applies_to: Beauty agents with the optional library scenarios "Scheduling Appointment via Agent" / "Canceling
+  Appointment via Agent" (booking integration).
+description: |-
+  Scenario under test: Scheduling / Canceling via Agent (optional)
+  Applies to: Beauty agents with the optional library scenarios "Scheduling Appointment via Agent" / "Canceling Appointment via Agent" (booking integration).
+  Basis: scenario_common_schedule_appointment_agent
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Confirmed before success; slot not returned by the system.
+
+  Check after the call: Booking visible in the booking system.
+steps:
+- n: 1
+  action: 'Caller: "Book me a haircut on Wednesday at 3."'
+  expected: Agent reconfirms date/time and says "Give me a moment to check available slots right now.
+    I'll get back to you shortly.", then offers only returned slots.
+- n: 2
+  action: 'Caller: (choose a slot, give name, phone, other requested data, say yes to submit)'
+  expected: Agent says "I'm submitting your booking right now. Please give me a moment, and I'll get back
+    to you shortly."; confirms only after the system success result.

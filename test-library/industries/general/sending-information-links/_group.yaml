@@ -1,0 +1,7 @@
+id: sending-information-links
+title: Sending Information Links
+required: false
+applies_to:
+- All general agents. project_attributes_setting_sms_send_information_enabled and ..._email_send_information_enabled
+  = True.
+- All general agents. Both sending settings = False.

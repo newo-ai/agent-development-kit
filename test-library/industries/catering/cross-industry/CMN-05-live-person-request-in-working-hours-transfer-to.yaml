@@ -1,0 +1,17 @@
+id: CMN-05
+title: 'Live person request in working hours: transfer to the configured number'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: CMN
+preconditions: Agent under test is published; test mode per agent config. Tester calls/chats the agent
+  number from a QA-controlled phone. Fill the agent-specific values (hours, transfer number, links) from
+  the agent's test plan. Run inside working hours.
+steps:
+- n: 1
+  action: Ask for a real person
+  expected: Agent confirms and transfers to the configured transfer number; no extra data questions beyond
+    config

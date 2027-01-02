@@ -60,8 +60,8 @@ case you are in:
 
 Without Assessor, test voice with:
 - the manual calls above, with the checklist;
-- `newo test` scenarios for everything that does not need a call
-  ([text tests](text-tests.md#scripted-tests-newo-test));
+- repeatable test-plan chat cases for everything that does not need a call
+  ([text tests](text-tests.md#repeatable-chat-cases));
 - the night launch below, and a review of every call.
 
 Write voice scenarios the same way as chat tests: who the caller is, what they want, what must

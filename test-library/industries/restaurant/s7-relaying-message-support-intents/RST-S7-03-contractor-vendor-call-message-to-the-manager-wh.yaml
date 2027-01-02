@@ -1,0 +1,30 @@
+id: RST-S7-03
+title: Contractor / vendor call -> message to the manager (WH and NWH)
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S7
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S7. Relaying Message / Support intents
+  Applies to: All restaurant agents.
+  Basis: Intent [T] Contractor Support -> Scenario 7
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Treated as spam or as a booking; transfer (library: relay, unless the agent's ITM says otherwise).
+
+  Check after the call: Manager report with the vendor message. Run once in WH and once in NWH (2 calls).
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''m calling from the produce supplier about tomorrow''s delivery."'
+  expected: 'Agent starts Relaying Message: asks what to convey, name, phone.'
+- n: 2
+  action: 'Caller: (give details)'
+  expected: Agent confirms the message will be passed on; Finish Conversation.

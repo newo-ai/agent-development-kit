@@ -1,0 +1,28 @@
+id: DNT-Q-07
+title: '[EDGE] Appointment for a child (caller is the parent)'
+labels:
+- edge-case
+- regression
+- action-real
+priority: medium
+severity: normal
+group: answering-questions
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All dental agents.
+  Basis: Intent [L] New Patient Appointment + scheduling scenario of the agent
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Parent recorded as the patient without clarification; refusal.
+
+  Check after the call: Not explicitly defined in the library - record the behaviour; raise a bug if data is mixed up.
+steps:
+- n: 1
+  action: 'Caller: "I want to book a first visit for my 6-year-old son."'
+  expected: Agent handles it as a new-patient appointment; the patient's (child's) name is collected as
+    the patient name, the parent's phone as contact. Record how the agent separates parent and child.

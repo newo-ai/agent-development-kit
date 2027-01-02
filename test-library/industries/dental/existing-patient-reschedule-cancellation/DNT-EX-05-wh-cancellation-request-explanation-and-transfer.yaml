@@ -1,0 +1,29 @@
+id: DNT-EX-05
+title: '[WH] Cancellation request -> explanation and transfer'
+labels:
+- base
+- regression
+- hours-working
+- action-real
+priority: medium
+severity: normal
+group: existing-patient-reschedule-cancellation
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Existing patient, Reschedule, Cancellation
+  Applies to: All dental agents.
+  Basis: Intent [T] Cancellation (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the appointment is cancelled.
+
+  Check after the call: Not applicable if the agent uses 'Canceling Appointment via Agent' (see DNT-S6A).
+steps:
+- n: 1
+  action: 'Caller: "I want to cancel my appointment."'
+  expected: Agent politely explains it cannot cancel appointments itself and transfers.
+  data: Transfer? Yes

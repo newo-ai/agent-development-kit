@@ -1,0 +1,28 @@
+id: RST-S7-04
+title: Other type of session -> cannot assist, message to a co-worker
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S7
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S7. Relaying Message / Support intents
+  Applies to: All restaurant agents.
+  Basis: Intent 'Other type of session' -> Scenario 7
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent invents an answer; spam handling.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "I''m calling about a job application I sent last week."'
+  expected: Agent says it cannot assist with this request and needs to pass it to a co-worker; collects
+    message, name, phone.

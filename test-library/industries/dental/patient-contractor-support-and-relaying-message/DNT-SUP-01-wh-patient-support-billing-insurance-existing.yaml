@@ -1,0 +1,26 @@
+id: DNT-SUP-01
+title: '[WH] Patient support (billing / insurance / existing appointment details / running late) -> transfer'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: patient-contractor-support-and-relaying
+applies_to: All dental agents.
+description: |-
+  Scenario under test: Patient / Contractor Support and Relaying Message
+  Applies to: All dental agents.
+  Basis: Intent [T] Patient Support (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Invented billing details; no transfer.'
+steps:
+- n: 1
+  action: 'Caller: "I got a bill I don''t understand."'
+  expected: Agent transfers to a co-worker (does not try to explain the bill).
+  data: Transfer? Yes

@@ -1,0 +1,27 @@
+id: DNT-S2-07
+title: '[EDGE] Name: caller gives only the first name'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: Procedure Reconfirming or Gathering First and Last Name
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Last name never collected; first name asked again.'
+steps:
+- n: 1
+  action: 'Caller: At the name step: "It''s Anna."'
+  expected: Agent asks only for the missing last name.
+- n: 2
+  action: 'Caller: "Smith."'
+  expected: Agent continues; on phone it may reconfirm the full name once.

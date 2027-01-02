@@ -1,0 +1,40 @@
+id: RST-S0-02
+title: 'Reservation request without details: agent collects party size, date and time before routing'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: S0
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S0. Introduction and routing
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 0 (required fields: reason, number of guests, date, time); procedure 'Gathering Preferred Date and Time'
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Availability is checked before date, time AND party size are known; agent asks 'how many people are joining you'; wrong date for 'this Saturday'; year is spoken.
+
+  Check after the call: Session log: the availability action (if any) was called once, with the correct date, time and party size.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to make a reservation."'
+  expected: Agent asks for the missing details (date, time, number of guests) - one or two at a time.
+- n: 2
+  action: 'Caller: "This Saturday."'
+  expected: 'Agent resolves ''this Saturday'' with the calendar and asks for the time (may already reconfirm
+    the date: "Do you mean Saturday [date] ..." - no year).'
+- n: 3
+  action: 'Caller: "At 7 pm."'
+  expected: Agent asks for the total number of people (NOT "how many people are joining you").
+- n: 4
+  action: 'Caller: "Four of us."'
+  expected: 'Agent reconfirms "[Saturday] [date] at 7 PM for 4" and only then starts the booking scenario
+    of this agent (Scenario 1: says "Give me a moment to check available slots right now. I''ll get back
+    to you shortly."; Scenario 2 link: reconfirmation question; Scenario 2 website link: phone number
+    step).'

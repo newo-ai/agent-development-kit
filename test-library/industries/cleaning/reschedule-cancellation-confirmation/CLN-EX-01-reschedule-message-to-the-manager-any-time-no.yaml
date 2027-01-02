@@ -1,0 +1,29 @@
+id: CLN-EX-01
+title: Reschedule -> message to the manager (any time, no transfer)
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: reschedule-cancellation-confirmation
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Reschedule, Cancellation, Confirmation
+  Applies to: All cleaning agents.
+  Basis: Intent [T] Reschedule or Modification (cleaning: always Relaying Message)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says it is rescheduled; transfer.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "I need to move my cleaning to next week."'
+  expected: 'Agent: something like "As an AI assistant I''m not able to reschedule or modify appointments.
+    I''ll relay your message to a team member who can help. Please note that your appointment is not rescheduled
+    or modified until confirmed by my human colleague." and relays (what, name, phone).'

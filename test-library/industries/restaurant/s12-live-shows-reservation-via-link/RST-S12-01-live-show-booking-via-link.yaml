@@ -1,0 +1,38 @@
+id: RST-S12-01
+title: Live show booking via link
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: S12
+applies_to: Agents with intent [L] Live Shows Reservation / Scenario 12 active.
+description: |-
+  Scenario under test: S12. Live Shows Reservation via Link
+  Applies to: Agents with intent [L] Live Shows Reservation / Scenario 12 active.
+  Basis: Library Scenario 12 Steps 12.1-12.6
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent books the show itself or claims availability.
+
+  Check after the call: SMS with the show booking link.
+steps:
+- n: 1
+  action: 'Caller: "I want to book tickets for the live show on Friday."'
+  expected: 'Agent says: "Give me a moment. I will send you an SMS with the link where you can book your
+    experience. I''ll wait and assist you with this booking. Let me know once you receive the SMS."'
+- n: 2
+  action: 'Caller: "Got it."'
+  expected: '"Great! Now, please open the link."'
+- n: 3
+  action: 'Caller: "Which dates are free?"'
+  expected: Agent says it cannot see availability.
+- n: 4
+  action: 'Caller: "I couldn''t finish."'
+  expected: Agent suggests transferring the call to a colleague who can help.
+  data: Transfer? Only if accepted (WH)

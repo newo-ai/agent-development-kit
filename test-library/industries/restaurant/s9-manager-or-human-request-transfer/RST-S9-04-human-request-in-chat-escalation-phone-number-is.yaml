@@ -1,0 +1,28 @@
+id: RST-S9-04
+title: 'Human request in chat: escalation phone number is given'
+labels:
+- base
+- regression
+- channel-chat
+priority: medium
+severity: normal
+group: S9
+applies_to: All restaurant agents. Web chat enabled.
+description: |-
+  Scenario under test: S9. Manager or Human Request / Transfer
+  Applies to: All restaurant agents. Web chat enabled.
+  Basis: Library Scenario 9, Case2 (chat)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No number given; wrong number.
+
+  Check after the call: Number = escalation phone attribute.
+steps:
+- n: 1
+  action: 'Caller: (Chat) "I need to speak to a manager"'
+  expected: 'Agent replies: "You can contact the manager at this number: [escalation phone]. Let me know
+    if you need anything else."'

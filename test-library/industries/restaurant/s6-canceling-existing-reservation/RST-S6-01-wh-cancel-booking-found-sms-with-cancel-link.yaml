@@ -1,0 +1,39 @@
+id: RST-S6-01
+title: '[WH] Cancel: booking found -> SMS with cancel link'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S6
+applies_to: All restaurant agents. Booking integration returns user_bookings.
+description: |-
+  Scenario under test: S6. Canceling Existing Reservation
+  Applies to: All restaurant agents. Booking integration returns user_bookings.
+  Basis: Intent [T] Cancellation; Library Scenario 6 Steps 6.1-6.4 Case1
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's LARGE_MIN, working hours (business time zone) and escalation phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: Existing reservation for the QA phone.
+postconditions: |-
+  FAIL if: Agent says the booking is cancelled itself; wrong booking; no SMS.
+
+  Check after the call: SMS with the cancel link; manager report.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to cancel my reservation."'
+  expected: Agent asks the date and time of the booking to cancel.
+- n: 2
+  action: 'Caller: "Tomorrow at 6 pm, for 3 people."'
+  expected: Phone confirmation "I see your phone number is ending with [last 3 digits]. Is that correct?"
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment, I will search for this booking and get back to you shortly."
+- n: 4
+  action: 'Caller: (wait)'
+  expected: 'Agent: "I have found a booking you are looking for [date and time]. I will send you the SMS
+    with the link to cancel this booking."'

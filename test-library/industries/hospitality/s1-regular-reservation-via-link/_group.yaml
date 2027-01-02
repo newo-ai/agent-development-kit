@@ -1,0 +1,5 @@
+id: S1
+title: S1. Regular Reservation via Link
+required: false
+applies_to: Hospitality agents with project_attributes_hospitality_reservation_url filled ("Make a Regular
+  Reservation via Link").

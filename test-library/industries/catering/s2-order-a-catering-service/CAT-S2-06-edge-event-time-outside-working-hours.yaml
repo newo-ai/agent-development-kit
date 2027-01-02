@@ -1,0 +1,24 @@
+id: CAT-S2-06
+title: '[EDGE] Event time outside working hours'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: All catering agents.
+description: |-
+  Scenario under test: S2. Order a Catering Service
+  Applies to: All catering agents.
+  Basis: Procedure Gathering Preferred Date and Time (catering)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Accepts an event time outside working hours.'
+steps:
+- n: 1
+  action: 'Caller: At the date/time step: "[a day/time outside the working schedule]"'
+  expected: 'Agent: "I''m sorry, but we can only serve during our working hours. Our services are available
+    [schedule]." and asks for another time; proposals use "Would you consider ...".'

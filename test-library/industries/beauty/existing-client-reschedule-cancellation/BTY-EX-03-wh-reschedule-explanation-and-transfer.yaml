@@ -1,0 +1,26 @@
+id: BTY-EX-03
+title: '[WH] Reschedule -> explanation and transfer'
+labels:
+- base
+- regression
+- hours-working
+- action-real
+priority: medium
+severity: normal
+group: existing-client-reschedule-cancellation
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: Existing client, Reschedule, Cancellation
+  Applies to: All beauty agents.
+  Basis: Intent [T] Reschedule or Modification (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent says it is moved.'
+steps:
+- n: 1
+  action: 'Caller: "I need to move my appointment."'
+  expected: Agent explains it cannot reschedule itself and transfers.
+  data: Transfer? Yes

@@ -1,0 +1,30 @@
+id: BTY-S6-03
+title: 'Price question: agent estimates the price from the knowledge base'
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S6
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: S6. Consultation and Lead Qualification
+  Applies to: All beauty agents.
+  Basis: Procedure Providing Pricing Information (beauty)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invented prices; price for a service not in the knowledge base.
+
+  Check after the call: Compare the total with the price list.
+steps:
+- n: 1
+  action: 'Caller: "How much is it?" (no service named before)'
+  expected: 'Agent asks: "What kind of service are you interested in?"'
+- n: 2
+  action: 'Caller: "A gel manicure and a pedicure."'
+  expected: Agent estimates the total from Products and Services, AdditionalInformation and current promotions
+    and tells the number.

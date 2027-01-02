@@ -1,0 +1,5 @@
+id: S2
+title: S2. Booking via Link
+required: false
+applies_to: General agents with project_attributes_general_appointment_url filled ([L] Booking via Link
+  active).

@@ -1,0 +1,5 @@
+id: S6A
+title: S6a. Canceling Appointment via Agent
+required: false
+applies_to: Dental agents with the optional library intent [T] Cancellation via Agent / Scenario 'Canceling
+  Appointment via Agent'.

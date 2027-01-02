@@ -1,0 +1,5 @@
+id: S2
+title: S2. New Patient - Scheduling Manually
+required: false
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).

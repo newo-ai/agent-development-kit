@@ -1,0 +1,4 @@
+id: S10
+title: S10. Food Order via Link
+required: false
+applies_to: All restaurant agents. Intent [L] Food order active.

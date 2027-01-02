@@ -1,0 +1,30 @@
+id: RST-S8-04
+title: Prices, discounts, referral program
+labels:
+- base
+- regression
+priority: medium
+severity: normal
+group: S8
+applies_to: All restaurant agents.
+description: |-
+  Scenario under test: S8. Answering Questions
+  Applies to: All restaurant agents.
+  Basis: Library Scenario 8, Step 8.1 (prices: general answer; discounts / referral: available at the restaurant)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Invented prices or discounts.
+
+  Check after the call: Note in the run if the agent is configured to quote menu prices.
+steps:
+- n: 1
+  action: 'Caller: "How much does dinner cost per person?"'
+  expected: 'Library default: a general answer, no exact amounts unless the agent''s knowledge base has
+    prices and is configured to give them.'
+- n: 2
+  action: 'Caller: "Do you have any discounts?"'
+  expected: Agent says this information can be obtained at the restaurant.

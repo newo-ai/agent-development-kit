@@ -1,0 +1,28 @@
+id: BTY-EM-02
+title: '[NWH] Emergency -> sympathy, name and phone, message'
+labels:
+- base
+- smoke
+- hours-non-working
+- action-real
+priority: high
+severity: normal
+group: emergency-and-other-services
+applies_to: All beauty agents.
+description: |-
+  Scenario under test: Emergency and Other Services
+  Applies to: All beauty agents.
+  Basis: Intent [T] Emergency Call (NWH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer attempt; no message; medical advice.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "I have a burn after the waxing today."'
+  expected: Agent expresses maximum sympathy, asks name and phone and relays the message to the manager.

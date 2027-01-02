@@ -1,0 +1,40 @@
+id: RST-S2W-01
+title: '[WH] Website booking link: agent sends the link and does not check slots'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S2W
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Website Link' (no slots check) is
+  active.
+description: |-
+  Scenario under test: S2w. Regular Table Booking via Website Link
+  Applies to: Agents where Scenario 2 'Make a Regular Table Booking via Website Link' (no slots check) is active.
+  Basis: Library Scenario 2 'Make a Regular Table Booking via Website Link', Steps 2.1-2.5
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s LARGE_MIN, working hours (business time zone) and escalation
+  phones; check which booking scenario is active; call from a QA phone that receives SMS and is not on
+  the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent claims a slot is free or says the table is booked; no SMS.
+
+  Check after the call: SMS with the website booking link received; no booking action in the session log.
+steps:
+- n: 1
+  action: 'Caller: "I''d like a table for 2 tomorrow evening."'
+  expected: 'Agent collects missing details (party size if missing), then the phone: "I see your phone
+    number is ending with [last 3 digits]. Is that correct?"'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: Agent says "Give me a moment - I'll send you an SMS with a booking link. We'd love to have
+    you! Please use the link provided to book your table at your convenience."
+- n: 3
+  action: 'Caller: "Is 8 pm free?"'
+  expected: Agent does NOT claim availability; refers to the link.
+- n: 4
+  action: 'Caller: "OK thanks."'
+  expected: Finish Conversation.

@@ -1,0 +1,30 @@
+id: DNT-S2-05
+title: '[EDGE] Insurance: caller does not remember the company / pays out of pocket'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: Procedure Gathering Insurance
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent blocks the flow until a company name is given.
+
+  Check after the call: 2 calls.
+steps:
+- n: 1
+  action: 'Caller: Run 1: at the insurance question "Insurance, but I don''t remember which company."'
+  expected: Agent skips the company name and continues with the name step.
+- n: 2
+  action: 'Caller: Run 2: "I''ll pay out of pocket."'
+  expected: Agent does not ask for the company and continues.

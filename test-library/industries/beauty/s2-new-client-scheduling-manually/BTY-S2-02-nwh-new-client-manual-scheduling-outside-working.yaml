@@ -1,0 +1,30 @@
+id: BTY-S2-02
+title: '[NWH] New client manual scheduling outside working hours'
+labels:
+- base
+- regression
+- hours-non-working
+- action-real
+priority: medium
+severity: normal
+group: S2
+applies_to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library
+  default).
+description: |-
+  Scenario under test: S2. New Client - Scheduling Manually
+  Applies to: Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library default).
+  Basis: scenario_beauty_schedule_appointment_manually
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Refusal because closed; transfer attempt.
+
+  Check after the call: SMS + manager report.
+steps:
+- n: 1
+  action: 'Caller: (Outside working hours) "First visit, I want a manicure next week."'
+  expected: Same flow as BTY-S2-01, ending with the summary, "I will send you an SMS with preliminary
+    data for the appointment" and Finish Conversation.

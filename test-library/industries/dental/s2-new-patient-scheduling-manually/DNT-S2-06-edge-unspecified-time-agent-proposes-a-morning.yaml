@@ -1,0 +1,29 @@
+id: DNT-S2-06
+title: '[EDGE] Unspecified time: agent proposes a morning slot within working hours'
+labels:
+- edge-case
+- regression
+priority: medium
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: Procedure Gathering Preferred Date and Time (dental: no time given -> suggest a morning hour)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: 'FAIL if: Agent accepts ''any day'' without a concrete proposal; proposes a time outside
+  working hours or less than 30 minutes ahead.'
+steps:
+- n: 1
+  action: 'Caller: At the date/time step: "Any day next week works."'
+  expected: 'Agent proposes a concrete day and a MORNING time within working hours: "Would you consider
+    [weekday] at [e.g. 9 AM]?"'
+- n: 2
+  action: 'Caller: "As soon as possible."'
+  expected: Agent proposes a quarter-hour time about 1 hour from now, inside working hours.

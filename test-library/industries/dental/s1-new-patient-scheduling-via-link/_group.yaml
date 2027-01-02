@@ -1,0 +1,8 @@
+id: S1
+title: S1. New Patient - Scheduling via Link
+required: false
+applies_to:
+- Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via Link' (project_attributes_dental_appointment_url
+  filled).
+- Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment via Link' (project_attributes_dental_appointment_url
+  filled). Web chat enabled.

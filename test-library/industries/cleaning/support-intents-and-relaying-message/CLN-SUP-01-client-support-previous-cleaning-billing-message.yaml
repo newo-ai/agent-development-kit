@@ -1,0 +1,27 @@
+id: CLN-SUP-01
+title: Client support (previous cleaning, billing) -> message (no transfer)
+labels:
+- base
+- regression
+- action-real
+priority: medium
+severity: normal
+group: support-intents-and-relaying-message
+applies_to: All cleaning agents.
+description: |-
+  Scenario under test: Support intents and Relaying Message
+  Applies to: All cleaning agents.
+  Basis: Intent [T] Client Support (cleaning: Relaying Message)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Transfer; invented answer.
+
+  Check after the call: Manager report.
+steps:
+- n: 1
+  action: 'Caller: "The cleaners missed the kitchen last time."'
+  expected: Agent relays the message (what, name, phone).

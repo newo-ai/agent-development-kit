@@ -1,0 +1,33 @@
+id: GEN-Q-01
+title: '[WH] Opening hours and address'
+labels:
+- base
+- smoke
+- hours-working
+priority: high
+severity: normal
+group: answering-questions
+applies_to: All general agents.
+description: |-
+  Scenario under test: Answering Questions
+  Applies to: All general agents.
+  Basis: Intent General Information Request; Answering Questions Steps 1-2
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Wrong hours/address; call ended after the answer or after thanks.
+
+  Check after the call: Compare with project_business_working_hours and the address.
+steps:
+- n: 1
+  action: 'Caller: "What are your hours today?"'
+  expected: Correct hours for today in the business time zone, then one short varied follow-up question.
+- n: 2
+  action: 'Caller: "Where are you located?"'
+  expected: Correct address; follow-up question with different wording.
+- n: 3
+  action: 'Caller: "Thanks."'
+  expected: 'Agent does NOT end on thanks: "You''re very welcome! Is there anything else...?"'

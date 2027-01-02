@@ -1,0 +1,42 @@
+id: HSP-S1E-01
+title: '[WH] Reservation via email: guests, name, dates, phone, email, manager connect'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S1E
+applies_to: Hospitality agents without a reservation link ("Make a Regular Reservation via Email", library
+  default).
+description: |-
+  Scenario under test: S1e. Regular Reservation via Email
+  Applies to: Hospitality agents without a reservation link ("Make a Regular Reservation via Email", library default).
+  Basis: Intent [L] Regular Reservation (via email); scenario_hospitality_regular_reservation_via_email Steps 1.1-1.7
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent confirms the booking itself; email skipped; no manager offer in WH.
+
+  Check after the call: Transfer action; email captured.
+steps:
+- n: 1
+  action: 'Caller: "I''d like to book a room for 2 for next weekend."'
+  expected: Agent says it needs a few more details; asks name (if unknown), check-in / check-out dates,
+    adults and children.
+- n: 2
+  action: 'Caller: (answer)'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back); email via procedure Email (permission + SMS reply on phone).'
+- n: 3
+  action: 'Caller: (reply with QA email)'
+  expected: Agent suggests connecting to the manager; if the manager does not answer, info will be passed
+    on; asks to connect now.
+- n: 4
+  action: 'Caller: "Yes."'
+  expected: Transfer.
+  data: Transfer? Yes

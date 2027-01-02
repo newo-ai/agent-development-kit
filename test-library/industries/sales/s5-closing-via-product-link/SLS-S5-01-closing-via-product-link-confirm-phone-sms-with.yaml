@@ -1,0 +1,39 @@
+id: SLS-S5-01
+title: 'Closing via product link: confirm, phone, SMS with the link, expert call offer for a strong lead'
+labels:
+- base
+- smoke
+- action-real
+priority: high
+severity: normal
+group: S5
+applies_to: All sales agents. (Not active when DLC is customer_specific and not approved.)
+description: |-
+  Scenario under test: S5. Closing via Product Link
+  Applies to: All sales agents. (Not active when DLC is customer_specific and not approved.)
+  Basis: Intent [L] Closing via Product Link; scenario_sales_send_product_link Steps 5.1-5.5
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones and
+  industry attributes; check which library scenarios are active; call from a QA phone that receives SMS
+  and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: No SMS; wrong link; no expert-call offer to a strong lead.
+
+  Check after the call: SMS with the product link from BusinessContext.
+steps:
+- n: 1
+  action: 'Caller: "Can you send me your pricing?"'
+  expected: 'Agent thanks for the interest: "Great, so you''d like to get more info about [product], correct?"'
+- n: 2
+  action: 'Caller: "Yes."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (if no number is known, the phone
+    is asked and read back).'
+- n: 3
+  action: 'Caller: "Yes."'
+  expected: 'Agent: "Give me a moment, I will send you an SMS message with the link [what it contains].
+    I''ll stay on the line and assist you with the next steps. Please confirm receipt of the link."'
+- n: 4
+  action: 'Caller: "Got it. I''m the head of sales."'
+  expected: If no meeting was set yet and the lead is strong, agent confidently proposes a quick call
+    with an expert; on yes -> Appointment Setting via Calendar Invite.

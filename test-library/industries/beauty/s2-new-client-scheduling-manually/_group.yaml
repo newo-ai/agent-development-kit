@@ -1,0 +1,7 @@
+id: S2
+title: S2. New Client - Scheduling Manually
+required: false
+applies_to:
+- Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library default).
+- Beauty agents where [L] New Client Appointment starts Scheduling Appointment Manually (library default).
+  Several locations in BusinessContext.

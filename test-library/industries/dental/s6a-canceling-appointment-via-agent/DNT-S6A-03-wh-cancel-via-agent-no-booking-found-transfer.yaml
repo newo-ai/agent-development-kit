@@ -1,0 +1,29 @@
+id: DNT-S6A-03
+title: '[WH] Cancel via agent: no booking found -> transfer'
+labels:
+- base
+- regression
+- hours-working
+- action-real
+priority: medium
+severity: normal
+group: S6A
+applies_to: Dental agents with the optional library intent [T] Cancellation via Agent / Scenario 'Canceling
+  Appointment via Agent'.
+description: |-
+  Scenario under test: S6a. Canceling Appointment via Agent
+  Applies to: Dental agents with the optional library intent [T] Cancellation via Agent / Scenario 'Canceling Appointment via Agent'.
+  Basis: scenario_common_canceling_appointment_agent Step 6.2 Case1 (WH)
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: |-
+  In short: note the agent's working hours (business time zone), escalation phones, scheduling link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.
+
+  CASE-SPECIFIC SETUP: QA phone has no appointments.
+postconditions: 'FAIL if: Agent says it cancelled; no transfer.'
+steps:
+- n: 1
+  action: 'Caller: "I want to cancel my appointment for Friday."'
+  expected: After the search phrase the agent says it cannot find the reservation and will transfer the
+    call to a co-worker.
+  data: Transfer? Yes

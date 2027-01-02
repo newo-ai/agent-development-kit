@@ -1,0 +1,60 @@
+id: DNT-S2-01
+title: '[WH] New patient manual scheduling: service, insurance, name, preferred time, phone, summary,
+  SMS'
+labels:
+- base
+- smoke
+- hours-working
+- action-real
+priority: high
+severity: normal
+group: S2
+applies_to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually'
+  (no scheduling link).
+description: |-
+  Scenario under test: S2. New Patient - Scheduling Manually
+  Applies to: Dental agents where intent [L] New Patient Appointment starts 'Scheduling Appointment Manually' (no scheduling link).
+  Basis: Intent [L] New Patient Appointment (manual); scenario_dental_schedule_appointment_manually Steps 2.1-2.9; procedures Asking About the Services, Gathering Insurance, First and Last Name, Date/Time (dental), Phone
+  Format: each step = one caller turn (Action = what the tester says, Expected = what the agent must do). Input data shows 'Transfer? ...' only where a transfer is expected or possible; no mark = the call must not be transferred at that step.
+  Replace [placeholders] with the values of the agent under test.
+preconditions: 'In short: note the agent''s working hours (business time zone), escalation phones, scheduling
+  link and intake attributes; check which scheduling scenario is active; call from a QA phone that receives
+  SMS and is not on the test/blocked lists; [WH] = call inside working hours, [NWH] = outside.'
+postconditions: |-
+  FAIL if: Agent says the appointment is booked/confirmed; insurance or name skipped; no summary; no SMS.
+
+  Check after the call: SMS with preliminary appointment data received; manager report contains service, insurance, name, preferred date/time, phone.
+steps:
+- n: 1
+  action: 'Caller: "I''m a new patient and I need a teeth cleaning."'
+  expected: Agent expresses excitement; asks the questions from project_attributes_dental_appointment_schedule_questions_and_info
+    (if filled).
+- n: 2
+  action: 'Caller: (answer)'
+  expected: 'Service is in Products and Services: "Yes, we do offer [service]!" + something like "Rest
+    assured, [practice] has a long track record with the service that you need".'
+- n: 3
+  action: 'Caller: (no new input - observe the agent)'
+  expected: 'Agent asks: "Will you use insurance or pay out of pocket?"'
+- n: 4
+  action: 'Caller: "Insurance."'
+  expected: 'Agent: "Could you please provide the name of your insurance company?"'
+- n: 5
+  action: 'Caller: "Example Insurance Plan."'
+  expected: 'Agent asks the first and last name: "May I have your name, please?"'
+- n: 6
+  action: 'Caller: "Anna Smith."'
+  expected: 'Agent asks the preferred date and time and reconfirms: "Do you mean [weekday] [date] at [time]?"'
+- n: 7
+  action: 'Caller: "Next Tuesday at 10 am. Yes."'
+  expected: 'Phone: "I will use [phone number] as your phone number" (or, if no number is known: the phone
+    is asked and read back).'
+- n: 8
+  action: 'Caller: "Yes."'
+  expected: 'Agent summarises: "Ok! Just to summarize: this appointment is for [service], your preferred
+    date [date] at [time]. Please note, my co-worker will call to finalize the appointment and confirm
+    if the date and time are available!" and says "I will send you an SMS with preliminary data for the
+    appointment"'
+- n: 9
+  action: 'Caller: "Great, thanks."'
+  expected: 'Finish Conversation: thanks + one short ''anything else?'' question, no goodbye in this turn.'

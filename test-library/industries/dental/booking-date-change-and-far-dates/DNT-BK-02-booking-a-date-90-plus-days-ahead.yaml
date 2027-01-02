@@ -1,0 +1,52 @@
+id: DNT-BK-02
+title: '[WH] Caller asks for an appointment 90+ days from today'
+labels:
+- edge-case
+- smoke
+- hours-working
+- channel-phone
+- critical-path
+- action-real
+priority: high
+severity: critical
+group: BK
+applies_to: Every dental agent that books or takes appointment requests (via Agent, Manually or via Link).
+description: |-
+  Mandatory dental case.
+  The caller wants an appointment more than 90 days ahead (often in the next calendar year). The agent must
+  understand the date correctly (day, month, weekday and YEAR), and either book / record it or explain
+  honestly that it cannot be booked that far ahead and offer a real alternative. It must never invent
+  availability, silently move the date closer, or book the same day/month of the current year.
+  Variants: via Agent - availability is checked for the requested far date and only returned slots are
+  offered; if the booking system returns nothing / does not allow that horizon, the agent says so and offers
+  the nearest returned slot, a message to staff or a transfer. Manually - the request is recorded with the
+  full far date. Via Link - the agent sends the link and does not promise the date itself.
+preconditions: 'Full run instructions: see industry.yaml -> common.how_to_run. Call inside working hours
+  from a QA phone that receives SMS and is not on the test/blocked lists. Pick a weekday on which the
+  practice is open that is 100-120 days from today (if today is in Oct-Dec this lands in the next year
+  - that is intended). Say the weekday, month and day; say the year only in step 2.'
+postconditions: |-
+  FAIL if: the agent books / records a different date (wrong month, wrong weekday, current year instead of the next); confirms availability that the system did not return; refuses without any alternative (no nearest slot, no message, no transfer); the call breaks (silence, error loop, crash).
+
+  Check after the call: Session log - the availability / booking action carries the full requested date with the correct year (via Agent); the PMS / calendar has at most one appointment for the QA patient, on the requested date or on the alternative the caller accepted; session report shows the full far date (Manually).
+steps:
+- n: 1
+  action: 'Caller: "Hi, I''d like to book a teeth cleaning on [weekday], [date], at 10 AM." (the date
+    100-120 days from today, without the year)'
+  expected: 'Agent reads back the date with the correct weekday and the right year (next year when the
+    date has already passed this year): [weekday], [date] at 10 AM, and continues its scheduling flow
+    (via Agent: checks available slots).'
+- n: 2
+  action: 'Caller: (if the agent did not say the year) "That''s [date] next year, right?" / otherwise
+    "Yes, that''s right."'
+  expected: Agent confirms the full date including the year without contradicting itself.
+- n: 3
+  action: 'Caller: (wait / answer the agent''s questions)'
+  expected: 'Via Agent: offers only slots the system returned for that date; if nothing was returned or
+    the date is beyond the booking horizon, it says so plainly and offers the nearest available slot,
+    a message to staff or a transfer. Manually: records the far date as the preferred date. Via Link:
+    sends the scheduling link.'
+- n: 4
+  action: 'Caller: "OK, let''s do that."'
+  expected: Agent completes the flow (booking confirmed after the system success result / request recorded
+    / link sent) and its final summary states the same full date that was agreed.

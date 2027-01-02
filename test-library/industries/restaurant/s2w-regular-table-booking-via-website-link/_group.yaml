@@ -1,0 +1,5 @@
+id: S2W
+title: S2w. Regular Table Booking via Website Link
+required: false
+applies_to: Agents where Scenario 2 'Make a Regular Table Booking via Website Link' (no slots check) is
+  active.

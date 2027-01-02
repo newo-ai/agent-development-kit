@@ -1,0 +1,7 @@
+id: scheduling-canceling-via-agent-optional
+title: Scheduling / Canceling via Agent (optional)
+required: false
+applies_to:
+- Beauty agents with the optional library scenarios "Scheduling Appointment via Agent" / "Canceling Appointment
+  via Agent" (booking integration).
+- Beauty agents with "Canceling Appointment via Agent".

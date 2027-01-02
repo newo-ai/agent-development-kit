@@ -1,0 +1,7 @@
+id: S9
+title: S9. Manager or Human Request / Transfer
+required: false
+applies_to:
+- All restaurant agents.
+- All restaurant agents. project_attributes_known_employees is filled.
+- All restaurant agents. Web chat enabled.

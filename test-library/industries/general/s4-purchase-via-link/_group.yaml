@@ -1,0 +1,5 @@
+id: S4
+title: S4. Purchase via Link
+required: false
+applies_to: General agents with modality "transactional" or with [L] Purchase via Link active (library
+  default).

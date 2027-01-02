@@ -1,0 +1,7 @@
+id: manager-or-human-request-transfer
+title: Manager or Human Request / Transfer
+required: false
+applies_to:
+- All general agents.
+- All general agents. project_attributes_known_employees filled.
+- All general agents. Web chat enabled.
