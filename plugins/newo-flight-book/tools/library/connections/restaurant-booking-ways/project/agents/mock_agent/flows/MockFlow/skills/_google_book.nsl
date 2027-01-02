@@ -1,0 +1,40 @@
+{% set page = ((GetCustomerAttribute(field="project_attributes_restaurant_googlemaps_reservation_url") or "") ~ "").strip().split("?")[0].rstrip("/") %}
+{# one reservation on the restaurant's page on Google. Mode live: a real reservation. Mode simulator: nothing leaves the
+   platform. Any other value: not sent, so that a missing setting never books and never claims a booking #}
+{% set o = json.loads(order) %}
+{% set mode = ((GetCustomerAttribute(field="google_booking_mode") or "") ~ "").strip().lower() %}
+{% set tz = (GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "" %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{% set _ = o.update({"rid": rid, "state": "sent", "sent_at": rid}) %}
+{{SetPersonaAttribute(id=user_id, field="gm_book", value=json.dumps(o, ensure_ascii=False, indent=2))}}
+{% set base = ((GetCustomerAttribute(field="project_attributes_setting_booking_email") or "") ~ "").strip() %}
+{# the page sends its mail there; without a mailbox the guest books by the link #}
+{% if mode == "live" and "@" not in base %}{% set mode = "" %}{% endif %}
+{% if mode == "live" %}
+{# a mailbox that the page has seen with another booking is refused, so every order gets its own #}
+{% set own = namespace(tail="") %}{% for c in rid[-4:] %}{% set own.tail = own.tail ~ "abcdefghij"[c | int] %}{% endfor %}
+{% set t = datetime.time.fromisoformat(o.get("time")) %}
+{% set body = {"reserveTableURL": page, "dateTime": o.get("date") ~ " " ~ o.get("time"), "timeFormatted": t.strftime("%I:%M %p"), "partySize": o.get("party") | int, "timeZone": tz, "firstName": o.get("first"), "lastName": o.get("last"), "phoneNumber": o.get("phone"), "email": base.split("@")[0] ~ o.get("phone") ~ own.tail ~ "@" ~ base.split("@")[1], "place": o.get("place") or "Restaurant"} %}
+{% if o.get("note") %}{% set _ = body.update({"additional_request": o.get("note")}) %}{% endif %}
+{{SendCommand(commandIdn="book_restaurant_slot", integrationIdn="magic_browser", connectorIdn="magic_browser_connector", persona_id=user_id, persona_name=(GetUser().name or "Guest") ~ "", session_name=user_id ~ "_" ~ rid[-6:], payload=json.dumps(body, ensure_ascii=False, indent=2), targetAction="gm_book", personaId=user_id, requestId=rid)}}
+{% elif mode == "simulator" %}
+{# nothing leaves the platform; the answer comes after a while, as on the page (_google_wait) #}
+{% else %}
+{{SetPersonaAttribute(id=user_id, field="gm_book", value="{}")}}
+{{_page_help(user_id=user_id, say="failed: BY LINK. The reservation page does not take the booking from here, so the guest books it there. Nothing is booked.")}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value="failed: BY LINK. The reservation page does not take the booking from here, so the guest books it there. Nothing is booked.")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{# the page answers after half a minute as a rule, sometimes after three. The agent talks with the guest meanwhile, and after forty
+   seconds nobody waits any more (_google_wait) #}
+{% set plan = [[16, "line"], [27, "line 2"], [40, "late"], [285, "lost"]] %}
+{% if mode == "simulator" %}
+{% set case = ((GetCustomerAttribute(field="google_booking_simulator") or "") ~ "").strip().lower() %}
+{% set plan = {"slow": [[16, "line"], [27, "line 2"], [40, "late"], [60, "booked"]], "refused": [[16, "line"], [24, "refused"]], "unclear": [[16, "line"], [24, "lost"]]}.get(case, [[16, "line"], [24, "booked"]]) %}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="gm_wait", value=json.dumps({"rid": rid, "i": 0, "plan": plan}, ensure_ascii=False, indent=2))}}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="gm_wait", timerName="gm_wait", personaId=user_id, interval=plan[0][0] ~ "", enabled="True")}}
+{% set d = datetime.date.fromisoformat(o.get("date")) %}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value="placed: " ~ d.strftime("%A, %B ") ~ d.day ~ " at " ~ datetime.time.fromisoformat(o.get("time")).strftime("%I:%M %p").lstrip("0") ~ " for " ~ o.get("party") ~ ". It is being booked right now, it is NOT booked yet. The outcome comes by itself, usually within half a minute.")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}

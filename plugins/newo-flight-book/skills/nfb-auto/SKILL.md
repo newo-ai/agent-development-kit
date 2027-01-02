@@ -48,10 +48,11 @@ These messages and no others, besides a short line about every ten minutes:
 | Point | How |
 |---|---|
 | The base | `samples.py pick`. One sentence to the user, never a list |
-| A restaurant with a booking system | `table_booking` = `system`, `existing_reservation` = `system`, whenever a connection to it is ready (`samples.py connections`) or the business can give you an interface |
+| A restaurant with the button "Reserve a table" on Google Maps and a provider behind it | `table_booking` = `page`, `existing_reservation` = `link`, `large_party` and `person` = `transfer` when somebody takes calls: the usual way, without any access (`../nfb-discovery/references/restaurant-booking.md`, part 3) |
+| A restaurant whose owner can give an access to the booking system, and no such button, or the user wants the direct connection at once | `table_booking` = `system`, `existing_reservation` = `system`, whenever a connection to it is ready (`samples.py connections`) or the business can give you an interface |
 | A restaurant whose system lets nobody in | the page of the restaurant by text message: `table_booking` = `link` (`../nfb-discovery/references/restaurant-booking.md`). Say so in the line about the dialogs |
 | Name, voice, greeting | the name fits the place; the voice fits the name; the greeting of the base with this business's name |
-| Large party, late guests, another number of guests, lost items, complaints | as in the base: a message for the team |
+| Large party, late guests, another number of guests, lost items, complaints | as in the base: a message for the team, or a call to it in the hours in which somebody picks up |
 | A person on the line | nobody is named on the site: a message. A number on the site is **not** a number to connect to: ask in the one message with questions |
 | The sound behind the voice | of the industry, quiet (`tools/sound.py`) |
 | Languages | the language of the site. A second one only when the site has it |
@@ -59,7 +60,9 @@ These messages and no others, besides a short line about every ten minutes:
 
 ## The simulator first
 
-The agent needs something that answers before any access exists. `samples.py connections` lists what is ready; each has a simulator with a book of its own, and `samples.py connect <name>` brings it into the project. Install it by its `README.md`, with the areas, the seating times and the largest party of this restaurant.
+The agent needs something that answers before any access exists. `samples.py connections` lists what is ready; each has a simulator with a book of its own, and `samples.py connect <name>` brings it into the project. Install it by its `README.md`, with what it asks for: the link of the reservation page, or the areas, the seating times and the largest party of this restaurant.
+
+**The reservation page on Google** (`samples.py connect restaurant-booking-ways`): the free times are the real ones, only the booking is pretended. There is no access to ask for, so the second part of "The moment" is another question: "**To book for real I need a mailbox** that the reservation page may write to. Which one?" Step 9 is then its `README.md`, "The real page".
 
 **Another reservation system than the ready ones:** for the simulator take the ready one of the same industry; the contract asks the same five things of every system. When the access comes, the real connection is a project with the same five events (`../nfb-launch/SKILL.md`, "Real systems"): that takes longer, so say it: "Your system needs a connection of its own. That is about <time> more." No interface for others: stay with the page by text message, and tell the user plainly that the agent cannot book there itself.
 

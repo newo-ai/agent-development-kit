@@ -1,0 +1,49 @@
+{
+ "id": "connections/restaurant-booking-ways",
+ "title": "Booking ways of a restaurant: reservation page on Google, OpenTable, link, team, message",
+ "version": "1.0.0",
+ "industries": [
+  "restaurant"
+ ],
+ "for_samples": [
+  "restaurant/tables-with-fallbacks"
+ ],
+ "project_idn": "BackendMock",
+ "connectors": [
+  {
+   "integration_idn": "restaurant",
+   "connector_idn": "reservation"
+  }
+ ],
+ "mode": {
+  "setting": "google_booking_mode",
+  "simulator": "simulator",
+  "real": "live"
+ },
+ "proven": {
+  "simulator": [
+   "free tables",
+   "book",
+   "a slow answer",
+   "a refusal",
+   "an unclear answer",
+   "find",
+   "cancel by the link"
+  ],
+  "real system": [
+   "free tables",
+   "book on the page",
+   "the guest cancels by the link"
+  ]
+ },
+ "settings": {
+  "project_attributes_setting_booking_path": "google_maps",
+  "project_attributes_restaurant_googlemaps_reservation_url": "<link of the reservation page on Google>",
+  "google_booking_mode": "simulator",
+  "google_booking_simulator": "booked",
+  "project_attributes_setting_booking_email": ""
+ },
+ "owner_types": {
+  "project_attributes_setting_booking_email": "A mailbox of the restaurant for the mails of the reservation page, before the first real booking; nothing for the simulator"
+ }
+}

@@ -1,0 +1,12 @@
+{# one sentence of the platform to a guest who is on the line, as soon as nobody speaks; the voice says it in the language of
+   the call. Nothing when the call is over or the guest writes #}
+{% set over = ((GetPersonaAttribute(id=user_id, field="previous_session_ended") or "") ~ "").strip().lower() == "true" %}
+{% if over or ((GetPersonaAttribute(id=user_id, field="voice_leg_active") or "") ~ "").strip() != "True" %}{{Return()}}{% endif %}
+{{SetPersonaAttribute(id=user_id, field="gm_line", value=line)}}
+{% set detail = json.dumps({"say_attr": "gm_line", "s": 1, "over_calls": true, "tool": "book_table"}, ensure_ascii=False, indent=2) %}
+{% set actor = ((GetPersonaAttribute(id=user_id, field="last_convo_actor_id") or "") ~ "").strip() %}
+{% if actor %}
+{{SendSystemEvent(eventIdn="silence_signal", connectorIdn="system", actorIds=[actor], personaId=user_id, signal="result_line", detail=detail)}}
+{% else %}
+{{SendSystemEvent(eventIdn="silence_signal", connectorIdn="system", global="True", personaId=user_id, signal="result_line", detail=detail)}}
+{% endif %}

@@ -1,0 +1,43 @@
+{# what the agent asks next for a NEW table, worked out from what this call already knows: every question that
+   is left, the first one for now and the others for later. A name or a phone that is known is
+   never asked again. Nothing for a change of a reservation and nothing for a table that is booked on the page #}
+{% set s = json.loads(GetPersonaAttribute(id=user_id, field="cv2_state") or "{}") %}
+{% set group = "GROUP" in say %}
+{% if (say[:5] not in ["free:", "full:"] and not group) or "BY LINK" in say.replace("BY LINK, for a card, only", "") or (s.get("sc") or {}).get("cur") == "scenario_support_care" %}{{Return(val="")}}{% endif %}
+{% set f = s.get("f") or {} %}
+{% for k, v in json.loads(GetPersonaAttribute(id=user_id, field="mock_table_args") or "{}").items() %}
+{% if k in ["user_name", "phone_confirmed"] and (v ~ "").strip() != "" and (((f.get(k) or {}).get("v") or "") ~ "").strip() == "" %}{% set _ = f.update({k: {"v": v ~ ""}}) %}{% endif %}
+{% endfor %}
+{% set name = (((f.get("user_name") or {}).get("v") or "") ~ "").strip().split() | join(" ") %}
+{% set dg = [] %}{% for c in ((f.get("user_phone") or {}).get("v") or "") ~ "" %}{% if c in "0123456789" %}{% set _ = dg.append(c) %}{% endif %}{% endfor %}
+{% set yes = namespace(v="yes" if (((f.get("phone_confirmed") or {}).get("v") or "") ~ "").lower() in ["true", "yes"] else "") %}
+{# a guest who already has a table of this agent under this number said yes to the number then #}
+{% for b in json.loads(GetPersonaAttribute(id=user_id, field="gm_list") or "[]") %}
+{% set bd = [] %}{% for c in (b.get("phone") or "") ~ "" %}{% if c in "0123456789" %}{% set _ = bd.append(c) %}{% endif %}{% endfor %}
+{% if bd and bd[-10:] == dg[-10:] %}{% set yes.v = "yes" %}{% endif %}
+{% endfor %}
+{% set full = name if " " in name else "[full name]" %}
+{% set four = dg[-4:] | join(" ") %}
+{% set known = [] %}{% set ask = [] %}
+{% if name != "" %}{% set _ = known.append("the name " ~ name) %}{% endif %}
+{% if yes.v != "" and dg | length >= 8 %}{% set _ = known.append("the phone number") %}{% endif %}
+{% if group %}{% set _ = ask.append('"Any special wishes, such as dietary needs?"') %}{% endif %}
+{% if name == "" %}{% set _ = ask.append('"What\'s your first and last name, please?"') %}{% elif " " not in name %}{% set _ = ask.append('"And your last name, please?"') %}{% endif %}
+{# a group: the yes to the last question is the yes to the call back on this number too, so the number has no question of its own #}
+{% if dg | length < 8 %}{% set _ = ask.append('"Which phone number may I use for this ' ~ ("request" if group else "booking") ~ '?"') %}{% elif yes.v == "" and not group %}{% set _ = ask.append('"I see your phone ends in ' ~ four ~ '. May I use it for this booking?"') %}{% endif %}
+{% if not group %}{% set _ = ask.append('"A table for [guests], [weekday, date], at [time], under ' ~ full ~ '. Shall I book it?"') %}{% else %}
+{# the hours in which the manager takes calls stand once, in the nouns of the contract: "12 PM", "6:30 PM" or "18:30". None: nobody is called #}
+{% set span = [] %}
+{% for t in [_own(noun="manager_from"), _own(noun="manager_to")] %}
+{% set p = t.strip().upper().split(" ")[0].replace("AM", "").replace("PM", "").split(":") %}
+{% set h = (p[0] | int) % 12 + 12 if "PM" in t.upper() else ((p[0] | int) % 12 if "AM" in t.upper() else p[0] | int) %}
+{% set _ = span.append(h * 60 + (p[1] | int if p | length > 1 else 0)) %}
+{% endfor %}
+{% set clock = datetime.datetime.now(zoneinfo.ZoneInfo((GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "")) %}
+{% set minute = clock.hour * 60 + clock.minute %}
+{% set back = '"So that\'s [guests] guests, [weekday, date], at [time], under ' ~ full ~ '. ' %}
+{% set pass = '"Shall I pass this to the manager?"' if yes.v != "" or dg | length < 8 else ('"May our manager call you back on the number ending in ' ~ four ~ '?"') %}
+{% set do = 'say "I\'m passing it to the manager right now." and call relay_message in the same turn, with every detail, caller_agreed true and phone_confirmed true; the number needs no other question' %}
+{% if minute >= span[0] and minute < span[1] %}{% set _ = ask.append(back ~ 'Would you like me to connect you to the manager now?" (yes: say "I\'m transferring you to the manager now." and call transfer_call in the same turn; no: ask ' ~ pass ~ ', and after that yes ' ~ do ~ ')') %}{% else %}{% set _ = ask.append(back ~ pass[1:] ~ ' (this one yes is enough: ' ~ do ~ ')') %}{% endif %}
+{% endif %}
+{{Return(val=("KNOWN, never ask for it: " ~ known | join(" and ") ~ ". " if known else "") ~ "NOW: " ~ ask[0] ~ (" LATER, one per turn: " ~ ask[1:] | join("; then ") if ask | length > 1 else ""))}}

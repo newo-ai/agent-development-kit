@@ -1,0 +1,7 @@
+{# a page of a booking has arrived (http). Other requests of this account are not ours #}
+{% set act = GetTriggeredAct() %}
+{% if not act["commandActId"] %}{{Return()}}{% endif %}
+{% set cmd = GetAct(id=act["commandActId"]).arguments %}
+{% if (cmd.get("targetAction") or "") ~ "" != "gm_look" %}{{Return()}}{% endif %}
+{% set body = (act.arguments.get("body") or "") ~ "" %}
+{{_google_seen(user_id=cmd.get("personaId") ~ "", rid=cmd.get("requestId") ~ "", page=body if body else "no page")}}

@@ -1,0 +1,18 @@
+{# the guest's own bookings on the page on Google. The page knows no guests, so only the bookings that this agent made for this
+   guest can be found; each has a page of its own, and that page says whether it still stands. The pages are read one after
+   another (_google_seen), then the agent gets one answer #}
+{% set tz = zoneinfo.ZoneInfo((GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "") %}
+{% set now = datetime.datetime.now(tz).strftime("%Y-%m-%d %H:%M") %}
+{# what the guest wants with it (cancel, change, check) and, of several tables, the day they chose: the values of this very call first #}
+{% set na_raw = ((GetTriggeredAct().arguments.get("native_args") or "") ~ "").strip() %}
+{% set na = json.loads(na_raw) if na_raw.startswith("{") else {} %}
+{% set f = json.loads(GetPersonaAttribute(id=user_id, field="cv2_state") or "{}").get("f") or {} %}
+{% set what = ((na.get("find_purpose") or (f.get("find_purpose") or {}).get("v") or "") ~ "").strip().lower() %}
+{% set day = ((na.get("cancel_date") or (f.get("cancel_date") or {}).get("v") or "") ~ "").strip()[:10] %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{% set todo = [] %}
+{% for b in json.loads(GetPersonaAttribute(id=user_id, field="gm_list") or "[]") %}
+{% if b.get("date") ~ " " ~ b.get("time") > now %}{% set _ = todo.append(b) %}{% endif %}
+{% endfor %}
+{{SetPersonaAttribute(id=user_id, field="gm_look", value=json.dumps({"rid": rid, "i": 0, "what": what, "day": day, "list": todo[-4:]}, ensure_ascii=False, indent=2))}}
+{{_google_seen(user_id=user_id, rid=rid, page="")}}

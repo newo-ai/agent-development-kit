@@ -1,0 +1,3 @@
+{# one value of this restaurant, from "nouns" of the contract layer: the same place that the texts of the agent take it from #}
+{% set layer = json.loads(GetCustomerAttribute(field="project_attributes_setting_cv2_contract_org_layer") or "{}") %}
+{{Return(val=((layer.get("nouns") or {}).get(noun) or "") ~ "")}}

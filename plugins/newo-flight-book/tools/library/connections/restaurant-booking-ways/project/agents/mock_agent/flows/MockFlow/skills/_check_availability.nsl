@@ -1,0 +1,62 @@
+{% set user_id = GetUser().id ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="mock_table_result", value="")}}
+{{SetPersonaAttribute(id=user_id, field="mock_page_help", value="")}}
+{% set raw = GetPersonaAttribute(id=user_id, field="cv2_state") or "{}" %}
+{% set f = json.loads(raw).get("f") or {} %}
+{% set na_raw = ((GetTriggeredAct().arguments.get("native_args") or "") ~ "").strip() %}
+{% set na = json.loads(na_raw) if na_raw.startswith("{") else {} %}
+{# what came along in this call, for the next question: the state of the call may get it only after the answer #}
+{{SetPersonaAttribute(id=user_id, field="mock_table_args", value=json.dumps(na))}}
+{% for k, v in na.items() %}
+{% if (v ~ "").strip() != "" %}{% set _ = f.update({k: {"v": v ~ ""}}) %}{% endif %}
+{% endfor %}
+{% set date = (((f.get("res_date") or {}).get("v") or "") ~ "").strip() %}
+{% set time_raw = (((f.get("res_time") or {}).get("v") or "") ~ "").strip() %}
+{% set party = (((f.get("res_party") or {}).get("v") or "") ~ "").strip() %}
+{% set time = ("0" ~ time_raw)[-5:] %}
+{% set tz = (GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "" %}
+{% set now = datetime.datetime.now(zoneinfo.ZoneInfo(tz)).replace(tzinfo=None) %}
+{% set stop = namespace(say="", search=time, soon="") %}
+{% if date < now.strftime("%Y-%m-%d") %}
+{% set stop.say = "full: " ~ date ~ " is already past. Ask for another day." %}
+{% elif date == now.strftime("%Y-%m-%d") %}
+{# the system takes a search from 15 minutes ahead, read by the start of the quarter hour #}
+{% set lead = now + datetime.timedelta(minutes=16) %}
+{% set first = lead.replace(minute=0, second=0, microsecond=0) + datetime.timedelta(minutes=15 * ((lead.minute // 15) + 1)) %}
+{% set asked = datetime.datetime.fromisoformat(date ~ "T" ~ time) %}
+{% if asked < first %}
+{% if first.strftime("%Y-%m-%d") != date %}
+{% set stop.say = "full: it is too late to book a table for today. Ask for another day." %}
+{% else %}
+{% set stop.search = first.strftime("%H:%M") %}
+{% set stop.soon = now.strftime("%I:%M %p").lstrip("0") %}
+{% endif %}
+{% endif %}
+{% endif %}
+{% set path = ((GetCustomerAttribute(field="project_attributes_setting_booking_path") or "") ~ "").strip().lower() %}
+{% if path not in ["google_maps", "link", "transfer", "message"] %}{% set path = "system" %}{% endif %}
+{% set other = {"link": "BY LINK. Right now a table is booked by the guest on the restaurant's reservation page, which shows the free times.", "transfer": "BY THE TEAM. Right now the restaurant's team takes the tables by phone.", "message": "BY MESSAGE. Right now the manager takes the wish for a table. It is not a reservation until the team confirms it."}.get(path, "") %}
+{# the reservation page for this wish, for a guest who books it by the link #}
+{% set page = ((GetCustomerAttribute(field="project_attributes_restaurant_googlemaps_reservation_url") or "") ~ "").strip().split("?")[0].rstrip("/") %}
+{% set link = page ~ "?ssst=" ~ datetime.datetime.fromisoformat(date ~ "T" ~ time).replace(tzinfo=zoneinfo.ZoneInfo(tz)).astimezone(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:00.000Z") ~ "&ps=" ~ party %}
+{{SetPersonaAttribute(id=user_id, field="mock_table_link", value=link if page else "")}}
+{{SetPersonaAttribute(id=user_id, field="sms_send_information_allowed_dynamic_content", value="THE TABLE that this caller wants now: send exactly this link, as it stands, and no other link for a table; the day, the time and the guests are filled in: " ~ link if page else "")}}
+{# a large group is never booked by a system: the manager arranges it. From how many guests: the installed contract, the only place #}
+{% set rule = ((json.loads(GetCustomerAttribute(field="project_attributes_private_dynamic_cv2_contract") or "{}").get("fields") or {}).get("is_large_group") or {}).get("compute") or {} %}
+{% set large = ((rule.get("default") or "") ~ "").strip() | int %}
+{% if stop.say == "" and large > 0 and party | int >= large %}{% set stop.say = "other way: GROUP. A table for " ~ party ~ " guests is arranged by the manager." %}{% endif %}
+{% if stop.say == "" and other != "" %}{% set stop.say = "other way: " ~ other %}{% endif %}
+{% if stop.say != "" %}
+{{_page_help(user_id=user_id, say=stop.say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_result", value=stop.say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}
+{{Return()}}
+{% endif %}
+{% set rid = datetime.datetime.now().isoformat() ~ "" %}
+{{SetPersonaAttribute(id=user_id, field="ot_check", value=json.dumps({"rid": rid, "date": date, "time": time, "party": party, "soon": stop.soon}, ensure_ascii=False, indent=2))}}
+{% if path == "google_maps" %}
+{{SendCommand(commandIdn="get_restaurant_availability", integrationIdn="magic_browser", connectorIdn="magic_browser_connector", persona_id=user_id, persona_name=(GetUser().name or "Guest") ~ "", session_name=user_id ~ "_" ~ rid[-6:], payload=json.dumps({"date": date, "time": stop.search, "dateTime": date ~ " " ~ stop.search, "partySize": party, "timeZone": tz, "restaurantId": page.split("/")[-1], "timeFormat": "12", "bookingWindow": "12", "use12h": true}, ensure_ascii=False, indent=2), targetAction="gm_check", personaId=user_id, requestId=rid)}}
+{{Return()}}
+{% endif %}
+{{SendCommand(commandIdn="get_availability", integrationIdn="restaurant", connectorIdn="reservation", personaId=user_id, date=date, time=stop.search, party_size=party, days="1", include_offers="false", targetAction="ot_check", requestId=rid)}}

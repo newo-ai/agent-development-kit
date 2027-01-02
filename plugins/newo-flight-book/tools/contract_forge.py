@@ -1006,6 +1006,44 @@ def check_days(dialogs, plan, contract, texts, settings, red, look):
             red("%s: callers name a day there (%s) and no step says what to do with a weekday or a rough day (%s)" % (name, rows, how))
 
 
+# an order to speak first, as it stands in the description of a tool or in a general rule
+SPEAK_FIRST = re.compile(r"\bFIRST say\b|\bsay (?:its|your|the) commit phrase\b|\btogether with (?:its|the) commit phrase\b|NO SILENCE BEFORE A TOOL|"
+                         r"\bsay\b(?:\"[^\"]{0,300}\"|[^.\"]){0,160}\b(?:(?:and|then) call|in the same turn)\b", re.I)
+QUIET = re.compile(r"^(record_|note_|tool_)", re.I)  # the agent goes on speaking: nobody waits for these
+GENERAL_RULES = ("standing_rules", "global_rules", "turn_rules")
+
+
+def without_words(contract, silent=()):
+    """Tools that the model may call without a word: [(tool, scenarios)].
+
+    A commit phrase in the contract is not enough: the model has to read the order to say it. It stands in the tool's own
+    description, or in a general rule that the layout of the scenario really shows. A layout without the block of the rules, or a
+    layer that took the rule out to save room, leaves the tool silent, although its phrase is still in the contract.
+    """
+    rules = json.dumps([contract.data.get(k) for k in ("standing_rules", "standing_rules_lean", "prompt_lean")], ensure_ascii=False)
+    general = bool(re.search(r"NO SILENCE BEFORE A TOOL", rules))
+    found = {}
+    for scenario, data in contract.scenarios.items():
+        blocks = contract.blocks_of(scenario)
+        if general and (blocks is None or any(b in blocks for b in GENERAL_RULES[:2])):
+            continue
+        for name in dict.fromkeys(str(t) for t in contract.tools_of(scenario)):
+            tool = contract.native.get(name) or {}
+            if QUIET.match(name) or name in silent or not tool:
+                continue
+            target = contract.platform.get(tool.get("target") or "", {})
+            if tool.get("target") and target.get("enabled") is not True:
+                continue
+            read = (tool.get("schema") or tool.get("default_schema") or {}).get("description")
+            if not read:
+                continue  # these files do not show what the model reads: the missing phrase is reported on its own
+            read = read if isinstance(read, str) else json.dumps(read, ensure_ascii=False)  # one text per condition
+            steps = " ".join(str(p.get("step", "")) for p in listed(data.get("phases")) if isinstance(p, dict) and p.get("native") == name)
+            if not SPEAK_FIRST.search(read) and not SPEAK_FIRST.search(steps):
+                found.setdefault(name, []).append(scenario)
+    return list(found.items())
+
+
 def check(plan, contract, dialogs, texts, report, layer, settings=None):
     out = []
 
@@ -1015,6 +1053,10 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
     def look(text):
         out.append(("LOOK", text))
 
+    silent = [contract.real.get(a["tool"], a["tool"]) for a in plan.get("actions", []) if a.get("silent")]
+    for name, places in without_words(contract, silent):
+        red("%s may be called without a word (%s): neither its description nor a general rule that this layout shows orders the line first. "
+            "A commit phrase alone is not read as an order (step-text.md, \"Words before every tool\")" % (name, ", ".join(places)))
     left = undecided(plan)
     if left:
         red("the plan is not decided: %s" % ", ".join(left[:8]))

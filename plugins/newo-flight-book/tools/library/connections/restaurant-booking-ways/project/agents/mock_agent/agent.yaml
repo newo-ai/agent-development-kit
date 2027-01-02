@@ -1,0 +1,6 @@
+include:
+- flows/MockFlow/flow.yaml
+agents:
+  mock_agent:
+    title: mock_agent
+    description: ''

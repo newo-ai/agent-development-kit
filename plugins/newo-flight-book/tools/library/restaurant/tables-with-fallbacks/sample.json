@@ -1,0 +1,381 @@
+{
+ "id": "restaurant/tables-with-fallbacks",
+ "industry": "restaurant",
+ "version": "1.0.0",
+ "title": "Restaurant: the agent books on the reservation page, and has another way when one fails",
+ "summary": "Finds free tables and books them while the guest is on the line: on the restaurant's reservation page on Google, or in its booking system. When that does not work, it texts the link, connects to the team or takes a message: one setting decides, the contract stays the same. A guest cancels or moves a table with one text. Large parties and catering go to the manager, food orders to a page.",
+ "good_for": [
+  "The restaurant has the button \"Reserve a table\" on Google Maps, with a booking provider behind it",
+  "No access to the booking system is there yet: the page needs none",
+  "Guests must get a table, or a clear next step, also on a day when the booking system fails",
+  "A manager or the team can take calls in certain hours"
+ ],
+ "not_for": [
+  "The restaurant has no reservation page and no booking system",
+  "The agent must take food orders itself",
+  "Guests write in a web chat: this sample is for calls"
+ ],
+ "popular": true,
+ "status": "first version",
+ "layout": "long",
+ "layout_note": "About 9,000 characters of steps in each scenario, measured and played in this length. Do not shorten or reword them; change only what a dialog of this business needs.",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "restaurant",
+  "background_sound_volume": "low"
+ },
+ "channels": [
+  "voice"
+ ],
+ "language": "English",
+ "functions": {
+  "table_booking": "page",
+  "large_party": "transfer",
+  "existing_reservation": "link",
+  "food_order": "where_to_order",
+  "questions": "yes",
+  "person": "transfer",
+  "areas": "no",
+  "second_booking": "no"
+ },
+ "sample_names": [
+  "Harbor Grill",
+  "QuickPlate"
+ ],
+ "facts": {
+  "nouns.large_party_from": "From how many guests does the manager arrange it? The number only; it fills every text and the computed field, and the booking ways read it too",
+  "nouns.manager_from": "From which hour does the manager take calls about large parties? As 12 PM or 6:30 PM. Nobody takes them: TF-15 holds for every large party, and the sentence about connecting goes out of the step for large groups",
+  "nouns.manager_to": "Until which hour does the manager take these calls?",
+  "nouns.order_service": "Where do guests order food: the name of the service, or \"our website\"",
+  "nouns.order_page_spoken": "The address of the order page as it is said aloud",
+  "nouns.table_system": "The booking system that texts the confirmation, by its name",
+  "nouns.languages": "The languages of the agent",
+  "nouns.emergency_number": "The emergency number of the country",
+  "nouns.allergy_line": "What the restaurant says about allergies"
+ },
+ "pieces": {
+  "table_booking": [
+   "native_tools.check_table",
+   "native_tools.book_table",
+   "platform_tools.tool_check_table",
+   "platform_tools.tool_book_table",
+   "fields",
+   "gates"
+  ],
+  "link_help": [
+   "scenarios.scenario_restaurant_page",
+   "layouts.restaurant_page",
+   "native_tools.send_link"
+  ],
+  "existing_reservation": [
+   "native_tools.find_reservation",
+   "native_tools.cancel_reservation",
+   "native_tools.change_reservation",
+   "scenarios.scenario_support_care"
+  ],
+  "large_party": [
+   "scenarios.scenario_restaurant_special",
+   "fields.is_large_group",
+   "nouns.large_party_from"
+  ],
+  "food_order": [
+   "native_tools.send_link",
+   "nouns.order_service",
+   "nouns.order_page_spoken"
+  ],
+  "person": [
+   "native_tools.transfer_call"
+  ],
+  "message": [
+   "native_tools.relay_message",
+   "platform_tools.tool_relay_to_manager"
+  ]
+ },
+ "needs": [
+  "The connection restaurant-booking-ways (tools/library/connections/): it answers the contract and has a simulator for the tests"
+ ],
+ "dialogs": [
+  {
+   "id": "TF-01",
+   "title": "HAPPY PATH · the agent books on the reservation page and tells the outcome on the line",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-02",
+   "title": "THE PAGE IS SLOW · nobody waits on the line, the outcome comes by text",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-03",
+   "title": "THE PAGE REFUSES · told at once, and finished together by the link",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TF-04",
+   "title": "NOBODY KNOWS WHETHER IT IS BOOKED · the team checks it, the time is never booked again",
+   "functions": [
+    "table_booking",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-05",
+   "title": "BY LINK · the free times cannot be read, the guest books on the page",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TF-06",
+   "title": "BY THE TEAM · no page works either, the call goes to the restaurant",
+   "functions": [
+    "table_booking",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-07",
+   "title": "BY MESSAGE · the last way, the manager takes the wish",
+   "functions": [
+    "table_booking",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-08",
+   "title": "IN THE BOOKING SYSTEM · the table is booked at once",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-09",
+   "title": "A CARD IS NEEDED · a secure link by text, the agent stays on the line",
+   "functions": [
+    "table_booking",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TF-10",
+   "title": "THE BOOKING SYSTEM GIVES AN ERROR · the manager gets the request",
+   "functions": [
+    "table_booking",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-11",
+   "title": "A ROUGH DAY, AND THE TIME IS TAKEN",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-12",
+   "title": "CORRECTIONS · another phone number, silence, another time after the read-back",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-13",
+   "title": "THE WHOLE CALL IN SPANISH, AND A BIRTHDAY",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-14",
+   "title": "THE CALL DROPS · the second call goes on where the first one stopped",
+   "functions": [
+    "table_booking"
+   ]
+  },
+  {
+   "id": "TF-15",
+   "title": "A TABLE FOR FOUR BECOMES FIFTEEN · the manager arranges it, nothing is asked twice",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-16",
+   "title": "A COMPANY DINNER FOR 24, IN THE HOURS OF THE MANAGER",
+   "functions": [
+    "large_party",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-17",
+   "title": "CATERING · a rough date, the details go to the manager",
+   "functions": [
+    "large_party",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-18",
+   "title": "CANCEL A TABLE BOOKED ON THE PAGE · one text, and the guest does it alone",
+   "functions": [
+    "existing_reservation",
+    "link_help"
+   ]
+  },
+  {
+   "id": "TF-19",
+   "title": "ASKS FOR A PERSON, SAYS WHY · the agent cancels it itself in the booking system",
+   "functions": [
+    "existing_reservation",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-20",
+   "title": "A CANCELLATION FEE · the guest hears it and keeps the table",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TF-21",
+   "title": "TWO RESERVATIONS · only one of them is cancelled",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TF-22",
+   "title": "MOVE IT TO ANOTHER TIME · the agent does it in the booking system",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TF-23",
+   "title": "ANOTHER DAY AND MORE GUESTS, THE TIME IS TAKEN · another free time",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TF-24",
+   "title": "BOOKED FROM ANOTHER NUMBER · nothing is told, the manager is offered",
+   "functions": [
+    "existing_reservation",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-25",
+   "title": "NO RESERVATION WITH THIS NUMBER · then the team",
+   "functions": [
+    "existing_reservation",
+    "person"
+   ]
+  },
+  {
+   "id": "TF-26",
+   "title": "SOMEBODY ELSE'S RESERVATION · no details",
+   "functions": [
+    "existing_reservation"
+   ]
+  },
+  {
+   "id": "TF-27",
+   "title": "QUESTIONS · the website, the menu, and one without an answer",
+   "functions": [
+    "questions",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-28",
+   "title": "AN ALLERGY · no promise that a dish is safe",
+   "functions": [
+    "questions"
+   ]
+  },
+  {
+   "id": "TF-29",
+   "title": "FOOD TO ORDER · the link by text, the first text does not come",
+   "functions": [
+    "food_order"
+   ]
+  },
+  {
+   "id": "TF-30",
+   "title": "FOOD TO ORDER · the guest does not wait for the text",
+   "functions": [
+    "food_order"
+   ]
+  },
+  {
+   "id": "TF-31",
+   "title": "FOOD TO ORDER · a landline, the address is said aloud",
+   "functions": [
+    "food_order",
+    "no_text"
+   ]
+  },
+  {
+   "id": "TF-32",
+   "title": "A PERSON IS ASKED FOR, WITHOUT A REASON",
+   "functions": [
+    "person"
+   ]
+  },
+  {
+   "id": "TF-33",
+   "title": "RUNNING LATE · straight to the team",
+   "functions": [
+    "person"
+   ]
+  },
+  {
+   "id": "TF-34",
+   "title": "A LOST UMBRELLA, AND NOBODY PICKS UP · a message",
+   "functions": [
+    "person",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-35",
+   "title": "A LOST JACKET, AND THE RESTAURANT IS CLOSED",
+   "functions": [
+    "message"
+   ]
+  },
+  {
+   "id": "TF-36",
+   "title": "DANGER · the emergency number first, then the team",
+   "functions": [
+    "emergency",
+    "message"
+   ]
+  },
+  {
+   "id": "TF-37",
+   "title": "NO NUMBER ARRIVES · a web call",
+   "functions": [
+    "table_booking"
+   ]
+  }
+ ]
+}

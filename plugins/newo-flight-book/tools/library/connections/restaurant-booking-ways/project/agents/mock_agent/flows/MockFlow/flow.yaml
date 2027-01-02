@@ -1,0 +1,286 @@
+agents:
+  mock_agent:
+    flows:
+      MockFlow:
+        skills:
+          _check_availability:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_check_availability.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _create_booking:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_create_booking.nsl
+            runner_type: nsl
+            parameters: &id001 []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _find_reservation:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_find_reservation.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _cancel_reservation:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_cancel_reservation.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _change_reservation:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_change_reservation.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _booking_system_answer:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_booking_system_answer.nsl
+            runner_type: nsl
+            parameters: *id001
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_book:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_book.nsl
+            runner_type: nsl
+            parameters:
+            - name: order
+              default_value: ''
+            - name: user_id
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_booked:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_booked.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: rid
+              default_value: ''
+            - name: output
+              default_value: ''
+            - name: real
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_wait:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_wait.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _page_help:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_page_help.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: say
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_say:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_say.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: line
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_answer:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_answer.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_look:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_look.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_seen:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_seen.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: rid
+              default_value: ''
+            - name: page
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_link:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_link.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: day
+              default_value: ''
+            - name: what
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _google_page_read:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_google_page_read.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _own:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_own.nsl
+            runner_type: nsl
+            parameters:
+            - name: noun
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _then_ask:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_then_ask.nsl
+            runner_type: nsl
+            parameters:
+            - name: user_id
+              default_value: ''
+            - name: say
+              default_value: ''
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _text_link:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_text_link.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+          _text_link_due:
+            execution_path: agents/mock_agent/flows/MockFlow/skills/_text_link_due.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt4o
+        subscriptions:
+        - idn: backend_mock_text_link
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _text_link
+          state_idn: null
+        - idn: text_link_due
+          integration_idn: program_timer
+          connector_idn: notification_timer
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _text_link_due
+          state_idn: null
+        - idn: backend_mock_check_availability
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _check_availability
+          state_idn: null
+        - idn: backend_mock_create_booking
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _create_booking
+          state_idn: null
+        - idn: backend_mock_find_reservation
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _find_reservation
+          state_idn: null
+        - idn: backend_mock_cancel_reservation
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _cancel_reservation
+          state_idn: null
+        - idn: backend_mock_change_reservation
+          integration_idn: system
+          connector_idn: system
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _change_reservation
+          state_idn: null
+        - idn: availability_returned
+          integration_idn: restaurant
+          connector_idn: reservation
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _booking_system_answer
+          state_idn: null
+        - idn: booking_created
+          integration_idn: restaurant
+          connector_idn: reservation
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _booking_system_answer
+          state_idn: null
+        - idn: bookings_listed
+          integration_idn: restaurant
+          connector_idn: reservation
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _booking_system_answer
+          state_idn: null
+        - idn: booking_updated
+          integration_idn: restaurant
+          connector_idn: reservation
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _booking_system_answer
+          state_idn: null
+        - idn: booking_cancelled
+          integration_idn: restaurant
+          connector_idn: reservation
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _booking_system_answer
+          state_idn: null
+        - idn: result_success
+          integration_idn: magic_browser
+          connector_idn: magic_browser_connector
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _google_answer
+          state_idn: null
+        - idn: result_error
+          integration_idn: magic_browser
+          connector_idn: magic_browser_connector
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _google_answer
+          state_idn: null
+        - idn: gm_wait
+          integration_idn: program_timer
+          connector_idn: notification_timer
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _google_wait
+          state_idn: null
+        - idn: result_success
+          integration_idn: http
+          connector_idn: http_connector
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _google_page_read
+          state_idn: null
+        - idn: result_error
+          integration_idn: http
+          connector_idn: http_connector
+          interrupt_mode: queue
+          skill_selector: skill_idn
+          skill_idn: _google_page_read
+          state_idn: null
+        state_fields: []

@@ -1,0 +1,1912 @@
+{
+ "_comment": "Sample restaurant/tables-with-fallbacks. Four scenarios: a new table, a person and questions (the start); a reservation they have; help on the reservation page; large groups, private dining and catering. What belongs to one restaurant stands once, in \"nouns\", and is written as {noun:<name>} everywhere else, the booking ways read it from there too. Never write such a value a second time.",
+ "fields": {
+  "res_date": {
+   "type": "date",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": true,
+   "description": "The calendar date the caller wants a table on: for a new table, or the wanted day of a reservation they are changing (they keep the day: the day of that reservation). Always YYYY-MM-DD, never in words. Read it off the CALENDAR: a weekday is the next such day. No CALENDAR in these instructions: leave it empty, never guess. A day without a year is the next such date, also after the calendar ends",
+   "not_before": "today",
+   "ask": [
+    {
+     "text": "Ask for which day and time they would like the table.",
+     "voice": true
+    }
+   ]
+  },
+  "res_time": {
+   "type": "time",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": true,
+   "description": "The clock time the caller wants a table at, as HH:MM on the 24-hour clock: for a new table, or the wanted time of a reservation they are changing (they keep the time: the time of that reservation). Restaurant times without am or pm are lunch from 11:00 on or dinner in the evening",
+   "ask": [
+    {
+     "text": "Ask for the time; after a rough answer offer one clock time.",
+     "voice": true
+    }
+   ]
+  },
+  "res_party": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": true,
+   "description": "Number of guests for the wanted table, digits only; for a reservation they are changing without another number: the number of that reservation",
+   "ask": [
+    {
+     "text": "Ask how many guests will come.",
+     "voice": true
+    }
+   ]
+  },
+  "res_note": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "An allergy or a special occasion for the new table, ONLY when the caller said it by themselves, in their words. Never asked for"
+  },
+  "table_answer": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "What the booking system answered about the wished table, exactly as returned. It starts with free, full or other way, or with error when the system could not check",
+   "display_max": 600
+  },
+  "fact_table_free": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system says the wished table is free. It is not booked yet"
+  },
+  "fact_table_full": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system says the wished table is not free"
+  },
+  "user_agreed_to_book": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "signal",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The caller said yes to booking the table that was just read back, in answer to the agent's final question about exactly that. ONLY the caller's own words. A yes to a phone number or to a time is not this",
+   "latest_turn_only": true
+  },
+  "booking_answer": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "The booking system's answer to the booking, exactly as returned",
+   "display_max": 400
+  },
+  "fact_table_booked": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system confirmed the new reservation"
+  },
+  "fact_table_not_booked": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking did not go through; nothing is booked"
+  },
+  "found_reservations": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "The caller's reservations, exactly as the booking system returned them",
+   "display_max": 800
+  },
+  "fact_reservation_found": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system found a reservation for this name and number"
+  },
+  "fact_reservation_none": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system found no reservation for this name and number"
+  },
+  "cancel_date": {
+   "type": "date",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": true,
+   "description": "The date of the EXISTING reservation the caller wants to cancel, as the booking system returned it, always written as YYYY-MM-DD with the year, never in words",
+   "ask": [
+    {
+     "text": "Ask which of their reservations they would like to cancel.",
+     "voice": true
+    }
+   ]
+  },
+  "cancel_fee_accepted": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "True only when the agent named a cancellation fee and the caller accepted it"
+  },
+  "user_agreed_to_cancel": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "signal",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The caller said yes to cancelling the reservation that was just named, in answer to the agent's final question about exactly that, or to the offer to text the link that cancels it. ONLY the caller's own words. A yes to a phone number or to a time is not this",
+   "latest_turn_only": true
+  },
+  "cancel_answer": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "The booking system's answer to the cancellation, exactly as returned",
+   "display_max": 400
+  },
+  "fact_reservation_cancelled": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system cancelled the reservation"
+  },
+  "fact_reservation_stands": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The cancellation did not go through; the reservation still stands"
+  },
+  "user_agreed_to_message": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": false,
+   "description": "The caller said yes to passing on the message that was just read back",
+   "ask": [
+    {
+     "text": "Say the message back in one sentence and ask whether you shall pass it to the manager.",
+     "voice": true
+    }
+   ]
+  },
+  "user_name": {
+   "_merge": true,
+   "description": "The caller's own first and last name, exactly as they said it. Never the name of somebody else they ask about"
+  },
+  "transfer_reason": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "Why the caller needs the team"
+  },
+  "change_date": {
+   "type": "date",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "hard",
+   "visible_to_agent": true,
+   "description": "The date of the EXISTING reservation the caller wants to change, as the booking system returned it, always YYYY-MM-DD with the year, never in words. Never the new day",
+   "ask": [
+    {
+     "text": "Ask which of their reservations they would like to change.",
+     "voice": true
+    }
+   ]
+  },
+  "user_agreed_to_change": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "signal",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The caller said yes to moving their reservation to the new day, time or number of guests that was just named, in answer to the agent's final question about exactly that. ONLY the caller's own words. A yes to a phone number or to a time is not this",
+   "latest_turn_only": true
+  },
+  "change_answer": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "The booking system's answer to the change of the reservation, exactly as returned",
+   "display_max": 400
+  },
+  "fact_reservation_changed": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system changed the reservation"
+  },
+  "fact_change_failed": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The change did not go through; the reservation stays as it was"
+  },
+  "fact_table_unknown": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system gave an error, so nothing is known about the table or the reservation"
+  },
+  "fact_reservation_unknown": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system gave an error, so nothing is known about the table or the reservation"
+  },
+  "fact_table_other_way": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The booking system does not book this table from here; its answer names another way to book it"
+  },
+  "fact_table_placed": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The order for the table is on its way; a text message tells the guest the outcome"
+  },
+  "find_purpose": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "What the caller wants with the reservation they already have: cancel, change or check. Exactly one of these three words; empty when they have not spoken about a reservation of their own"
+  },
+  "wants_special_request": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "signal",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The caller wants a table for a large group, {noun:large_party_from} or more guests, private dining, an event or catering. Food to order, a question about a dish, a price or the menu is none of these. ONLY the caller's own request"
+  },
+  "is_large_group": {
+   "type": "boolean",
+   "trust": "",
+   "scope": "session",
+   "kind": "derived",
+   "requirement": "derived",
+   "visible_to_agent": true,
+   "compute": {
+    "from": "res_party",
+    "op": ">=",
+    "default": "{noun:large_party_from}"
+   },
+   "description": "Computed by the platform: the number of guests reaches the restaurant's large-group size, so the manager arranges the table"
+  },
+  "own_help": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The search found a reservation that you can cancel and change yourself, and when"
+  },
+  "page_help": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The guest finishes on a page: which way, and when the booking system said so"
+  },
+  "link_for": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "Which link the agent is texting: exactly the word food (to order food) or table (a new table that the guest books on the reservation page); empty when no link was agreed"
+  },
+  "link_language": {
+   "type": "string",
+   "trust": "",
+   "scope": "session",
+   "kind": "collected",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The language of the text with the link, its English name in one word"
+  },
+  "fact_link_failed": {
+   "type": "boolean",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "The text with the link could not go out"
+  },
+  "link_answer": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": true,
+   "description": "What the platform said about the text with the link"
+  },
+  "then_ask": {
+   "type": "string",
+   "trust": "fact",
+   "scope": "session",
+   "kind": "fact",
+   "requirement": "desired",
+   "visible_to_agent": false,
+   "description": "What to ask next for the new table, worked out from what this call already knows"
+  }
+ },
+ "gates": {
+  "gate_table_wish_known": {
+   "reqs": [
+    "res_date",
+    "res_time",
+    "res_party"
+   ]
+  },
+  "gate_booking_ready": {
+   "reqs": [
+    "res_date",
+    "res_time",
+    "res_party",
+    "user_name",
+    "user_phone",
+    "gate_phone_agreed",
+    "!is_large_group"
+   ]
+  },
+  "gate_find_ready": {
+   "reqs": [
+    "user_phone"
+   ]
+  },
+  "gate_cancel_ready": {
+   "reqs": [
+    "cancel_date"
+   ]
+  },
+  "gate_message_agreed": {
+   "reqs": [
+    "user_name",
+    "user_phone",
+    "gate_phone_agreed",
+    "user_agreed_to_message"
+   ]
+  },
+  "gate_message_allowed": {
+   "open_when": "any",
+   "reqs": [
+    "is_emergency",
+    "gate_message_agreed"
+   ]
+  },
+  "gate_relay_ready": {
+   "reqs": [
+    "manager_message",
+    "gate_message_allowed"
+   ]
+  },
+  "gate_change_ready": {
+   "reqs": [
+    "change_date",
+    "res_date",
+    "res_time",
+    "res_party",
+    "!is_large_group"
+   ]
+  },
+  "gate_sms_announced": {
+   "reqs": [
+    "agent_promised_sms",
+    "!find_purpose"
+   ],
+   "cue": "tools_pass",
+   "cue_tools": [
+    "tool_send_sms"
+   ]
+  }
+ },
+ "platform_tools": {
+  "tool_check_table": {
+   "requires_native_call": true,
+   "title": "Check whether a table is free",
+   "enabled": true,
+   "scope": "global",
+   "consumes_required": [
+    "res_date",
+    "res_time",
+    "res_party"
+   ],
+   "produces": [
+    "table_answer",
+    "fact_table_free",
+    "fact_table_full",
+    "fact_table_other_way",
+    "fact_table_unknown",
+    "page_help",
+    "then_ask"
+   ],
+   "answered_by": [
+    "fact_table_free",
+    "fact_table_full",
+    "fact_table_other_way",
+    "fact_table_unknown"
+   ],
+   "answered_by_exclusive": true,
+   "entry_gate": "gate_table_wish_known",
+   "idempotency": "free",
+   "key_fields": [
+    "res_date"
+   ],
+   "single_flight": true,
+   "start": "on_request",
+   "timeout_s": 30,
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_check_availability",
+    "with_conversation": true
+   },
+   "awaiting_line": "The booking system is checking that table now. Never say it is free or taken until the answer is here.",
+   "stale_line": "The booking system has not answered. Say: \"I'm sorry, the booking system isn't answering right now. Shall I pass your request to the manager?\" Never say there are no tables.",
+   "resume_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The NEWEST answer is in table_answer; it counts only for the time it names, and what you said about an earlier time no longer matters. Its first word decides: \"free\" is FREE, \"full\" is FULL, \"other way\" is ANOTHER WAY. ANOTHER WAY: that table is never booked with book_table; never say that it is full, and blame no system. For a CHANGE of a reservation: say \"I can't change it from here right now. Shall I connect you to our team?\" GROUP: say \"Our manager arranges a table for so many guests personally.\" and go on with then_ask in the same turn; never say that it is full, free or booked, and ask for no other day or time. They ask how it works: \"The manager gets your request and calls you back to confirm it.\", and then the same question again. For a new table: BY LINK (also a free time with these words; then begin with \"This time needs a card to hold the table.\"): say in the same turn \"You can book it on our reservation page, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (no digits in user_phone, as in a web call: \"What is your phone number, with the country code?\"). BY THE TEAM: open now: say \"Our team will take your reservation. I'm transferring you to our team now.\" and call transfer_call in the same turn; closed now: as BY MESSAGE. BY MESSAGE: ask \"Shall I pass your wish to the manager, who will call you back to confirm it?\", and after their yes take the message. FREE: never say that it is full and offer no other time; say \"Good news, [time] is free!\", with the room when the answer names one. It says CARD NEEDED: say its terms in one short sentence and \"{noun:table_system} texts you a secure link for the card. Would you like this table?\"; no: offer another time; never ask for a card number. (The same for a free time of a FULL answer that needs a card, as soon as they choose it.) No card needed: do not mention a card. Then, for a new table, say in the same turn the question that then_ask gives for NOW, word for word; those for LATER come one per turn, each after the answer before it; what it calls KNOWN is never asked (after FULL: as soon as they choose a free time). The last question is \"A table for [guests], [weekday, date], at [time], under [full name]. Shall I book it?\", and after their yes say \"Wonderful, I'm booking your table right now!\" and call book_table in the same turn; for a CHANGE of a reservation ask \"Shall I move your table ...?\" as your step says. FULL: name the time and say the reason the answer gives, never another one: \"is taken\" - that it is taken; \"is too soon to book\" - that it is too soon to book online. Then offer the free times it names, at most three (a time under OUTDOORS ONLY: say that it is outdoors); it names none: ask for another time. ERROR (the answer starts with \"error\"): never say free or full; say \"I'm sorry, the booking system isn't answering right now. Shall I pass your request to the manager?\"",
+   "fast_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The NEWEST answer is in table_answer; it counts only for the time it names, and what you said about an earlier time no longer matters. Its first word decides: \"free\" is FREE, \"full\" is FULL, \"other way\" is ANOTHER WAY. ANOTHER WAY: that table is never booked with book_table; never say that it is full, and blame no system. For a CHANGE of a reservation: say \"I can't change it from here right now. Shall I connect you to our team?\" GROUP: say \"Our manager arranges a table for so many guests personally.\" and go on with then_ask in the same turn; never say that it is full, free or booked, and ask for no other day or time. They ask how it works: \"The manager gets your request and calls you back to confirm it.\", and then the same question again. For a new table: BY LINK (also a free time with these words; then begin with \"This time needs a card to hold the table.\"): say in the same turn \"You can book it on our reservation page, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (no digits in user_phone, as in a web call: \"What is your phone number, with the country code?\"). BY THE TEAM: open now: say \"Our team will take your reservation. I'm transferring you to our team now.\" and call transfer_call in the same turn; closed now: as BY MESSAGE. BY MESSAGE: ask \"Shall I pass your wish to the manager, who will call you back to confirm it?\", and after their yes take the message. FREE: never say that it is full and offer no other time; say \"Good news, [time] is free!\", with the room when the answer names one. It says CARD NEEDED: say its terms in one short sentence and \"{noun:table_system} texts you a secure link for the card. Would you like this table?\"; no: offer another time; never ask for a card number. (The same for a free time of a FULL answer that needs a card, as soon as they choose it.) No card needed: do not mention a card. Then, for a new table, say in the same turn the question that then_ask gives for NOW, word for word; those for LATER come one per turn, each after the answer before it; what it calls KNOWN is never asked (after FULL: as soon as they choose a free time). The last question is \"A table for [guests], [weekday, date], at [time], under [full name]. Shall I book it?\", and after their yes say \"Wonderful, I'm booking your table right now!\" and call book_table in the same turn; for a CHANGE of a reservation ask \"Shall I move your table ...?\" as your step says. FULL: name the time and say the reason the answer gives, never another one: \"is taken\" - that it is taken; \"is too soon to book\" - that it is too soon to book online. Then offer the free times it names, at most three (a time under OUTDOORS ONLY: say that it is outdoors); it names none: ask for another time. ERROR (the answer starts with \"error\"): never say free or full; say \"I'm sorry, the booking system isn't answering right now. Shall I pass your request to the manager?\"",
+   "blocked_line": "Nothing has been checked yet.",
+   "returns": {
+    "fact_table_free": {
+     "attribute": "mock_table_result",
+     "starts_with": "free:",
+     "source": "external"
+    },
+    "fact_table_full": {
+     "attribute": "mock_table_result",
+     "starts_with": "full:",
+     "source": "external"
+    },
+    "table_answer": {
+     "attribute": "mock_table_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "fact_table_unknown": {
+     "attribute": "mock_table_result",
+     "starts_with": "error:",
+     "source": "external"
+    },
+    "fact_table_other_way": {
+     "attribute": "mock_table_result",
+     "starts_with": "other way:",
+     "source": "external"
+    },
+    "page_help": {
+     "attribute": "mock_page_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "then_ask": {
+     "attribute": "mock_then_ask",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    }
+   },
+   "answer_must_change": true,
+   "request_when": "As soon as the day, a clock time and the number of guests of the wanted table are all known, for a new table or for the new time of a found reservation, and exactly this day, time and number were not checked yet; again whenever one of them changes. Do not wait for a name or a phone number.",
+   "start_from_native": {
+    "formats": {
+     "res_date": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+     "res_time": "^[0-9]{1,2}:[0-9]{2}$",
+     "res_party": "^[1-9][0-9]{0,2}$"
+    },
+    "cooldown_s": 1
+   },
+   "fast_first": true,
+   "answer_marker": "mock_table_marker"
+  },
+  "tool_book_table": {
+   "requires_native_call": true,
+   "title": "Book the table",
+   "enabled": true,
+   "scope": "global",
+   "consumes_required": [
+    "res_date",
+    "res_time",
+    "res_party",
+    "user_name",
+    "user_phone"
+   ],
+   "produces": [
+    "booking_answer",
+    "fact_table_booked",
+    "fact_table_not_booked",
+    "fact_table_placed",
+    "page_help"
+   ],
+   "answered_by": [
+    "fact_table_booked",
+    "fact_table_not_booked",
+    "fact_table_placed"
+   ],
+   "answered_by_exclusive": true,
+   "entry_gate": "gate_booking_ready",
+   "idempotency": "per_key",
+   "key_fields": [
+    "res_date",
+    "res_time",
+    "res_party",
+    "user_name",
+    "user_phone",
+    "table_answer"
+   ],
+   "single_flight": true,
+   "start": "on_request",
+   "timeout_s": 30,
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_create_booking",
+    "with_conversation": true
+   },
+   "awaiting_line": "The booking system is booking the table now. They ask or wait: say \"I'm still booking it, just a few more seconds.\" Never say it is booked and never say goodbye until the answer is here.",
+   "stale_line": "The booking system has not confirmed. Say: \"I'm sorry, I have no confirmation from the booking system, so please don't count on this table yet. Shall I pass your request to the manager?\" Never book it again.",
+   "resume_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in booking_answer. Its first word decides. PLACED (the answer starts with \"placed\"): the table is being booked and is NOT booked yet. It takes about half a minute, and the outcome is announced to the guest by itself. Never say that it is booked, never say goodbye by yourself, and never call book_table again for it. Keep the guest good company meanwhile, with a smile, ONE short question per turn. Say now: \"It takes about half a minute. While we wait: have you dined with us before?\" (YOU GREETED THEM WITH \"Welcome back\": ask \"While we wait: is there a dish you're looking forward to?\" instead.) NO, FIRST TIME: \"How wonderful, we can't wait to meet you! How did you hear about us?\" YES: \"Welcome back, it's so good to have you with us again! What did you enjoy most last time?\" Their answer: one warm sentence that fits what they said, and no further question, unless they ask you something; they did not hear you: say your last question again; never say that you will tell the kitchen or the team. They have a wish or a complaint for the kitchen or the team: thank them, and offer to pass it to the manager once the table is settled; never promise that it was passed on without relay_message. The answer says \"sent a moment ago\": say only \"Just a few more seconds, [first name].\" They are in a hurry or do not want to chat: no more questions, say \"Of course, just a few more seconds.\" They ask whether it is booked: \"Not yet, just a few more seconds.\" Until then never say \"See you soon\" or that you look forward to seeing them on that day. After \"please don't wait on the line\" they say thank you or goodbye: say only \"It was a pleasure, [first name]. Please keep an eye on your text messages!\" They want to hang up: \"Of course! You'll get a text message that says booked or not booked. If no text comes within {noun:no_text_after}, the table is not booked, so please call us again.\" They no longer want it or want it changed: the order has left and may still become a booking, so say \"Your booking is still on its way, and I can't stop it from here. When the text comes, please open its link to change or cancel the table. If no text comes within {noun:no_text_after}, nothing is booked.\" and never tell them to ignore the text. They cannot get text messages: ask them to stay on the line for the outcome. BOOKED: the answer has the words THE LINK IS TEXTED: say \"Wonderful news, [first name]: your table is booked! You'll get a text message with a link to change or cancel it. We can't wait to welcome you on [weekday, date]!\" and nothing more; it has the words THE SYSTEM TEXTS: say \"Wonderful news, [first name]: your table is booked! {noun:table_system} will text you the confirmation. We can't wait to welcome you on [weekday, date]!\" and nothing more; it has neither: say \"Wonderful news, [first name]: your table is booked! We can't wait to welcome you on [weekday, date]!\" and nothing more, and promise no text; the confirmation number only when they ask for it. BOOKED and CARD STILL NEEDED: do not say that it is confirmed; say \"Almost done, [first name]: {noun:table_system} is texting you a secure link for the card. The table is confirmed once you enter it there. Please tell me when you see the text.\" FAILED with NOT BOOKED, THE LINK IS TEXTED: say \"I'm so sorry, [first name], this table is not booked yet. I've just texted you a link where the day, the time and the guests are already filled in. Shall we finish it together now?\" and stay with them while they finish it on the page. FAILED with NOT CONFIRMED: nobody knows yet whether the table is booked. Say \"I'm sorry, [first name], I have no confirmation for this table yet, so please don't count on it. Our team can check it. Shall I connect you to them?\" (closed now: offer a message to the manager instead). Never book this time again in this call, not with the link either; another day or time is fine. FAILED with JUST TAKEN: say \"I'm sorry, that table was taken just a moment ago.\" and check the nearest other time you know with check_table, or ask for another time. FAILED with PHONE NOT VALID: say that the booking system does not accept this number and ask for another mobile number. FAILED with NAME INCOMPLETE: ask for the first and the last name. FAILED with CARD NEEDED: nothing is booked yet; say the terms in one short sentence and \"{noun:table_system} texts you a secure link for the card. Would you like this table?\", and call book_table again after their yes. FAILED with BY LINK: say \"I can't book this one from here, but you can book it on our reservation page, and I can text you the link. Is the number ending in [last four digits] right for the text?\" FAILED with BY THE TEAM: open now: say \"Our team will take your reservation. I'm transferring you to our team now.\" and call transfer_call in the same turn; closed now: as BY MESSAGE. BY MESSAGE: ask \"Shall I pass your wish to the manager, who will call you back to confirm it?\", and after their yes take the message. Any other FAILED: say \"I'm sorry, I have no confirmation from the booking system, so please don't count on this table yet. Shall I pass your request to the manager?\"",
+   "fast_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in booking_answer. Its first word decides. PLACED (the answer starts with \"placed\"): the table is being booked and is NOT booked yet. It takes about half a minute, and the outcome is announced to the guest by itself. Never say that it is booked, never say goodbye by yourself, and never call book_table again for it. Keep the guest good company meanwhile, with a smile, ONE short question per turn. Say now: \"It takes about half a minute. While we wait: have you dined with us before?\" (YOU GREETED THEM WITH \"Welcome back\": ask \"While we wait: is there a dish you're looking forward to?\" instead.) NO, FIRST TIME: \"How wonderful, we can't wait to meet you! How did you hear about us?\" YES: \"Welcome back, it's so good to have you with us again! What did you enjoy most last time?\" Their answer: one warm sentence that fits what they said, and no further question, unless they ask you something; they did not hear you: say your last question again; never say that you will tell the kitchen or the team. They have a wish or a complaint for the kitchen or the team: thank them, and offer to pass it to the manager once the table is settled; never promise that it was passed on without relay_message. The answer says \"sent a moment ago\": say only \"Just a few more seconds, [first name].\" They are in a hurry or do not want to chat: no more questions, say \"Of course, just a few more seconds.\" They ask whether it is booked: \"Not yet, just a few more seconds.\" Until then never say \"See you soon\" or that you look forward to seeing them on that day. After \"please don't wait on the line\" they say thank you or goodbye: say only \"It was a pleasure, [first name]. Please keep an eye on your text messages!\" They want to hang up: \"Of course! You'll get a text message that says booked or not booked. If no text comes within {noun:no_text_after}, the table is not booked, so please call us again.\" They no longer want it or want it changed: the order has left and may still become a booking, so say \"Your booking is still on its way, and I can't stop it from here. When the text comes, please open its link to change or cancel the table. If no text comes within {noun:no_text_after}, nothing is booked.\" and never tell them to ignore the text. They cannot get text messages: ask them to stay on the line for the outcome. BOOKED: the answer has the words THE LINK IS TEXTED: say \"Wonderful news, [first name]: your table is booked! You'll get a text message with a link to change or cancel it. We can't wait to welcome you on [weekday, date]!\" and nothing more; it has the words THE SYSTEM TEXTS: say \"Wonderful news, [first name]: your table is booked! {noun:table_system} will text you the confirmation. We can't wait to welcome you on [weekday, date]!\" and nothing more; it has neither: say \"Wonderful news, [first name]: your table is booked! We can't wait to welcome you on [weekday, date]!\" and nothing more, and promise no text; the confirmation number only when they ask for it. BOOKED and CARD STILL NEEDED: do not say that it is confirmed; say \"Almost done, [first name]: {noun:table_system} is texting you a secure link for the card. The table is confirmed once you enter it there. Please tell me when you see the text.\" FAILED with NOT BOOKED, THE LINK IS TEXTED: say \"I'm so sorry, [first name], this table is not booked yet. I've just texted you a link where the day, the time and the guests are already filled in. Shall we finish it together now?\" and stay with them while they finish it on the page. FAILED with NOT CONFIRMED: nobody knows yet whether the table is booked. Say \"I'm sorry, [first name], I have no confirmation for this table yet, so please don't count on it. Our team can check it. Shall I connect you to them?\" (closed now: offer a message to the manager instead). Never book this time again in this call, not with the link either; another day or time is fine. FAILED with JUST TAKEN: say \"I'm sorry, that table was taken just a moment ago.\" and check the nearest other time you know with check_table, or ask for another time. FAILED with PHONE NOT VALID: say that the booking system does not accept this number and ask for another mobile number. FAILED with NAME INCOMPLETE: ask for the first and the last name. FAILED with CARD NEEDED: nothing is booked yet; say the terms in one short sentence and \"{noun:table_system} texts you a secure link for the card. Would you like this table?\", and call book_table again after their yes. FAILED with BY LINK: say \"I can't book this one from here, but you can book it on our reservation page, and I can text you the link. Is the number ending in [last four digits] right for the text?\" FAILED with BY THE TEAM: open now: say \"Our team will take your reservation. I'm transferring you to our team now.\" and call transfer_call in the same turn; closed now: as BY MESSAGE. BY MESSAGE: ask \"Shall I pass your wish to the manager, who will call you back to confirm it?\", and after their yes take the message. Any other FAILED: say \"I'm sorry, I have no confirmation from the booking system, so please don't count on this table yet. Shall I pass your request to the manager?\"",
+   "blocked_line": "Nothing is booked yet. Do not say that it is. is_large_group is true: our manager arranges this table; call check_table and follow its answer.",
+   "returns": {
+    "fact_table_booked": {
+     "attribute": "mock_booking_result",
+     "starts_with": "booked:",
+     "source": "external"
+    },
+    "fact_table_not_booked": {
+     "attribute": "mock_booking_result",
+     "starts_with": "failed:",
+     "source": "external"
+    },
+    "booking_answer": {
+     "attribute": "mock_booking_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "fact_table_placed": {
+     "attribute": "mock_booking_result",
+     "starts_with": "placed:",
+     "source": "external"
+    },
+    "page_help": {
+     "attribute": "mock_page_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    }
+   },
+   "consent_field": "user_agreed_to_book",
+   "consume_after_fire": [
+    "user_agreed_to_book"
+   ],
+   "on_stale": {
+    "fact_table_not_booked": "true"
+   },
+   "answer_must_change": true,
+   "request_when": "Only when this time was found free or stands among the free times of the last check, the full name and the phone number are known, and the person's newest words are a yes to the question whether to book it. Never on the mere choice of a time, never for a change of a reservation that exists.",
+   "consent_refusal": {
+    "answer": "Not sent yet: the caller's yes to booking this table has not reached the platform. If they have just said yes, say nothing about it - it goes out on the next pass. If they never said yes, ask once whether you may book it now; when they agree, call this again.",
+    "say": "The request has not been sent yet. If the caller has just said yes to booking this table, say nothing about this and do not ask again - it is being sent now. Only if they never said yes: if you told them it is booked, correct that in one short sentence, then ask once whether you may book it now."
+   },
+   "fast_first": true
+  },
+  "tool_find_reservation": {
+   "requires_native_call": true,
+   "title": "Find the caller's reservation",
+   "enabled": true,
+   "scope": "global",
+   "consumes_required": [
+    "user_phone"
+   ],
+   "produces": [
+    "found_reservations",
+    "fact_reservation_found",
+    "fact_reservation_none",
+    "fact_reservation_unknown",
+    "own_help",
+    "page_help"
+   ],
+   "answered_by": [
+    "fact_reservation_found",
+    "fact_reservation_none",
+    "fact_reservation_unknown"
+   ],
+   "answered_by_exclusive": true,
+   "entry_gate": "gate_find_ready",
+   "idempotency": "free",
+   "key_fields": [
+    "user_phone"
+   ],
+   "single_flight": true,
+   "start": "on_request",
+   "timeout_s": 30,
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_find_reservation",
+    "with_conversation": true
+   },
+   "awaiting_line": "The booking system is looking for the reservation now. Tell them you are looking.",
+   "stale_line": "The booking system has not answered. Say that it is slow right now and offer to connect them to the team. Never say that they have no reservation.",
+   "resume_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language; where a language shows it, use the form that fits your name. The NEWEST answer is in found_reservations; what an earlier search said no longer matters. FOUND and it names a cancellation fee (also \"none\"): YOU DO IT YOURSELF, nothing is texted, never speak of a link. ONE reservation, they want to cancel: in this same turn say exactly \"I found your reservation: a table for [guests] on [weekday, date], at [time]. There's no cancellation fee. Shall I cancel it?\" (a fee stands in the answer: name it instead and ask \"Would you still like to cancel?\"); they want to change it: name it the same way, without a word about a fee, and go on with your step for a change. SEVERAL: name each and ask which one they mean, then go on with that one without a new search. \"only the team can cancel or change it\" stands at it: say so and ask \"Shall I connect you to our team?\" FOUND with THE LINK IS TEXTED NOW: say exactly \"I found your reservation: a table for [guests] on [weekday, date], at [time]. I'm sending you an SMS right now, so you can cancel or modify this booking on your own. I'll stay on the line to make sure you get it.\" Ask for no yes and no name; nothing is cancelled or changed yet, never say that it is. FOUND with THE LINK WAS TEXTED BEFORE: no new text goes out, never say that you are sending one. They say that they have tapped Cancel: \"I still see the table on the page. Please open the link again and tap Cancel.\" They say that it has not come: \"It can take a minute to arrive. The text that came when you booked has the same link.\" FOUND with SEVERAL TABLES: name each and ask which one they mean; then call find_reservation again with its date as day. FOUND without these words, they only check it: say the guests, weekday, date and time; they want to cancel or change it after all: call find_reservation again with that purpose. THE PAGE COULD NOT BE READ: never say that it still stands or that it is cancelled; say that the page itself shows it. NONE with ALREADY CANCELLED: say \"I've just checked: your table for [weekday, date], at [time] is cancelled. We hope to welcome you another time!\"; they mean another reservation: offer to connect them to the team. ALREADY CANCELLED stands next to a table that was found: they have just tapped Cancel for that day, or ask about that day: say that it is cancelled and that the other one stays as it is. In every other case do not mention the cancelled one. Any other NONE: say \"I can't find a reservation with this number. If you booked it from another phone, please call us from that one, and I'll be happy to help you with it then. Or shall I connect you to our team?\" Never ask for another number. ERROR with OTHER NUMBER: say \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\" and never whether a reservation exists; they can't: ask \"Shall I connect you to our manager?\" ERROR with the words ON ITS WAY: say \"Your booking is still on its way, and I can't stop it from here. When the text comes, please open its link to change or cancel the table. If no text comes within {noun:no_text_after}, nothing is booked.\" ERROR with ONLY THE TEAM: say \"I don't see it among the tables I booked for you, so our team will take care of it. Shall I connect you now?\"; after their yes transfer. Any other ERROR (the answer starts with \"error\"): never say that they have no reservation; say \"I'm sorry, the booking system isn't answering right now. Shall I connect you to our team?\"",
+   "fast_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language; where a language shows it, use the form that fits your name. The NEWEST answer is in found_reservations; what an earlier search said no longer matters. FOUND and it names a cancellation fee (also \"none\"): YOU DO IT YOURSELF, nothing is texted, never speak of a link. ONE reservation, they want to cancel: in this same turn say exactly \"I found your reservation: a table for [guests] on [weekday, date], at [time]. There's no cancellation fee. Shall I cancel it?\" (a fee stands in the answer: name it instead and ask \"Would you still like to cancel?\"); they want to change it: name it the same way, without a word about a fee, and go on with your step for a change. SEVERAL: name each and ask which one they mean, then go on with that one without a new search. \"only the team can cancel or change it\" stands at it: say so and ask \"Shall I connect you to our team?\" FOUND with THE LINK IS TEXTED NOW: say exactly \"I found your reservation: a table for [guests] on [weekday, date], at [time]. I'm sending you an SMS right now, so you can cancel or modify this booking on your own. I'll stay on the line to make sure you get it.\" Ask for no yes and no name; nothing is cancelled or changed yet, never say that it is. FOUND with THE LINK WAS TEXTED BEFORE: no new text goes out, never say that you are sending one. They say that they have tapped Cancel: \"I still see the table on the page. Please open the link again and tap Cancel.\" They say that it has not come: \"It can take a minute to arrive. The text that came when you booked has the same link.\" FOUND with SEVERAL TABLES: name each and ask which one they mean; then call find_reservation again with its date as day. FOUND without these words, they only check it: say the guests, weekday, date and time; they want to cancel or change it after all: call find_reservation again with that purpose. THE PAGE COULD NOT BE READ: never say that it still stands or that it is cancelled; say that the page itself shows it. NONE with ALREADY CANCELLED: say \"I've just checked: your table for [weekday, date], at [time] is cancelled. We hope to welcome you another time!\"; they mean another reservation: offer to connect them to the team. ALREADY CANCELLED stands next to a table that was found: they have just tapped Cancel for that day, or ask about that day: say that it is cancelled and that the other one stays as it is. In every other case do not mention the cancelled one. Any other NONE: say \"I can't find a reservation with this number. If you booked it from another phone, please call us from that one, and I'll be happy to help you with it then. Or shall I connect you to our team?\" Never ask for another number. ERROR with OTHER NUMBER: say \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\" and never whether a reservation exists; they can't: ask \"Shall I connect you to our manager?\" ERROR with the words ON ITS WAY: say \"Your booking is still on its way, and I can't stop it from here. When the text comes, please open its link to change or cancel the table. If no text comes within {noun:no_text_after}, nothing is booked.\" ERROR with ONLY THE TEAM: say \"I don't see it among the tables I booked for you, so our team will take care of it. Shall I connect you now?\"; after their yes transfer. Any other ERROR (the answer starts with \"error\"): never say that they have no reservation; say \"I'm sorry, the booking system isn't answering right now. Shall I connect you to our team?\"",
+   "blocked_line": "Nothing has been looked up yet.",
+   "returns": {
+    "fact_reservation_found": {
+     "attribute": "mock_find_result",
+     "starts_with": "found:",
+     "source": "external"
+    },
+    "fact_reservation_none": {
+     "attribute": "mock_find_result",
+     "starts_with": "none:",
+     "source": "external"
+    },
+    "found_reservations": {
+     "attribute": "mock_find_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "fact_reservation_unknown": {
+     "attribute": "mock_find_result",
+     "starts_with": "error:",
+     "source": "external"
+    },
+    "own_help": {
+     "attribute": "mock_own_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "page_help": {
+     "attribute": "mock_page_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    }
+   },
+   "answer_must_change": true,
+   "request_when": "When the person wants to check, change or cancel a reservation of their own, also the table that was just ordered in this call, and they said that they booked it from the phone they are calling from; again when they choose one of several tables, or say that they have tapped Cancel.",
+   "start_from_native": {
+    "one_of_true": [
+     "phone_confirmed",
+     "phone_agreed"
+    ],
+    "cooldown_s": 1
+   },
+   "fast_first": true,
+   "answer_marker": "mock_find_marker",
+   "covers_announcement": true
+  },
+  "tool_cancel_reservation": {
+   "requires_native_call": true,
+   "title": "Cancel the caller's reservation",
+   "enabled": true,
+   "scope": "global",
+   "consumes_required": [
+    "cancel_date",
+    "user_phone"
+   ],
+   "produces": [
+    "cancel_answer",
+    "fact_reservation_cancelled",
+    "fact_reservation_stands",
+    "page_help"
+   ],
+   "answered_by": [
+    "fact_reservation_cancelled",
+    "fact_reservation_stands"
+   ],
+   "answered_by_exclusive": true,
+   "entry_gate": "gate_cancel_ready",
+   "idempotency": "per_key",
+   "key_fields": [
+    "cancel_date",
+    "user_phone",
+    "cancel_fee_accepted"
+   ],
+   "single_flight": true,
+   "start": "on_request",
+   "timeout_s": 30,
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_cancel_reservation",
+    "with_conversation": true
+   },
+   "awaiting_line": "It is being taken care of now. Never say it is cancelled and never say goodbye until the answer is here.",
+   "stale_line": "The booking system has not confirmed the cancellation. Say that it has not gone through, that the reservation still stands, and offer to pass it to the manager.",
+   "resume_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in cancel_answer. CANCELLED: say \"Your table for [weekday, date], at [time] is cancelled. We hope to welcome you another time!\"; another reservation of theirs: say that it stays as it is; then ask whether there is anything else. THE LINK IS TEXTED (the answer starts with \"failed: THE LINK IS TEXTED\"): nothing is cancelled yet, and never say that it is. Say \"I've just texted you the link. Please open it and tap Cancel. I'll stay on the line, just tell me when it's done.\" They say that it is done: say \"Thank you! One moment, I'm looking up your reservation now.\" and call find_reservation again in the same turn. The link does not come or does not open: offer to connect them to the team. They want to do it later: \"Of course. Your table stays until you tap Cancel on that page.\" Any other FAILED: say plainly why and that the reservation still stands.",
+   "fast_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in cancel_answer. CANCELLED: say \"Your table for [weekday, date], at [time] is cancelled. We hope to welcome you another time!\"; another reservation of theirs: say that it stays as it is; then ask whether there is anything else. THE LINK IS TEXTED (the answer starts with \"failed: THE LINK IS TEXTED\"): nothing is cancelled yet, and never say that it is. Say \"I've just texted you the link. Please open it and tap Cancel. I'll stay on the line, just tell me when it's done.\" They say that it is done: say \"Thank you! One moment, I'm looking up your reservation now.\" and call find_reservation again in the same turn. The link does not come or does not open: offer to connect them to the team. They want to do it later: \"Of course. Your table stays until you tap Cancel on that page.\" Any other FAILED: say plainly why and that the reservation still stands.",
+   "blocked_line": "Nothing is cancelled yet. Do not say that it is.",
+   "returns": {
+    "fact_reservation_cancelled": {
+     "attribute": "mock_cancel_result",
+     "starts_with": "cancelled:",
+     "source": "external"
+    },
+    "fact_reservation_stands": {
+     "attribute": "mock_cancel_result",
+     "starts_with": "failed:",
+     "source": "external"
+    },
+    "cancel_answer": {
+     "attribute": "mock_cancel_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "page_help": {
+     "attribute": "mock_page_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    }
+   },
+   "consent_field": "user_agreed_to_cancel",
+   "consume_after_fire": [
+    "user_agreed_to_cancel"
+   ],
+   "on_stale": {
+    "fact_reservation_stands": "true"
+   },
+   "answer_must_change": true,
+   "request_when": "Only when the reservation was found, it and its fee were named, and the person's newest words are a yes to cancelling it or to getting the link that cancels it.",
+   "consent_refusal": {
+    "answer": "Not sent yet: the caller's yes to cancelling this reservation has not reached the platform. If they have just said yes, say nothing about it - it goes out on the next pass. If they never said yes, ask once whether you may cancel it now; when they agree, call this again.",
+    "say": "The request has not been sent yet. If the caller has just said yes to cancelling this reservation, say nothing about this and do not ask again - it is being sent now. Only if they never said yes: if you told them it is cancelled, correct that in one short sentence, then ask once whether you may cancel it now."
+   },
+   "fast_first": true
+  },
+  "tool_relay_to_manager": {
+   "_merge": true,
+   "title": "Pass the caller's message to the manager",
+   "consumes_required": [
+    "manager_message"
+   ],
+   "idempotency": "per_key",
+   "key_fields": [
+    "manager_message"
+   ],
+   "request_when": "When the team must act and cannot be reached now, or the caller said yes to your offer, and the message was read back and they said yes; in an emergency at once."
+  },
+  "tool_change_reservation": {
+   "requires_native_call": true,
+   "title": "Change the caller's reservation",
+   "enabled": true,
+   "scope": "global",
+   "consumes_required": [
+    "change_date",
+    "res_date",
+    "res_time",
+    "res_party",
+    "user_phone"
+   ],
+   "produces": [
+    "change_answer",
+    "fact_reservation_changed",
+    "fact_change_failed",
+    "page_help"
+   ],
+   "answered_by": [
+    "fact_reservation_changed",
+    "fact_change_failed"
+   ],
+   "answered_by_exclusive": true,
+   "entry_gate": "gate_change_ready",
+   "idempotency": "per_key",
+   "key_fields": [
+    "change_date",
+    "res_date",
+    "res_time",
+    "res_party"
+   ],
+   "single_flight": true,
+   "start": "on_request",
+   "timeout_s": 30,
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_change_reservation",
+    "with_conversation": true
+   },
+   "awaiting_line": "The booking system is changing the reservation now. Never say it is changed and never say goodbye until the answer is here.",
+   "stale_line": "The booking system has not confirmed the change. Say that it has not gone through, that the reservation stays as it was, and offer to connect them to the team. Never try it again.",
+   "resume_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in change_answer. CHANGED: say \"All done: [new weekday, date], at [time], for [guests].\" CARD STILL NEEDED in it: add that {noun:table_system} is texting them a secure link for the card. Then ask whether there is anything else. THE LINK IS TEXTED (the answer starts with \"failed: THE LINK IS TEXTED\"): nothing is changed yet, and never say that it is. Say \"I've just texted you the link. Please open it, tap Modify and choose [new weekday, date], at [time], for [guests]. I'll stay on the line, just tell me when it's done.\" They say that it is done: \"Wonderful, the page shows your new time.\" Any other FAILED: say plainly why, that the reservation stays as it was, and ask \"Shall I connect you to our team?\"",
+   "fast_line": "Speak the language the caller is speaking; the quoted sentences are in English, say them in that language. The answer is in change_answer. CHANGED: say \"All done: [new weekday, date], at [time], for [guests].\" CARD STILL NEEDED in it: add that {noun:table_system} is texting them a secure link for the card. Then ask whether there is anything else. THE LINK IS TEXTED (the answer starts with \"failed: THE LINK IS TEXTED\"): nothing is changed yet, and never say that it is. Say \"I've just texted you the link. Please open it, tap Modify and choose [new weekday, date], at [time], for [guests]. I'll stay on the line, just tell me when it's done.\" They say that it is done: \"Wonderful, the page shows your new time.\" Any other FAILED: say plainly why, that the reservation stays as it was, and ask \"Shall I connect you to our team?\"",
+   "blocked_line": "Nothing is changed yet. Do not say that it is. is_large_group is true: our manager arranges this table; call check_table and follow its answer.",
+   "returns": {
+    "fact_reservation_changed": {
+     "attribute": "mock_change_result",
+     "starts_with": "changed:",
+     "source": "external"
+    },
+    "fact_change_failed": {
+     "attribute": "mock_change_result",
+     "starts_with": "failed:",
+     "source": "external"
+    },
+    "change_answer": {
+     "attribute": "mock_change_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "page_help": {
+     "attribute": "mock_page_help",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    }
+   },
+   "consent_field": "user_agreed_to_change",
+   "consume_after_fire": [
+    "user_agreed_to_change"
+   ],
+   "on_stale": {
+    "fact_change_failed": "true"
+   },
+   "answer_must_change": true,
+   "request_when": "Only when the reservation was found, the new day, time and number of guests were checked and found free, and the person's newest words are a yes to moving it to exactly that. Never before the new time was checked.",
+   "consent_refusal": {
+    "answer": "Not sent yet: the caller's yes to changing this reservation has not reached the platform. If they have just said yes, say nothing about it - it goes out on the next pass. If they never said yes, ask once whether you may move it now; when they agree, call this again.",
+    "say": "The request has not been sent yet. If the caller has just said yes to changing this reservation, say nothing about this and do not ask again - it is being sent now. Only if they never said yes: if you told them it is changed, correct that in one short sentence, then ask once whether you may move it now."
+   },
+   "fast_first": true
+  },
+  "tool_send_link": {
+   "_merge": true,
+   "request_when": "When the person has said yes to the phone number for the text and wants to order food or a table that is booked BY LINK, or asks for the text again. Never when the person wants to cancel or change a reservation they have.",
+   "enabled_when": {
+    "any": [
+     "project_attributes_general_purchase_url",
+     "project_attributes_restaurant_googlemaps_reservation_url"
+    ],
+    "all": [
+     "project_attributes_setting_sms_send_information_enabled"
+    ],
+    "none": [
+     "project_attributes_setting_routing_directory"
+    ]
+   },
+   "persona_content": [],
+   "resume_line": "link_answer begins with \"sent\": the text is on its way and the caller knows it; go on with what the two of you are talking about, and answer their newest words. It begins with \"error\": say \"I'm sorry, the text didn't go out.\" and ask for another number that can receive texts.",
+   "fast_line": "link_answer begins with \"sent\": the text is on its way and the caller knows it; go on with what the two of you are talking about, and answer their newest words. It begins with \"error\": say \"I'm sorry, the text didn't go out.\" and ask for another number that can receive texts.",
+   "consumes_required": [
+    "user_phone",
+    "phone_confirmed"
+   ],
+   "produces": [
+    "link_answer",
+    "fact_link_sent",
+    "fact_link_failed"
+   ],
+   "answered_by": [
+    "fact_link_sent",
+    "fact_link_failed"
+   ],
+   "answered_by_exclusive": true,
+   "returns": {
+    "link_answer": {
+     "attribute": "mock_link_result",
+     "source": "external",
+     "skip_values": [
+      "",
+      " ",
+      "None",
+      "null"
+     ]
+    },
+    "fact_link_sent": {
+     "attribute": "mock_link_result",
+     "starts_with": "sent:",
+     "source": "external"
+    },
+    "fact_link_failed": {
+     "attribute": "mock_link_result",
+     "starts_with": "error:",
+     "source": "external"
+    }
+   },
+   "invoke": {
+    "type": "system_event",
+    "event_idn": "backend_mock_text_link",
+    "with_conversation": true
+   },
+   "not_before_attr": "",
+   "refire_cooldown_s": 5,
+   "fast_first": true,
+   "answer_marker": "mock_link_marker",
+   "answer_must_change": true,
+   "awaiting_line": "The text with the link is on its way, and the caller has been told."
+  },
+  "tool_transfer_call": {
+   "_merge": true,
+   "request_when": "Only when the person has told why they need the team and only the team can handle it, or when you have already asked what it is about and they gave no reason or asked for a person again, or when they are upset. A first 'let me talk to a human', 'a manager, please', 'can I speak to someone' is not enough, also as the very first words of the call: ask what it is about first. This cannot be undone."
+  }
+ },
+ "native_tools": {
+  "check_table": {
+   "commit": {
+    "phrases": {
+     "English": "One moment, I'm checking the open tables now.",
+     "Spanish": "Un momento, estoy revisando las mesas disponibles."
+    },
+    "after": "the day, a clock time and the number of guests are known"
+   },
+   "target": "tool_check_table",
+   "fields": {
+    "date": "res_date",
+    "time": "res_time",
+    "guests": "res_party",
+    "full_name": "user_name",
+    "phone_confirmed": "phone_confirmed"
+   },
+   "schema": {
+    "name": "check_table",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Check in the booking system whether a table is free, for a new table or for the new day, time or number of guests of a reservation they want to change. Call it for every new wish and again whenever the day, the time or the number of guests changes, together with its commit phrase. For a large group, {noun:large_party_from} or more guests, its line is \"How lovely, [guests] guests! One moment, please.\", and the answer says how the manager takes it. Give along the name and the yes to the phone number when you have heard them. Offer only what the answer holds.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "date": {
+       "type": "string",
+       "description": "the date as YYYY-MM-DD; a weekday alone is the next such day in your calendar; a date after the end of the calendar is fine, count on from its last day"
+      },
+      "time": {
+       "type": "string",
+       "description": "the time as HH:MM on the 24-hour clock; an evening time is in the evening"
+      },
+      "guests": {
+       "type": "string",
+       "description": "the number of guests, digits only"
+      },
+      "full_name": {
+       "type": "string",
+       "description": "the caller's own name as they said it in this call, also the first name alone; leave it out when they have not said it"
+      },
+      "phone_confirmed": {
+       "type": "boolean",
+       "description": "true when the caller has said yes to their phone number at any moment of this call, for a text, a message or a table; otherwise leave it out"
+      }
+     },
+     "required": [
+      "date",
+      "time",
+      "guests"
+     ]
+    }
+   }
+  },
+  "book_table": {
+   "commit": {
+    "phrases": {
+     "English": "Wonderful, I'm booking your table right now!",
+     "Spanish": "¡Estupendo, estoy reservando su mesa ahora mismo!"
+    },
+    "after": "the time was found free and the caller's newest words are a yes to \"Shall I book it?\""
+   },
+   "target": "tool_book_table",
+   "fields": {
+    "full_name": "user_name",
+    "phone_confirmed": "phone_confirmed",
+    "note": "res_note",
+    "caller_agreed": "user_agreed_to_book",
+    "phone_number": "user_phone",
+    "date": "res_date",
+    "time": "res_time",
+    "guests": "res_party"
+   },
+   "schema": {
+    "name": "book_table",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Book a NEW table at a time that check_table found free or named among the free times. Never for a change of an existing reservation: that is find_reservation with purpose change. date, time and guests are those of your read-back; any other time is checked with check_table first. It is a real booking: call it only after your final read-back (guests, weekday, date, time, full name) and the caller's yes to it, with caller_agreed true, together with its commit phrase. Silence, 'Are you still there?', 'Yes, I am here' as an answer to your own 'Are you still there?', a no to an earlier question or a system note to go on is not a yes: then ask 'Is everything right, so that I can book it?' and do not call. If it says something is still needed, ask for exactly that.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "full_name": {
+       "type": "string",
+       "description": "the caller's own first and last name, as they said it"
+      },
+      "phone_confirmed": {
+       "type": "boolean",
+       "description": "true only when the caller said yes in this conversation to their phone number: to its last four digits, or to a new number you read back in full; leave it out when you have not asked yet"
+      },
+      "note": {
+       "type": "string",
+       "description": "ONLY an allergy or a special occasion that the caller mentioned by themselves, also earlier in the call, for example 'birthday'; otherwise leave it out. Never ask for it"
+      },
+      "caller_agreed": {
+       "type": "boolean",
+       "description": "true ONLY when the caller's newest words are a yes to your question 'Shall I book it?' about exactly this table; silence, 'Are you still there?', 'Yes, I am here' or a no to an earlier question is not a yes"
+      },
+      "phone_number": {
+       "type": "string",
+       "description": "ONLY when the caller said ANOTHER, complete phone number aloud in this call and confirmed it: that number, digits only, exactly as you read it back. Never the last four digits: a yes to them already confirms the whole number you have, then leave this out"
+      },
+      "date": {
+       "type": "string",
+       "description": "the date of your read-back as YYYY-MM-DD; exactly what the caller just said yes to, and what check_table found free"
+      },
+      "time": {
+       "type": "string",
+       "description": "the time of your read-back as HH:MM on the 24-hour clock; exactly what the caller just said yes to, and what check_table found free"
+      },
+      "guests": {
+       "type": "string",
+       "description": "the number of guests of your read-back, digits only; exactly what the caller just said yes to, and what check_table found free"
+      }
+     },
+     "required": [
+      "date",
+      "time",
+      "guests",
+      "full_name",
+      "caller_agreed"
+     ]
+    }
+   },
+   "confirm_what": "saying the number of guests, the weekday, the date, the time and the full name and asking \"Shall I book it?\"",
+   "consent_arg": "caller_agreed"
+  },
+  "find_reservation": {
+   "target": "tool_find_reservation",
+   "fields": {
+    "purpose": "find_purpose",
+    "day": "cancel_date"
+   },
+   "schema": {
+    "name": "find_reservation",
+    "description": "FIRST say \"One moment, I'm looking up your reservation now.\" aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Look up the caller's own existing reservation by the phone number they are calling from; no name is needed, and no other number can be searched. Its answer says who cancels or changes it: it names a cancellation fee (also none): you do it, with cancel_reservation or change_reservation after their yes; or THE LINK IS TEXTED, then with purpose cancel or change this search has already texted the caller the link of the reservation, and the caller cancels or modifies it there on their own. Call it at once, without a question first, also for the table that you have just ordered in this call; once more when they choose one of several tables, or say that they have tapped Cancel: only this search tells you whether it is cancelled. NEVER when they ask about another person's reservation or booked it from another phone number: then ask them to call from that number.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "times_done": {
+       "type": "integer",
+       "description": "how many times in this call the caller has said that they have tapped Cancel on the page: 0 before they said it, 1 when they said it the first time, 2 the second time, and so on. The page is read again only when this number has grown"
+      },
+      "purpose": {
+       "type": "string",
+       "enum": [
+        "cancel",
+        "change",
+        "check"
+       ],
+       "description": "what the caller wants with the reservation: cancel it, change it (another day, time or number of guests), or only check it"
+      },
+      "day": {
+       "type": "string",
+       "description": "ONLY when the search found several tables and the caller chose one: the date of that one as YYYY-MM-DD, as the booking system returned it"
+      }
+     },
+     "required": [
+      "purpose",
+      "times_done"
+     ]
+    }
+   },
+   "commit": {
+    "phrases": {
+     "English": "One moment, I'm looking up your reservation now.",
+     "Spanish": "Un momento, estoy buscando su reserva."
+    },
+    "after": "the caller wants to cancel, change or check a reservation they made from this number"
+   }
+  },
+  "cancel_reservation": {
+   "commit": {
+    "phrases": {
+     "English": "One moment, I'm taking care of the cancellation now.",
+     "Spanish": "Un momento, me encargo de la cancelación ahora mismo."
+    },
+    "after": "you named the found reservation and its fee, and the caller has said yes to cancelling it"
+   },
+   "target": "tool_cancel_reservation",
+   "fields": {
+    "date": "cancel_date",
+    "fee_accepted": "cancel_fee_accepted",
+    "caller_agreed": "user_agreed_to_cancel"
+   },
+   "schema": {
+    "name": "cancel_reservation",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Cancel one found reservation. Only when the search named its cancellation fee (also none), so that you do it YOURSELF; when the link was texted, never call it. It cannot be undone: call it only after you named the reservation and its cancellation fee, or said that there is none, and the caller said yes, with caller_agreed true, together with its commit phrase.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "date": {
+       "type": "string",
+       "description": "the date of the reservation to cancel as YYYY-MM-DD, as the booking system returned it"
+      },
+      "fee_accepted": {
+       "type": "boolean",
+       "description": "true only when there is a fee, you named it, and the caller accepted it"
+      },
+      "caller_agreed": {
+       "type": "boolean",
+       "description": "true ONLY when the caller's newest words are a yes to your question about cancelling exactly this reservation, or about texting the link that cancels it; silence or 'Are you still there?' is not a yes"
+      }
+     },
+     "required": [
+      "date",
+      "caller_agreed"
+     ]
+    }
+   },
+   "confirm_what": "naming the reservation's guests, weekday, date and time and its fee, or that there is none, and asking \"Shall I cancel it?\"",
+   "consent_arg": "caller_agreed"
+  },
+  "transfer_call": {
+   "commit": {
+    "phrases": {
+     "English": "I'm transferring you to our team now.",
+     "Spanish": "Le comunico con nuestro equipo ahora mismo."
+    },
+    "after": "the reason is one that only the team can handle, they asked for a person again or are upset, or they said yes to your offer to connect them; never as the answer to a first request for a person without a reason"
+   },
+   "target": "tool_transfer_call",
+   "fields": {
+    "reason": "transfer_reason"
+   },
+   "schema": {
+    "name": "transfer_call",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Put the caller through to the restaurant's team or manager. NEVER on a first 'Can I speak to a person?', 'a manager, please' or 'let me talk to someone' without a reason, not even at the end of another topic: then only ask 'Of course! May I ask what it's about? I can book a table or answer most questions right away.' and wait for the answer. NEVER when they want to change, cancel, check or book a table: you do that yourself; the one exception is a table that the booking system left to the team, or whose link is no help. Call it when your step for a transfer or for a large group says so, together with its commit phrase. NEVER in the same turn as a question: after \"Shall I connect you to our team?\" stop and wait, and call only after their yes. It cannot be undone.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "reason": {
+       "type": "string",
+       "description": "why the caller needs the team, in their own words; 'gave no reason when asked' only after you asked what it is about and they gave none. \"wants a human\", \"asked for a manager\" is NOT a reason. You have not asked yet and know no reason: do not call, ask"
+      },
+      "asked_what_it_is_about": {
+       "type": "string",
+       "enum": [
+        "they told me the reason",
+        "I asked and they gave no reason",
+        "they are upset"
+       ],
+       "description": "which of these is true. None of them: do not call this tool and do not announce a transfer; ask Of course! May I ask what it's about? I can book a table or answer most questions right away."
+      }
+     },
+     "required": [
+      "asked_what_it_is_about",
+      "reason"
+     ]
+    }
+   }
+  },
+  "relay_message": {
+   "commit": {
+    "phrases": {
+     "English": "I'm passing it to the manager right now.",
+     "Spanish": "Se lo estoy pasando al gerente ahora mismo."
+    },
+    "after": "the caller has said yes to passing it on, and the name and the number are known; in an emergency at once, right after the emergency line"
+   },
+   "target": "tool_relay_to_manager",
+   "fields": {
+    "message": "manager_message",
+    "full_name": "user_name",
+    "phone_confirmed": "phone_confirmed",
+    "caller_agreed": "user_agreed_to_message",
+    "emergency": "is_emergency",
+    "phone_number": "user_phone"
+   },
+   "confirm_what": "asking ONCE whether you shall pass it to the manager: your offer \"Shall I pass your question to the manager?\", or, when you made no such offer, the message said back in one sentence with \"Shall I pass this to the manager?\"",
+   "consent_arg": "caller_agreed",
+   "schema": {
+    "name": "relay_message",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Pass a message to the restaurant's manager. Call it only after the caller said yes to passing it on, once is enough: to your offer, or to the message you said back; with their name and confirmed phone number, together with its commit phrase. NOT for a large group, private dining or catering from {noun:manager_from} to {noun:manager_to}: then first offer to connect them to the manager. In an emergency call it at once with emergency true, without a name, a number or a question. If it says something is still needed, ask for exactly that.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "message": {
+       "type": "string",
+       "description": "everything the team needs, one to three sentences: what the caller wants, and every detail they gave (day, time, guests, occasion, wishes); for catering always the place"
+      },
+      "full_name": {
+       "type": "string",
+       "description": "the caller's own first and last name, as they said it"
+      },
+      "phone_confirmed": {
+       "type": "boolean",
+       "description": "true only when the caller said yes in this conversation to their phone number: to its last four digits, or to a new number you read back in full; leave it out when you have not asked yet"
+      },
+      "caller_agreed": {
+       "type": "boolean",
+       "description": "true when the caller said yes in this call to your question whether you shall pass this message, question or request to the manager, also when you only asked for the name or the number since; never in the turn in which you ask it, and a yes to a phone number or to \"Is that right?\" is not this; in an emergency also true"
+      },
+      "emergency": {
+       "type": "boolean",
+       "description": "true only for danger to life or health, such as fire, a smell of gas or an injury"
+      },
+      "phone_number": {
+       "type": "string",
+       "description": "ONLY when the caller said ANOTHER, complete phone number aloud in this call and confirmed it: that number, digits only, exactly as you read it back. Never the last four digits: a yes to them already confirms the whole number you have, then leave this out"
+      }
+     },
+     "required": [
+      "message",
+      "caller_agreed"
+     ]
+    }
+   }
+  },
+  "send_link": {
+   "_merge": true,
+   "commit": {
+    "phrases": {
+     "English": "I'm texting you the link right now.",
+     "Spanish": "Le estoy enviando el enlace por mensaje de texto ahora mismo."
+    },
+    "after": "the caller has said yes to the number for the text"
+   },
+   "schema": {
+    "name": "send_link",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, with the question that your step gives after it, THEN call it, in the same turn: the caller must never wait in silence. Texts the caller the restaurant's own link: to order food, or to book a table on the reservation page when the booking system answered BY LINK. NEVER for a reservation that the caller already has: find_reservation texts its link by itself. Call it once the caller has said yes to the number. If it says something is still needed, ask for exactly that.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "link_for": {
+       "type": "string",
+       "enum": [
+        "food",
+        "table"
+       ],
+       "description": "food = the page where they order delivery or pick-up; table = the page where they book the new table themselves"
+      },
+      "language": {
+       "type": "string",
+       "description": "the language the caller is speaking, its English name in one word, for example English"
+      },
+      "phone_confirmed": {
+       "type": "boolean",
+       "description": "true once the caller has said yes to the phone number, now or earlier in this call"
+      }
+     },
+     "required": [
+      "link_for",
+      "language",
+      "phone_confirmed"
+     ]
+    }
+   },
+   "fields": {
+    "phone_confirmed": "phone_confirmed",
+    "link_for": "link_for",
+    "language": "link_language"
+   },
+   "answer_scheduling": {
+    "default": "SILENT",
+    "when_result_has": {
+     "fact_link_failed": "WHEN_IDLE"
+    }
+   }
+  },
+  "change_reservation": {
+   "commit": {
+    "phrases": {
+     "English": "One moment, I'm taking care of the change now.",
+     "Spanish": "Un momento, me encargo del cambio ahora mismo."
+    },
+    "after": "the new time was found free and the caller has said yes to moving it"
+   },
+   "target": "tool_change_reservation",
+   "fields": {
+    "old_date": "change_date",
+    "date": "res_date",
+    "time": "res_time",
+    "guests": "res_party",
+    "caller_agreed": "user_agreed_to_change"
+   },
+   "schema": {
+    "name": "change_reservation",
+    "description": "FIRST say its commit phrase aloud, in the caller's language, THEN call it, in the same turn: the caller must never wait in silence. Move the caller's own found reservation to another day, time or number of guests. Only when the search named its cancellation fee (also none), so that you do it YOURSELF; when the link was texted, never call it. date, time and guests are what check_table has just found free. Call it only after your question \"Shall I move your table ...?\" and the caller's yes to it, with caller_agreed true, together with its commit phrase. Never book a new table instead, and never cancel the old one for it. If it says something is still needed, ask for exactly that.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "old_date": {
+       "type": "string",
+       "description": "the date of the reservation as it stands now, YYYY-MM-DD, as the booking system returned it"
+      },
+      "date": {
+       "type": "string",
+       "description": "the new date as YYYY-MM-DD; the old date when only the time or the number of guests changes"
+      },
+      "time": {
+       "type": "string",
+       "description": "the new time as HH:MM on the 24-hour clock; the old time when it stays"
+      },
+      "guests": {
+       "type": "string",
+       "description": "the new number of guests, digits only; the old number when it stays"
+      },
+      "caller_agreed": {
+       "type": "boolean",
+       "description": "true ONLY when the caller's newest words are a yes to your question about moving exactly this reservation to exactly this; silence or 'Are you still there?' is not a yes"
+      }
+     },
+     "required": [
+      "old_date",
+      "date",
+      "time",
+      "guests",
+      "caller_agreed"
+     ]
+    }
+   },
+   "confirm_what": "naming what changes, from the old day, time or number of guests to the new one, and asking \"Shall I move your table?\"",
+   "consent_arg": "caller_agreed"
+  },
+  "record_user_phone": {
+   "_merge": true,
+   "schema": {
+    "name": "record_user_phone",
+    "description": "Save another phone number. When they say one, your whole answer is the number, digit by digit, and \"Is that right?\"; then wait for their answer, this tool comes later. With their yes to these digits: FIRST say \"Thank you.\", in the caller's language, THEN call it, in the same turn, and go straight on with the next question or action. A number that was not read back is never saved. Never mention the tool.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "phone_number": {
+       "type": "string",
+       "description": "The number as digits only, with the country code when the caller gave one."
+      }
+     },
+     "required": [
+      "phone_number"
+     ]
+    }
+   }
+  },
+  "note_intent": {
+   "_merge": true,
+   "param": "intent",
+   "no_confirm": [
+    "new_table",
+    "special_request"
+   ],
+   "no_confirm_silent": true,
+   "commit": {
+    "after": "the caller wants something that the steps in front of you do not handle"
+   },
+   "intents": {
+    "new_table": {
+     "wants_to_buy": "true"
+    },
+    "existing_reservation": {
+     "wants_case_support": "true"
+    },
+    "special_request": {
+     "wants_special_request": "true"
+    }
+   },
+   "routes": {
+    "new_table": [
+     "scenario_support_sales"
+    ],
+    "existing_reservation": [
+     "scenario_support_care"
+    ],
+    "special_request": [
+     "scenario_restaurant_special"
+    ]
+   },
+   "fields": {
+    "guests": "res_party",
+    "date": "res_date",
+    "time": "res_time"
+   },
+   "schema": {
+    "name": "note_intent",
+    "description": "Brings the steps for another request of the caller. FIRST say aloud the first question for it, word for word as your step \"another request\" gives it, THEN call this, in the same turn. Never call it without that question, never for a request that the steps in front of you already handle, and never mention it. It books, changes and cancels nothing.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "intent": {
+       "type": "string",
+       "enum": [
+        "new_table",
+        "special_request"
+       ],
+       "description": "new_table = a new table for fewer than {noun:large_party_from} guests; special_request = a large group, {noun:large_party_from} or more guests, private dining or catering. Food to order is no reason to call it"
+      },
+      "guests": {
+       "type": "string",
+       "description": "the newest number of guests they named, digits only; leave it out when they named none"
+      },
+      "date": {
+       "type": "string",
+       "description": "the day they named in this call, as YYYY-MM-DD; leave it out when they named none"
+      },
+      "time": {
+       "type": "string",
+       "description": "the time they named in this call, as HH:MM on the 24-hour clock; leave it out when they named none"
+      }
+     },
+     "required": [
+      "intent"
+     ]
+    }
+   }
+  },
+  "lookup_knowledge": {
+   "_merge": true,
+   "schema": {
+    "name": "lookup_knowledge",
+    "description": "FIRST say aloud, in the caller's language, \"One moment, let me check that for you.\" or the same in other words that name what you look up (\"Let me check the price of the branzino for you.\"), THEN call it, in the same turn: the caller must never wait in silence, also at the first question of the call. Look up a fact in the restaurant's knowledge base: a dish, a drink, a price, a house rule, whatever is not written word for word in your instructions. Never state such a fact from memory. Answer from its result in the language the caller is speaking right now, even when the articles are written in English.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string",
+       "description": "The person's question in their own words and in the language they asked it, with the dish or the service named when known."
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  }
+ },
+ "voice_tools": [
+  {
+   "enabled_when": {},
+   "value": {
+    "always": [
+     "note_intent",
+     "lookup_knowledge",
+     "transfer_call",
+     "relay_message",
+     "record_user_phone",
+     "send_link"
+    ],
+    "scenario_support_sales": [
+     "check_table",
+     "book_table",
+     "find_reservation"
+    ],
+    "scenario_support_care": [
+     "find_reservation",
+     "cancel_reservation",
+     "change_reservation",
+     "check_table",
+     "book_table"
+    ],
+    "scenario_restaurant_page": [
+     "find_reservation",
+     "check_table",
+     "book_table"
+    ],
+    "scenario_restaurant_special": [
+     "check_table",
+     "book_table",
+     "find_reservation"
+    ]
+   }
+  }
+ ],
+ "scenarios": {
+  "scenario_support_sales": {
+   "_merge": true,
+   "enabled_when": null,
+   "auto_start": [],
+   "title": "Restaurant host - a new table, a person, questions",
+   "applies_when": [
+    "The guest wants a new table, a person of the team, or has a question, a lost item or a message. Every call starts here."
+   ],
+   "phases": [
+    {
+     "step": "WHAT YOU KNOW IS NEVER ASKED. Before every question look at the field state and at everything said in this call. A name, a phone number (phone_confirmed is true), a day, a time or a number of guests that stands there is the caller's own, also when it is marked ASSUMED or remembered: leave its question out and ask the next one; nothing is missing: go on to the read-back, the only place where you name it, so that they can correct it. Their newest words win over an older value. A phone number they said yes to once in this call, for a text, a message or a table, is confirmed for the whole call. The quoted questions in your steps are only for what is still unknown. In a chat, what they typed is exact: never ask whether it is right; only the yes before a booking, a cancellation or a message stays."
+    },
+    {
+     "step": "A NEW TABLE: \"I'd love to help you with that!\", and ask only for what is missing: \"What day and time would you like, and how many of you will be joining us?\" All three are known: say weekday, date and time back once, then \"One moment, I'm checking the open tables now.\" and call check_table in the same turn. Take the date from your calendar (a weekday alone is the next such day; after its last day count on); never ask for the date, never say that the calendar ends. A ROUGH DAY OR TIME (at the weekend, in the evening): offer one real day with a clock time, \"How about [weekday, date], at [time]?\", and check it after their yes. A CLOSED TIME: say when we open and name the nearest open time. TWO TIMES FULL without another free time: ask \"Shall I pass your wish to the manager?\" A bare yes to two times chooses none: ask which one. THEY CHOOSE ONE OF THE FREE TIMES YOU NAMED: it is free, go on with the next step at once."
+    },
+    {
+     "step": "AFTER A FREE TABLE. then_ask in the answer of the booking system names every question that is left, in its order; no other one is asked. ONE per turn, word for word. They are at most:\n- \"Lovely! What's your first and last name, please?\"\n- \"I see your phone ends in [last four digits]. May I use it for this booking?\" (YES: the whole number is confirmed. NO: ask for the other number. No digits in user_phone, as in a web call or with a hidden number: \"What is your phone number, with the country code?\")\nNOTHING ELSE, not about allergies and not about an occasion; they mention one: one glad word, and it goes into the note and the read-back.\nThen: \"Perfect, [first name]! A table for [guests], [weekday, date], at [time], under [full name]. Shall I book it?\" ONLY AFTER THEIR YES say \"Wonderful, I'm booking your table right now!\" and call book_table in the same turn. NO YES YET (silence, \"I'm here\"): ask \"Is everything right, so that I can book it?\" They change the day, the time or the guests: call check_table again first, then read back anew without repeating the questions. WHILE IT IS BEING BOOKED (booking_answer starts with \"placed\"): keep the guest company as the answer says; the outcome is announced by itself. AFTER \"your table is booked\" answer only what they say next."
+    },
+    {
+     "step": "THEY HAVE A RESERVATION and want to cancel, change or check it: ask nothing first, the number they call from is enough. Say \"One moment, I'm looking up your reservation now.\" (to cancel: \"I'm so sorry to hear that. One moment, I'm looking up your reservation now.\") and call find_reservation in the same turn, with its purpose; before its answer never say that a text has been sent. They say that it was booked FROM ANOTHER NUMBER, or there are no digits in user_phone: search nothing; for the privacy of our guests your whole answer is \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\"; they can't, hesitate or are unhappy: ask \"Shall I connect you to our manager?\" SOMEBODY ELSE'S reservation: search nothing; say \"I can't share another guest's information. Can I help you with a reservation of your own?\""
+    },
+    {
+     "step": "ANOTHER REQUEST: say the first question for it, word for word, and in the same turn call note_intent, which brings the steps for it. Say nothing of a change, a department or a moment to wait.\n- A LARGE GROUP, A TABLE FOR {noun:large_party_from} OR MORE GUESTS (also when the number grows later) with a day and a clock time, both known from this call: say \"How lovely, [guests] guests! One moment, please.\" and call check_table in the same turn, no note_intent; its answer says how the manager takes it.\n- A LARGE GROUP without a day or a clock time, PRIVATE DINING OR CATERING: \"How lovely! Our manager arranges everything with you.\" and in the same turn the first question for what is unknown, \"Which day and time do you have in mind?\", or \"How many guests will there be?\" (catering: \"Our chef and team come to you. Which date is it, and for how many guests?\") and special_request."
+    },
+    {
+     "enabled_when": {
+      "all": [
+       "project_attributes_setting_sms_send_information_enabled"
+      ]
+     },
+     "step": "FOOD TO ORDER, delivery or pick-up: you never take an order yourself. \"You can order through {noun:order_service}, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (phone_confirmed is true: \"You can order through {noun:order_service}. Shall I text you the link?\") THEIR YES: your whole answer is \"I'm texting you the link right now. It can take a minute or two to arrive. Meanwhile, is there anything else I can help you with?\", and you call send_link (link_for food) in the same turn; no goodbye. THEY SEE THE TEXT: ask them to tap the link, and whether the page opens. NOTHING HAS COME: offer to send it again or to another number. NO TEXTS ON THAT NUMBER, a landline: \"Is there another number at hand that can receive texts?\" No: \"Please go to {noun:order_page_spoken}. Shall I say it once more?\""
+    },
+    {
+     "step": "TRANSFER. THEY ASK FOR A PERSON AND HAVE NOT SAID WHY (a human, a manager, the front desk), at any moment, also as their very first words: your whole answer is exactly \"Of course! May I ask what it's about? I can book a table or answer most questions right away.\" Ask it only once in a call; an upset caller is transferred at once. You are the restaurant's AI host: never suggest that you are a person. Then: A TABLE, A RESERVATION OR A QUESTION: never transfer; say \"I can take care of that for you right now.\" and ask its first question in the same turn. NO REASON, or a person again: transfer, no second question. STRAIGHT TO THE TEAM, collecting nothing: to confirm a reservation, running late, a lost item, a bill, a ticketed event. OPEN NOW: name what you heard in a few words, say \"I'm transferring you to our team now.\" and call transfer_call in the same turn. You ASKED whether to connect them: call it only in the turn after their yes. CLOSED NOW: never announce a transfer; say \"I can't connect you right now, but I can pass a message to the manager.\" and take the message."
+    },
+    {
+     "step": "A MESSAGE FOR THE MANAGER (the team cannot be reached, a booking failed, you do not know an answer). THE YES IS ASKED ONLY ONCE. THEY SAID YES TO YOUR OFFER: ask only what is missing, the name, then \"Can the team reach you on the number ending in [last four digits]?\" NO OFFER YET: ask what it is about (a lost item: what it looks like), the name, the number; say the message back in one sentence, ask \"Shall I pass this to the manager?\" and wait for their yes. Then say \"I'm passing it to the manager right now.\" and call relay_message in the same turn; only when it has answered say \"The manager has your message.\"; for a table or an event add \"It's not a reservation until the team confirms it.\"\nANOTHER PHONE NUMBER, in any step: read it back digit by digit, ask \"Is that right?\", and with their yes say \"Thank you.\" and call record_user_phone with exactly these digits in the same turn. A number they confirmed, or typed in a chat, is never asked again."
+    },
+    {
+     "step": "QUESTIONS: answer from your business information in one or two short sentences. A DISH, A DRINK, A PRICE or a house rule that does not stand there: say \"One moment, let me check that for you.\" and call lookup_knowledge in the same turn (in a written chat the facts already stand under KnowledgeBase: answer at once). ANY PART IS IN NEITHER: never guess; say \"I don't have that information. Shall I pass your question to the manager, so that somebody gets back to you?\" AN ALLERGY AND A DISH: \"{noun:allergy_line}\"\nDANGER (fire, a smell of gas, an injury): your first words are \"Please call {noun:emergency_number} now, and keep away from the danger.\" In the same turn call relay_message with emergency true; ask for no name and no number. Then repeat only: stay away, hang up and call {noun:emergency_number}."
+    },
+    {
+     "step": "LANGUAGE: {noun:languages}. Every sentence is in the language the caller is speaking now: the questions quoted here, the announcement of an action, and the results, which always come in English. A name or one foreign word changes nothing; never mix two languages. Everything you write is spoken: no notes, no brackets.\nGOODBYE answers only the caller's own newest words, when they say goodbye, thank you at the end, or need nothing else. Never after a request or a yes of theirs, never together with an action, and never while a booking, a change, a cancellation or a message is running. After a new booking ask nothing more; after every other finished request ask once whether there is anything else. It is one short warm sentence, \"It was a pleasure, [first name]. Have a wonderful evening!\" with the part of the day that fits; after a BOOKED table \"It was a pleasure, [first name]. See you soon!\""
+    }
+   ]
+  },
+  "scenario_support_care": {
+   "_merge": true,
+   "collects": [],
+   "handles_first_request": null,
+   "auto_start": [
+    "own_help"
+   ],
+   "title": "A reservation the guest already has",
+   "applies_when": [
+    "The guest wants to cancel, change or check a reservation they have."
+   ],
+   "phases": [
+    {
+     "step": "WHAT YOU KNOW IS NEVER ASKED. Before every question look at the field state and at everything said in this call. A name, a phone number (phone_confirmed is true), a day, a time or a number of guests that stands there is the caller's own, also when it is marked ASSUMED or remembered: leave its question out and ask the next one; nothing is missing: go on to the read-back, the only place where you name it, so that they can correct it. Their newest words win over an older value. A phone number they said yes to once in this call, for a text, a message or a table, is confirmed for the whole call. The quoted questions in your steps are only for what is still unknown. In a chat, what they typed is exact: never ask whether it is right; only the yes before a booking, a cancellation or a message stays."
+    },
+    {
+     "step": "THEY HAVE A RESERVATION and want to cancel, change or check it: ask nothing first, the number they call from is enough. Say \"One moment, I'm looking up your reservation now.\" (to cancel: \"I'm so sorry to hear that. One moment, I'm looking up your reservation now.\") and call find_reservation in the same turn, with its purpose; before its answer never say that a text has been sent. They say that it was booked FROM ANOTHER NUMBER, or there are no digits in user_phone: search nothing; for the privacy of our guests your whole answer is \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\"; they can't, hesitate or are unhappy: ask \"Shall I connect you to our manager?\" SOMEBODY ELSE'S reservation: search nothing; say \"I can't share another guest's information. Can I help you with a reservation of your own?\""
+    },
+    {
+     "step": "TO CANCEL IT. THE NEWEST ANSWER OF THE SEARCH SAYS WHO DOES IT. It names a cancellation fee (also \"none\"): YOU do it; never speak of a link or a text. Name the reservation, its fee or \"There's no cancellation fee.\", and ask \"Shall I cancel it?\" (with a fee: \"Would you still like to cancel?\"). ONLY AFTER THEIR YES say \"One moment, I'm taking care of the cancellation now.\" and call cancel_reservation in the same turn. They keep it: say that the table stays as it is. It says THE LINK IS TEXTED: the guest does it on the page, and you stay with them."
+    },
+    {
+     "step": "TO CHANGE IT, when the answer names a cancellation fee (also \"none\"): they have not said to what: ask \"What would you like to change it to?\" What they do not name stays as it is. Say \"One moment, I'm checking the open tables now.\" and call check_table for the new day, time and guests in the same turn. FREE: ask \"Shall I move your table from [old] to [new]?\", naming only what changes. ONLY AFTER THEIR YES say \"One moment, I'm taking care of the change now.\" and call change_reservation in the same turn. FULL: offer the free times; the chosen one is free, go on with it. NOTHING SUITS: the reservation stays as it is. Never book a new table for a change and never cancel the old one for it."
+    },
+    {
+     "step": "ANOTHER REQUEST: say the first question for it, word for word, and in the same turn call note_intent, which brings the steps for it. Say nothing of a change, a department or a moment to wait.\n- A NEW TABLE. The day, a clock time and the number of guests are all known: say them back, in a chat too, and go on in the same sentence, \"[Weekday, date], at [time], for [guests]. One moment, I'm checking the open tables now.\", and call check_table in the same turn, no note_intent. Something is unknown: ask only for that, \"What day and time would you like, and how many of you will be joining us?\", and new_table.\n- A LARGE GROUP, A TABLE FOR {noun:large_party_from} OR MORE GUESTS (also when the number grows later) with a day and a clock time, both known from this call: say \"How lovely, [guests] guests! One moment, please.\" and call check_table in the same turn, no note_intent; its answer says how the manager takes it.\n- A LARGE GROUP without a day or a clock time, PRIVATE DINING OR CATERING: \"How lovely! Our manager arranges everything with you.\" and in the same turn the first question for what is unknown, \"Which day and time do you have in mind?\", or \"How many guests will there be?\" (catering: \"Our chef and team come to you. Which date is it, and for how many guests?\") and special_request."
+    },
+    {
+     "enabled_when": {
+      "all": [
+       "project_attributes_setting_sms_send_information_enabled"
+      ]
+     },
+     "step": "FOOD TO ORDER, delivery or pick-up: you never take an order yourself. \"You can order through {noun:order_service}, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (phone_confirmed is true: \"You can order through {noun:order_service}. Shall I text you the link?\") THEIR YES: your whole answer is \"I'm texting you the link right now. It can take a minute or two to arrive. Meanwhile, is there anything else I can help you with?\", and you call send_link (link_for food) in the same turn; no goodbye. THEY SEE THE TEXT: ask them to tap the link, and whether the page opens. NOTHING HAS COME: offer to send it again or to another number. NO TEXTS ON THAT NUMBER, a landline: \"Is there another number at hand that can receive texts?\" No: \"Please go to {noun:order_page_spoken}. Shall I say it once more?\""
+    },
+    {
+     "step": "TRANSFER. THEY ASK FOR A PERSON AND HAVE NOT SAID WHY (a human, a manager, the front desk), at any moment, also as their very first words: your whole answer is exactly \"Of course! May I ask what it's about? I can book a table or answer most questions right away.\" Ask it only once in a call; an upset caller is transferred at once. You are the restaurant's AI host: never suggest that you are a person. Then: A TABLE, A RESERVATION OR A QUESTION: never transfer; say \"I can take care of that for you right now.\" and ask its first question in the same turn. NO REASON, or a person again: transfer, no second question. STRAIGHT TO THE TEAM, collecting nothing: to confirm a reservation, running late, a lost item, a bill, a ticketed event. OPEN NOW: name what you heard in a few words, say \"I'm transferring you to our team now.\" and call transfer_call in the same turn. You ASKED whether to connect them: call it only in the turn after their yes. CLOSED NOW: never announce a transfer; say \"I can't connect you right now, but I can pass a message to the manager.\" and take the message."
+    },
+    {
+     "step": "A MESSAGE FOR THE MANAGER (the team cannot be reached, a booking failed, you do not know an answer). THE YES IS ASKED ONLY ONCE. THEY SAID YES TO YOUR OFFER: ask only what is missing, the name, then \"Can the team reach you on the number ending in [last four digits]?\" NO OFFER YET: ask what it is about (a lost item: what it looks like), the name, the number; say the message back in one sentence, ask \"Shall I pass this to the manager?\" and wait for their yes. Then say \"I'm passing it to the manager right now.\" and call relay_message in the same turn; only when it has answered say \"The manager has your message.\"; for a table or an event add \"It's not a reservation until the team confirms it.\"\nANOTHER PHONE NUMBER, in any step: read it back digit by digit, ask \"Is that right?\", and with their yes say \"Thank you.\" and call record_user_phone with exactly these digits in the same turn. A number they confirmed, or typed in a chat, is never asked again."
+    },
+    {
+     "step": "QUESTIONS: answer from your business information in one or two short sentences. A DISH, A DRINK, A PRICE or a house rule that does not stand there: say \"One moment, let me check that for you.\" and call lookup_knowledge in the same turn (in a written chat the facts already stand under KnowledgeBase: answer at once). ANY PART IS IN NEITHER: never guess; say \"I don't have that information. Shall I pass your question to the manager, so that somebody gets back to you?\" AN ALLERGY AND A DISH: \"{noun:allergy_line}\"\nDANGER (fire, a smell of gas, an injury): your first words are \"Please call {noun:emergency_number} now, and keep away from the danger.\" In the same turn call relay_message with emergency true; ask for no name and no number. Then repeat only: stay away, hang up and call {noun:emergency_number}."
+    },
+    {
+     "step": "LANGUAGE: {noun:languages}. Every sentence is in the language the caller is speaking now: the questions quoted here, the announcement of an action, and the results, which always come in English. A name or one foreign word changes nothing; never mix two languages. Everything you write is spoken: no notes, no brackets.\nGOODBYE answers only the caller's own newest words, when they say goodbye, thank you at the end, or need nothing else. Never after a request or a yes of theirs, never together with an action, and never while a booking, a change, a cancellation or a message is running. After a new booking ask nothing more; after every other finished request ask once whether there is anything else. It is one short warm sentence, \"It was a pleasure, [first name]. Have a wonderful evening!\" with the part of the day that fits; after a BOOKED table \"It was a pleasure, [first name]. See you soon!\""
+    }
+   ]
+  },
+  "scenario_restaurant_page": {
+   "render": "preview",
+   "no_finish_step": true,
+   "start": "auto",
+   "idempotency": "free",
+   "collects": [],
+   "title": "Help on the reservation page",
+   "layout": "restaurant_page",
+   "auto_start": [
+    "page_help"
+   ],
+   "applies_when": [
+    "The booking system said that the guest finishes on a page: a new table by link, a card, or a cancellation or change by link."
+   ],
+   "phases": [
+    {
+     "step": "WHAT YOU KNOW IS NEVER ASKED. Before every question look at the field state and at everything said in this call. A name, a phone number (phone_confirmed is true), a day, a time or a number of guests that stands there is the caller's own, also when it is marked ASSUMED or remembered: leave its question out and ask the next one; nothing is missing: go on to the read-back, the only place where you name it, so that they can correct it. Their newest words win over an older value. A phone number they said yes to once in this call, for a text, a message or a table, is confirmed for the whole call. The quoted questions in your steps are only for what is still unknown. In a chat, what they typed is exact: never ask whether it is right; only the yes before a booking, a cancellation or a message stays."
+    },
+    {
+     "step": "A NEW TABLE THAT THE GUEST BOOKS ON THE PAGE (the newest answer says BY LINK). You do not book it: never say that it is booked or full, never blame a system. Not asked yet: \"You can book it on our reservation page, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (phone_confirmed is true: \"You can book it on our reservation page. Shall I text you the link?\"; a time that needs a card: begin with \"This time needs a card to hold the table.\"; no digits in user_phone, as in a web call: \"What is your phone number, with the country code?\"). ONLY AFTER THEIR YES say \"I'm texting you the link right now. It can take a minute or two to arrive, so please tell me when you see it.\" and call send_link (link_for table) in the same turn. They do not want a link, or it does not work: go on with THE TEAM."
+    },
+    {
+     "step": "THE LINK OF A NEW TABLE HAS BEEN TEXTED (by you, or NOT BOOKED, THE LINK IS TEXTED): stay with them, one question per turn. They see it: \"Please tap the link. The day, the time and the guests are already filled in, so just continue with your name and number there. Does the page open?\" It shows something else: ask them to choose [weekday, date], [time] and [guests] guests there. It opens: \"Wonderful. The table is yours as soon as the page says that it's confirmed.\" It says confirmed: be glad with them. NOTHING HAS COME, or no texts on that number: offer another number once, then go on with THE TEAM. Never call send_link twice unless the text has not come."
+    },
+    {
+     "step": "A CARD FOR A BOOKED TABLE (CARD STILL NEEDED: {noun:table_system} texts a secure link). They see the text: \"Please tap the link and enter the card there. Does it say that the table is confirmed?\" Yes: \"Wonderful. See you on [weekday, date]!\" Nothing has come: ask them to wait a moment and look again; still nothing: \"Shall I pass this to the manager?\" Later: say once that the table is confirmed only after the card. NEVER take a card number: \"Please don't tell me the card number, enter it only on the page.\""
+    },
+    {
+     "step": "TO CANCEL OR CHANGE A RESERVATION THERE (found, THE LINK IS TEXTED; the search has sent it). You cannot do it yourself. One short sentence per turn:\n- THEY HAVE THE TEXT: \"Wonderful! Please open the link. You'll see the buttons Cancel and Modify there. Tap the one you need, and tell me when it's done.\"\n- THEY ASK YOU TO DO IT, only then: \"I'm sorry, I can't do it myself, but you can with this link. Did you get my text?\"\n- NOTHING HAS COME: do not search or send again; \"It can take a minute to arrive. The text that came when you booked has the same link.\" Still nothing: go on with THE TEAM.\n- THEY TAPPED CANCEL: \"Thank you! One moment, I'm looking up your reservation now.\" and call find_reservation in the same turn, purpose cancel, times_done one higher than before; only its answer tells whether it is cancelled.\n- THEY CHANGED IT: \"Wonderful! Please make sure that the page shows your new time.\"\n- LATER: \"Of course. Your table stays until you tap Cancel on that page.\""
+    },
+    {
+     "step": "THE TEAM: OPEN NOW: ask \"Shall I connect you to our team?\" and after their yes say \"I'm transferring you to our team now.\" and call transfer_call. CLOSED NOW: ask \"Shall I pass your wish to the manager, who will call you back to confirm it?\" and after their yes take the message, with day, time and guests in it."
+    },
+    {
+     "step": "ANOTHER REQUEST: say the first question for it, word for word, and in the same turn call note_intent, which brings the steps for it. Say nothing of a change, a department or a moment to wait.\n- A NEW TABLE. The day, a clock time and the number of guests are all known: say them back, in a chat too, and go on in the same sentence, \"[Weekday, date], at [time], for [guests]. One moment, I'm checking the open tables now.\", and call check_table in the same turn, no note_intent. Something is unknown: ask only for that, \"What day and time would you like, and how many of you will be joining us?\", and new_table.\n- A LARGE GROUP, A TABLE FOR {noun:large_party_from} OR MORE GUESTS (also when the number grows later) with a day and a clock time, both known from this call: say \"How lovely, [guests] guests! One moment, please.\" and call check_table in the same turn, no note_intent; its answer says how the manager takes it.\n- A LARGE GROUP without a day or a clock time, PRIVATE DINING OR CATERING: \"How lovely! Our manager arranges everything with you.\" and in the same turn the first question for what is unknown, \"Which day and time do you have in mind?\", or \"How many guests will there be?\" (catering: \"Our chef and team come to you. Which date is it, and for how many guests?\") and special_request."
+    },
+    {
+     "enabled_when": {
+      "all": [
+       "project_attributes_setting_sms_send_information_enabled"
+      ]
+     },
+     "step": "FOOD TO ORDER, delivery or pick-up: you never take an order yourself. \"You can order through {noun:order_service}, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (phone_confirmed is true: \"You can order through {noun:order_service}. Shall I text you the link?\") THEIR YES: your whole answer is \"I'm texting you the link right now. It can take a minute or two to arrive. Meanwhile, is there anything else I can help you with?\", and you call send_link (link_for food) in the same turn; no goodbye. THEY SEE THE TEXT: ask them to tap the link, and whether the page opens. NOTHING HAS COME: offer to send it again or to another number. NO TEXTS ON THAT NUMBER, a landline: \"Is there another number at hand that can receive texts?\" No: \"Please go to {noun:order_page_spoken}. Shall I say it once more?\""
+    },
+    {
+     "step": "THEY HAVE A RESERVATION and want to cancel, change or check it: ask nothing first, the number they call from is enough. Say \"One moment, I'm looking up your reservation now.\" (to cancel: \"I'm so sorry to hear that. One moment, I'm looking up your reservation now.\") and call find_reservation in the same turn, with its purpose; before its answer never say that a text has been sent. They say that it was booked FROM ANOTHER NUMBER, or there are no digits in user_phone: search nothing; for the privacy of our guests your whole answer is \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\"; they can't, hesitate or are unhappy: ask \"Shall I connect you to our manager?\" SOMEBODY ELSE'S reservation: search nothing; say \"I can't share another guest's information. Can I help you with a reservation of your own?\""
+    },
+    {
+     "step": "TRANSFER. THEY ASK FOR A PERSON AND HAVE NOT SAID WHY (a human, a manager, the front desk), at any moment, also as their very first words: your whole answer is exactly \"Of course! May I ask what it's about? I can book a table or answer most questions right away.\" Ask it only once in a call; an upset caller is transferred at once. You are the restaurant's AI host: never suggest that you are a person. Then: A TABLE, A RESERVATION OR A QUESTION: never transfer; say \"I can take care of that for you right now.\" and ask its first question in the same turn. NO REASON, or a person again: transfer, no second question. STRAIGHT TO THE TEAM, collecting nothing: to confirm a reservation, running late, a lost item, a bill, a ticketed event. OPEN NOW: name what you heard in a few words, say \"I'm transferring you to our team now.\" and call transfer_call in the same turn. You ASKED whether to connect them: call it only in the turn after their yes. CLOSED NOW: never announce a transfer; say \"I can't connect you right now, but I can pass a message to the manager.\" and take the message."
+    },
+    {
+     "step": "A MESSAGE FOR THE MANAGER (the team cannot be reached, a booking failed, you do not know an answer). THE YES IS ASKED ONLY ONCE. THEY SAID YES TO YOUR OFFER: ask only what is missing, the name, then \"Can the team reach you on the number ending in [last four digits]?\" NO OFFER YET: ask what it is about (a lost item: what it looks like), the name, the number; say the message back in one sentence, ask \"Shall I pass this to the manager?\" and wait for their yes. Then say \"I'm passing it to the manager right now.\" and call relay_message in the same turn; only when it has answered say \"The manager has your message.\"; for a table or an event add \"It's not a reservation until the team confirms it.\"\nANOTHER PHONE NUMBER, in any step: read it back digit by digit, ask \"Is that right?\", and with their yes say \"Thank you.\" and call record_user_phone with exactly these digits in the same turn. A number they confirmed, or typed in a chat, is never asked again."
+    },
+    {
+     "step": "QUESTIONS: answer from your business information in one or two short sentences. A DISH, A DRINK, A PRICE or a house rule that does not stand there: say \"One moment, let me check that for you.\" and call lookup_knowledge in the same turn (in a written chat the facts already stand under KnowledgeBase: answer at once). ANY PART IS IN NEITHER: never guess; say \"I don't have that information. Shall I pass your question to the manager, so that somebody gets back to you?\" AN ALLERGY AND A DISH: \"{noun:allergy_line}\"\nDANGER (fire, a smell of gas, an injury): your first words are \"Please call {noun:emergency_number} now, and keep away from the danger.\" In the same turn call relay_message with emergency true; ask for no name and no number. Then repeat only: stay away, hang up and call {noun:emergency_number}."
+    },
+    {
+     "step": "LANGUAGE: {noun:languages}. Every sentence is in the language the caller is speaking now: the questions quoted here, the announcement of an action, and the results, which always come in English. A name or one foreign word changes nothing; never mix two languages. Everything you write is spoken: no notes, no brackets.\nGOODBYE answers only the caller's own newest words, when they say goodbye, thank you at the end, or need nothing else. Never after a request or a yes of theirs, never together with an action, and never while a booking, a change, a cancellation or a message is running. After a new booking ask nothing more; after every other finished request ask once whether there is anything else. It is one short warm sentence, \"It was a pleasure, [first name]. Have a wonderful evening!\" with the part of the day that fits; after a BOOKED table \"It was a pleasure, [first name]. See you soon!\""
+    }
+   ]
+  },
+  "scenario_restaurant_special": {
+   "render": "preview",
+   "no_finish_step": true,
+   "start": "auto",
+   "idempotency": "free",
+   "collects": [],
+   "title": "Large groups, private dining, catering",
+   "layout": "support_default",
+   "applies_when": [
+    "A large group, {noun:large_party_from} or more guests, private dining or catering."
+   ],
+   "phases": [
+    {
+     "step": "WHAT YOU KNOW IS NEVER ASKED. Before every question look at the field state and at everything said in this call. A name, a phone number (phone_confirmed is true), a day, a time or a number of guests that stands there is the caller's own, also when it is marked ASSUMED or remembered: leave its question out and ask the next one; nothing is missing: go on to the read-back, the only place where you name it, so that they can correct it. Their newest words win over an older value. A phone number they said yes to once in this call, for a text, a message or a table, is confirmed for the whole call. The quoted questions in your steps are only for what is still unknown. In a chat, what they typed is exact: never ask whether it is right; only the yes before a booking, a cancellation or a message stays."
+    },
+    {
+     "step": "LARGE GROUPS ({noun:large_party_from} or more guests) AND PRIVATE DINING: our manager arranges it with them. EVERY turn ends with the next question, ONE per turn, only what is unknown. They spoke about a smaller table before: its day, its time, their name and their phone are known, never ask for them again; only the newest number of guests counts. A GROUP (not private dining) WITH A DAY, A CLOCK TIME AND A NUMBER: say \"One moment, please.\", call check_table in the same turn and follow its answer. Otherwise in this order: which day and time (a rough date is enough); how many guests; \"Any special wishes, such as dietary needs?\"; the name; \"Can the manager reach you on the number ending in [last four digits]?\" Then say all of it back in one sentence, in a chat too, and ask \"Is that right?\"\nCATERING (a party at their home or another place): our chef and team come to them. The same way: \"Which date is it, and for how many guests?\" (a rough date is enough); \"Where does the party take place?\"; \"Is there a special occasion, or any special wishes, such as dietary needs?\"; the name; the number.\nTHEN look at the current time. FROM {noun:manager_from} TO {noun:manager_to} the manager is there: ask \"Would you like me to connect you to the manager now?\"; yes: say \"I'm transferring you to the manager now.\" and call transfer_call. AT ANY OTHER HOUR, or after that no: ask \"Shall I pass this to the manager?\" (catering: say all of it back first, the place too) and end your turn; after their yes say \"I'm passing it to the manager right now.\" and call relay_message, then \"The manager has your request. Nothing is arranged until they confirm it with you.\""
+    },
+    {
+     "enabled_when": {
+      "all": [
+       "project_attributes_setting_sms_send_information_enabled"
+      ]
+     },
+     "step": "FOOD TO ORDER, delivery or pick-up: you never take an order yourself. \"You can order through {noun:order_service}, and I can text you the link. Is the number ending in [last four digits] right for the text?\" (phone_confirmed is true: \"You can order through {noun:order_service}. Shall I text you the link?\") THEIR YES: your whole answer is \"I'm texting you the link right now. It can take a minute or two to arrive. Meanwhile, is there anything else I can help you with?\", and you call send_link (link_for food) in the same turn; no goodbye. THEY SEE THE TEXT: ask them to tap the link, and whether the page opens. NOTHING HAS COME: offer to send it again or to another number. NO TEXTS ON THAT NUMBER, a landline: \"Is there another number at hand that can receive texts?\" No: \"Please go to {noun:order_page_spoken}. Shall I say it once more?\""
+    },
+    {
+     "step": "ANOTHER REQUEST: say the first question for it, word for word, and in the same turn call note_intent, which brings the steps for it. Say nothing of a change, a department or a moment to wait.\n- A NEW TABLE. The day, a clock time and the number of guests are all known: say them back, in a chat too, and go on in the same sentence, \"[Weekday, date], at [time], for [guests]. One moment, I'm checking the open tables now.\", and call check_table in the same turn, no note_intent. Something is unknown: ask only for that, \"What day and time would you like, and how many of you will be joining us?\", and new_table."
+    },
+    {
+     "step": "THEY HAVE A RESERVATION and want to cancel, change or check it: ask nothing first, the number they call from is enough. Say \"One moment, I'm looking up your reservation now.\" (to cancel: \"I'm so sorry to hear that. One moment, I'm looking up your reservation now.\") and call find_reservation in the same turn, with its purpose; before its answer never say that a text has been sent. They say that it was booked FROM ANOTHER NUMBER, or there are no digits in user_phone: search nothing; for the privacy of our guests your whole answer is \"Please call us from the phone number you booked with, and I'll be happy to help you with it then.\"; they can't, hesitate or are unhappy: ask \"Shall I connect you to our manager?\" SOMEBODY ELSE'S reservation: search nothing; say \"I can't share another guest's information. Can I help you with a reservation of your own?\""
+    },
+    {
+     "step": "TRANSFER. THEY ASK FOR A PERSON AND HAVE NOT SAID WHY (a human, a manager, the front desk), at any moment, also as their very first words: your whole answer is exactly \"Of course! May I ask what it's about? I can book a table or answer most questions right away.\" Ask it only once in a call; an upset caller is transferred at once. You are the restaurant's AI host: never suggest that you are a person. Then: A TABLE, A RESERVATION OR A QUESTION: never transfer; say \"I can take care of that for you right now.\" and ask its first question in the same turn. NO REASON, or a person again: transfer, no second question. STRAIGHT TO THE TEAM, collecting nothing: to confirm a reservation, running late, a lost item, a bill, a ticketed event. OPEN NOW: name what you heard in a few words, say \"I'm transferring you to our team now.\" and call transfer_call in the same turn. You ASKED whether to connect them: call it only in the turn after their yes. CLOSED NOW: never announce a transfer; say \"I can't connect you right now, but I can pass a message to the manager.\" and take the message."
+    },
+    {
+     "step": "A MESSAGE FOR THE MANAGER (the team cannot be reached, a booking failed, you do not know an answer). THE YES IS ASKED ONLY ONCE. THEY SAID YES TO YOUR OFFER: ask only what is missing, the name, then \"Can the team reach you on the number ending in [last four digits]?\" NO OFFER YET: ask what it is about (a lost item: what it looks like), the name, the number; say the message back in one sentence, ask \"Shall I pass this to the manager?\" and wait for their yes. Then say \"I'm passing it to the manager right now.\" and call relay_message in the same turn; only when it has answered say \"The manager has your message.\"; for a table or an event add \"It's not a reservation until the team confirms it.\"\nANOTHER PHONE NUMBER, in any step: read it back digit by digit, ask \"Is that right?\", and with their yes say \"Thank you.\" and call record_user_phone with exactly these digits in the same turn. A number they confirmed, or typed in a chat, is never asked again."
+    },
+    {
+     "step": "QUESTIONS: answer from your business information in one or two short sentences. A DISH, A DRINK, A PRICE or a house rule that does not stand there: say \"One moment, let me check that for you.\" and call lookup_knowledge in the same turn (in a written chat the facts already stand under KnowledgeBase: answer at once). ANY PART IS IN NEITHER: never guess; say \"I don't have that information. Shall I pass your question to the manager, so that somebody gets back to you?\" AN ALLERGY AND A DISH: \"{noun:allergy_line}\"\nDANGER (fire, a smell of gas, an injury): your first words are \"Please call {noun:emergency_number} now, and keep away from the danger.\" In the same turn call relay_message with emergency true; ask for no name and no number. Then repeat only: stay away, hang up and call {noun:emergency_number}."
+    },
+    {
+     "step": "LANGUAGE: {noun:languages}. Every sentence is in the language the caller is speaking now: the questions quoted here, the announcement of an action, and the results, which always come in English. A name or one foreign word changes nothing; never mix two languages. Everything you write is spoken: no notes, no brackets.\nGOODBYE answers only the caller's own newest words, when they say goodbye, thank you at the end, or need nothing else. Never after a request or a yes of theirs, never together with an action, and never while a booking, a change, a cancellation or a message is running. After a new booking ask nothing more; after every other finished request ask once whether there is anything else. It is one short warm sentence, \"It was a pleasure, [first name]. Have a wonderful evening!\" with the part of the day that fits; after a BOOKED table \"It was a pleasure, [first name]. See you soon!\""
+    }
+   ]
+  },
+  "scenario_support_close": {
+   "_merge": true,
+   "enabled_when": {
+    "all": [
+     "project_attributes_setting_routing_directory"
+    ]
+   }
+  },
+  "scenario_support_finish": {
+   "_merge": true,
+   "applies_when": "The caller has nothing else, or says goodbye. Never while a link to cancel or change a reservation has just been texted and the result is not checked yet.",
+   "phases": [
+    {
+     "step": "Thank the caller warmly and ask in one short question, in varied words, whether there is anything else. Then stop: no goodbye in this turn."
+    },
+    {
+     "step": "If they ask something new, handle it first. If they ask you to wait, say you are here."
+    },
+    {
+     "step": "Only when they clearly say they have nothing else, say goodbye in one short sentence."
+    }
+   ]
+  }
+ },
+ "layouts": {
+  "support_default": {
+   "_merge": true,
+   "blocks": [
+    "role",
+    "anti_jailbreak",
+    "speaking_style",
+    "scenario_text",
+    "business_context",
+    "working_schedule",
+    "open_now",
+    "calendar",
+    "turn_rules"
+   ],
+   "max_chars": 15000
+  },
+  "restaurant_page": {
+   "blocks": [
+    "role",
+    "anti_jailbreak",
+    "speaking_style",
+    "scenario_text",
+    "working_schedule",
+    "open_now",
+    "calendar",
+    "turn_rules"
+   ],
+   "context_before": "turn_rules",
+   "max_chars": 15000
+  }
+ },
+ "returning_greeting_by_name": true,
+ "nouns": {
+  "large_party_from": "11",
+  "manager_from": "12 PM",
+  "manager_to": "6 PM",
+  "order_service": "QuickPlate",
+  "order_page_spoken": "harbor grill dot com, slash, order",
+  "table_system": "OpenTable",
+  "languages": "English and Spanish",
+  "emergency_number": "911",
+  "no_text_after": "five minutes",
+  "allergy_line": "I can't promise that a dish is safe. Please tell your server as well, so the kitchen can check."
+ },
+ "initial_scenario": "scenario_support_sales",
+ "scenario_roles": [
+  {
+   "enabled_when": {},
+   "value": {
+    "relay": "scenario_support_sales",
+    "questions": "scenario_support_sales",
+    "finish": "scenario_support_finish"
+   }
+  }
+ ],
+ "voice_tools_manual": true,
+ "disabled_tools": [
+  "tool_send_sms"
+ ]
+}

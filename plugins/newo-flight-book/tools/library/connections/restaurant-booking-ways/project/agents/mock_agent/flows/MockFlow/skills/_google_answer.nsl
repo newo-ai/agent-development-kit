@@ -1,0 +1,77 @@
+{# the answer of the page on Google: free times ("gm_check"; "gm_prebook" books at once), or the outcome of a booking #}
+{% set act = GetTriggeredAct() %}
+{% if not act["commandActId"] %}{{Return()}}{% endif %}
+{% set cmd = GetAct(id=act["commandActId"]).arguments %}
+{% set kind = (cmd.get("targetAction") or "") ~ "" %}
+{% if kind not in ["gm_check", "gm_prebook", "gm_book"] %}{{Return()}}{% endif %}
+{% set user_id = cmd.get("personaId") ~ "" %}
+{% set rid = cmd.get("requestId") ~ "" %}
+{% set rj = (act.arguments.get("output") or "") ~ "" %}
+{% set res = json.loads(rj) if rj.startswith("{") else {} %}
+{% if kind == "gm_book" %}
+{{_google_booked(user_id=user_id, rid=rid, output=json.dumps(res, ensure_ascii=False, indent=2), real="yes")}}
+{{Return()}}
+{% endif %}
+{% set req = json.loads(GetPersonaAttribute(id=user_id, field="ot_check") or "{}") %}
+{% if req.get("rid") != rid %}{{Return()}}{% endif %}
+{% set d = datetime.date.fromisoformat(req.get("date")) %}{% set day = d.strftime("%A, %B ") ~ d.day ~ ", " ~ d.year %}
+{% set clock = datetime.time.fromisoformat(req.get("time")).strftime("%I:%M %p").lstrip("0") %}
+{% set head = day ~ " at " ~ clock ~ " for " ~ req.get("party") ~ (" guest" if req.get("party") == "1" else " guests") %}
+{% set hit = namespace(s={}) %}
+{% set best = [] %}
+{% if res.get("availability") is not iterable or res.get("availability") is string or res.get("availability") is mapping %}
+{% set say = "other way: BY LINK. The free times cannot be read from here right now. The guest sees them and books on the restaurant's reservation page." %}
+{% else %}
+{% set want = (req.get("time")[:2] | int) * 60 + (req.get("time")[3:5] | int) %}
+{% set links = res.get("bookingUrls") if res.get("bookingUrls") is mapping else {} %}
+{% set seen = {} %}
+{% for g in res.get("availability") %}
+{% set place = ((g.get("location") or "") ~ "").strip() %}
+{% if ((g.get("date") or req.get("date")) ~ "")[:10] == req.get("date") %}
+{% for s in g.get("availableTimeSlots") or [] %}
+{% set p = (s ~ "").strip().upper().replace(" ", "") %}
+{% set pm = p.endswith("PM") %}
+{% set hm = p.replace("PM", "").replace("AM", "").split(":") %}
+{% if hm | length == 2 %}
+{% set h = (hm[0] | int) % 12 + (12 if pm else 0) if p[-2:] in ["AM", "PM"] else hm[0] | int %}
+{% set t = ("0" ~ h)[-2:] ~ ":" ~ hm[1] %}
+{% set m = h * 60 + (hm[1] | int) %}
+{% set one = {"time": t, "place": place, "area": "", "room": "", "type": "default", "card": true if links.get(place ~ " - " ~ s) else false, "off": m - want if m >= want else want - m, "clock": datetime.time.fromisoformat(t).strftime("%I:%M %p").lstrip("0")} %}
+{# a time that is free in several rooms counts once; the room without a card wins #}
+{% if t not in seen or (seen[t].card and not one.card) %}{% set _ = seen.update({t: one}) %}{% endif %}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% for one in seen.values() | sort(attribute="off") %}{% if loop.index <= 5 and one.off < 200 %}{% set _ = best.append(one) %}{% endif %}{% endfor %}
+{% if seen.get(req.get("time")) %}{% set hit.s = seen.get(req.get("time")) %}{% endif %}
+{% set by_link = " BY LINK: this time needs a card, so the guest books it on the restaurant's reservation page." %}
+{% if hit.s %}
+{% set say = "free: " ~ head ~ " is free." ~ (by_link if hit.s.card else " No card is needed.") %}
+{% else %}
+{% set why = " is too soon to book, it is " ~ req.get("soon") ~ " now" if req.get("soon") else " is taken" %}
+{% set cards = best | selectattr("card", "equalto", true) | list | sort(attribute="time") | map(attribute="clock") | list %}
+{% if best %}{% set say = "full: " ~ head ~ why ~ ". Free on that day: " ~ best | sort(attribute="time") | map(attribute="clock") | list | join(", ") ~ "." ~ ((" BY LINK, for a card, only: " ~ cards | join(", ") ~ ".") if cards else "") %}
+{% else %}{% set say = "full: " ~ head ~ why ~ ", and there is no other free time within three hours of it." %}{% endif %}
+{% endif %}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="ot_slots", value=json.dumps({"date": req.get("date"), "party": req.get("party"), "slots": best}, ensure_ascii=False, indent=2))}}
+{% if kind == "gm_prebook" %}
+{% if hit.s and not hit.s.card %}
+{% set _ = req.update({"place": hit.s.place}) %}
+{{_google_book(order=json.dumps(req, ensure_ascii=False, indent=2), user_id=user_id)}}
+{{Return()}}
+{% endif %}
+{% if hit.s %}{% set lost = "failed: BY LINK. This time needs a card, so the guest books it on the restaurant's reservation page. Nothing is booked." %}
+{% elif say.startswith("error:") %}{% set lost = "failed: " ~ head ~ ": the booking system gave no confirmation." %}
+{% else %}{% set lost = "failed: JUST TAKEN. Nothing is booked. " ~ say[6:] %}{% endif %}
+{{_page_help(user_id=user_id, say=lost)}}
+{{SetPersonaAttribute(id=user_id, field="mock_booking_result", value=lost)}}
+{% endif %}
+{# the day is named in the answer, so a day misheard or miscounted is seen before it is offered #}
+{% if say[:5] in ["free:", "full:"] %}{% set near = {0: "TODAY", 1: "TOMORROW", 2: "THE DAY AFTER TOMORROW, not tomorrow"}.get((d - datetime.datetime.now(zoneinfo.ZoneInfo((GetCustomerAttribute(field="project_business_time_zone") or "America/Los_Angeles") ~ "")).date()).days) %}
+{% if near %}{% set say = say ~ " (For you only: this day is " ~ near ~ ". Did the guest mean another day? Then check the right day first and do not offer this one.)" %}{% endif %}{% endif %}
+{{_page_help(user_id=user_id, say=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_result", value=say)}}
+{{SetPersonaAttribute(id=user_id, field="mock_table_marker", value=datetime.datetime.now().isoformat() ~ "")}}
+{{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="the booking system answered")}}

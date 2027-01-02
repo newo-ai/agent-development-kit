@@ -1,0 +1,41 @@
+{# the wait for the page, one timer for an order: a guest who says nothing hears that it is still being booked, and after forty
+   seconds the guest is told not to wait. An order is never sent again. In the mode simulator the answer comes from here
+   too, so that a test call waits as long as a real one #}
+{% set user_id = GetUser().id ~ "" %}
+{% set o = json.loads(GetPersonaAttribute(id=user_id, field="gm_book") or "{}") %}
+{% set w = json.loads(GetPersonaAttribute(id=user_id, field="gm_wait") or "{}") %}
+{% set plan = w.get("plan") or [] %}
+{% set real = "yes" if ((GetCustomerAttribute(field="google_booking_mode") or "") ~ "").strip().lower() == "live" else "no" %}
+{% set i = w.get("i") or 0 %}
+{% if not o.get("rid") or w.get("rid") != o.get("rid") or o.get("state") != "sent" or i >= plan | length %}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="gm_wait", timerName="gm_wait", personaId=user_id, interval="-1", enabled="False")}}
+{{Return()}}
+{% endif %}
+{% set gone = (datetime.datetime.now() - datetime.datetime.fromisoformat(o.get("sent_at"))).total_seconds() %}
+{% set what = plan[i][1] if gone >= plan[i][0] - 1 else "" %}
+{# a line goes only into a silence: a guest who spoke in the last eight seconds is in a conversation. The line is then kept and
+   tried again three seconds later, as long as the next step of the plan is not near #}
+{% set spoke = ((GetPersonaAttribute(id=user_id, field="v2v_user_speech_start_at") or "") ~ "").strip().replace(" ", "T") %}
+{% set talking = "yes" if spoke[:19] >= (datetime.datetime.now() - datetime.timedelta(seconds=8)).isoformat()[:19] else "no" %}
+{% set later = "yes" if what and what not in ("booked", "refused", "lost", "late") and talking == "yes" and i + 1 < plan | length and plan[i + 1][0] - gone > 5 else "no" %}
+{% set n = i + 1 if what and later == "no" else i %}
+{% set _ = w.update({"i": n}) %}
+{{SetPersonaAttribute(id=user_id, field="gm_wait", value=json.dumps(w, ensure_ascii=False, indent=2))}}
+{% if n < plan | length %}
+{% set left = 3 if later == "yes" else (plan[n][0] - gone) | int %}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="gm_wait", timerName="gm_wait", personaId=user_id, interval=(left if left > 1 else 1) ~ "", enabled="True")}}
+{% else %}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="notification_timer", eventIdn="gm_wait", timerName="gm_wait", personaId=user_id, interval="-1", enabled="False")}}
+{% endif %}
+{% if what == "booked" %}
+{{_google_booked(user_id=user_id, rid=o.get("rid"), output=json.dumps({"manage_booking_url": "https://example.com/reservation", "booking_date_time": "simulated"}, ensure_ascii=False, indent=2), real="no")}}
+{% elif what == "refused" %}
+{{_google_booked(user_id=user_id, rid=o.get("rid"), output=json.dumps({"success": false, "error": "simulated"}, ensure_ascii=False, indent=2), real="no")}}
+{% elif what == "lost" %}
+{# no answer at all: the guest gets a text that says so. A booking that is reported later still counts #}
+{{_google_booked(user_id=user_id, rid=o.get("rid"), output="{}", real=real)}}
+{% elif what == "late" %}
+{{_google_say(user_id=user_id, line="Thank you so much for waiting, " ~ o.get("first") ~ ". It is taking a little longer than usual, so please don't wait on the line. You'll get a text message that says booked or not booked. If no text comes within five minutes, the table is not booked, so please call us again.")}}
+{% elif what %}
+{% if later == "no" and talking == "no" %}{{_google_say(user_id=user_id, line="I'm still booking your table, just a few more seconds." if what == "line" else "Thank you for your patience, I'm still on it.")}}{% endif %}
+{% endif %}
