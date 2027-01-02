@@ -96,7 +96,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 | `references/templates-restaurant-booking.md` | restaurants whose agent books in the system itself: RB-01 to RB-14 |
 | `references/templates-clinic.md` | dental and medical practices, and other businesses that live from appointments |
 | `references/templates-home-services.md` | repair, installation, cleaning and other visits at the customer's place |
-| `references/templates-interview.md` | a structured interview with a fixed list of questions: IV-01 to IV-12 (planned) |
+| `contract/base/dialogs.md` of the project, from the sample `interview/fixed-questions` | a structured interview with a fixed list of questions: IV-01 to IV-25 |
 | `references/templates-chat.md` | every industry, when the Requirements have a web chat: CH-01 to CH-11, and which dialogs of the calls need a `(T)` version |
 | `references/templates-other.md` | support desks, phone menus, hotels, shops, property, outbound calls |
 

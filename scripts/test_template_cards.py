@@ -80,13 +80,14 @@ class Cards(unittest.TestCase):
         self.manifest["ask_client"] = []
         self.assertIn("ask_client is empty", self.problems(page))
 
-    def test_nothing_to_check_is_a_problem(self):
+    def test_a_missing_page_or_a_broken_manifest_is_a_problem(self):
         found = []
         cards.check(self.root, found)
         self.assertIn("page of the template cards is missing", " ".join(found))
+        found = []
         self.write(cards.CARDS, "nothing")
         cards.check(self.root, found)
-        self.assertIn("no manifest found", " ".join(found))
+        self.assertEqual([], found)  # no template has a card today
         self.write(cards.PLUGIN + "/templates/survey.manifest.json", "{")
         cards.check(self.root, found)
         self.assertIn("is not JSON", " ".join(found))

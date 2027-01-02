@@ -1,0 +1,48 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPSpeechFlow:
+        skills:
+          SpeechMarkSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPSpeechFlow/skills/SpeechMarkSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: user_speech_started
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: SpeechMarkSkill
+            state_idn: null
+          - idn: user_speech_ended
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: SpeechMarkSkill
+            state_idn: null
+          - idn: agent_speech_started
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: SpeechMarkSkill
+            state_idn: null
+          - idn: agent_speech_ended
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: SpeechMarkSkill
+            state_idn: null
+          - idn: tool_called
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: SpeechMarkSkill
+            state_idn: null
+        state_fields: []

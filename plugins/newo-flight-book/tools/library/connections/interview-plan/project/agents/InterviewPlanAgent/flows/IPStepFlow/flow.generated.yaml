@@ -1,0 +1,20 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPStepFlow:
+        skills:
+          StepSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPStepFlow/skills/StepSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: interview_step
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: StepSkill
+            state_idn: null
+        state_fields: []

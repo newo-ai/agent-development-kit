@@ -1,0 +1,24 @@
+{# Every spoken line of both sides, in order, for the report of this call (iv_lines). The platform sends one event per finished
+   line; this flow has a queue of its own, so no line waits for the plan, a step or the report. The memory of the dialogue
+   belongs to the agent that speaks and is empty for this one. #}
+{% if GetCustomerAttribute(field="project_attributes_setting_interview_plan_enabled").strip() != "True" %}
+    {{Return()}}
+{% endif %}
+{% set act = GetTriggeredAct() %}
+{% set txt = (act.arguments.get("transcript") or "") | string | trim %}
+{% if not txt or txt.lower().startswith("<no speech") %}
+    {{Return()}}
+{% endif %}
+{% set user_id = GetUser().id | string %}
+{% set call = GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim %}
+{% set raw = GetPersonaAttribute(id=user_id, field="iv_lines") | default("", true) | string | trim %}
+{% set box = json.loads(raw) if raw.startswith("{") else {} %}
+{% if box.get("call") != call %}
+    {% set box = {"call": call, "lines": []} %}
+{% endif %}
+{% set who = "agent" if (act.referenceIdn | string) == "agent_message_finished" else "candidate" %}
+{# s - when this speech began: ReportSkill puts the line to its question by it, never by its words #}
+{% set line = {"speaker": who, "text": txt, "s": GetPersonaAttribute(id=user_id, field="iv_as" if who == "agent" else "iv_us") | default("", true) | string | trim} %}
+{% set _ = box.get("lines").append(line) %}
+{{SetPersonaAttribute(id=user_id, field="iv_lines", value=json.dumps(box, ensure_ascii=False))}}{# json-dumps: compact #}
+{{DUMMY("[LINE] " ~ who ~ " " ~ (box.get("lines") | length | string))}}

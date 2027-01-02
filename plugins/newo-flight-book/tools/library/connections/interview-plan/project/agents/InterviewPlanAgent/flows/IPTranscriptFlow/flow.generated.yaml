@@ -1,0 +1,27 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPTranscriptFlow:
+        skills:
+          AppendLineSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPTranscriptFlow/skills/AppendLineSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: agent_message_finished
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: AppendLineSkill
+            state_idn: null
+          - idn: user_message_transcription_finished
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: AppendLineSkill
+            state_idn: null
+        state_fields: []

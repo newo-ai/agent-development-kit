@@ -6,6 +6,7 @@ A new agent is not written from an empty page. `tools/library/` holds whole agen
 |---|---|
 | Restaurant | `restaurant/tables-with-fallbacks` (**the usual one:** the agent books on the restaurant's reservation page on Google or in its booking system, and has a link, the team or a message when that fails), `restaurant/tables-in-system` (the agent finds, books, moves and cancels in the system itself), `restaurant/tables-by-link` (the agent only texts a link to the booking page) |
 | Phone menu with answers (IVR support) | `ivr-support/routing-with-answers` |
+| Interview (admissions, a first talk with an applicant) | `interview/fixed-questions`: a fixed list of questions, one at a time; the candidate decides when to go on. What to ask the owner first: `../../nfb-discovery/references/interview.md` |
 
 `python3 tools/samples.py list` shows what is there today. **No sample for the industry: the normal way,** with the common support template, the template dialogs and the ready blocks. Say so in `build-notes.md`; never bend a sample of another industry.
 
@@ -32,7 +33,7 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | 4 | **A dialog that is as in the base: nothing changes in the contract.** A dialog that differs: change exactly the part that carries it, with one line in `changes`: `{"path": "native_tools.send_link", "because": "SDU-04", "what": "asks for the e-mail as well"}`. | `nfb-contract-forge` |
 | 5 | `samples.py check`: 0 RED before every install. `samples.py diff` shows all differences with their reasons. | `nfb-build` |
 
-**A web chat?** `tables-in-system` and `tables-by-link` have both sides: their `(T)` dialogs and the chat side of the layer. With a web chat in the Requirements keep them, set `project_attributes_setting_scenario_channel_versions_enabled` to `True`, and change them like the rest. Without one leave the `(T)` dialogs out and write `False`; the chat side in the layer then does nothing. **`tables-with-fallbacks` is for calls only so far;** a restaurant that needs a web chat in the first phase takes one of the other two. **The phone menu has no chat side:** nobody can be connected in a chat, so there the agent answers and takes requests. Write it by `voice-and-chat.md`, part 2, with the dialogs of `templates-chat.md`.
+**A web chat?** `tables-in-system` and `tables-by-link` have both sides: their `(T)` dialogs and the chat side of the layer. With a web chat in the Requirements keep them, set `project_attributes_setting_scenario_channel_versions_enabled` to `True`, and change them like the rest. Without one leave the `(T)` dialogs out and write `False`; the chat side in the layer then does nothing. **`tables-with-fallbacks` is for calls only so far;** a restaurant that needs a web chat in the first phase takes one of the other two. **The interview is for calls only,** and a chat form of it does not exist: it lives from the pauses. **The phone menu has no chat side:** nobody can be connected in a chat, so there the agent answers and takes requests. Write it by `voice-and-chat.md`, part 2, with the dialogs of `templates-chat.md`.
 
 **A difference without a dialog or a requirement behind it is a mistake.** "It seemed better" is no reason: the base works, and every free change takes away some of that.
 
@@ -45,15 +46,19 @@ A low fit is no reason to ask. The closest base is still better than an empty pa
 | `contract/layer.json` | the account layer over the support template |
 | `contract/settings.json` | the settings that go with it; `<...>` is filled in |
 | `contract/routing_directory.json` | for a phone menu: departments, questions, rules |
+| `contract/industry.json` | only for a sample with a whole contract of its own (the interview): it takes the place of the industry contract, and the layer stays empty. Change the words here, with a reason in `changes`, as in a layer: `industry.native_tools...` |
+| `contract/project_settings.json` | in the project, when the connection has settings of its own (the questions of an interview): they travel inside its ZIP, so run `samples.py connect` again after every change |
 | `voice` in the card, `contract/voice.json` in the project | the quiet sound of this industry, for both voice connectors |
 
-**Connections:** `tools/library/connections/` holds the systems that a sample can talk to, each with a simulator. `samples.py connections` lists them and what is proven, `samples.py connect <name>` writes the project as a ZIP and its settings into the project folder; the steps stand in its `README.md`. The contract is the same on the simulator and on the real system: only the mode changes.
+**Connections:** `tools/library/connections/` holds the systems that a sample can talk to, each with a simulator. The interview does not work without its own, `interview-plan`: it holds the questions, measures the pauses and keeps the report. `samples.py connections` lists them and what is proven, `samples.py connect <name>` writes the project as a ZIP and its settings into the project folder; the steps stand in its `README.md`. The contract is the same on the simulator and on the real system: only the mode changes.
 
 In the project, `contract/base/` keeps the sample as it was. **Never edit it:** it shows later whether a defect came with the base or with your change (`../../nfb-debug/references/mine-or-the-template.md`).
 
 ## Words before every tool
 
-The one rule that every sample keeps without an exception: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no silent tool that only notes a value: the values travel as arguments of the action itself. The one that saves another phone number says "Thank you." first. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
+The rule that every sample keeps: the agent says that it heard the request, and only then calls a tool, in the same turn. That is why the samples have no silent tool that only notes a value: the values travel as arguments of the action itself. The one that saves another phone number says "Thank you." first. `samples.py check` looks for it in the contract and in the dialogs, the health check again in the installed agent (H44). Keep it in everything you add.
+
+**One kind of tool stays silent, because its purpose is to wait:** `check_pause` of the interview. The person has just stopped speaking, nobody waits for the agent, and a word would take the pause away from them. The check lets a tool pass only when its `behavior` is `BLOCKING` and its `commit.silent` says in a sentence why. A lookup, a booking or a note never belongs there.
 
 ## Short instructions
 

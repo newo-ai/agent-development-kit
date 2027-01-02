@@ -1,0 +1,125 @@
+{
+ "id": "connections/interview-plan",
+ "title": "The questions of an interview, the pauses and the report",
+ "version": "1.0.0",
+ "industries": [
+  "interview"
+ ],
+ "for_samples": [
+  "interview/fixed-questions"
+ ],
+ "project_idn": "interview_plan",
+ "connectors": [],
+ "mode": {
+  "setting": "project_attributes_setting_interview_plan_source",
+  "simulator": "test",
+  "real": ""
+ },
+ "proven": {
+  "simulator": [
+   "the same list for everybody",
+   "a plan by the caller's number",
+   "a plan that comes late",
+   "a wrong plan"
+  ],
+  "real system": []
+ },
+ "settings": {},
+ "project_group": "Interview plan",
+ "project_settings": {
+  "project_attributes_setting_interview_closing_completed": {
+   "title": "The normal closing; {name} = candidateName of the plan, left out when there is none",
+   "value": "That's everything I had for you, {name}. Thank you for taking the time today. Your responses have been recorded, and <who reviews the answers: the admissions team> will review them. Goodbye."
+  },
+  "project_attributes_setting_interview_closing_stopped": {
+   "title": "The closing when the candidate stops, and when the time is up",
+   "value": "Understood. I'll end the interview here. <Who reviews the answers: The admissions team> will review what was captured. Goodbye."
+  },
+  "project_attributes_setting_interview_closing_technical": {
+   "title": "The closing when there is no plan, or a wrong one",
+   "value": "Sorry, something went wrong while loading your interview. Please try again later. Goodbye."
+  },
+  "project_attributes_setting_interview_end_seconds": {
+   "title": "Seconds of silence after the closing before the agent ends the call",
+   "value": "3"
+  },
+  "project_attributes_setting_interview_followup_instruction": {
+   "title": "What the model is told when a follow-up is allowed",
+   "value": "Ask one short follow-up question. If the answer was general or beside the question, ask for one concrete thing the question asked about; otherwise ask about something specific they said. Add nothing they did not say. When there is nothing to ask, or they said they have told it already, call next_interview_line with status no_follow_up."
+  },
+  "project_attributes_setting_interview_followup_types": {
+   "title": "Which questions may get a follow-up: question types of the plan, comma separated, or all",
+   "value": "program_specific"
+  },
+  "project_attributes_setting_interview_line_loading": {
+   "title": "Said once when the candidate is ready and the plan is not here yet",
+   "value": "I'm bringing up your interview. One moment, please."
+  },
+  "project_attributes_setting_interview_line_move_on": {
+   "title": "Asked when the answer is over, before the next question. Several phrases, separated by |, are said in turn",
+   "value": "Thank you. Can we move on to the next question?|Got it, thank you. Can we move on to the next question?|Okay, thank you. Shall we move on to the next question?"
+  },
+  "project_attributes_setting_interview_line_move_on_last": {
+   "title": "The same after the answer to the last question",
+   "value": "Thank you. Can we finish here?"
+  },
+  "project_attributes_setting_interview_pause_seconds_word": {
+   "title": "Seconds of silence after an answer that may continue before the short word",
+   "value": "4"
+  },
+  "project_attributes_setting_interview_pause_seconds_done": {
+   "title": "Seconds of silence after an answer that sounds finished",
+   "value": "2"
+  },
+  "project_attributes_setting_interview_pause_seconds_ask": {
+   "title": "Seconds of silence after the short word before the question to move on",
+   "value": "4"
+  },
+  "project_attributes_setting_interview_pause_seconds_move": {
+   "title": "Seconds of silence after the question to move on before the interview goes on by itself",
+   "value": "4"
+  },
+  "project_attributes_setting_interview_pause_words": {
+   "title": "The short words said in a pause, one at a time, separated by |",
+   "value": "Uh-huh.|Mm-hmm."
+  },
+  "project_attributes_setting_interview_plan_source": {
+   "title": "Where the plan comes from: test (the plan in interview_test_plan). Any other value has no source yet and ends the interview with the technical closing",
+   "value": "test"
+  },
+  "project_attributes_setting_interview_plan_wait_seconds": {
+   "title": "How long the interview waits for the plan after the loading line, in seconds (at most 20)",
+   "value": "15"
+  },
+  "project_attributes_setting_interview_test_plan": {
+   "title": "The questions. Either one plan, or {\"default\": {\"plan\": {}, \"delaySeconds\": 0}, \"byCaller\": {\"16505550141\": {\"plan\": {}, \"delaySeconds\": 6}}}",
+   "value": {
+    "candidateName": "",
+    "programName": "",
+    "durationMinutes": 30,
+    "aiFollowUpsEnabled": true,
+    "maxAiFollowUps": 2,
+    "maxAiFollowUpsPerAnswer": 1,
+    "totalQuestions": 3,
+    "questions": [
+     {
+      "questionNumber": 1,
+      "questionText": "<question 1, word for word>",
+      "questionType": "standard"
+     },
+     {
+      "questionNumber": 2,
+      "questionText": "<question 2, word for word>",
+      "questionType": "program_specific"
+     },
+     {
+      "questionNumber": 3,
+      "questionText": "<question 3, word for word>",
+      "questionType": "standard"
+     }
+    ]
+   }
+  }
+ },
+ "owner_types": {}
+}

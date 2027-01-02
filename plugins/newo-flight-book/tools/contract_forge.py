@@ -1014,6 +1014,14 @@ QUIET = re.compile(r"^(record_|note_|tool_)", re.I)  # the agent goes on speakin
 GENERAL_RULES = ("standing_rules", "global_rules", "turn_rules")
 
 
+def waits_on_purpose(tool):
+    """A tool that holds the agent's turn while the caller is silent: BLOCKING, and the contract says why no words come before it.
+    The pause belongs to the caller, and the words come with the result. Every other tool needs words first."""
+    tool = tool if isinstance(tool, dict) else {}
+    commit = tool.get("commit") if isinstance(tool.get("commit"), dict) else {}
+    return (tool.get("schema") or tool.get("default_schema") or {}).get("behavior") == "BLOCKING" and len(str(commit.get("silent") or "").split()) > 3
+
+
 def without_words(contract, silent=()):
     """Tools that the model may call without a word: [(tool, scenarios)].
 
@@ -1030,7 +1038,7 @@ def without_words(contract, silent=()):
             continue
         for name in dict.fromkeys(str(t) for t in contract.tools_of(scenario)):
             tool = contract.native.get(name) or {}
-            if QUIET.match(name) or name in silent or not tool:
+            if QUIET.match(name) or name in silent or not tool or waits_on_purpose(tool):
                 continue
             target = contract.platform.get(tool.get("target") or "", {})
             if tool.get("target") and target.get("enabled") is not True:

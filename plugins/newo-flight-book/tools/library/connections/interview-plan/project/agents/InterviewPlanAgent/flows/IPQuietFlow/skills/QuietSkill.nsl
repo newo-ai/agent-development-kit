@@ -1,0 +1,31 @@
+{# A PAUSE THE MODEL DID NOT REPORT. After the candidate falls silent the model calls check_pause. Now and then it only makes a
+   short sound ("Hmm.") and calls nothing; then nobody would count the silence. This skill sees that and starts the same sequence
+   from its second step: the short word is already said. Every other reply without a call (a repeated question, an explanation) is
+   longer than a second and is left alone - except after the question to move on (iv_asked): the candidate asked something else there
+   ("How many are left?"), the agent answered, and a silence after that must not hold the interview for good. #}
+{% set user_id = GetUser().id | string %}
+{% set us = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+{% set w = namespace(stop=false) %}
+{% for _k in range(6) %}
+    {% if not w.stop %}
+        {{Sleep(duration="0.5", interruptible="False")}}
+        {% if (GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim) != us or (GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim) > us %}
+            {% set w.stop = true %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{% set a1 = GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim %}
+{% set a2 = GetPersonaAttribute(id=user_id, field="iv_ae") | default("", true) | string | trim %}
+{% if not w.stop and us and a1 > us and a2 > a1 and (datetime.datetime.fromisoformat(a2) - datetime.datetime.fromisoformat(a1)).total_seconds() <= 1.2 %}
+    {{DUMMY("[QUIET] a short sound and no call - the silence is counted here")}}
+    {{SendSystemEvent(eventIdn="interview_pause", connectorIdn="system", actorIds=[GetActor().id], via="quiet")}}
+{% elif not w.stop and us and a1 > us %}
+    {% set raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+    {% set st = json.loads(raw) if raw.startswith("{") else {} %}
+    {# an ordered step that was not heard does not count yet (iv_x) #}
+    {% set p = st.get("prev") if (GetPersonaAttribute(id=user_id, field="iv_x") | default("", true) | string | trim) else "" %}
+    {% if (p or not st.get("end")) and (GetPersonaAttribute(id=user_id, field="iv_asked") | default("", true) | string | trim) == (st.get("call") | string) ~ "|" ~ ((p or st).get("i") | string) %}
+        {{DUMMY("[QUIET] an answer after the question to move on and no call - the silence is counted here")}}
+        {{SendSystemEvent(eventIdn="interview_pause", connectorIdn="system", actorIds=[GetActor().id], via="answer")}}
+    {% endif %}
+{% endif %}

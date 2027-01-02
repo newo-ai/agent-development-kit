@@ -1,0 +1,7 @@
+name: Interview Plan
+description:
+  Holds the interview of an interview agent - the questions, the current one and the follow-ups left
+  - and gives the voice model one line at a time.
+is_auto_update_enabled: false
+registry: null
+registry_item_idn: null

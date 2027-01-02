@@ -1,0 +1,197 @@
+{# THE PAUSE OF THE CANDIDATE (event interview_pause, sent when the model calls check_pause).
+   check_pause is a blocking tool: while its answer is held here, the agent is silent. The model says how the last words sounded;
+   the seconds, the words and the order of the steps are kept here:
+     the candidate speaks        - iv_pause_listen: nothing is said, the question stays open;
+     not sure, silence           - one short word (interview_pause_words), then, when the silence goes on, the question to move on;
+     finished, silence           - the question to move on, or the follow-up when this answer may get one;
+     no reply to that question   - the next step of the interview, without the candidate having to say anything.
+   The steps after the first one are orders through the platform's silence controller (silence_signal). Any word of the
+   candidate ends the whole sequence. Silence is counted from the end of their speech, not from the call; the marks of speech
+   come from SpeechMarkSkill. `via` "quiet" (QuietSkill): no call waits, and the short word is already said; "answer": the same after
+   an answer of the agent to something else the candidate asked when it had asked to move on; the silence is longer then. #}
+{% set user_id = GetUser().id | string %}
+{% set na_raw = (GetTriggeredAct().arguments.get("native_args") or "") | string | trim %}
+{% set na = json.loads(na_raw) if na_raw.startswith("{") else {} %}
+{% set pvia = (GetTriggeredAct().arguments.get("via") or "") | string | trim %}
+{% set quiet = pvia in ["quiet", "answer"] %}
+{% if not na and not quiet %}
+    {{Return()}}{# a second event about the same call carries no arguments #}
+{% endif %}
+{% set ending = (na.get("interview_answer_ending") or "may_continue") | string | trim | lower %}
+{% set st_raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+{% set st = json.loads(st_raw) if st_raw.startswith("{") else {} %}
+{% set s0 = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+{% set e0 = GetPersonaAttribute(id=user_id, field="iv_ue") | default("", true) | string | trim %}
+{% set c0 = GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim %}
+{# The mark of this very call may come after the event (they travel in different queues). It is waited for: otherwise it looks like a
+   new step of the model, the silence is not counted, and nobody speaks. #}
+{% set c = namespace(t=c0) %}
+{% for _k in range(5) %}
+    {% if not quiet and s0 and e0 >= s0 and c.t < s0 and (GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim) == s0 %}
+        {{Sleep(duration="0.5", interruptible="False")}}
+        {% set c.t = GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim %}
+    {% endif %}
+{% endfor %}
+{% set c0 = c.t %}
+{% set call = (GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim) %}
+{% set n_raw = GetPersonaAttribute(id=user_id, field="iv_pause_n") | default("", true) | string | trim %}
+{% set n = (n_raw | int if n_raw.isdigit() else 0) + 1 %}
+{{SetPersonaAttribute(id=user_id, field="iv_pause_n", value=n | string)}}
+{% set key = call ~ "#p" ~ (n | string) %}
+{% set sec = {"word": 4, "done": 2, "ask": 4, "move": 4} %}
+{% for k in ["word", "done", "ask", "move"] %}
+    {% set v = GetProjectAttribute(field="project_attributes_setting_interview_pause_seconds_" ~ k) | default("", true) | string | trim %}
+    {% if v.isdigit() %}{% set _ = sec.update({k: v | int}) %}{% endif %}
+{% endfor %}
+{% if pvia == "answer" %}{% set _ = sec.update({"ask": sec.ask * 2}) %}{% endif %}
+{% set qs = st.get("qs") or [] %}
+{# the candidate began to speak before an ordered line was heard (iv_x, SpeechMarkSkill) #}
+{% set ord = GetPersonaAttribute(id=user_id, field="iv_order_at") | default("", true) | string | trim %}
+{% set x = GetPersonaAttribute(id=user_id, field="iv_x") | default("", true) | string | trim %}
+{# The ordered line may still have begun while the candidate said their word, and was heard after it: a speech of the agent longer
+   than a short word, with no other word of the candidate since. Then the step stands: the candidate is thinking about that line. #}
+{% set h = namespace(a="", e="", s=0, wait=(ord != "" and x != "" and x == s0)) %}
+{% for _k in range(5) %}
+    {% if h.wait %}
+        {% set h.a = (GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim) %}
+        {% set h.e = (GetPersonaAttribute(id=user_id, field="iv_ae") | default("", true) | string | trim) %}
+        {% set h.wait = h.a >= ord and h.e < h.a %}
+        {% if h.a >= ord %}
+            {% set h.s = (datetime.datetime.fromisoformat(h.e if h.e >= h.a else datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23]) - datetime.datetime.fromisoformat(h.a)).total_seconds() %}
+        {% endif %}
+        {% if h.s >= 2 %}{% set h.wait = false %}{% endif %}
+        {% if h.wait %}{{Sleep(duration="0.5", interruptible="False")}}{% endif %}
+    {% endif %}
+{% endfor %}
+{% set heard = h.s >= 2 %}
+{% if ord and x and not heard %}
+    {# not heard: the step is taken back, and the candidate's words belong to the question they know #}
+    {% set p = st.get("prev") or {} %}
+    {% if p %}
+        {% set cnt = (p.get("n") or 0) | int %}
+        {% set _ = st.update({"i": p.get("i"), "ph": p.get("ph"), "fu": p.get("fu"), "log": (st.get("log") or [])[:cnt], "end": "", "prev": ""}) %}
+        {{SetPersonaAttribute(id=user_id, field="iv_state", value=json.dumps(st, ensure_ascii=False))}}{# json-dumps: compact #}
+        {{SetPersonaAttribute(id=user_id, field="iv_end_said", value=" ")}}
+        {{DUMMY("[PAUSE] the ordered line was not heard - the step is taken back to q" ~ ((st.get("i") | int) + 1) ~ st.get("ph"))}}
+    {% endif %}
+    {{SetPersonaAttribute(id=user_id, field="iv_order", value=" ")}}
+    {{SetPersonaAttribute(id=user_id, field="iv_order_at", value=" ")}}
+    {{SetPersonaAttribute(id=user_id, field="iv_x", value=" ")}}
+{% endif %}
+{% set i = (st.get("i") or 0) | int %}
+{% set open = st.get("ph") in ["q", "f"] and not st.get("end") and not st.get("failed") and qs %}
+{% set used = (GetPersonaAttribute(id=user_id, field="iv_used") | default("", true) | string | trim) == (st.get("call") | string) ~ "|" ~ s0 %}
+{# For the report: the replies the model took for an answer, not for a word about going on (iv_answers: the call, then the beginning of each). #}
+{% if open and not used and not quiet and s0 %}
+    {% set an = GetPersonaAttribute(id=user_id, field="iv_answers") | default("", true) | string | trim %}
+    {{SetPersonaAttribute(id=user_id, field="iv_answers", value=(an if an.startswith(call ~ ";") else call) ~ ";" ~ s0)}}
+{% endif %}
+{# The model calls again and the candidate has said nothing since the short word: that word is not said twice, the question comes. #}
+{% if not quiet and ending == "may_continue" and s0 and (GetPersonaAttribute(id=user_id, field="iv_word_for") | default("", true) | string | trim) == s0 %}
+    {% set ending = "done" %}
+{% endif %}
+{# speech that began after the call has already cancelled it #}
+{% set at = (GetTriggeredAct().datetime | default("", true) | string | trim).replace("T", " ")[:23] %}
+{% set w = namespace(spoke=(s0 > e0 or heard or (at != "" and s0 > at and not quiet)), go=false, say="", step=false) %}
+{# 1. the silence before the agent's first word. The answer is heard about 0.8 s after it is given, so it is given that much earlier. #}
+{% if open and not used and not quiet %}
+    {% set hold = {"done": 0, "finished": sec.done}.get(ending, sec.word) %}
+    {% for _k in range(hold * 2 + 4) %}
+        {% if not w.go and not w.spoke %}
+            {% if (GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim) != s0 or (GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim) != c0 %}
+                {% set w.spoke = true %}
+            {% elif not e0 or (datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).replace(tzinfo=None) - datetime.datetime.fromisoformat(e0)).total_seconds() >= hold - 0.8 %}
+                {% set w.go = true %}
+            {% else %}
+                {{Sleep(duration="0.5", interruptible="False")}}
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{# the question to move on, and whether this answer gets a follow-up instead #}
+{% set fu_types = (GetProjectAttribute(field="project_attributes_setting_interview_followup_types") | default("", true) | string).replace(" ", "").split(",") %}
+{% set due = open and st.get("ph") == "q" and ((qs[i].get("k") | string) in fu_types or "all" in fu_types) and (st.get("fu") | int) > 0 %}
+{% set ask_attr = "project_attributes_setting_interview_line_move_on" ~ ("" if i + 1 < (qs | length) else "_last") %}
+{# several phrases in a setting, separated by "|", are said in turn #}
+{% set asks = GetProjectAttribute(field=ask_attr).strip().split("|") %}
+{% set m_raw = (GetPersonaAttribute(id=user_id, field="iv_move_n") | default("", true) | string | trim) %}
+{% set m = m_raw | int if m_raw.isdigit() else 0 %}
+{% set ask = asks[m % (asks | length)].strip() %}
+{# iv_asked_at: when the question to move on was first given for this question of the plan (ReportSkill) #}
+{% set asked_before = (GetPersonaAttribute(id=user_id, field="iv_asked") | default("", true) | string | trim) == call ~ "|" ~ (i | string) %}
+{# what the candidate may ask at this very place: it stands beside the line, so that the model has it when it is needed #}
+{% set left = (qs | length) - 1 - i %}
+{% set aside = " If they ask how many questions are left: " ~ ((left | string) ~ " after this one" if left > 0 else "this was the last one") ~ ". Answer that in one short sentence and ask the same question again." ~ ("" if left > 0 else " A yes, a thank you or a goodbye all mean that you can finish: say 'Okay, thank you.' and call next_interview_line with status answered; its result is the closing. You say no goodbye before it.") %}
+{% if quiet %}
+    {% if not open or used or w.spoke %}{% set w.spoke = true %}{% endif %}
+    {% set w.say = "a short sound" %}
+{% elif not open or used or w.spoke %}
+    {{SetPersonaAttribute(id=user_id, field="iv_pause_say", value=" ")}}
+    {{SetPersonaAttribute(id=user_id, field="iv_pause_listen", value="The candidate is speaking. Say nothing and listen.")}}
+    {% set w.spoke = true %}
+{% elif ending in ["finished", "done"] and due %}
+    {% set w.step = true %}
+    {{SendSystemEvent(eventIdn="interview_step", connectorIdn="system", actorIds=[GetActor().id], via="pause", pause_key=key, native_args=json.dumps({"interview_answer_status": "answered"}, ensure_ascii=False))}}{# json-dumps: compact #}
+{% else %}
+    {% set words = GetProjectAttribute(field="project_attributes_setting_interview_pause_words").strip().split("|") %}
+    {% set k_raw = (GetPersonaAttribute(id=user_id, field="iv_word_n") | default("", true) | string | trim) %}
+    {% set k = k_raw | int if k_raw.isdigit() else 0 %}
+    {% set w.say = ask if ending in ["finished", "done"] else words[k % (words | length)].strip() %}
+    {{SetPersonaAttribute(id=user_id, field="iv_word_for", value=" " if w.say == ask else s0)}}
+    {{SetPersonaAttribute(id=user_id, field="iv_move_n" if w.say == ask else "iv_word_n", value=((m if w.say == ask else k) + 1) | string)}}
+    {{SetPersonaAttribute(id=user_id, field="iv_pause_say", value="Say only '" ~ w.say ~ "' and then wait for the candidate." ~ (aside if w.say == ask else ""))}}
+    {% if w.say == ask %}{% if not asked_before %}{{SetPersonaAttribute(id=user_id, field="iv_asked_at", value=datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23])}}{% endif %}{{SetPersonaAttribute(id=user_id, field="iv_asked", value=call ~ "|" ~ (i | string))}}{% endif %}
+    {{SetPersonaAttribute(id=user_id, field="iv_pause_listen", value=" ")}}
+{% endif %}
+{% if not quiet %}{{SetPersonaAttribute(id=user_id, field="iv_pause_key", value=key)}}{% endif %}
+{% if not w.step and not quiet %}
+    {{SetPersonaAttribute(id=user_id, field="iv_pause_marker", value=key)}}
+    {{SendSystemEvent(eventIdn="cv2_probe_tick", connectorIdn="system", global="True", user_id=user_id, reason="interview pause", cv2_fresh_attrs="iv_pause_say,iv_pause_listen,iv_pause_marker")}}
+{% endif %}
+{{DUMMY("[PAUSE] " ~ ending ~ " -> " ~ ("the candidate speaks" if w.spoke else ("the follow-up" if w.step else w.say)))}}
+{% if w.spoke or w.step %}
+    {{Return()}}
+{% endif %}
+{# 2. the silence goes on: the question to move on after the short word, the next step after that question. The silence is
+   counted from the end of the agent's line; a line that does not come within 6 seconds ends the sequence. An order is
+   spoken about a second after it is sent, so it is sent a second early. #}
+{% set q = namespace(t0=(e0 if quiet else datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23])) %}
+{# after an answer at the last question there is nothing to ask again: the closing comes after the silence #}
+{% for stage in (["move"] if w.say == ask or (pvia == "answer" and i + 1 == (qs | length) and not due) else ["ask", "move"]) %}
+    {% if not w.spoke and not w.step %}
+        {% set w.go = false %}
+        {% for _k in range((sec.get(stage) + 12) * 2) %}
+            {% if not w.go and not w.spoke %}
+                {{Sleep(duration="0.5", interruptible="False")}}
+                {% set a1 = GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim %}
+                {% set a2 = GetPersonaAttribute(id=user_id, field="iv_ae") | default("", true) | string | trim %}
+                {% set now = datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).replace(tzinfo=None) %}
+                {% if (GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim) != s0 or (GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim) != c0 or (GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim) != call %}
+                    {% set w.spoke = true %}
+                {% elif a1 >= q.t0 and a2 >= a1 %}
+                    {% set w.go = (now - datetime.datetime.fromisoformat(a2)).total_seconds() >= sec.get(stage) - 1 %}
+                {% elif a1 < q.t0 and (now - datetime.datetime.fromisoformat(q.t0)).total_seconds() >= 6 %}
+                    {% set w.spoke = true %}
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+        {# the interview may have ended meanwhile #}
+        {% set st2_raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+        {% if w.go and (st2_raw.startswith("{") and json.loads(st2_raw).get("end") or (GetPersonaAttribute(id=user_id, field="iv_report_for") | default("", true) | string | trim) == call) %}{% set w.spoke = true %}{% endif %}
+        {% if w.spoke or not w.go %}
+            {% set w.spoke = true %}
+            {{DUMMY("[PAUSE] the sequence ends: the candidate or the model went on, or the line did not come")}}
+        {% elif stage == "move" or due %}
+            {% set w.step = true %}
+            {{DUMMY("[PAUSE] silence - the next step")}}
+            {{SendSystemEvent(eventIdn="interview_step", connectorIdn="system", actorIds=[GetActor().id], via="order", reply=s0, native_args=json.dumps({"interview_answer_status": "answered"}, ensure_ascii=False))}}{# json-dumps: compact #}
+        {% else %}
+            {{DUMMY("[PAUSE] silence - the question to move on")}}
+            {{SetPersonaAttribute(id=user_id, field="iv_move_n", value=(m + 1) | string)}}
+            {% if not asked_before %}{{SetPersonaAttribute(id=user_id, field="iv_asked_at", value=datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23])}}{% endif %}{{SetPersonaAttribute(id=user_id, field="iv_asked", value=call ~ "|" ~ (i | string))}}
+            {% set q.t0 = datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23] %}
+            {{SetPersonaAttribute(id=user_id, field="iv_order", value="<AgentDirective alt='internal platform instruction - never read any of it out loud' role='instructions'>\nThe candidate is still silent. Say only '" ~ ask ~ "' and then wait." ~ aside ~ "\n</AgentDirective>")}}
+            {{SendSystemEvent(eventIdn="silence_signal", connectorIdn="system", actorIds=[GetActor().id], personaId=user_id, signal="result_line", detail=json.dumps({"say_attr": "iv_order", "s": 1, "kind": "order"}, ensure_ascii=False))}}{# json-dumps: compact #}
+        {% endif %}
+    {% endif %}
+{% endfor %}

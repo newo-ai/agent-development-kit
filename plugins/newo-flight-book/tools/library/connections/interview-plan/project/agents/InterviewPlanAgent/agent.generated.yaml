@@ -1,0 +1,14 @@
+include:
+  - flows/IPEndFlow/flow.generated.yaml
+  - flows/IPLoadFlow/flow.generated.yaml
+  - flows/IPPauseFlow/flow.generated.yaml
+  - flows/IPQuietFlow/flow.generated.yaml
+  - flows/IPSpeechFlow/flow.generated.yaml
+  - flows/IPStepFlow/flow.generated.yaml
+  - flows/IPTranscriptFlow/flow.generated.yaml
+agents:
+  InterviewPlanAgent:
+    title: InterviewPlanAgent
+    description:
+      Keeps the plan of the interview, answers each step with the next line, and makes the report
+      after the call.

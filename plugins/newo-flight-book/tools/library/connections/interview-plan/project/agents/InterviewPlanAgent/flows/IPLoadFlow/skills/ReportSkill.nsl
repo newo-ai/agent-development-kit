@@ -1,0 +1,97 @@
+{# One report per call, after its end: every spoken line of both sides in order, the answers by question, the end reason and
+   the ID of the call. The candidate hung up or the line broke before a closing: the end reason is disconnected.
+   Destination "store" (tests): the report stays in the persona attribute iv_report and nothing leaves the account. #}
+{% if GetCustomerAttribute(field="project_attributes_setting_interview_plan_enabled").strip() != "True" %}
+    {{Return()}}
+{% endif %}
+{% set user_id = GetUser().id | string %}
+{% set call = GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim %}
+{% if not call or (GetPersonaAttribute(id=user_id, field="iv_report_for") | default("", true) | string | trim) == call %}
+    {{DUMMY("[REPORT] already made for this call")}}
+    {{Return()}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="iv_report_for", value=call)}}
+{# a timer that outlives the call opens an empty session later, and the candidate's next call falls into it #}
+{{SetPersonaAttribute(id=user_id, field="iv_time_marker", value=" ")}}
+{{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="message_followup", eventIdn="interview_time_up",
+              timerName="iv_time_limit", personaId=user_id, interval="-1", enabled="False")}}
+{# the last words are written a moment after the line closes #}
+{{Sleep(duration="3", interruptible="False")}}
+{% set raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+{% set st = json.loads(raw) if raw.startswith("{") else {} %}
+{% set qs = st.get("qs") or [] %}
+{% set l_raw = GetPersonaAttribute(id=user_id, field="iv_lines") | default("", true) | string | trim %}
+{% set box = json.loads(l_raw) if l_raw.startswith("{") else {} %}
+{% set lines = (box.get("lines") or []) if box.get("call") == call else [] %}
+{% set turns = [] %}
+{% set answers = [] %}
+{% for q in qs %}
+    {% set _ = answers.append({"questionNumber": q.get("n"), "question": q.get("t"), "answer": "", "remarks": ""}) %}
+{% endfor %}
+{# Which question a line belongs to is decided by the order of the steps, never by words: a step keeps the beginning of the reply
+   it is about, so a reply belongs to the first step that is not older than it, and after the last step to the open question.
+   After the question to move on, a reply is a part of the answer only when the model took it for one (check_pause, iv_answers) then
+   or a moment later; "yes", "how many are left?" or "let us stop here" stand in remarks. What the candidate began to say before they
+   heard that question is the end of the answer. The reply that stops the interview is a remark too. The transcript keeps every line. #}
+{% set log = st.get("log") or [] %}
+{% set an = GetPersonaAttribute(id=user_id, field="iv_answers") | default("", true) | string | trim %}
+{% set taken = an[(call | length) + 1:].split(";") if an.startswith(call ~ ";") else [] %}
+{% set asked = GetPersonaAttribute(id=user_id, field="iv_asked") | default("", true) | string | trim %}
+{% set fu = namespace(k=-1) %}
+{% for ln in lines %}
+    {% set s = ln.get("s") | default("", true) %}
+    {% set _ = turns.append({"speaker": ln.get("speaker"), "text": ln.get("text")}) %}
+    {% if ln.get("speaker") == "agent" %}
+        {# the follow-up is the first line of the agent after the step that allowed it #}
+        {% set f = namespace(k=-1, i=-1) %}
+        {% for e in log %}
+            {% set nx = log[loop.index0 + 1] if loop.index0 + 1 < (log | length) else {} %}
+            {% if e.get("ph") == "q" and ((nx and nx.get("i") == e.get("i") and nx.get("ph") == "f") or (not nx and st.get("ph") == "f")) and s >= e.get("t") and (not nx or s < nx.get("t")) %}
+                {% set f.k = loop.index0 %}
+                {% set f.i = e.get("i") %}
+            {% endif %}
+        {% endfor %}
+        {% if f.k >= 0 and f.k != fu.k %}
+            {% set fu.k = f.k %}
+            {% set _ = answers[f.i].update({"answer": (answers[f.i].get("answer") ~ "\n[follow-up] " ~ ln.get("text")).strip()}) %}
+        {% endif %}
+    {% elif st.get("s") and s > st.get("s") %}
+        {% set at = namespace(i=-1, end="9", asked=false, found=false, t="", stop=false) %}
+        {% for e in log %}
+            {% if not at.found and e.get("s") >= s %}
+                {% set at.found = true %}
+                {% set at.i = e.get("i") %}
+                {% set at.end = e.get("s") %}
+                {% set at.asked = e.get("a") %}
+                {% set at.t = e.get("at") or "" %}
+                {% set at.stop = e.get("status") == "stop" and e.get("s") == s %}
+            {% endif %}
+        {% endfor %}
+        {% if not at.found and not st.get("end") %}
+            {% set at.i = st.get("i") | int %}
+            {% set at.asked = asked == call ~ "|" ~ (at.i | string) %}
+            {% set at.t = GetPersonaAttribute(id=user_id, field="iv_asked_at") | default("", true) | string | trim %}
+        {% endif %}
+        {% if at.i >= 0 and at.i < (answers | length) %}
+            {% set heard = namespace(v=false) %}
+            {% for x in lines %}
+                {% if x.get("speaker") == "agent" and (x.get("s") or "") >= at.t and (x.get("s") or "") < s %}{% set heard.v = true %}{% endif %}
+            {% endfor %}
+            {% set ok = namespace(v=not (at.asked and heard.v) and not at.stop) %}
+            {% for x in taken %}
+                {% if x >= s and x <= at.end %}{% set ok.v = true %}{% endif %}
+            {% endfor %}
+            {% set key = "answer" if ok.v else "remarks" %}
+            {% set _ = answers[at.i].update({key: (answers[at.i].get(key) ~ "\n" ~ ln.get("text")).strip()}) %}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{% set steps = [] %}
+{% for e in log %}
+    {% set _ = steps.append({"q": e.get("q"), "ph": e.get("ph"), "status": e.get("status")}) %}
+{% endfor %}
+{% set report = {"callId": call, "endReason": st.get("end") or "disconnected", "technicalReason": st.get("why") or "",
+                 "candidateName": st.get("name") or "", "steps": steps, "answers": answers, "transcript": turns,
+                 "at": GetDateTime(format="datetime", timezone="UTC")} %}
+{{SetPersonaAttribute(id=user_id, field="iv_report", value=json.dumps(report, ensure_ascii=False))}}{# json-dumps: compact #}
+{{DUMMY("[REPORT] " ~ report.endReason ~ ", " ~ (turns | length | string) ~ " lines, " ~ (report.steps | length | string) ~ " steps, kept in the account")}}

@@ -1,0 +1,8 @@
+{# The time limit of the interview. Counts only for the call that set the timer. The next step reads iv_time_up and closes. #}
+{% set user_id = GetUser().id | string %}
+{% set tm = GetPersonaAttribute(id=user_id, field="iv_time_marker") | default("", true) | string | trim %}
+{% set raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+{% set pm = (json.loads(raw).get("call") or "") if raw.startswith("{") else "" %}
+{% if tm and tm == pm %}
+    {{SetPersonaAttribute(id=user_id, field="iv_time_up", value=pm)}}
+{% endif %}

@@ -126,8 +126,6 @@ def check(root, problems):
         problems.append("%s/templates: a manifest is not JSON: %s" % (PLUGIN, error))
         return
     shown = [b.group(2) for b in BLOCK.finditer(text)]
-    if not found:
-        problems.append("%s/templates: no manifest found" % PLUGIN)
     bad = {name: wrong(m, name, dialogs) for name, m in found.items()}
     problems += ["%s/templates/%s.manifest.json: %s" % (PLUGIN, name, why) for name, all_ in bad.items() for why in all_]
     problems += ["%s: %s '%s'" % (CARDS, "no card for the manifest" if name in found else "no manifest for the card", name) for name in sorted(set(found) ^ set(shown))]

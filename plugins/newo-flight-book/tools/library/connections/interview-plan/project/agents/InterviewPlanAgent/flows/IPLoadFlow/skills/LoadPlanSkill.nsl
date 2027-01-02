@@ -1,0 +1,104 @@
+{# Runs on conversation_started of the voice line: loads and checks the interview plan and writes the state of the interview
+   (iv_state), which StepSkill reads. Says nothing to the model. #}
+{% if GetCustomerAttribute(field="project_attributes_setting_interview_plan_enabled").strip() != "True" %}
+    {{Return()}}
+{% endif %}
+{% set user_id = GetUser().id | string %}
+{% set marker = (GetTriggeredAct()["id"] | string) ~ "|" ~ GetDateTime(format="datetime", timezone="UTC") %}
+{# first of all a clean state: the first step may come before the plan is here, and it waits for it #}
+{{SetPersonaAttribute(id=user_id, field="iv_state", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_step_key", value=marker ~ "#1")}}
+{{SetPersonaAttribute(id=user_id, field="iv_pause_key", value=marker ~ "#p0")}}
+{{SetPersonaAttribute(id=user_id, field="iv_used", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_end_said", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_plan_wait", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_order", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_order_at", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_x", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_nc", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_asked", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_call", value=marker)}}
+{{SetPersonaAttribute(id=user_id, field="iv_call_from", value=GetDateTime(format="datetime", timezone="UTC"))}}
+{{SetPersonaAttribute(id=user_id, field="iv_next", value=" ")}}
+{{SetPersonaAttribute(id=user_id, field="iv_listen", value=" ")}}
+{% set src = GetProjectAttribute(field="project_attributes_setting_interview_plan_source").strip() %}
+{% set raw = "" %}
+{% if src == "test" %}
+    {% set raw = GetProjectAttribute(field="project_attributes_setting_interview_test_plan").strip() %}
+    {% set tp = json.loads(raw) if raw.startswith("{") else {} %}
+    {# test calls can run side by side: byCaller gives a caller's number its own plan and delay; default is for the others #}
+    {% if tp.get("byCaller") %}
+        {# a test call may add "-t-<letters>" to the number #}
+        {% set num = (GetActor().externalId | string).split("-t-")[0].replace("+", "").strip() %}
+        {% set tp = tp.get("byCaller").get(num) or tp.get("default") or {} %}
+    {% else %}
+        {% set tp = {"plan": tp, "delaySeconds": 0} %}
+    {% endif %}
+    {# the test source can answer late, as a real one may #}
+    {% for _k in range(tp.get("delaySeconds") | default(0, true) | int) %}
+        {{Sleep(duration="1", interruptible="False")}}
+    {% endfor %}
+    {% set raw = json.dumps(tp.get("plan") or {}, ensure_ascii=False) %}{# json-dumps: compact #}
+{% endif %}
+{# a plan that comes after the interview was closed without one, or after a newer call began, changes nothing #}
+{% if (GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim).startswith("{") or (GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim) != marker %}
+    {{DUMMY("[PLAN] too late - ignored")}}
+    {{Return()}}
+{% endif %}
+{% set plan = json.loads(raw) if raw.startswith("{") else {} %}
+{% set st = {"ok": true, "why": ""} %}
+{% if not plan %}
+    {% set _ = st.update({"ok": false, "why": "no plan (source " ~ src ~ ")"}) %}
+{% endif %}
+{% if (plan.get("action") or "") | string == "end_interview" %}
+    {% set _ = st.update({"ok": false, "why": "the plan says end_interview"}) %}
+{% endif %}
+{% set qs = plan.get("questions") or [] %}
+{% if qs is string or qs is mapping %}
+    {% set qs = [] %}
+{% endif %}
+{% set total_raw = (plan.get("totalQuestions") if plan.get("totalQuestions") is not none else "") | string | trim %}
+{% if st.ok and (not total_raw.isdigit() or (total_raw | int) != (qs | length) or (qs | length) == 0) %}
+    {% set _ = st.update({"ok": false, "why": "totalQuestions " ~ total_raw ~ " vs " ~ (qs | length) ~ " questions"}) %}
+{% endif %}
+{% for q in qs %}
+    {% if st.ok and (not (q is mapping) or ((q.get("questionText") or "") | string | trim) == "" or ((q.get("questionNumber") if q.get("questionNumber") is not none else "") | string | trim) == "") %}
+        {% set _ = st.update({"ok": false, "why": "question " ~ loop.index ~ " has no text or no number"}) %}
+    {% endif %}
+{% endfor %}
+{% if not st.ok %}
+    {{SetPersonaAttribute(id=user_id, field="iv_state", value=json.dumps({"failed": true, "call": marker, "seq": 1, "why": st.why}, ensure_ascii=False))}}{# json-dumps: compact #}
+{% else %}
+    {# limits: an integer of 0 or more, given as a number or a string of digits with spaces; anything else is 0 #}
+    {% set lim = {"total": 0, "per": 0} %}
+    {% for pair in [["total", "maxAiFollowUps"], ["per", "maxAiFollowUpsPerAnswer"]] %}
+        {% set v = plan.get(pair[1]) %}
+        {% set vs = (v | string | trim) if (v is not none and (v | string) not in ["True", "False"]) else "" %}
+        {% if vs.isdigit() %}
+            {% set _ = lim.update({pair[0]: vs | int}) %}
+        {% endif %}
+    {% endfor %}
+    {% set fu_raw = plan.get("aiFollowUpsEnabled") %}
+    {% set fu_on = (fu_raw | string | trim | lower) == "true" %}
+    {% set per = 1 if lim.per >= 1 else 0 %}
+    {% set allowed = lim.total if (fu_on and per == 1) else 0 %}
+    {% set name = (plan.get("candidateName") or "") | string | trim %}
+    {# the place in the list is kept here, never by the model: iv_state holds the questions, the current one and the
+       follow-ups left; the model gets one line at a time from StepSkill #}
+    {% set lst = [] %}
+    {% for q in qs %}
+        {% set _ = lst.append({"n": q.get("questionNumber") | string, "t": (q.get("questionText") or "") | string | trim, "k": (q.get("questionType") or "") | string | trim}) %}
+    {% endfor %}
+    {% set state = {"qs": lst, "i": 0, "ph": "start", "fu": allowed, "log": [], "end": "", "name": name, "seq": 1, "call": marker} %}
+    {{SetPersonaAttribute(id=user_id, field="iv_state", value=json.dumps(state, ensure_ascii=False))}}{# json-dumps: compact #}
+{% endif %}
+{# The plan's durationMinutes is the time limit: one timer; the step that comes after it closes the interview. #}
+{% set dur = ((plan.get("durationMinutes") if plan.get("durationMinutes") is not none else "") | string | trim) if st.ok else "" %}
+{% if dur.isdigit() and (dur | int) > 0 %}
+    {{SetPersonaAttribute(id=user_id, field="iv_time_marker", value=marker)}}
+    {{SendCommand(commandIdn="set_timer", integrationIdn="program_timer", connectorIdn="message_followup", eventIdn="interview_time_up",
+                  timerName="iv_time_limit", personaId=user_id, interval=(((dur | int) * 60) | string), enabled="True")}}
+{% else %}
+    {{SetPersonaAttribute(id=user_id, field="iv_time_marker", value=" ")}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="iv_plan_status", value=json.dumps({"ok": st.ok, "why": st.why, "source": src, "duration_min": dur, "at": GetDateTime(format="datetime", timezone="UTC")}, ensure_ascii=False))}}{# json-dumps: compact #}

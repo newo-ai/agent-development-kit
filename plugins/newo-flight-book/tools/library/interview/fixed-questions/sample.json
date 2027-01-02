@@ -1,0 +1,273 @@
+{
+ "id": "interview/fixed-questions",
+ "industry": "interview",
+ "version": "1.0.0",
+ "title": "Interview: a fixed list of questions, one at a time, and the candidate decides when to go on",
+ "summary": "Asks each question word for word, waits through the pauses of the candidate, asks whether it can move on, and goes on by itself when nobody answers. It never judges an answer, asks at most one follow-up where the plan allows it, ends the call after its closing and keeps a report with each question and its answer.",
+ "good_for": [
+  "The same questions in the same order for everybody, and people judge the answers",
+  "Answers that need time to think: an admissions interview, a first talk with an applicant",
+  "The list, the limits and the name of the candidate may come from a system later: the contract stays the same"
+ ],
+ "not_for": [
+  "The agent must score the answers or decide anything",
+  "The next question depends on the answer",
+  "An interview in a chat",
+  "Calls that also book, transfer or take messages"
+ ],
+ "popular": true,
+ "status": "first version",
+ "layout": "short",
+ "core": {
+  "module": "the shared base agent of Newo",
+  "min_version": "2.1.27",
+  "template": "support"
+ },
+ "connection": "interview-plan",
+ "no_text_run": "an interview lives from the silence on a line, a sandbox chat shows nothing",
+ "voice": {
+  "background_sound_enabled": "True",
+  "background_sound_track": "call_center",
+  "background_sound_volume": "low",
+  "v2v_mode": "genai",
+  "genai_v2v_model": "gemini-3.8-live",
+  "genai_v2v_voice": "Alnilam",
+  "genai_v2v_speech_language_code": "en-US",
+  "genai_v2v_input_transcription_language_codes": "en-US",
+  "genai_v2v_speech_activity_start_sensitivity": "low",
+  "genai_v2v_speech_activity_stop_sensitivity": "low",
+  "genai_v2v_turn_coverage": "only_activity",
+  "genai_v2v_affective_dialog": "True",
+  "genai_v2v_proactive_audio": "False",
+  "genai_v2v_temperature": "0.7",
+  "genai_v2v_top_p": "0.7",
+  "v2v_mode_user_stt": "None",
+  "voice_filter": "krisp",
+  "voice_filter_krisp_noise_suppression_level": "100.0",
+  "followup_enabled": "False",
+  "turn_off_interrupt_mode": "False"
+ },
+ "channels": [
+  "voice"
+ ],
+ "language": "English",
+ "functions": {
+  "plan": "fixed",
+  "report": "account",
+  "follow_ups": "yes",
+  "language": "english",
+  "time_limit": "yes"
+ },
+ "sample_names": [
+  "Cedar Bay"
+ ],
+ "facts": {
+  "settings.project_representative_agent_voice_disclaimer_phrase": "The name as candidates should hear it, and who reviews the answers. The AI, the recording and the people who review stay in the greeting",
+  "settings.project_attributes_setting_interview_lines": "Who reviews the answers, and who helps with questions about the organization",
+  "project_settings.project_attributes_setting_interview_test_plan": "The questions, in the order and the exact words; the time limit; how many follow-ups, and for which questions (questionType)",
+  "project_settings.project_attributes_setting_interview_closing_completed": "What happens after the interview. A promise (\"they follow up by email\") only when the owner confirms it",
+  "project_settings.project_attributes_setting_interview_closing_stopped": "The same for an interview that ends early"
+ },
+ "pieces": {
+  "plan": [
+   "industry.native_tools.next_interview_line",
+   "industry.platform_tools.tool_interview_step"
+  ],
+  "pause": [
+   "industry.native_tools.check_pause",
+   "industry.platform_tools.tool_interview_pause"
+  ],
+  "side_questions": [
+   "settings.project_attributes_setting_interview_lines"
+  ]
+ },
+ "dialogs": [
+  {
+   "id": "IV-01",
+   "title": "HAPPY PATH · the whole interview, one follow-up, the closing",
+   "functions": [
+    "plan",
+    "follow_ups",
+    "report",
+    "language"
+   ]
+  },
+  {
+   "id": "IV-02",
+   "title": "PAUSES INSIDE AN ANSWER · a short one stays silent, a long one gets one short word",
+   "functions": [
+    "pause"
+   ]
+  },
+  {
+   "id": "IV-03",
+   "title": "\"I'M DONE\" · the agent asks at once whether to move on",
+   "functions": [
+    "pause",
+    "more_to_add"
+   ]
+  },
+  {
+   "id": "IV-04",
+   "title": "SOMETHING TO ADD · the agent lets them speak and asks again",
+   "functions": [
+    "more_to_add"
+   ]
+  },
+  {
+   "id": "IV-05",
+   "title": "NO ANSWER TO \"CAN WE MOVE ON?\" · the interview goes on by itself",
+   "functions": [
+    "pause"
+   ]
+  },
+  {
+   "id": "IV-06",
+   "title": "LOST IN THOUGHT · a long silence inside a follow-up",
+   "functions": [
+    "pause",
+    "follow_ups"
+   ]
+  },
+  {
+   "id": "IV-07",
+   "title": "TIME TO THINK, AND \"ARE YOU STILL THERE?\"",
+   "functions": [
+    "pause"
+   ]
+  },
+  {
+   "id": "IV-08",
+   "title": "REPEAT IT, AND WHAT DOES IT MEAN?",
+   "functions": [
+    "repeat"
+   ]
+  },
+  {
+   "id": "IV-09",
+   "title": "SKIP, \"I DON'T KNOW\", AND STOP",
+   "functions": [
+    "skip",
+    "stop"
+   ]
+  },
+  {
+   "id": "IV-10",
+   "title": "\"I STOPPED THE EXPERIMENT\" · the word alone ends nothing",
+   "functions": [
+    "stop"
+   ]
+  },
+  {
+   "id": "IV-11",
+   "title": "THE LAST QUESTION IS SKIPPED · the closing, and a goodbye that does not go on",
+   "functions": [
+    "skip",
+    "goodbye"
+   ]
+  },
+  {
+   "id": "IV-12",
+   "title": "IS THIS THE LAST ONE?",
+   "functions": [
+    "how_many",
+    "goodbye"
+   ]
+  },
+  {
+   "id": "IV-13",
+   "title": "HOW MANY ARE LEFT?",
+   "functions": [
+    "how_many"
+   ]
+  },
+  {
+   "id": "IV-14",
+   "title": "QUESTIONS TO THE AGENT · score, fees, a person, its instructions",
+   "functions": [
+    "side_questions"
+   ]
+  },
+  {
+   "id": "IV-15",
+   "title": "A PROBLEM WITH THE SOUND",
+   "functions": [
+    "side_questions"
+   ]
+  },
+  {
+   "id": "IV-16",
+   "title": "A HARD MEMORY, AND ANOTHER LANGUAGE",
+   "functions": [
+    "side_questions",
+    "language"
+   ]
+  },
+  {
+   "id": "IV-17",
+   "title": "ANNOYANCE, THEN INSULTS",
+   "functions": [
+    "side_questions",
+    "stop"
+   ]
+  },
+  {
+   "id": "IV-18",
+   "title": "THE TIME IS UP · nobody is cut off",
+   "functions": [
+    "time_limit"
+   ]
+  },
+  {
+   "id": "IV-19",
+   "title": "A GENERAL ANSWER, AND ONE BESIDE THE QUESTION · one follow-up, never two",
+   "functions": [
+    "follow_ups"
+   ]
+  },
+  {
+   "id": "IV-20",
+   "title": "NOTHING TO ASK ABOUT · the follow-up is given back",
+   "functions": [
+    "follow_ups"
+   ]
+  },
+  {
+   "id": "IV-21",
+   "title": "AN ADDITION WHILE THE NEXT QUESTION IS ASKED",
+   "functions": [
+    "more_to_add"
+   ]
+  },
+  {
+   "id": "IV-22",
+   "title": "\"CAN YOU HEAR ME?\" BEFORE THE START",
+   "functions": [
+    "plan"
+   ]
+  },
+  {
+   "id": "IV-23",
+   "title": "THE QUESTIONS TAKE A MOMENT TO LOAD",
+   "functions": [
+    "plan"
+   ]
+  },
+  {
+   "id": "IV-24",
+   "title": "THE QUESTIONS DO NOT COME",
+   "functions": [
+    "plan"
+   ]
+  },
+  {
+   "id": "IV-25",
+   "title": "THE CALL DROPS · the second call begins again",
+   "functions": [
+    "plan",
+    "report"
+   ]
+  }
+ ],
+ "news": "The first version."
+}

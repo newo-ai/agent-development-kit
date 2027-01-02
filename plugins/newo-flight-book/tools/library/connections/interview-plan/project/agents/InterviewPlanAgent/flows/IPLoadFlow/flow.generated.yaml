@@ -1,0 +1,46 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPLoadFlow:
+        skills:
+          LoadPlanSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPLoadFlow/skills/LoadPlanSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+          ReportSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPLoadFlow/skills/ReportSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+          TimeUpSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPLoadFlow/skills/TimeUpSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: conversation_started
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: LoadPlanSkill
+            state_idn: null
+          - idn: conversation_ended
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: ReportSkill
+            state_idn: null
+          - idn: interview_time_up
+            integration_idn: program_timer
+            connector_idn: message_followup
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: TimeUpSkill
+            state_idn: null
+        state_fields: []

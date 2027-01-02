@@ -42,6 +42,8 @@ The second one is what `contract_forge.py layer` writes. With it the agent asks 
 
 **A commit phrase is not an order to say it.** Write the order where the model reads it for this tool: `FIRST say "...", THEN call it, in the same turn` at the start of the tool's description. Do the same for a tool of the template, such as the knowledge lookup. You made a scenario shorter or gave it a layout of its own? A general rule that stood in a removed block is gone for it. `contract_forge.py check` and the health check (H4) are RED for every tool that may start without a word.
 
+**The one exception: a tool that waits through the silence of the caller** (`check_pause` of an interview). It is called when nobody waits for the agent, it has `"behavior": "BLOCKING"`, and `commit.silent` says why in a sentence. Everything else keeps the rule.
+
 In a website chat a lookup runs first and the agent gives one complete reply. Chat actions start with their own commit phrase. See `voice-and-chat.md`, part 2.
 
 > Caller: "Dental department, please."
