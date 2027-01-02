@@ -380,6 +380,13 @@ class Layer(unittest.TestCase):
         self.assertIn("orders silence", found)
         self.assertIn("digits of an example", found)
 
+    def test_a_value_that_the_platform_drops_is_red(self):
+        def found(text):
+            layer = {"fields": {"insurance": {"description": text}}}
+            return " ".join(t for _, t in forge.check({"decided": True}, forge.Contract(CONTRACT), [], None, None, layer))
+        self.assertIn('orders the value "none"', found('No insurance is an answer: write "none".'))
+        self.assertNotIn("orders the value", found('No insurance is an answer: write "has no insurance", never a single word like none.'))
+
     def test_impossible_numbers(self):
         def row(text):
             return {"text": text, "hidden": ""}

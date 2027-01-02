@@ -124,7 +124,7 @@
   "title": "Languages",
   "take_it": "the business serves more than one language; with one language the platform's own rule is enough",
   "needs": {"primary": "the first language, in English: \"English\"", "others": "the other agreed languages, in English, separated by commas: \"Spanish, French\""},
-  "voice": "LANGUAGE. Start in {primary}. The caller speaks {others}: go on in that language, also with every question, phrase and warning of these instructions. Any other language: say in {primary}, in one short sentence, which languages you speak, and go on. One foreign word, a name or an address is no change of language. Never two languages in one turn.",
+  "voice": "LANGUAGE. Start in {primary}. The caller speaks {others}: go on in that language, also with every question, phrase and warning of these instructions. You speak {primary} and {others} and no other language, also when you understand more. Any other language: never answer in it; say in {primary}, in one short sentence, that you can only help in {primary} or {others}, and go on in {primary}. Never say that somebody at the business speaks their language. One foreign word, a name or an address is no change of language. Never two languages in one turn.",
   "chat": "same as voice",
   "settings": {"project_representative_agent_multilingual": "False"},
   "tests": [
