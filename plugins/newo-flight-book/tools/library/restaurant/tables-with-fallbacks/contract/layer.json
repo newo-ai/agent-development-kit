@@ -2054,7 +2054,5 @@
    "module": "open_now",
    "title": "OPEN OR CLOSED RIGHT NOW: this decides every transfer"
   }
- },
- "returning_greeting_at_call_start": true,
- "returning_greeting_longest_days": 180
+ }
 }
