@@ -23,7 +23,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | practice, hairdresser, physiotherapist, others with appointments | `templates-clinic.md` | `templates-home-services.md` when calls are urgent |
 | repair or cleaning at the customer's place | `templates-home-services.md` | `templates-clinic.md` when the agent books |
 | workshop where customers bring the thing (cars, bicycles, phones) | `templates-clinic.md` (the appointment) | `templates-other.md`, Shops; G-15 ("Is it ready?") |
-| a fixed list of questions to an applicant (admissions, a first interview) | `templates-interview.md` (planned) | none: the general dialogs do not fit |
+| a fixed list of questions to an applicant (admissions, a first interview) | the dialogs of the sample `interview/fixed-questions` (`../../nfb-harness/references/samples.md`) | none: the general dialogs do not fit |
 | any business with a chat on its website, **in addition** | `templates-chat.md` | none |
 | shop, hotel, property, law office, insurance, support desk, phone menu, outbound calls | `templates-other.md` | the file its rows name |
 

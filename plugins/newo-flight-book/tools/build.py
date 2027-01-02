@@ -47,7 +47,7 @@ from chat_run import SECOND_CALL, newo, two_calls
 from contract_forge import CHAT_VERSION, case_id, chat_only, load, parse_dialogs, plan_errors, stored, undecided, values
 from contract_tab import VOICE_SETTINGS
 from health_check import ABOUT, AGENT, ANALYSIS, CHAT, CHAT_READS, CLOSE_AT_HANGUP, NO_ANALYSIS, PRIVATE, SET, VOICE
-from samples import account_settings
+from samples import INDUSTRY, account_settings
 import sound
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -152,6 +152,10 @@ class Project:
         """Was this agent made from a sample of the library (samples.py start)?"""
         return self.path("contract/base.json").exists()
 
+    def only_voice(self):
+        """Why this agent has no text run; the card of its sample says it ("no_text_run"). Empty: it has one."""
+        return (self.json("contract/base.json") or {}).get("no_text_run", "") if self.sampled() else ""
+
     def code(self):
         """The account's own projects beside the template: a connection, a mock, code written for this agent. An empty code/ says: none.
         A folder without .nsl goes along too: the check then says "not checked", never "none"."""
@@ -218,16 +222,16 @@ def step_plan(p):
 
 
 def pending(p, settings):
-    """A layer that was built and is not the installed one."""
-    layer = p.json("contract/layer.json")
-    return layer is not None and not same(layer, settings.get(LAYER))
+    """A layer, or the whole contract that a sample brings, that was built and is not the installed one."""
+    layer, whole = p.json("contract/layer.json"), p.json("contract/industry.json") if p.sampled() else None
+    return layer is not None and not (same(layer, settings.get(LAYER)) and (whole is None or same(whole, settings.get(INDUSTRY))))
 
 
 def step_layer(p):
     built = p.changed("contract/layer.json")
     if not built:
         return ["contract/layer.json"], "build.py layer"
-    sources = ("contract/dialogs.json", "contract/settings.json", "contract/routing_directory.json") if p.sampled() else ("contract/plan.json", "contract/blocks.json", "contract/dialogs.json")
+    sources = ("contract/dialogs.json", "contract/settings.json", "contract/routing_directory.json", "contract/industry.json") if p.sampled() else ("contract/plan.json", "contract/blocks.json", "contract/dialogs.json")
     newer = [n for n in sources if p.changed(n) and p.changed(n) > built]
     if newer:
         return ["%s changed after the layer was built" % ", ".join(newer)], "build.py layer"
@@ -366,6 +370,13 @@ def step_smoke(p):
         chat = [r for r in chat if chat_only(r["case"])]
         if not cases:
             return bad + [NO_T], "nfb-build, references/settings.md"
+    if p.only_voice():
+        calls = [r for r in rows.values() if r["channel"] == "voice" and r["grade"] in GOOD + ("Fail",)]
+        if not calls or not any(r["grade"] in GOOD + ("Fail",) for (_, line), r in here.items() if line == "voice"):
+            return bad + ["no graded call on this build; there is no text run: %s" % p.only_voice()], (
+                'start_assessor_run with one or two cases (or the user calls), then build.py result <case> --grade ... --session ... --build "%s" '
+                '--result-channel voice --kind smoke' % install)
+        return bad, "nfb-debug for the Fail, fix it, install, then call again"
     if len(chat) < min(SMOKE, len(cases)) or not any(r["grade"] in GOOD + ("Fail",) for r in here.values()):
         return bad + ["%d graded text conversations; %d results on this build" % (len(chat), len(here))], run
     if p.state.get("channel") != "chat" and not no_caller(p) and not any(
@@ -396,7 +407,7 @@ def step_full(p):
     full = [row for row in sorted(results(p), key=lambda r: when(r["at"])) if row.get("kind") == "full" and row.get("run_id")]
     latest = {row["channel"]: row["run_id"] for row in full}
     rows = {(r["channel"], r["case"]): r for r in full if r["run_id"] == latest[r["channel"]]}
-    for channel in ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
+    for channel in ("voice",) if p.only_voice() else ("chat", "voice") if p.state.get("channel") != "chat" else ("chat",):
         required = {case for case in known if not case.endswith(("(p)", "(w)") if channel == "chat" else ("(T)",))}
         if channel == "chat" and versions_on(p):  # the sandbox reads the words of a chat
             required = {case for case in required if chat_only(case)}
@@ -422,6 +433,8 @@ def step_full(p):
             if good * 100 < TARGET * len(done):
                 missing.append("%s is below the build target of %d%%" % (rates[-1], TARGET))
     p.rate = ", ".join(rates)
+    if p.only_voice():
+        return missing, "the voice run (nfb-test), declared full when recording its grades with build.py result; there is no text run"
     if p.state.get("channel") == "chat":
         if by_hand and by_hand == sorted(ungraded):
             return missing, ('play both chats of %s by hand (nfb-test, references/run.md, 8.2), then build.py result <case> --result-channel chat --kind full '

@@ -9,6 +9,7 @@ The harness chooses the base; the person is never asked to choose. The person is
   python3 samples.py start restaurant/tables-by-link --why "<one line>"    copies the base into the project folder
   python3 samples.py connections                            the reservation and booking systems that are ready to connect
   python3 samples.py connect sevenrooms                     its project as a ZIP and its settings, into the project folder
+                                                            (again after a change of contract/project_settings.json)
   python3 samples.py diff                                   what differs from the base, and the reason of each change
   python3 samples.py check                                  before every install: reasons, facts, words before every tool
   python3 samples.py update                                 is there a newer version of the base?
@@ -18,7 +19,8 @@ The harness chooses the base; the person is never asked to choose. The person is
 contract/requirements.json: {"industry": "restaurant", "functions": {"table_booking": "link", ...}}; the names and the
 values stand in library/functions.json. Files that "start" writes: contract/base.json (which sample, its version, the
 facts to fill in, the changes with their reasons), contract/base/ (the sample as it was, never edited),
-contract/layer.json, contract/settings.json and, for a routing line, contract/routing_directory.json (these you edit),
+contract/layer.json, contract/settings.json, for a routing line contract/routing_directory.json, for a sample with a contract of
+its own contract/industry.json, and with a connection that has settings of its own contract/project_settings.json (these you edit),
 contract/voice.json (the sound behind the voice, for both voice connectors: update_connector_settings).
 
 The dialogs change first, then the contract: every change in contract/base.json names the dialog or the requirement it
@@ -36,12 +38,15 @@ import zipfile
 
 import caller_number
 import chat_check
+import interview_plan
 import parameters
 import sound
 import speech_words
+from contract_forge import waits_on_purpose
 
 LIBRARY = pathlib.Path(__file__).resolve().parent / "library"  # beside the tools: every way to install the harness brings it along
-FILES = ("layer.json", "settings.json", "routing_directory.json")
+FILES = ("layer.json", "settings.json", "routing_directory.json", "industry.json")
+INDUSTRY = "project_attributes_setting_cv2_industry_declaration"
 REASON = re.compile(r"\b(SD[AU]-\d+|R-?\w*\d+)\b")
 ROUTING = "project_attributes_setting_routing_directory"
 WORDS_FIRST = re.compile(r"\bfirst say\b", re.I)
@@ -72,6 +77,25 @@ def functions(industry, library=LIBRARY):
         sys.exit("No samples for the industry %r yet; there are: %s. Go the normal way: the common support template and the ready blocks "
                  "(nfb-sample-dialogs, nfb-contract-forge)." % (industry, ", ".join(sorted(known))))
     return known[industry]["functions"]
+
+
+def over(base, part):
+    """One contract over another, the way the platform lays them: an object goes into an object, null takes a part out."""
+    if not isinstance(base, dict) or not isinstance(part, dict):
+        return part
+    out = dict(base)
+    for key, value in part.items():
+        if value is None:
+            out.pop(key, None)
+        else:
+            out[key] = over(out.get(key), value)
+    return out
+
+
+def whole(contract):
+    """What a sample itself says: its layer, or the layer over a whole contract of its own (industry.json)."""
+    layer = load(contract / "layer.json")
+    return over(load(contract / "industry.json"), layer) if (contract / "industry.json").exists() else layer
 
 
 # ---------------------------------------------------------------- choose
@@ -161,7 +185,7 @@ def changed(folder):
         if not before.exists() and not now.exists():
             continue
         head = "" if name == "layer.json" else name[:-5] + "."
-        a, b = (leaves(load(f)) if f.exists() else {} for f in (before, now))
+        a, b = (leaves(load(f) or {"_": ""}) if f.exists() else {} for f in (before, now))
         out += [(head + k, a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k) or (k in a) != (k in b)]
     return out
 
@@ -197,15 +221,19 @@ def start(name, why, folder):
         "sample": card["id"], "version": card["version"], "why": why, "taken": datetime.date.today().isoformat(),
         "sample_names": card.get("sample_names", []),
         "facts": {path: {"question": ask, "value_from": ""} for path, ask in card.get("facts", {}).items()},
-        "changes": []})
+        **({"no_text_run": card["no_text_run"]} if card.get("no_text_run") else {}), "changes": []})
     print("Base: %s, version %s, in %s" % (card["id"], card["version"], target))
     print("Next: 1. the dialogs: take contract/base/dialogs.md as the first draft, change them to the requirements and the real calls.")
     print("      2. the facts of the business (%d) in the files; where each comes from goes into base.json, value_from." % len(card.get("facts", {})))
     print("      3. only then the contract: a change for every dialog that differs, each with its line in base.json, changes:")
     print('         {"path": "native_tools.send_link", "because": "SDU-04", "what": "<one line>"}')
     print("      4. samples.py check")
+    if card.get("connection"):
+        print("      This sample works only with its connection: samples.py connect %s" % card["connection"])
     if "chat" in card.get("channels", []):
         print("      With a web chat for customers: the (T) dialogs and the chat side of the layer are in the base. Without one: leave the (T) dialogs out, and %s is False" % CHAT_VERSION)
+    elif card.get("connection"):
+        print("      It is for calls only, and there is no chat form of it: %s stays False" % CHAT_VERSION)
     else:
         print("      This sample has NO chat side. A web chat for customers: write the (T) dialogs and the chat side yourself (nfb-sample-dialogs/references/templates-chat.md)")
     if card.get("layout_note"):
@@ -224,12 +252,25 @@ def connections():
     return 0
 
 
-def pack(source, target):
+def project_attributes(card, values):
+    """The file attributes.yaml of a project. An import brings the project's settings back to this file, so the values of the
+    business travel in it. Each text is written as JSON, which is YAML too."""
+    lines = ["attributes:"]
+    for idn, one in card["project_settings"].items():
+        value = values[idn] if isinstance(values[idn], str) else json.dumps(values[idn], ensure_ascii=False)
+        lines += ["  - idn: " + idn, "    value: " + json.dumps(value, ensure_ascii=False), "    title: " + json.dumps(one["title"], ensure_ascii=False), "    description: null",
+                  "    group: " + json.dumps(card.get("project_group", ""), ensure_ascii=False), "    is_hidden: false", "    possible_values: []", "    value_type: string"]
+    return "\n".join(lines) + "\n"
+
+
+def pack(source, target, more=()):
     """A project folder as the ZIP that the platform imports, the files at its top."""
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(str(target), "w", zipfile.ZIP_DEFLATED) as out:
         for path in sorted(p for p in source.rglob("*") if p.is_file() and not p.name.startswith(".")):
             out.write(str(path), path.relative_to(source).as_posix())
+        for name, text in dict(more).items():
+            out.writestr(name, text)
 
 
 def connect(name, folder):
@@ -240,13 +281,22 @@ def connect(name, folder):
     contract, base = project(folder)
     if base["sample"] not in card["for_samples"]:
         sys.exit("%s works with %s; the base here is %s" % (name, ", ".join(card["for_samples"]), base["sample"]))
-    pack(source / "project", target / "connection" / (name + ".zip"))
+    own, extra = card.get("project_settings"), {}
+    if own:  # the settings that live in the project itself: the file of this project wins, a second "connect" packs it again
+        mine = {k: v["value"] for k, v in own.items()}
+        if (contract / "project_settings.json").exists():
+            mine.update({k: v for k, v in load(contract / "project_settings.json").items() if k in own})
+        save(contract / "project_settings.json", mine)
+        extra["attributes.yaml"] = project_attributes(card, mine)
+        print("Written: contract/project_settings.json, %d settings of the project itself; they are in the ZIP. After a change in this file: this command again" % len(mine))
+    pack(source / "project", target / "connection" / (name + ".zip"), extra)
     shutil.copyfile(str(source / "connection.json"), str(target / "connection" / "connection.json"))
     mine = load(contract / "settings.json")
     save(contract / "settings.json", {**mine, **{k: v for k, v in card["settings"].items() if k not in mine}})
     print("Written: connection/%s.zip, %d settings into contract/settings.json; the mode is %s" % (name, len(card["settings"]), card["mode"]["simulator"]))
-    print("Next: fill in <...> in contract/settings.json, then %s" % (source / "README.md"))
-    print("The owner types these in the portal, never in the chat: %s" % ", ".join(card["owner_types"]))
+    print("Next: fill in <...> in contract/settings.json%s, then %s" % (" and contract/project_settings.json" if own else "", source / "README.md"))
+    if card["owner_types"]:
+        print("The owner types these in the portal, never in the chat: %s" % ", ".join(card["owner_types"]))
     return 0
 
 
@@ -257,7 +307,9 @@ def wordless(layer):
         if not isinstance(tool, dict):
             if name.startswith("record_") or tool is None:
                 continue
-        text = ((tool or {}).get("schema") or {}).get("description")
+        if waits_on_purpose(tool):
+            continue
+        text = ((tool or {}).get("schema") or (tool or {}).get("default_schema") or {}).get("description")
         commit = ((tool or {}).get("commit") or {}).get("phrases") if isinstance((tool or {}).get("commit"), dict) else None
         if name.startswith(("record_", "note_")) and not (commit or (text and WORDS_FIRST.search(text))):
             out.append("%s only notes something, and nothing says that words come first" % name)
@@ -293,7 +345,7 @@ def sheet_calls(rows):
 def findings(folder):
     contract, base = project(folder)
     red, look = [], []
-    layer = load(contract / "layer.json")
+    layer = whole(contract)
     facts, changes = base.get("facts", {}), base.get("changes", [])
     for change in changes:
         if not REASON.search(str(change.get("because", ""))):
@@ -308,12 +360,12 @@ def findings(folder):
     for path, fact in facts.items():
         if not str(fact.get("value_from") or "").strip():
             red.append("fact not filled in: %s. %s" % (path, fact.get("question", "")))
-    for name in FILES:
+    for name in FILES + ("project_settings.json",):
         if not (contract / name).exists():
             continue
         for path, value in leaves(load(contract / name)).items():
             text = json.dumps(value, ensure_ascii=False)
-            if name == "settings.json" and OPEN_FACT.search(text):
+            if name.endswith("settings.json") and OPEN_FACT.search(text):
                 red.append("%s %s still has %s" % (name, path, OPEN_FACT.search(text).group(0)))
             for left in sorted({n.lower(): n for n in base.get("sample_names", [])}.values()):
                 if left.lower() in text.lower():
@@ -328,6 +380,17 @@ def findings(folder):
         (red if level == "RED" else look).append("one parameter, one place: " + line)
     for level, line in caller_number.in_contract(layer, account_settings(contract)):
         (red if level == "RED" else look).append("the caller's number: " + line)
+    own = load(contract / "project_settings.json") if (contract / "project_settings.json").exists() else {}
+    if interview_plan.PLAN in own:
+        for level, line in interview_plan.check(own[interview_plan.PLAN], own.get(interview_plan.TYPES, "")):
+            (red if level == "RED" else look).append("the questions: " + line)
+    card = LIBRARY / base["sample"] / "sample.json"
+    needed = load(card).get("connection") if card.exists() else None
+    zipped = contract.parent / "connection" / ("%s.zip" % needed)
+    if needed and not zipped.exists():
+        red.append("this sample works only with its connection: samples.py connect %s" % needed)
+    elif needed and own and packed_values(zipped) != project_attributes(load(LIBRARY / "connections" / needed / "connection.json"), own):
+        red.append("contract/project_settings.json was changed after the ZIP was made: samples.py connect %s" % needed)
     look += ["decide by state: " + line for _, line in speech_words.in_layer(layer)]
     red += ["words before every tool: " + line for line in wordless(layer)]
     dialogs = contract / "dialogs.json"
@@ -350,13 +413,20 @@ def check(folder):
     return int(bool(red))
 
 
+def packed_values(path):
+    with zipfile.ZipFile(str(path)) as packed:
+        return packed.read("attributes.yaml").decode("utf-8") if "attributes.yaml" in packed.namelist() else ""
+
+
 def account_settings(contract):
-    """{setting: value} that the account gets besides the layer: the switches, and the routing table as one string."""
+    """{setting: value} that the account gets besides the layer: the switches, the routing table and a whole contract as one string."""
     path, table = contract / "settings.json", contract / "routing_directory.json"
     nouns = (load(contract / "layer.json").get("nouns") or {}) if (contract / "layer.json").exists() else {}
     out = {k: parameters.fill(v, nouns) if isinstance(v, str) else v for k, v in (load(path) if path.exists() else {}).items() if not k.startswith("_")}
     if table.exists():
         out[ROUTING] = json.dumps(load(table), ensure_ascii=False, separators=(",", ":"))
+    if (contract / "industry.json").exists():
+        out[INDUSTRY] = json.dumps(load(contract / "industry.json"), ensure_ascii=False, separators=(",", ":"))
     return out
 
 
@@ -479,9 +549,11 @@ def sample_errors(folder, library=LIBRARY):
     for name, rule in rules.items():
         if card["functions"].get(name) not in rule["values"]:
             red.append("sample.json: %s is %r" % (name, card["functions"].get(name)))
-    if card.get("voice") != sound.settings(card["industry"]):
+    if {k: (card.get("voice") or {}).get(k) for k in sound.settings(card["industry"])} != sound.settings(card["industry"]):
         red.append("sample.json: the voice is not the sound of the industry: %s" % json.dumps(sound.settings(card["industry"])))
-    layer = load(folder / "contract" / "layer.json")
+    layer = whole(folder / "contract")
+    if card.get("connection") and not (library / "connections" / card["connection"] / "connection.json").exists():
+        red.append("sample.json: there is no connection %s" % card["connection"])
     red += ["words before every tool: " + line for line in wordless(layer)]
     red += ["decide by state: " + line for _, line in speech_words.in_layer(layer)]
     red += ["one parameter, one place: " + line for level, line in parameters.check(layer) if level == "RED"]
@@ -497,6 +569,7 @@ def sample_errors(folder, library=LIBRARY):
     chat = ["chat" in card.get("channels", []), chat_check.has_side(layer), any(i.endswith("(T)") for i, _, _ in dialogs)]
     if len(set(chat)) > 1:
         red.append("the web chat is there only in part: %s" % ", ".join("%s %s" % (what, "yes" if there else "no") for what, there in zip(("card", "contract", "(T) dialogs"), chat)))
+    waiting = {n for n, t in (layer.get("native_tools") or {}).items() if waits_on_purpose(t)}
     off = {n for n, t in (layer.get("native_tools") or {}).items() if t is None}
     for ident, _, lines in dialogs:
         known, expected = {}, None
@@ -517,7 +590,9 @@ def sample_errors(folder, library=LIBRARY):
                 expected = None
             if not call:
                 continue
-            if number == 0 or not lines[number - 1].startswith("A: "):
+            # a tool that waits through the caller's pause is silent, and so is the step that its answer asks for
+            silent = call[1] in waiting or (number > 1 and lines[number - 1].startswith("<- ") and lines[number - 2].startswith(tuple("-> %s(" % w for w in waiting) or ("\0",)))
+            if not silent and (number == 0 or not lines[number - 1].startswith("A: ")):
                 red.append("%s: %s starts without words of the agent before it" % (ident, call[1]))
             if call[1] in off:
                 red.append("%s: %s is switched off in the layer" % (ident, call[1]))

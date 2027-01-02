@@ -1,0 +1,34 @@
+{# WHO SPOKE WHEN, to the millisecond. A flow of its own, so that no longer work stands in front of it in the queue:
+   PauseSkill and StepSkill decide by these marks whether the candidate speaks, and a late mark moves the interview on over
+   their words. iv_us / iv_ue - the candidate began / ended; iv_as / iv_ae - the agent began / ended; iv_ct - the model called a tool;
+   iv_ap - when the agent had last begun to speak before the candidate began: it tells whether they had heard an ordered line;
+   iv_ao - "1" when the candidate cut the agent off: the agent still spoke, or had stopped less than half a second before
+   (the end of a speech that is cut off is marked before the beginning of the words that cut it).
+   The first sound of the candidate also withdraws an order that is not spoken yet (iv_order).
+   iv_x - the candidate began to speak before an ordered line (iv_order_at) was heard: before it, or in its first two seconds. Only a
+   follow-up can be that short: when it had ended, it was heard. It is decided here, at the first word after the order, because
+   the next speech of the agent may be about something else. What follows from it: StepSkill. #}
+{% set user_id = GetUser().id | string %}
+{% set ev = GetTriggeredAct().referenceIdn | default("", true) | string %}
+{% set field = {"user_speech_started": "iv_us", "user_speech_ended": "iv_ue", "agent_speech_started": "iv_as", "agent_speech_ended": "iv_ae", "tool_called": "iv_ct"}.get(ev, "") %}
+{% if user_id and field %}
+    {{SetPersonaAttribute(id=user_id, field=field, value=datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).strftime("%Y-%m-%d %H:%M:%S.%f")[:23])}}
+    {% if field == "iv_us" %}
+        {% set a1 = GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim %}
+        {% set a2 = GetPersonaAttribute(id=user_id, field="iv_ae") | default("", true) | string | trim %}
+        {% set gap = (datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).replace(tzinfo=None) - datetime.datetime.fromisoformat(a2)).total_seconds() if a2 else 0 %}
+        {{SetPersonaAttribute(id=user_id, field="iv_ao", value="1" if a1 > a2 or gap < 0.5 else " ")}}
+        {{SetPersonaAttribute(id=user_id, field="iv_ap", value=GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim)}}{{SetPersonaAttribute(id=user_id, field="iv_order", value=" ")}}
+        {% set ord = GetPersonaAttribute(id=user_id, field="iv_order_at") | default("", true) | string | trim %}
+        {% if ord and not (GetPersonaAttribute(id=user_id, field="iv_x") | default("", true) | string | trim) %}
+            {% set raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+            {% set ph = (json.loads(raw) if raw.startswith("{") else {}).get("ph") %}
+            {% set us = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+            {% if a1 < ord or ((ph != "f" or a1 > a2 or gap < 0.5) and (datetime.datetime.fromisoformat(us) - datetime.datetime.fromisoformat(a1)).total_seconds() < 2) %}
+                {{SetPersonaAttribute(id=user_id, field="iv_x", value=us)}}
+            {% else %}
+                {{SetPersonaAttribute(id=user_id, field="iv_order_at", value=" ")}}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+{% endif %}

@@ -189,6 +189,78 @@
      }
     }
    }
+  },
+  "interview": {
+   "title": "Interviews with a fixed list of questions: admissions, a first talk with an applicant",
+   "functions": {
+    "plan": {
+     "weight": 10,
+     "ask": "Where do the questions come from: one list for everybody, or a system that has a list for each person?",
+     "values": {
+      "fixed": "one list for everybody",
+      "by_person": "a system of the business gives each person's list, name and limits"
+     },
+     "near": [
+      [
+       "fixed",
+       "by_person"
+      ]
+     ]
+    },
+    "report": {
+     "weight": 4,
+     "ask": "Who reads the answers, and where must they arrive?",
+     "values": {
+      "account": "they stay in the agent's account, for the tests",
+      "system": "a system of the business gets them after every interview",
+      "mail": "a mailbox of the business gets them"
+     },
+     "near": [
+      [
+       "account",
+       "system"
+      ],
+      [
+       "account",
+       "mail"
+      ],
+      [
+       "system",
+       "mail"
+      ]
+     ]
+    },
+    "follow_ups": {
+     "weight": 3,
+     "ask": "May the agent ask one question more about an answer? About which questions, and how many in the whole interview?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    },
+    "language": {
+     "weight": 3,
+     "ask": "In which language is the interview?",
+     "values": {
+      "english": "",
+      "other": "the lines, the closings and the words of the contract are written in that language"
+     },
+     "near": [
+      [
+       "english",
+       "other"
+      ]
+     ]
+    },
+    "time_limit": {
+     "weight": 1,
+     "ask": "Is there a time limit?",
+     "values": {
+      "yes": "",
+      "no": ""
+     }
+    }
+   }
   }
  }
 }

@@ -290,6 +290,25 @@ class BuildTest(unittest.TestCase):
         self.assertIn("invite the user's own calls", build.step_full(self.p)[1])
         self.assertTrue(build.step_full(self.p)[0])
 
+    def test_a_sample_without_a_text_run_asks_for_calls_only(self):
+        self.ready()
+        install = "2026-01-01T00:00:00Z"
+        self.account(install, LAYER)
+        self.p.write("contract/base.json", {"sample": "x/y", "no_text_run": "only the line shows the pauses"})
+        self.assertIn("no graded call on this build", build.step_smoke(self.p)[0][0])
+        row = {"case": "SDU-01", "grade": "Success A", "session": "s", "customer": IDN, "build": install, "channel": "voice", "run_id": "r"}
+        self.p.state["results"] = [{**row, "kind": "smoke", "at": "2026-01-03T00:00:00Z"}]
+        self.assertEqual([], build.step_smoke(self.p)[0])
+        self.assertEqual(["voice cases without a full-run grade on this build: SDU-01", ], build.step_full(self.p)[0][:1])
+        self.p.state["results"] = [{**row, "kind": "full", "at": "2026-01-03T00:00:00Z"}]
+        self.assertEqual([], build.step_full(self.p)[0])
+
+    def test_a_whole_contract_of_a_sample_is_installed_too(self):
+        self.sampled()
+        self.p.write("contract/industry.json", {"native_tools": {}})
+        self.assertTrue(build.pending(self.p, {build.LAYER: json.dumps(LAYER)}))
+        self.assertFalse(build.pending(self.p, {build.LAYER: json.dumps(LAYER), build.INDUSTRY: '{"native_tools": {}}'}))
+
     def test_with_the_chat_version_on_the_text_run_plays_the_t_cases(self):
         self.ready()
         install, at = "2026-01-01T00:00:00", "2026-01-03T00:00:00Z"

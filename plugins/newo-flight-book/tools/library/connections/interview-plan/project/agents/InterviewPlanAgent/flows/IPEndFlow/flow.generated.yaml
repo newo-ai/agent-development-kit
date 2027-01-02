@@ -1,0 +1,27 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPEndFlow:
+        skills:
+          EndSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPEndFlow/skills/EndSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: agent_message_finished
+            integration_idn: newo_voice
+            connector_idn: null
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: EndSkill
+            state_idn: null
+          - idn: interview_over
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: EndSkill
+            state_idn: null
+        state_fields: []

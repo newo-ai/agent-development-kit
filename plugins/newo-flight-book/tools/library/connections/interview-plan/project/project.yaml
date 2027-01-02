@@ -1,0 +1,5 @@
+include:
+  - project.generated.yaml
+  - library.generated.yaml
+  - agents/InterviewPlanAgent/agent.generated.yaml
+  - attributes.yaml

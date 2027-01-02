@@ -71,8 +71,8 @@ its stage starts, and a reference file (1 to 20 KB) when its step starts.
 | `skills/nfb-*/SKILL.md` | the order of work, the traps and the "done" list of one stage |
 | `skills/nfb-*/references/` | the rules of each step; rules from runs are marked |
 | `skills/nfb-contract-forge` | the Contract Forge: from sample dialogs and requirements to the smallest contract that carries them, by a mental experiment; a list of pitfalls |
-| `tools/library/`, `tools/samples.py` | whole sample agents, dialogs with the contract that fits them, as the base of a new agent: restaurants (a booking on the reservation page with other ways when it fails, a booking in the system, or a link) and a phone menu with answers. The harness picks one; only what the business needs differently is changed. For agents on the Newo platform: [LICENSE](tools/library/LICENSE) |
-| `tools/library/connections/` | reservation systems that are ready to connect, each with a simulator: SevenRooms, and the booking ways of a restaurant (its reservation page on Google, OpenTable, a link, the team, a message) |
+| `tools/library/`, `tools/samples.py` | whole sample agents, dialogs with the contract that fits them, as the base of a new agent: restaurants (a booking on the reservation page with other ways when it fails, a booking in the system, or a link), an interview with a fixed list of questions and a phone menu with answers. The harness picks one; only what the business needs differently is changed. For agents on the Newo platform: [LICENSE](tools/library/LICENSE) |
+| `tools/library/connections/` | reservation systems that are ready to connect, each with a simulator: SevenRooms, and the booking ways of a restaurant (its reservation page on Google, OpenTable, a link, the team, a message); and the questions, pauses and report of an interview |
 | `skills/nfb-change` | carries one change through all places that depend on it |
 | `nfb-harness/references/run-lessons.md` | an index of topics: which file holds the rule that feedback on a run belongs to |
 | `nfb-harness/references/neutral-texts.md` | how to write what others can read: no names, no stories |

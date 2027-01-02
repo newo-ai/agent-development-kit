@@ -1,0 +1,20 @@
+agents:
+  InterviewPlanAgent:
+    flows:
+      IPPauseFlow:
+        skills:
+          PauseSkill:
+            execution_path: agents/InterviewPlanAgent/flows/IPPauseFlow/skills/PauseSkill.nsl
+            runner_type: nsl
+            parameters: []
+            default_llm_provider_idn: openai
+            default_llm_model_idn: gpt6_luna
+        subscriptions:
+          - idn: interview_pause
+            integration_idn: system
+            connector_idn: system
+            interrupt_mode: queue
+            skill_selector: skill_idn
+            skill_idn: PauseSkill
+            state_idn: null
+        state_fields: []

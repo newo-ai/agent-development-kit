@@ -375,6 +375,15 @@ class Repeats(unittest.TestCase):
         self.assertFalse([t for t in red(self.dialogs, self.plan, CONTRACT) if "holds no second" in t])
 
 
+class Waiting(unittest.TestCase):
+    def test_a_tool_waits_on_purpose_only_with_both_signs(self):
+        reason = {"silent": "the pause belongs to the caller"}
+        self.assertTrue(forge.waits_on_purpose({"schema": {"behavior": "BLOCKING"}, "commit": reason}))
+        for tool in (None, {}, {"commit": reason}, {"schema": {"behavior": "BLOCKING"}}, {"schema": {"behavior": "BLOCKING"}, "commit": {"silent": True}},
+                     {"schema": {"behavior": "NON_BLOCKING"}, "commit": reason}):
+            self.assertFalse(forge.waits_on_purpose(tool), tool)
+
+
 class Layer(unittest.TestCase):
     def test_keys_the_install_does_not_read(self):
         layer = {"voice_tools": {"always": ["x"]}, "scenarios": {"care": {"_merge": True, "extra_steps": ["Never quote a price"]}}}

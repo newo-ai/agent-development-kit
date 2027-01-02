@@ -3,6 +3,7 @@ import contextlib
 import copy
 import io
 import json
+import os
 import pathlib
 import re
 import tempfile
@@ -11,7 +12,7 @@ import unittest
 import samples as s
 
 LINK, SYSTEM, PHONE = "restaurant/tables-by-link", "restaurant/tables-in-system", "ivr-support/routing-with-answers"
-PAGE = "restaurant/tables-with-fallbacks"
+PAGE, INTERVIEW = "restaurant/tables-with-fallbacks", "interview/fixed-questions"
 
 
 def quiet(work, *args):
@@ -132,6 +133,41 @@ class SamplesTest(unittest.TestCase):
         code = "".join(p.read_text(encoding="utf-8") for p in (s.LIBRARY / "connections" / "restaurant-booking-ways").rglob("*.nsl"))
         read = set(re.findall(r'_own\(noun="(\w+)"\)', code))
         self.assertEqual({"manager_from", "manager_to", "table_system"}, read & set(s.load(self.contract / "layer.json")["nouns"]))
+
+    def interview(self):
+        """A finished project of the interview: the facts, the questions, and the ZIP that carries them."""
+        self.finished(INTERVIEW)
+        quiet(s.connect, "interview-plan", self.folder)
+        number = iter("123")
+        self.edit("project_settings.json", lambda mine: mine.update(json.loads(re.sub(r"<question \d[^<>]*>", lambda _: "What did you learn in year %s?" % next(number), re.sub(
+            r"<(?!question)[^<>]{2,80}>", "our team", json.dumps(mine))))))
+
+    def test_the_questions_of_an_interview_travel_in_the_zip(self):
+        self.assertEqual((INTERVIEW, 1.0, []), self.choose("interview", plan="fixed", report="account"))
+        self.interview()
+        packed = self.folder / "connection" / "interview-plan.zip"
+        os.utime(str(packed), (1, 1))
+        self.assertTrue(any("samples.py connect interview-plan" in r for r in self.red()))  # the ZIP is older than the questions
+        quiet(s.connect, "interview-plan", self.folder)
+        self.assertEqual([], self.red())
+        with s.zipfile.ZipFile(str(packed)) as z:
+            self.assertIn("What did you learn in year 2?", z.read("attributes.yaml").decode("utf-8"))
+        settings = s.account_settings(self.contract)
+        self.assertIn("next_interview_line", json.loads(settings[s.INDUSTRY])["native_tools"])
+
+    def test_an_interview_without_its_connection_or_its_questions_is_red(self):
+        self.finished(INTERVIEW)
+        self.assertTrue(any("interview-plan" in r for r in self.red()))
+        quiet(s.connect, "interview-plan", self.folder)
+        self.assertTrue(any("question" in r for r in self.red()))
+
+    def test_only_a_tool_that_waits_on_purpose_may_be_silent(self):
+        self.interview()
+        quiet(s.connect, "interview-plan", self.folder)
+        self.edit("base.json", lambda b: b["changes"].append({"path": "industry.native_tools", "because": "SDU-01", "what": "x"}))
+        self.assertEqual([], self.red())
+        self.edit("industry.json", lambda c: c["native_tools"]["check_pause"]["commit"].update(silent=True))  # no reason
+        self.assertTrue(any("check_pause" in r for r in self.red()))
 
     def test_a_connection_needs_the_base_it_was_made_for(self):
         self.started(LINK)

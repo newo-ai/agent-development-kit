@@ -1,0 +1,121 @@
+{# THE INTERVIEW IS OVER: THE LINE IS PUT DOWN HERE. The core ends a call after a declared closing, but it gives way to every word
+   the candidate says after it: a goodbye, an answer, another goodbye goes on for as long as both are polite. An interview
+   has nothing to add after its closing, so this skill ends the call whatever is said after it:
+     nobody speaks           - after interview_end_seconds of silence, counted from the end of the closing's sound;
+     the candidate answers   - after the agent's one short answer, or the same silence when there is none;
+     the candidate talks on  - they are not cut off in the middle of a word, but 15 s after the closing the line is put down.
+   Started by every finished line of the agent, once per call (iv_closed). No word is read, so any language and any closing will do:
+   the interview is over by its state, and the closing counts as said when the agent has spoken most of its length since then
+   (iv_end_said), or has answered something the candidate said into it. One that was cut off and then finished adds up.
+   The event interview_over (StepSkill) says that the agent took leave in its own words: then the goodbye is said already.
+   BEFORE THE END the same finished lines are counted here: after the question to move on or to finish, the model should call
+   next_interview_line; one answer without it is normal (the candidate asked something), a second one in a row means that it has
+   forgotten the call. At the last question the closing is then ordered, and when even that does not get through, the call ends;
+   earlier the model is sent back to the open question. #}
+{% set user_id = GetUser().id | string %}
+{% set raw = GetPersonaAttribute(id=user_id, field="iv_state") | default("", true) | string | trim %}
+{% set st = json.loads(raw) if raw.startswith("{") else {} %}
+{% set call = st.get("call") | string %}
+{% set txt = (GetTriggeredAct().arguments.get("transcript") or "") | string | trim %}
+{% set told = (GetTriggeredAct().referenceIdn | default("", true) | string) == "interview_over" %}
+{% set us0 = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+{% set x = GetPersonaAttribute(id=user_id, field="iv_x") | default("", true) | string | trim %}
+{% if x and not told and txt and not txt.startswith("<") %}
+    {# the candidate spoke before an ordered line: was this speech that line after all? Its length tells, not its words #}
+    {% set ln = (st.get("ln") or 0) | int %}
+    {% if (ln and (txt | length) >= ln * 0.75 and (txt | length) <= ln * 1.5 + 25) or (not ln and (txt | length) >= 40) %}
+        {{SetPersonaAttribute(id=user_id, field="iv_order_at", value=" ")}}
+        {{SetPersonaAttribute(id=user_id, field="iv_x", value=" ")}}
+        {% set x = "" %}
+    {% endif %}
+{% endif %}
+{% set p = st.get("prev") if x else "" %}
+{% set i = ((p or st).get("i") or 0) | int %}
+{% if not told and txt and not txt.startswith("<") and us0 and (p or not st.get("end")) and (GetPersonaAttribute(id=user_id, field="iv_asked") | default("", true) | string | trim) == call ~ "|" ~ (i | string) %}
+    {% set ct = GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim %}
+    {% set old = (GetPersonaAttribute(id=user_id, field="iv_nc") | default("", true) | string | trim).split("|") %}
+    {% set n = ((old[1] | int) if old | length == 3 and old[0] == ct else 0) + 1 %}
+    {% if us0 > ct and not (old | length == 3 and old[0] == ct and old[2] == us0) %}
+        {{SetPersonaAttribute(id=user_id, field="iv_nc", value=ct ~ "|" ~ (n | string) ~ "|" ~ us0)}}
+        {% set last = i + 1 == (st.get("qs") or []) | length %}
+        {% if n >= (2 if last else 3) %}
+            {# the call may come just after the words #}
+            {% for _k in range(3) %}{{Sleep(duration="0.5", interruptible="False")}}{% endfor %}
+            {% set us1 = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+            {% if (GetPersonaAttribute(id=user_id, field="iv_ct") | default("", true) | string | trim) == ct and (us1 == us0 or n > 2) %}
+                {% if last and not (p and st.get("end")) %}
+                    {{DUMMY("[END] no call after the question to finish - the closing is ordered")}}
+                    {{SendSystemEvent(eventIdn="interview_step", connectorIdn="system", actorIds=[GetActor().id], via="order", reply=us1, native_args=json.dumps({"interview_answer_status": "answered"}, ensure_ascii=False))}}{# json-dumps: compact #}
+                {% else %}
+                    {{DUMMY("[END] no call after the question to move on - as after a goodbye")}}
+                    {{SendSystemEvent(eventIdn="interview_step", connectorIdn="system", actorIds=[GetActor().id], via="goodbye")}}
+                {% endif %}
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    {{Return()}}
+{% endif %}
+{% if p and not told %}
+    {{Return()}}
+{% endif %}
+{% if not st.get("end") or (GetPersonaAttribute(id=user_id, field="iv_closed") | default("", true) | string | trim) == call or (GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim) != call %}
+    {{Return()}}
+{% endif %}
+{% set sum_raw = (GetPersonaAttribute(id=user_id, field="iv_end_said") | default("", true) | string | trim).split("|") %}
+{% set said = (sum_raw[0] | int if sum_raw[0].isdigit() else 0) + (txt | length) %}
+{# a line before, the candidate's words, and this answer to them: the closing was cut off and is not coming back #}
+{% set answered = sum_raw | length == 2 and sum_raw[1] != us0 %}
+{% if not told and (not txt or txt.startswith("<")) %}
+    {{Return()}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="iv_end_said", value=(said | string) ~ "|" ~ us0)}}
+{% if not told and not answered and said < (st.get("cl") | default(0, true) | int) * 0.75 %}
+    {{Return()}}
+{% endif %}
+{{SetPersonaAttribute(id=user_id, field="iv_closed", value=call)}}
+{% set sec_raw = GetProjectAttribute(field="project_attributes_setting_interview_end_seconds") | default("", true) | string | trim %}
+{% set sec = (sec_raw | int) if sec_raw.isdigit() else 3 %}
+{# The text and the end mark of a speech come before its sound is over: a speech lasts as long as its words need. #}
+{% set t0 = datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).replace(tzinfo=None) %}
+{% set a0 = GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim %}
+{% set over = namespace(at=t0, why="", reply="") %}
+{% if a0 %}
+    {% set est = datetime.datetime.fromisoformat(a0) + datetime.timedelta(seconds=(txt.split() | length) / 2.8) %}
+    {% if est > t0 and (est - t0).total_seconds() < 15 %}{% set over.at = est %}{% endif %}
+{% endif %}
+{% for _k in range(60) %}
+    {# the call is over already (ReportSkill marks it): one more command would open an empty session #}
+    {% if not over.why and (GetPersonaAttribute(id=user_id, field="iv_report_for") | default("", true) | string | trim) == call %}
+        {{Return()}}
+    {% endif %}
+    {% if not over.why %}
+        {% set now = datetime.datetime.now(zoneinfo.ZoneInfo("UTC")).replace(tzinfo=None) %}
+        {% set as = GetPersonaAttribute(id=user_id, field="iv_as") | default("", true) | string | trim %}
+        {% set ae = GetPersonaAttribute(id=user_id, field="iv_ae") | default("", true) | string | trim %}
+        {% set us = GetPersonaAttribute(id=user_id, field="iv_us") | default("", true) | string | trim %}
+        {% set ue = GetPersonaAttribute(id=user_id, field="iv_ue") | default("", true) | string | trim %}
+        {# the candidate spoke after the closing had begun, and the agent has begun a speech of its own after that; more words
+           of the candidate change nothing any more #}
+        {% if not over.reply and as > a0 and us > a0 and as > us %}{% set over.reply = as %}{% endif %}
+        {% set quiet = [over.at] %}
+        {% if ae %}{% set _ = quiet.append(datetime.datetime.fromisoformat(ae)) %}{% endif %}
+        {% if ue %}{% set _ = quiet.append(datetime.datetime.fromisoformat(ue)) %}{% endif %}
+        {% if (now - over.at).total_seconds() >= 15 %}
+            {% set over.why = "15 s after the closing" %}
+        {% elif over.reply and ae > over.reply and (now - datetime.datetime.fromisoformat(over.reply)).total_seconds() >= 1.8 and (now - datetime.datetime.fromisoformat(ae)).total_seconds() >= 0.5 %}
+            {% set over.why = "the agent has answered the goodbye" %}
+        {% elif as <= ae and us <= ue and (now - (quiet | max)).total_seconds() >= sec %}
+            {% set over.why = "silence after the closing" %}
+        {% else %}
+            {{Sleep(duration="0.5", interruptible="False")}}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{# the candidate may have hung up, and even begun a new call meanwhile: nothing is sent then #}
+{% if (GetPersonaAttribute(id=user_id, field="iv_report_for") | default("", true) | string | trim) == call or (GetPersonaAttribute(id=user_id, field="iv_call") | default("", true) | string | trim) != call %}
+    {{Return()}}
+{% endif %}
+{% set actor = GetActor() %}
+{{SetPersonaAttribute(id=user_id, field="conversation_concluded", value="True")}}
+{{SendCommand(commandIdn="stop_call", integrationIdn="newo_voice", connectorIdn=actor.connectorIdn | string, actorId=actor.id | string)}}
+{{DUMMY("[END] the line is put down: " ~ over.why)}}
