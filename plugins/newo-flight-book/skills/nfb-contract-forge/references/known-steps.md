@@ -41,15 +41,23 @@ _Read from the template's contracts on 26.12.2026. The contract installed on you
 
 ### The number the agent already has
 
+**The rule (Newo, 02.01.2027), for every agent:** the call brings the caller's number along. The agent says only its last four digits and asks whether it may use it, and for what. It never asks for the number as if it did not know it, and never says the rest of the digits. The same when the number is known from an earlier conversation with this person.
+
 A rule such as "do not ask for a number you already have" is not enough: while the number stands in the list of what is still to be collected, the agent asks for it. Do two things:
 
 1. **Take it out of the list.** The step collects only what is really missing: the name, the day, the reason.
 2. **Give it a last question of its own, word for word,** after the rest is known and before the action. Say what the number is for, so that the caller knows what they agree to:
+   - any purpose: "I see you are calling from the number ending in [last four digits]. May I use it for [what it is for]?"
    - a message to the team: "Can the team reach you on the number ending in [last four digits]?"
    - a restaurant booking: "I see your phone ends in [last four digits]. May I use it for this booking?"
    - a text: "Is the number ending in [last four digits] right for the text?"
 
-No caller ID: only then does the step ask for the number.
+They say no: ask for the other number, read it back in full, wait for the yes.
+
+**No number arrived.** This is normal, and by design, in three cases: a web call, a hidden number, a phone line over SIP that does not pass the number on. Only then does the step ask for it, and for all of it: "What is your phone number, with the country code?" Read it back in full and wait for the yes. They leave the country code out: take the one of the business's country, do not ask again. Write this case into the step next to the other one; a step without it leaves the model to guess. **The line never passes a number on:** write the reason into Requirements and its ID into the plan (`no_caller_id`).
+
+In the account: `project_attributes_setting_phone_last4_check_enabled` is `True`, so that the contract itself gives the model the four digits and waits for the yes (`../../nfb-design/references/interview.md`). `contract_forge.py check` is RED when a dialog or a text of the contract asks for the number without looking whether there is one.
+
 
 ### No texts on that number
 

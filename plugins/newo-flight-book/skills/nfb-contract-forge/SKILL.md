@@ -94,6 +94,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - **A read-back written for the phone, in an agent that also has a chat.** The step says what happens by voice and what in a chat; a general rule at the top is not enough. And letters are read with one table of all 26: `references/voice-and-chat.md`.
 - **"Say so" in a step.** What must be said stands there word for word (`references/step-text.md`).
 - **The reactions are lost on the way.** The dialogs congratulate, the contract only asks. Give each its place: `references/step-text.md`, "Reactions".
+- **"What is the best number to reach you?" on a phone call.** The number came with the call. Its last four digits and a question for permission: `references/known-steps.md`, "The number the agent already has".
 - **The same number in two texts.** "10 guests" in the step, 10 in the computed field, 11 in the adapter: one is changed, the others stay. `references/parameters.md`.
 - **A rule under a key the platform does not read.** It installs without an error and does nothing.
 - **A fix made of more text.** What holds: a must-ask turned into a gate condition, a rule moved into data, a text removed. More sentences seldom help with counting, completeness, number formats and scenario changes.
@@ -110,6 +111,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] Languages: the row, the dialogs, the account and both voice connectors agree (`tools/languages_check.py`, 0 RED after the install), and multilingual is off or has its source.
 - [ ] Every line of every dialog was walked, and the plan file says `"decided": true` with no `<...>` left.
 - [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Only an emergency that the template orders first, and a case the owner wants silent, have their reason in the plan.
+- [ ] No dialog and no step asks for the number the caller rings from; a call without a number has its own words, with the country code (`tools/caller_number.py`, used by `check`, 0 RED).
 - [ ] Every value the business may change stands once in `nouns`, and nowhere written out (`tools/parameters.py`, 0 RED).
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.

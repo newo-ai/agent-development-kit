@@ -34,6 +34,7 @@ import shutil
 import sys
 import zipfile
 
+import caller_number
 import chat_check
 import parameters
 import sound
@@ -322,6 +323,8 @@ def findings(folder):
             red.append("settings.json %s: %s is no number or no name in \"nouns\" of the layer" % (idn, parameters.MARK.search(value).group(0)))
     for level, line in parameters.check(layer):
         (red if level == "RED" else look).append("one parameter, one place: " + line)
+    for level, line in caller_number.in_contract(layer, account_settings(contract)):
+        (red if level == "RED" else look).append("the caller's number: " + line)
     red += ["words before every tool: " + line for line in wordless(layer)]
     dialogs = contract / "dialogs.json"
     if dialogs.exists():
@@ -452,6 +455,13 @@ def arguments(text):
     return {k: v.strip().strip('"') for k, v in ARGUMENT.findall(text)}
 
 
+def as_rows(dialogs, titles):
+    """The dialogs of a sample in the form of the Sample Dialogs tab, as caller_number.py reads them."""
+    who = {"A: ": "agent", "U: ": "caller"}
+    return [{"id": i, "title": titles.get(i, ""), "rows": [{"id": "%s.%d" % (i, n), "who": who.get(line[:3], "note"), "text": line[3:]}
+                                                         for n, line in enumerate(lines, 1)]} for i, _, lines in dialogs]
+
+
 def sample_errors(folder, library=LIBRARY):
     card, red = load(folder / "sample.json"), []
     rules = functions(card["industry"], library)
@@ -470,11 +480,13 @@ def sample_errors(folder, library=LIBRARY):
     layer = load(folder / "contract" / "layer.json")
     red += ["words before every tool: " + line for line in wordless(layer)]
     red += ["one parameter, one place: " + line for level, line in parameters.check(layer) if level == "RED"]
+    red += ["the caller's number: " + line for level, line in caller_number.in_contract(layer, account_settings(folder / "contract"))]
     table = load(folder / "contract" / "routing_directory.json") if (folder / "contract" / "routing_directory.json").exists() else None
     if table:
         red += table_errors(table)
         red += ["a real-looking number: %s" % d["dial"] for d in table["destinations"] if d.get("dial") and not re.fullmatch(r"\+1\d{3}55501\d\d", d["dial"])]
     dialogs = parse((folder / "dialogs.md").read_text(encoding="utf-8"))
+    red += ["the caller's number: " + line for level, line in caller_number.in_dialogs(as_rows(dialogs, {d["id"]: d["title"] for d in card["dialogs"]}))]
     if [(i, f) for i, f, _ in dialogs] != [(d["id"], d["functions"]) for d in card["dialogs"]]:
         red.append("dialogs.md and sample.json name different dialogs or functions")
     chat = ["chat" in card.get("channels", []), chat_check.has_side(layer), any(i.endswith("(T)") for i, _, _ in dialogs)]

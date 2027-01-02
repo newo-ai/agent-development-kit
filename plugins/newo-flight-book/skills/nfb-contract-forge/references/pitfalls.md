@@ -18,7 +18,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | F10 | Is an "if" in a requirement clear? | "If carried" reads as "optional", and the item can be skipped | A condition is a gate, not a remark |
 | F11 | Must something be counted ("at most three")? | The number is named, and nothing counts | Count in the contract, not in the text |
 | F12 | Does the template collect something this business does not want? | The agent asks for it | Remove the field **and** its tool |
-| F13 | Is something the agent already has, such as the caller's number, in the list of what is still to be collected? | It is asked for, in spite of a rule against it | Out of the list; a last question of its own, word for word (`known-steps.md`, "The number the agent already has") |
+| F13 | Is something the agent already has, such as the caller's number, in the list of what is still to be collected? | It is asked for, in spite of a rule against it | Out of the list; a last question of its own, word for word: the last four digits and what the number is for. Without a number (web, hidden, SIP): the whole number with the country code (`known-steps.md`, "The number the agent already has") |
 | F14 | Is an e-mail address asked by voice where a phone number is enough? | A long spelling that is often misheard | The number only; the e-mail address when an action really needs it, or when the caller wishes it |
 | F15 | Do people the business already knows get the questions for new ones? | An existing customer is led through a new customer's intake | Ask early whether they are new; the fields for new people wait for that answer |
 

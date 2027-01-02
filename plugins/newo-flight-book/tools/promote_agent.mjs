@@ -42,7 +42,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const COPY_MINUTES = 60;
 export const ARTICLES = 60; // the platform takes articles away one by one, each in about two seconds
@@ -154,6 +154,31 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     }
   }
 
+  // The texts that the agent builds from its settings come from the tested account, and production keeps facts of its own (its public phone number).
+  // Each fact that differs is put right in the text and in the list of its sources, so the tested words stay and the agent has nothing to build anew.
+  const ABOUT = 'project_attributes_private_dynamic_business_context';
+  const LABEL = { project_business_public_phone: 'Business phone number', project_business_name: 'Business name', project_business_type: 'Business type', project_business_address: 'Business address', project_business_country: 'Country', project_business_website_url: 'Website URL' };
+  const EMPTY = /^(null|none|undefined|n\/a|-)?$/i;
+  function ownFacts(rows, S, T, open) {
+    const out = byIdn(rows), about = out.get(ABOUT), from = out.get(`${ABOUT}_sources`);
+    if (!about || blank(about.value) || str(about.value) === str(T.get(ABOUT)?.value)) return [];
+    let sources = {}; try { sources = JSON.parse(str(from?.value)) || {}; } catch { /* an older core keeps no list */ }
+    const done = [];
+    for (const k of new Set([...Object.keys(sources), ...Object.keys(LABEL)])) {
+      const was = str(S.get(k)?.value).trim(), now_ = str((out.get(k) || T.get(k))?.value).trim();
+      if (was === now_) continue;
+      const line_ = LABEL[k] && new RegExp(`^(\\s*- \\*\\*${LABEL[k]}:\\*\\*)[ \\t]*(.*)$`, 'm'), at = line_ && str(about.value).match(line_);
+      let text = str(about.value); const list = str(from?.value);
+      if (at && (at[2].trim() === was || EMPTY.test(at[2].trim()))) text = text.replace(line_, (_, a) => `${a} ${now_ || 'null'}`);
+      if (was.length > 5 && now_) text = text.split(was).join(now_);
+      if (text === str(about.value) && !text.includes(now_ || 'null')) { open.push(`${k}: production has its own value, and the text about the business was built with another one. Put the same value into the test account, install there, and plan again`); continue; }
+      if (k in sources) from.value = str(from.value).replace(`${JSON.stringify(k)}: ${JSON.stringify(sources[k])}`, () => `${JSON.stringify(k)}: ${JSON.stringify(now_)}`);
+      if (text !== str(about.value) || str(from?.value) !== list) done.push(k);
+      about.value = text;
+    }
+    return done;
+  }
+
   // ---- the image
   function build(M, src, dst, runs) {
     const KEEP = rx(M.keep), SKIP = rx(M.skip), REMOVE = rx(M.remove), LEAVE = rx(M.leave);
@@ -179,6 +204,7 @@ export default function promote({ api, archive, createZip, yaml, links, versions
       else if (hit(LEAVE, k)) put('leave', k);
       else open.push(`${k}: exists only on the target and has no class`);
     }
+    const facts = ownFacts(rows, S, T, open), other = (cls.keep || []).filter((k) => [S, T].some((x) => /^(true|false)$/i.test(str(x.get(k)?.value).trim())) && str(S.get(k)?.value).trim().toLowerCase() !== str(T.get(k)?.value).trim().toLowerCase());
     const files = [], head = yaml.load(src.get('customer.yaml').toString()), knows = [];
     for (const p of head.projects) Object.assign(p, (M.projects || {})[p.idn] || {});
     files.push({ name: 'customer.yaml', data: Buffer.from(yaml.dump(head, { lineWidth: -1 })) });
@@ -198,7 +224,7 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     rows.sort((a, b) => (a.idn < b.idn ? -1 : 1));
     files.push({ name: `${M.target}/attributes.yaml`, data: Buffer.from(yaml.dump({ attributes: rows }, { lineWidth: -1 })) });
     files.sort((a, b) => (a.name < b.name ? -1 : 1));
-    return { files, cls, open, rows, projects: coming, drop };
+    return { files, cls, open, rows, facts, other, projects: coming, drop };
   }
   function connectorPlan(M, S, T) {
     const C = M.connectors || {}, plan = [], open = [];
@@ -258,24 +284,35 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     const b = build(M, src, dst, target.runs), c = connectorPlan(M, source.connectors, target.connectors);
     return { b, c, code: codePlan(M, b, dst, target.runs), open: [...b.open, ...c.open, ...webhookPlan(M, source.webhooks, target.webhooks)] };
   }
+  // the next command, complete: a session that writes it from memory forgets a flag
+  let given = '';
+  const next = (mode, M, whole) => {
+    const q = (x) => (/[^\w./~-]/.test(x) ? `"${x}"` : x), yes = '--allow-live "<who said yes, when>"';
+    const rest = { prepare: yes, backup: '--by "<the person whose computer this is>"', switch: `--confirm ${M.target} ${yes} --row "<link to the row of the copy>" --wait 30${whole ? ' --whole' : ''}` }[mode];
+    return `Next: node ${q(fileURLToPath(import.meta.url))} ${mode} ${q(given)} ${rest}`;
+  };
   async function plan(M) {
     const [cs, ct] = await Promise.all([client(M.source), client(M.target)]);
     const [source, target] = await Promise.all([readAll(cs), readAll(ct)]);
     const d = draft(M, source, target);
     const release = `${now().toISOString().slice(0, 16).replace(/[:T-]/g, '')}-${sha(source.zip).slice(0, 6)}`;
     save(M.target, 'release.zip', source.zip);
-    save(M.target, 'release.json', JSON.stringify({ release, source: M.source, at: now().toISOString(), sha256: hash(source.zip), manifest: sha(JSON.stringify(M)), target: fingerprint(M.target, target), open: d.open, connectors: [...source.connectors], webhooks: source.webhooks }));
+    save(M.target, 'release.json', JSON.stringify({ release, source: M.source, at: now().toISOString(), sha256: hash(source.zip), manifest: sha(JSON.stringify(M)), target: fingerprint(M.target, target), open: d.open, connectors: [...source.connectors], webhooks: source.webhooks, whole: d.code.why.length > 0 }));
     const f = save(M.target, 'plan.json', JSON.stringify({ release, classes: d.b.cls, connectors: d.c.plan.map(({ k, act, changed }) => ({ k, act, changed })), open: d.open }, null, 1));
     save(M.target, 'image.zip', createZip(d.b.files));
     log(`${M.source} -> ${M.target}   release ${release}`);
     for (const n of ['copy', 'same', 'keep', 'set', 'skip', 'remove', 'leave']) log(`  settings ${n.padEnd(7)}${(d.b.cls[n] || []).length}`);
+    // the contract is built from settings too: a switch that production keeps can build another agent than the tested one
+    if (d.b.other.length) log(`  LOOK: switches that production keeps, and the tested agent had them the other way: ${d.b.other.join(', ')}. The contract is built with production's value. Not meant: take the name out of keep, or write the value into set`);
+    if (d.b.facts.length) log(`  production's own facts in the text about the business: ${d.b.facts.join(', ')}`);
     log(`  projects        ${d.b.projects.join(', ')}`);
     log(`  code            ${d.code.load.length ? `${d.code.load.map((p) => p.idn + (p.link ? ' (registry)' : '')).join(', ')}: new` : 'nothing new'}${d.code.off.length ? `; switched off: ${d.code.off.map((p) => p.idn).join(', ')}` : ''}`);
     for (const l of d.code.learn) log(`  knowledge       ${l.agent}: ${l.add} articles come, ${l.del} go`);
-    log(d.code.why.length ? `  WAY: the whole import (switch --whole), because ${d.code.why.join('; ')}` : '  WAY: quick. Next: prepare, then backup, then switch');
+    log(d.code.why.length ? `  WAY: the whole import (switch --whole), because ${d.code.why.join('; ')}` : '  WAY: quick');
     for (const p of d.c.plan) if (['create', 'update'].includes(p.act)) log(`  connector ${p.act.padEnd(7)}${p.k}${p.changed?.length ? ` (${p.changed.length} settings)` : ''}`);
     log(d.open.length ? `OPEN, ${d.open.length}:\n  ${d.open.join('\n  ')}` : 'Nothing open: the plan is complete. The tested agent is frozen: this is what will be installed.');
     log(`Names of every setting by class: ${f}`);
+    if (!d.open.length) log(d.code.why.length ? next('backup', M) : next('prepare', M));
     return !d.open.length;
   }
 
@@ -300,7 +337,8 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     const back = {};
     for (const p of d.code.load.filter((x) => x.isNew)) back[p.idn] = await versions.load(c, { idn: p.idn, prefix: 'off', files: offFiles(p.files ? [...new Set([...p.files.keys()].map((n) => n.match(/^agents\/([^/]+)\//)?.[1]).filter(Boolean))] : []) });
     save(M.target, 'loaded.json', JSON.stringify({ release: R.release, at: now().toISOString(), yes: f.live, activate: done, off: back }, null, 1));
-    log('Production runs as before. Next: backup, its row in the Flight Book, then switch.');
+    log('Production runs as before.');
+    log(next('backup', M));
     return true;
   }
 
@@ -628,6 +666,7 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     const flag = (n) => { const i = rest.indexOf(n); return i < 0 ? '' : rest[i + 1] || ''; };
     const M = what && fs.existsSync(what) ? JSON.parse(fs.readFileSync(what, 'utf8')) : null;
     const idn = M?.target || what || '';
+    given = what || '';
     if (!['plan', 'prepare', 'backup', 'switch', 'verify', 'rollback', 'copies'].includes(mode) || !idn) stop('plan | prepare | backup | switch | verify | rollback | copies, then the manifest or the account ID');
     if (!/^[A-Za-z0-9_]+$/.test(idn)) stop('the file is not there, and this is no account ID');
     if (['plan', 'prepare', 'switch', 'verify'].includes(mode) && !M) stop(`${mode} needs the manifest`);
@@ -638,7 +677,7 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     if (['prepare', 'switch', 'rollback'].includes(mode) && blank(f.live)) stop('pass --allow-live "<who said yes, when>"');
     if (mode === 'plan') return plan(M);
     if (mode === 'prepare') return prepare(M, f);
-    if (mode === 'backup') { await backup(idn, flag('--by')); return true; }
+    if (mode === 'backup') { await backup(idn, flag('--by')); const R = M && json(idn, 'release.json'); if (R) log(next('switch', M, R.whole)); return true; }
     if (mode === 'copies') { copies(idn); return true; }
     if (mode === 'verify') return verify(M);
     return mode === 'switch' ? doSwitch(M, f) : rollback(idn, f);

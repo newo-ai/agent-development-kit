@@ -113,6 +113,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - **"I can't text you, so the team will call."** Two questions come before that (`references/situations.md`).
 - **"The link is on its way. Goodbye!"** The caller is left alone with it. Help them open it, or say that it comes in three minutes (`references/situations.md`, part 1a).
 - **Asking for the exact date when the caller said "Friday".** Friday is a complete answer.
+- **"What is the best number to reach you?"** The call brought it along. Last four digits, and "May I use it for ...?" (`references/situations.md`, part 2).
 - **The phone dialog used for the chat.** A chat has its own dialogs, `SDU-04 (T) · ...`. In a chat a typed number is not read back, and "the number you're calling from" does not exist.
 - **A sentence such as "says that it cannot".** Write the words the agent says. What is not written out is not said.
 
@@ -121,6 +122,7 @@ Then one message to the user: "These calls did not come up in our talk, but call
 - [ ] The user approved the main dialogs in the chat, and the list of the added ones.
 - [ ] The comparison table names every dialog of the base, and every template of the general file and of the industry: used, changed, or left out with the reason.
 - [ ] Words of the agent stand before every tool call on a call, a tool that only notes a value included.
+- [ ] In no dialog of a call does the agent ask for the number the caller rings from, except where the title says that none arrives (G-21), and there with the country code. `tools/contract_forge.py read` names every such line.
 - [ ] Every default of `references/situations.md` that applies has its dialog; the call-back question was asked.
 - [ ] Callers name a day or a time: G-13, G-19 and G-20 each have a dialog that names the template in its source row, or a line `No rough day G-NN: <reason>` in the log.
 - [ ] The languages of the dialogs are those of the languages row, each with its source: `tools/languages_check.py` with the requirements and the dialogs has no RED.

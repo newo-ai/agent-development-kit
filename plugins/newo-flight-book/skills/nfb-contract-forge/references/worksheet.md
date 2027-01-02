@@ -41,6 +41,7 @@ One row for each value in `plan.json`, `fields`. The script guesses the level an
 
 **How a value reaches the contract on a phone line:** as an argument of the action, through a recorder tool, or from the agent's own read-back. The caller's words alone do not count. Choose the way for each field; an argument of the action is the most reliable, because the action happens anyway.
 
+**The caller's number:** `no_caller_id` stays empty when calls bring the number along, as on every ordinary phone line. No call ever does: the ID of the requirement that says why. `read` names each line in which the agent asks for a number it already has; the dialog is changed first.
 **Values of the business** (`parameters` in the plan): each one gets a name for `nouns`, or `fact` when the agent only tells it: `parameters.md`.
 
 ## 3. Actions and gates

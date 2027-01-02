@@ -54,7 +54,7 @@ SHEET_WRITES = {"append_values", "update_values", "update_formulas", "update_spr
 CONTRACT = "Contract Design"
 CONTRACT_RANGE = re.compile(r"^(?:'Contract Design'|Contract Design)!A(\d+)(?::[A-Z]+\d*)?$")
 CONTRACT_STAMP = re.compile(r"^Read back on \d{4}-\d\d-\d\d from the contract installed on the agent at \d{4}-\d\d-\d\d \d\d:\d\d UTC\b")
-STAMP = re.compile(r'"\d{4}-\d\d-\d\d \d\d:\d\d')  # the first cell of a log row
+STAMP = re.compile(r'''"'?\d{4}-\d\d-\d\d \d\d:\d\d''')  # the first cell of a log row; an apostrophe keeps it text in the sheet
 
 
 def own_commands():

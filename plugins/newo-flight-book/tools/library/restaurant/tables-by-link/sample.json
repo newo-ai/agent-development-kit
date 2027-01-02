@@ -1,7 +1,7 @@
 {
  "id": "restaurant/tables-by-link",
  "industry": "restaurant",
- "version": "1.1.0",
+ "version": "1.2.0",
  "title": "Restaurant: the guest books on the restaurant's own page, the agent texts the link",
  "summary": "Answers every call, texts the link to the booking page and helps the guest to finish there. Large parties, existing reservations and everything for a person go to the team as a message.",
  "good_for": [
@@ -234,7 +234,14 @@
     "person",
     "message"
    ]
+  },
+  {
+   "id": "TL-22",
+   "title": "NO NUMBER ARRIVES · a web call",
+   "functions": [
+    "table_booking"
+   ]
   }
  ],
- "news": "The web chat has its own dialogs and wording: the link stands in the reply, the team is reached by phone or e-mail."
+ "news": "The number the guest calls from is offered by its last four digits; only when none arrives (a web call, a hidden number) the agent asks for the whole number, with the country code. Before: The web chat has its own dialogs and wording: the link stands in the reply, the team is reached by phone or e-mail."
 }

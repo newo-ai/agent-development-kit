@@ -29,6 +29,7 @@ import json
 import re
 import sys
 
+import caller_number
 import parameters
 
 SWITCH_S = 3.0  # seconds a scenario change costs, measured 2.5 to 3.8
@@ -57,6 +58,7 @@ DAY = re.compile(
     r"in (?:an?|a few|two|three|\d+) (?:hours?|days?|weeks?))\b", re.I)
 DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
 UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
+EMPTY = re.compile(r"\b(?:write|give|put|record|use|say)\s+[\"'“«](none|unknown|null|undefined|n/a|na|tbd|-)[\"'”»]", re.I)  # the platform drops these words
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
@@ -578,6 +580,8 @@ def read(dialogs, contract, layer=None):
     plan["questions_without_field"] = [{"question": q, "row": r, "decision": "<field, choice, or not a value>"}
                                        for q, r in open_questions.values()]
     plan["parameters"] = parameters.in_dialogs(dialogs)
+    plan["no_caller_id"] = ""  # the requirement that says why no call of this agent ever brings a number
+    notes += ["%s: %s" % found for found in caller_number.in_dialogs(dialogs)]
     return plan, list(dict.fromkeys(notes))
 
 
@@ -967,6 +971,11 @@ def days_in(dialogs, plan, contract):
     return [(n, rows, True) for n, rows in used] + [(n, rows, False) for n, rows in passed]
 
 
+def settings_of(settings):
+    """{name: value}, whatever form the settings were saved in; what was not given stays out."""
+    return {caller_number.SWITCH: setting(settings, caller_number.SWITCH)} if settings else {}
+
+
 def check_days(dialogs, plan, contract, texts, settings, red, look):
     """A caller names a day: is the calendar computed, does it reach the model, does a rule say what to do with it?"""
     days = days_in(dialogs, plan, contract)
@@ -1168,6 +1177,9 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
                 "tool\")" % (name, rows))
     for name, rows in wordless(dialogs, kinds, True):
         look(NOTED % (name, rows))
+    no_number = str(plan.get("no_caller_id") or "")
+    out += caller_number.in_dialogs(dialogs, no_number)
+    out += caller_number.in_contract({**contract.data, "_texts": None, "texts": texts, "layer": layer}, settings_of(settings), no_number)
     for number, rows in grouped((n, r["id"]) for d in dialogs or [] for r in d["rows"] for n in bad_phones(r)):
         red("%s is not a possible number (%s); use +1 650 555 01xx" % (number, rows))
     if report:
@@ -1189,6 +1201,10 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
+    for name, field in objects(layer, "fields").items():
+        for match in list(EMPTY.finditer(str(field.get("description", ""))))[:1]:
+            red("%s: the description orders the value \"%s\". The platform takes this word for an empty answer and drops it, so a gate that waits "
+                "for the field never opens. Write words that say it (\"has no insurance\"), or make it a yes/no field of its own" % (name, match.group(1)))
     for match in silences(own)[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
     for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):

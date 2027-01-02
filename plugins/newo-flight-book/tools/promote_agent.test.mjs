@@ -139,6 +139,38 @@ test('the texts that the agent builds come ahead, and a leftover of the earlier 
   assert.equal(await z.go('switch', ...z.yes, ...z.row), false);
   assert.ok(z.said.some((l) => /NOT built anew/.test(l)));
 });
+test('the text about the business keeps the facts of production', async () => {
+  const ABOUT = 'project_attributes_private_dynamic_business_context', text = (phone, menu) => `# **Base information**\n- **Business phone number:** ${phone}\n- **Menu:** ${menu}`;
+  const make = (phone, extra = {}) => {
+    const w = world();
+    w.S.attrs[ABOUT] = text(phone || 'null', 'tested'); w.S.attrs[`${ABOUT}_sources`] = `{"project_business_country": "US", "project_business_public_phone": ${JSON.stringify(phone)}}`;
+    w.P.attrs[ABOUT] = text('555-0199', 'old'); w.S.attrs.project_business_public_phone = phone; w.P.attrs.project_business_public_phone = '555-0199';
+    w.put({ ...w.M, keep: [...w.M.keep, 'project_business_public_phone'], ...extra });
+    return w;
+  };
+  for (const phone of ['', '555-0142']) {
+    const w = make(phone);
+    assert.equal(await w.go('plan'), true);
+    assert.ok(w.said.some((l) => /own facts in the text about the business: project_business_public_phone$/.test(l)));
+    await w.go('prepare', ...w.yes); await w.go('backup', '--by', 'Ann');
+    assert.equal(await w.go('switch', ...w.yes, ...w.row), true);
+    assert.equal(w.P.attrs[ABOUT], text('555-0199', 'tested'));
+    assert.deepEqual(JSON.parse(w.P.attrs[`${ABOUT}_sources`]), { project_business_country: 'US', project_business_public_phone: '555-0199' });
+  }
+  const own = make(''); own.S.attrs[ABOUT] = '# Our own words, without a number';
+  assert.equal(await own.go('plan'), false);
+  assert.ok(own.said.some((l) => /project_business_public_phone: production has its own value/.test(l)));
+});
+test('the plan names a switch that production keeps the other way', async () => {
+  const w = world(); w.S.attrs.mail = 'True'; w.P.attrs.mail = 'False'; w.put({ ...w.M, keep: [...w.M.keep, 'mail'] });
+  assert.equal(await w.go('plan'), true);
+  assert.ok(w.said.some((l) => /LOOK: switches that production keeps.*: mail\. /.test(l)));
+});
+test('every step prints the next command with all its flags', async () => {
+  const w = await ready(), line = (mode) => w.said.find((l) => l.startsWith('Next: ') && l.includes(` ${mode} `)) || '';
+  assert.match(line('prepare'), /m\.json --allow-live "/); assert.match(line('backup'), /--by "/);
+  assert.match(line('switch'), /--confirm PRD1 --allow-live ".*" --row ".*" --wait 30$/);
+});
 test('prepare changes nothing that runs', async () => {
   const w = world(), before = JSON.stringify([w.P.attrs, w.P.projects, w.P.runs, w.P.voice]);
   await w.go('plan');

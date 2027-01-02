@@ -51,6 +51,7 @@ The lines are proposals, not proven texts. The user approves each dialog that st
 | G-18 | The agent stays on the line while the caller fills in the form | the agent sends links to a page with a form |
 | G-19 | A time when the business is closed: "in the morning" | **always when callers name a day or a time** |
 | G-20 | "Late" | **always when callers name a day or a time** |
+| G-21 | No number arrives: a web call, a hidden number | the agent uses a phone number |
 
 Add from your own knowledge of the business: an emergency (`templates-clinic.md`, C-05; `templates-home-services.md`, H-02), an unhappy caller, silence, an interruption.
 
@@ -381,3 +382,18 @@ U: Perfect.
 ```
 
 "Late", "early", "after work", "around noon" are never a reason to ask for the exact time. Kind b searches the end of the day, c passes "late" on, d sends the link. The last and the first time come from the business (kitchen hours, last appointment), not from the closing hour alone: ask the owner.
+
+## G-21 · No number arrives: a web call
+
+The title says why there is none. Everywhere else the agent offers the number by its last four digits.
+
+```
+A: And the last question: what is your phone number, with the country code?
+U: Plus one, 650 555 0142.
+A: Plus one, six five zero, five five five, zero one four two. Is that right?
+U: Yes.
+A: Thank you, Jordan. I'm passing your message to the team right now.
+→ message to the team with phone=+1 650 555 0142; result: passed on
+```
+
+They leave the country code out: the agent takes the one of the business's country and does not ask again. In the chat a typed number is not read back (`templates-chat.md`).

@@ -13,7 +13,9 @@
 | # | Do | Good when |
 |---|---|---|
 | 1 | Fill the manifest: copy `templates/promote-manifest.json` into the project folder, never into a repository. Both IDNs, everything that names the test account or a tester (`source_marks`), the go-live values (`set`, test mode off), `knowledge`: `staging` (what was tested) or `production` (what the business changed there meanwhile) | no `<...>` is left |
-| 2 | `plan <manifest>`: reads both accounts, writes nothing. Give every open setting, connector, webhook and project a class | "Nothing open: the plan is complete" |
+| 1a | **Compare the settings from which the contract is built**, before the plan. The contract is built anew on production with production's settings, so a switch that is on in the test and off there builds another agent than the one that was tested: sending e-mails or texts, transfer, booking, languages, working hours, the web chat. Decide for each that differs: the tested value goes into `set`, or production's value stays, and the test account gets it too and is tested with it | the two lists are equal, or each difference is agreed |
+| 2 | `plan <manifest>`: reads both accounts, writes nothing. Give every open setting, connector, webhook and project a class | "Nothing open: the plan is complete", and each switch in its `LOOK` line is meant |
+| 2a | **The facts in the text about the business** (phone number, address, name) come from production: the plan puts them right and names them. It stops when the text is written in another way and the fact is not found: give the test account the same value, install there, plan again | no fact of the test account is left |
 | 3 | **Read the values that reach real people**, not only the counts: transfer numbers, report addresses, test mode, languages, time zone, links | each one is the production's own or agreed |
 | 4 | **Rehearse once per business** on a test account that runs the agent of production, or an older one: `prepare`, `backup`, `switch`, `verify`, `rollback` | all five end clean |
 | 5 | `prepare <manifest> --allow-live "<who, when>"`: loads the new code into production as versions that nobody runs, and lets the platform check and build them. It is a write on a production account, so it has its own "yes"; callers hear no difference. A core from the registry needs no loading | "loaded and checked by the platform, not active" for every project |
@@ -22,6 +24,8 @@
 What cannot be prepared by you (a key of the booking system, a restaurant or clinic ID, an access that somebody else gives) is asked for on the first day of the project, not on the day of the move: this is what takes days.
 
 ## The day: two commands, one "yes"
+
+Each step prints the next command in full, with all its flags. Copy it, fill in what stands in `<...>`, and never type it from memory.
 
 1. **The copy:** `backup <manifest> --by "<the person whose computer this is>"`. One zip: the projects with their code and knowledge, all settings, all connectors with their keys, the webhooks. The tool opens it again and compares it with the account.
 2. **Its row in the Flight Book, at once:** the tool prints it, you append it to the Implementation Log as it is: `Production copy: PROD_<IDN>_<date>_<time>Z.zip, … on the computer "<name>" of <person>, folder … Only <person> can bring it back`. Whoever needs the way back later sees whom to ask.

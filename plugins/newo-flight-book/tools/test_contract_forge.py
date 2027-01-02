@@ -168,6 +168,16 @@ class Fields(unittest.TestCase):
         self.assertEqual(fields["machines"]["level"], "asked")
         self.assertEqual(fields["user_name"]["level"], "template")
 
+    def test_a_call_that_asks_for_the_number_it_came_from(self):
+        ask = ["SDU-09.1", "", "", "Agent", "What is your phone number?"]
+        phone, web = ([["SDU-09 · %s" % title], ask] for title in ("HAPPY PATH · a call back", "NO NUMBER ARRIVES · a web call"))
+        told = lambda rows: [t for t in red(forge.parse_dialogs(sheet(REQUEST, rows)), self.plan, CONTRACT) if "the call brings it along" in t]
+        self.assertIn("SDU-09.1", told(phone)[0])
+        self.assertEqual(told(web), [])
+        self.assertTrue([n for n in forge.read(forge.parse_dialogs(sheet(phone)), forge.Contract(CONTRACT))[1] if "SDU-09.1" in n and "phone number" in n])
+        self.plan["no_caller_id"] = "R-12"
+        self.assertEqual(told(phone), [])
+
     def test_new_fields_are_red_before_the_layer(self):
         self.assertTrue([t for t in red(self.dialogs, self.plan, CONTRACT) if "company" in t and "not a field" in t])
 
@@ -390,6 +400,13 @@ class Layer(unittest.TestCase):
         found = " ".join(t for _, t in forge.check(plan, forge.Contract(CONTRACT), [], None, None, layer))
         self.assertIn("orders silence", found)
         self.assertIn("digits of an example", found)
+
+    def test_a_value_that_the_platform_drops_is_red(self):
+        def found(text):
+            layer = {"fields": {"insurance": {"description": text}}}
+            return " ".join(t for _, t in forge.check({"decided": True}, forge.Contract(CONTRACT), [], None, None, layer))
+        self.assertIn('orders the value "none"', found('No insurance is an answer: write "none".'))
+        self.assertNotIn("orders the value", found('No insurance is an answer: write "has no insurance", never a single word like none.'))
 
     def test_impossible_numbers(self):
         def row(text):

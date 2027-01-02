@@ -31,6 +31,7 @@ Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->`
 | TS-25 (T) | IN THE CHAT · only a number: nothing is said about a reservation | existing_reservation |
 | TS-26 (T) | IN THE CHAT · a person is asked for | person, message |
 | TS-27 (T) | IN THE CHAT · a second table | second_booking |
+| TS-28 | NO NUMBER ARRIVES · a web call | table_booking |
 
 `(T)` after the number: the dialog of a chat on the website, written as people type. They belong to the agent only when its Requirements have a web chat; without one leave them out.
 
@@ -510,4 +511,23 @@ U: yep
 A: I'm booking your table right now.
 -> submit_booking_second(time_slot=2027-01-09 18:00, caller_agreed=true, party_size=3, full_name="Clara Whitfield", phone_confirmed=true, seating=patio)
 <- booked: 3 guests, Saturday January 9, 6:00 PM, patio
+```
+
+## TS-28 · NO NUMBER ARRIVES · a web call
+
+Functions: table_booking
+
+```
+A: 7:00 PM is free, indoors. What name is it for?
+U: Nora Whitfield.
+A: Thank you, Nora. What is your phone number, with the country code?
+U: Plus one, 650 555 0122.
+A: Plus one, six five zero, five five five, zero one two two. Is that right?
+U: Yes.
+A: So that is a table for two on Friday, January eighth, at seven, indoors, for Nora Whitfield. Did I get everything right?
+U: Yes.
+A: I'm booking your table right now.
+-> submit_booking(time_slot=2027-01-08 19:00, caller_agreed=true, party_size=2, full_name="Nora Whitfield", phone_number=16505550122, phone_confirmed=true, seating=indoors)
+<- booked: 2 guests, Friday January 8, 7:00 PM, indoors
+A: Wonderful, it's booked: two people on Friday, January eighth, at seven, indoors. Is there anything else I can help you with?
 ```

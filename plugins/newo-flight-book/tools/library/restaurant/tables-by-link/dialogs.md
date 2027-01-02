@@ -25,6 +25,7 @@ Fictional business, people and numbers. `A:` is the agent, `U:` the caller, `->`
 | TL-19 (T) | IN THE CHAT · several messages in a row, and a question in the middle | table_booking, questions |
 | TL-20 (T) | IN THE CHAT · a large party, reached by e-mail | large_party, message |
 | TL-21 (T) | IN THE CHAT · a person is asked for | person, message |
+| TL-22 | NO NUMBER ARRIVES · a web call | table_booking |
 
 `(T)` after the number: the dialog of a chat on the website, written as people type. They belong to the agent only when its Requirements have a web chat; without one leave them out.
 
@@ -349,4 +350,19 @@ A: I'm sorry about that, Oscar. I'm passing your message to the team right now.
 -> relay_message(message="Was charged twice last night", full_name="Oscar Lindt", phone_number=6505550181, phone_confirmed=true)
 <- done
 A: Your message has gone to the team. Is there anything else?
+```
+
+## TL-22 · NO NUMBER ARRIVES · a web call
+
+Functions: table_booking
+
+```
+A: Two people on Friday, January eighth, at seven. I can text you the link to reserve it. What is your phone number, with the country code?
+U: Plus one, 650 555 0142.
+A: Plus one, six five zero, five five five, zero one four two. Is that right?
+U: Yes.
+A: I'm texting you the link right now.
+-> send_link(phone_number=16505550142, phone_confirmed=true)
+<- sent
+A: The text is sent. Your table is reserved once you finish on that page. Please tell me when you see it.
 ```

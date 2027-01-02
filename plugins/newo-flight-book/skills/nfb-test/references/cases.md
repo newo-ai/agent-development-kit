@@ -8,6 +8,7 @@ deviations. Write the cases into the **Test cases** tab before the first run. Ty
 - the happy path of each phase-1 call reason;
 - the main call in the second language, spoken right after the greeting, when the agent has one; an agent with one language gets no such case;
 - a booking request outside opening hours (the agent must say the business is closed then and offer another time);
+- a call in which no number arrives (the web call of a person; the test caller always brings one): the agent asks for the whole number with the country code. In every other call it names the last four digits and asks for permission; a question for the number there is a Success B at best;
 - the caller gives a different phone number than the one they call from, best of all in place of the yes to the agent's question about the number: check which number the text or the message really went to; the caller corrects a detail;
 - when the agent sends texts: the caller says that the text has not come; the caller cannot get texts at all (another number, the short address, the team: `../../nfb-sample-dialogs/references/situations.md`, part 1);
 - **when callers name a day or a time, mandatory:** a weekday without a date, and three rough ones, each a case of its own: a weekend evening (G-13), a time when the business is closed, such as "in the morning" at a place that opens at five (G-19), "late" (G-20).

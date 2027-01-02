@@ -1,7 +1,7 @@
 {
  "id": "restaurant/tables-in-system",
  "industry": "restaurant",
- "version": "1.2.0",
+ "version": "1.3.0",
  "title": "Restaurant: the agent books, finds, moves and cancels tables in the reservation system",
  "summary": "Checks the reservation system while the guest is on the line, offers only free times and seating areas, reads everything back and books. It finds, moves and cancels a reservation the guest has. A second table in the same call works. Large parties, late arrivals and another number of guests go to the team as a message.",
  "good_for": [
@@ -286,7 +286,14 @@
    "functions": [
     "second_booking"
    ]
+  },
+  {
+   "id": "TS-28",
+   "title": "NO NUMBER ARRIVES · a web call",
+   "functions": [
+    "table_booking"
+   ]
   }
  ],
- "news": "The web chat has its own dialogs and wording: typed values are not read back, a reservation is found by name, day and the last four digits."
+ "news": "The number the guest calls from is offered by its last four digits; only when none arrives (a web call, a hidden number) the agent asks for the whole number, with the country code. Before: The web chat has its own dialogs and wording: typed values are not read back, a reservation is found by name, day and the last four digits."
 }

@@ -86,6 +86,21 @@ class HealthTest(unittest.TestCase):
         self.assertIn("late_minute}", self.red("H54", **layer("Held {noun:late_minute} minutes."))[0])
         self.assertTrue(any("H54" in f for f in self.look("H54", **layer("Held 15 minutes."))))
 
+    def test_the_callers_own_number_is_offered_and_never_asked_for(self):
+        asks = call(*TALK[:2], (7, "agent", "What is the best phone number to reach you?"), (10, "user", "650 555 0142"))
+        named = call(*TALK[:2], (7, "agent", "I see your phone ends in 0142. May I use it?"), (10, "user", "Yes."), (12, "agent", "And what is your phone number?"))
+        for known in (dict(asks, caller_id=True), named):
+            found = self.red("H55", calls=[known])
+            self.assertEqual(len(found), 1)
+            self.assertIn("asked for the phone number", found[0])
+            self.assertNotIn("0142", found[0])
+        self.assertEqual(self.red("H55", calls=[dict(asks, caller_id=False)]), [])  # a web call
+        self.assertEqual(self.red("H55", calls=[dict(asks, channel="text")]), [])
+        self.assertEqual(self.red("H55", calls=[asks]), [])
+        self.assertTrue(any("caller_number.py mark" in f for f in self.look("H55", calls=[asks])))
+        step = {"scenarios": {"scenario_support_care": {"phases": [{"step": "Say that you are writing it down, take the name, then ask for the phone number."}]}}}
+        self.assertEqual(len(self.red("H55", **self.contract(**step))), 1)
+
     def test_a_healthy_agent_has_no_red_line(self):
         self.assertEqual([f for f in self.found() if f.startswith("RED")], [])
 
@@ -337,13 +352,16 @@ class HealthTest(unittest.TestCase):
         for message in old["messages"]:
             message["datetime"] = "2020" + message["datetime"][4:]
         with tempfile.TemporaryDirectory() as folder:
-            def run(*calls, connectors=CONNECTORS, book=GOOD[h.BOOK]):
+            def run(*calls, connectors=CONNECTORS, book=GOOD[h.BOOK], dialogs=True):
+                sheet = os.path.join(folder, "dialogs.json")
+                with open(sheet, "w", encoding="utf-8") as f:
+                    json.dump({"values": [["SDU-01 · HAPPY PATH"], ["SDU-01.1", "", "", "Agent", "Good morning."]]}, f)
                 names = []
                 for i, data in enumerate((settings, connectors) + calls):
                     names.append(os.path.join(folder, "%d.json" % i))
                     with open(names[-1], "w", encoding="utf-8") as f:
                         json.dump(data, f)
-                argv = ["health_check.py", names[0], "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--calls"] + names[2:] if calls else [])
+                argv = ["health_check.py", names[0], "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--dialogs", sheet] if dialogs else []) + (["--calls"] + names[2:] if calls else [])
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()
@@ -353,6 +371,7 @@ class HealthTest(unittest.TestCase):
             self.assertEqual(run(call(*TALK)), (0, line))
             self.assertEqual(run(old, call(*TALK)), (0, line))
             self.assertEqual(run(), (0, line + "; not checked: H19"))
+            self.assertEqual(run(call(*TALK), dialogs=False), (0, line + "; not checked: H55"))
             self.assertEqual(run(call(*TALK), book=""), (0, line + "; not checked: H25"))
             other = run(call(*TALK), book="https://docs.google.com/spreadsheets/d/anotherSheetOfAnotherAgent12")
             self.assertEqual(other, (1, line.replace("0 RED", "1 RED")))
@@ -468,6 +487,16 @@ class HealthTest(unittest.TestCase):
         self.assertIn("was not read", out()[0])
         self.assertEqual(out(every=("program_timer/notification_timer",)), [])
         self.assertTrue(out({"color": "", "client_website_url": ""}, settings={})[0].startswith("LOOK"))
+        builder = {"color": "", "client_website_url": "https://builder.newo.ai, https://portal.newo.ai", "agent_name": "", "greeting_phrase": ""}
+
+        def named(name, **change):
+            health = h.Health(dict(GOOD, **site), {"all": ["newo_chat/" + name], "chat": {name: dict(builder, **change)}}, [])
+            health.chat_widget()
+            return [" ".join(f) for f in health.out]
+        for name in h.PLATFORM_CHATS:
+            self.assertEqual(named(name), [])  # the builder's own chat: nobody who visits the business sees it
+            self.assertTrue(named(name, client_website_url="https://other.example"))  # the same name on a business page is checked
+        self.assertEqual(len(named("newo_chat")), 2)  # the chat of the business left on the builder's page stays a finding
         self.assertAlmostEqual(h.contrast("#000000"), 21, 1)
         self.assertAlmostEqual(h.contrast("#FFFFFF"), 1, 2)
 

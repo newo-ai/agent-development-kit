@@ -226,6 +226,13 @@ class Session(unittest.TestCase):
         self.write_log()
         self.assertIsNone(self.send("Stop"))
 
+    def test_a_date_that_is_kept_as_text_in_the_sheet_is_a_row_too(self):
+        self.load("nfb-build")
+        self.read_log()
+        self.change()
+        self.send("PostToolUse", "mcp__sheets__append_values", {"spreadsheetId": BOOK, "range": "'Implementation Log'!A:D", "values": [["'" + ROW[0][0]] + ROW[0][1:]]})
+        self.assertIsNone(self.send("Stop"))
+
     def install(self, kind="PostToolUse"):
         return self.send(kind, "mcp__newo-knowledge__reinstall_agent", {"organization_id": "o-1"})
 
