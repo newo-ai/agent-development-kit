@@ -65,7 +65,7 @@ import samples
 import sound
 import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
-                            objects, silences, stored, unread_keys, unwrap, values)
+                            objects, silences, stored, unread_keys, unwrap, values, without_words)
 from languages_check import CODES, check_connectors, names
 
 SET, PRIVATE, AGENT = "project_attributes_setting_", "project_attributes_private_dynamic_", "project_representative_agent_"
@@ -229,6 +229,9 @@ class Health:
                 continue  # a phrase here would call the tool twice
             if not ((tool.get("commit") or target.get("commit") or {}).get("phrases")):
                 self.look("H4", "%s has no words before the call. Does a step give them?" % name)
+        for name, places in without_words(self.contract, self.silent):
+            self.red("H44", "%s may be called without a word (%s): neither its description nor a general rule that the layout shows orders the line first"
+                     % (name, ", ".join(places)))
         own = json.dumps(self.layer, ensure_ascii=False)
         for name, scenario in self.contract.scenarios.items():
             for order in dict.fromkeys(m.group(0) for m in silences(json.dumps(scenario, ensure_ascii=False))):

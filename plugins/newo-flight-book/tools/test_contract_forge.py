@@ -701,6 +701,25 @@ class WordsBeforeATool(unittest.TestCase):
         self.assertIn("the step of care orders silence", shown)
         self.assertIn("route_call: no commit phrase", shown)
 
+    def test_a_phrase_alone_is_not_an_order(self):
+        """The phrase is in the contract, but nothing that the model reads tells it to say the phrase first."""
+        def quiet(description="Finds the department.", step="Find the department.", blocks=None, rules=None):
+            tool = {"schema": {"name": "route_call", "description": description}, "commit": {"phrases": {"English": "One moment, please."}}}
+            care = {"phases": [{"slot": "routing", "native": "route_call", "step": step}]}
+            data = {**self.CONTRACT, "native_tools": {"route_call": tool}, "scenarios": {"care": care}}
+            data["standing_rules"] = rules or []
+            if blocks:
+                data.update(default_layout="short", layouts={"short": {"blocks": blocks}})
+            return [name for name, _ in forge.without_words(forge.Contract(data))]
+        self.assertEqual(["route_call"], quiet())
+        self.assertEqual([], quiet("FIRST say what you heard, THEN call it, in the same turn."))
+        self.assertEqual([], quiet({"cases": [{"value": "Say one short line and call it in the same turn."}]}))
+        self.assertEqual([], quiet(step='Say "One moment, please." and call route_call in the same turn.'))
+        rule = ["NO SILENCE BEFORE A TOOL: say its commit phrase first."]
+        self.assertEqual([], quiet(rules=rule))
+        self.assertEqual(["route_call"], quiet(rules=rule, blocks=["role", "scenario"]))
+        self.assertEqual([], quiet(rules=rule, blocks=["role", "standing_rules"]))
+
     def test_a_short_answer_before_the_call_is_right(self):
         spoken = copy.deepcopy(self.SILENT)
         spoken.insert(4, ["SDU-05.025", "0", "1", "Agent", "Got it, Dental. One moment, please.", "", "", "", ""])
