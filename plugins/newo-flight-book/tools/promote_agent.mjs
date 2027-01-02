@@ -90,7 +90,7 @@ export async function pool(list, work, n = 10) {
   await Promise.all(Array.from({ length: Math.min(n, todo.length) }, async () => { while (todo.length) { const x = todo.shift(); try { await work(x); } catch { await work(x); } } }));
 }
 
-export default function promote({ api, archive, createZip, yaml, links, versions, know, client, home = os.homedir(), now = () => new Date(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log, who = { computer: os.hostname(), user: os.userInfo().username } }) {
+export default function promote({ api, archive, createZip, yaml, links, versions, know, install, client, home = os.homedir(), now = () => new Date(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log, who = { computer: os.hostname(), user: os.userInfo().username } }) {
   // ---- files
   const dir = (idn) => { const d = path.join(home, '.newo/deploys', idn, 'promote'); fs.mkdirSync(d, { recursive: true, mode: 0o700 }); return d; };
   const save = (idn, n, d) => { const f = path.join(dir(idn), n); fs.writeFileSync(f, d, { mode: 0o600 }); return f; };
@@ -449,7 +449,8 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     await pool(t.gone, (id) => know.remove(c, id), 4);
     return t.gone.length;
   }
-  // settings, connectors and new articles first: a version reads them in the first seconds after it is activated
+  // settings, connectors and new articles first: a version reads them in the first seconds after it is activated. Also the texts that the agent builds
+  // from other settings (greeting, persona, contract, business facts): they come built from the tested agent, or the callers would hear the earlier ones
   async function quick(c, { rows, skip, connectors, learn, activate, lap }) {
     const [n, , t] = await Promise.all([writeRows(c, rows, skip), connect(c, connectors), teach(c, learn)]);
     await pool(Object.entries(activate), ([idn, link]) => versions.activate(c, idn, link));
@@ -458,6 +459,19 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     lap(`the agent runs: ${n} settings, ${connectors.length} connectors, ${Object.keys(activate).length} projects`);
     const gone = await forget(c, t);
     if (learn.length) lap(`knowledge complete, ${gone} earlier articles taken away`);
+  }
+
+  // The platform builds the contract anew only after some activations, so the tool asks for it every time and waits for the report of this very install.
+  const REPORT = 'project_attributes_private_dynamic_cv2_install_report';
+  async function compile(c) {
+    const t0 = now().getTime();
+    await install(c);
+    for (let i = 0; i < 40; i += 1) {
+      await sleep(3000);
+      const rep = str(byIdn((await api.getCustomerAttributes(c, true)).attributes).get(REPORT)?.value), ran = Date.parse(rep.match(/["']ran["']\s*:\s*["']([^"']+)/)?.[1] || '');
+      if (ran >= t0 - 2000) return /["']installed["']\s*:\s*(true|True)/.test(rep);
+    }
+    return false;
   }
 
   // the first start of the projects installs the contract anew and may write its own defaults: put the image's values back until two readings are equal
@@ -475,9 +489,9 @@ export default function promote({ api, archive, createZip, yaml, links, versions
 
   // ---- comparing
   function differences(idn, want, have, skip, conSkip, marks = []) {
-    const bad = [], I = byIdn(attrsOf(want.files, idn)), A = byIdn(attrsOf(have.files, idn));
+    const bad = [], anew = [], I = byIdn(attrsOf(want.files, idn)), A = byIdn(attrsOf(have.files, idn));
     let equal = 0;
-    for (const [k, a] of I) { if (str(A.get(k)?.value) === str(a.value)) equal += 1; else if (!hit(skip, k)) bad.push(`setting ${k} differs`); }
+    for (const [k, a] of I) { if (str(A.get(k)?.value) === str(a.value)) equal += 1; else if (!hit(skip, k)) bad.push(`setting ${k} differs`); else if (want.before && str(A.get(k)?.value) === str(want.before.get(k)?.value)) bad.push(`setting ${k} still has the value of the earlier agent`); else anew.push(k); }
     for (const k of want.gone || []) if (A.has(k)) bad.push(`leftover ${k} is back`);
     for (const [k, a] of A) for (const f of marks) if (str(a.value).includes(f)) bad.push(`setting ${k} names the source account`);
     const x = codes(want.files, idn, want.runs), y = codes(have.files, idn, have.runs);
@@ -493,14 +507,15 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     const learned = articlesOf(have.files, idn);
     for (const [n, l] of articlesOf(want.files, idn)) { const d = unlike(l, learned.get(n) || []); if (d.add.length || d.del.length) bad.push(`knowledge of ${n}: ${d.add.length} articles missing, ${d.del.length} too many`); }
     if (want.hooks && JSON.stringify(want.hooks) !== JSON.stringify(hooks(have.webhooks))) bad.push('the webhooks differ');
-    return { bad, equal, all: I.size };
+    return { bad, anew, equal, all: I.size };
   }
-  const told = (d) => { log(`  ${d.equal} of ${d.all} settings equal; ${d.bad.length} problem(s)`); d.bad.forEach((x) => log(`    ${x}`)); return !d.bad.length; };
+  const told = (d) => { log(`  ${d.equal} of ${d.all} settings equal; ${d.bad.length} problem(s)`); if (d.anew.length) log(`    written anew by the agent since its start: ${d.anew.join(', ')}`); d.bad.forEach((x) => log(`    ${x}`)); return !d.bad.length; };
   async function verify(M) {
     const a = json(M.target, 'installed.json') || stop('nothing was installed from this computer yet');
     const have = await readAll(await client(M.target));
     have.files = unzip(have.zip);
-    const d = differences(M.target, { files: unzip(load(M.target, 'installed.zip')), connectors: a.connectors, gone: a.gone, hooks: a.hooks }, have, rx(M.recomputed), rx(M.connectors?.recomputed), M.source_marks);
+    const old = load(M.target, a.copy), before = old && byIdn(attrsOf(unzip(open(old).zip), M.target)); // what the earlier agent had: a value of it must not survive
+    const d = differences(M.target, { files: unzip(load(M.target, 'installed.zip')), connectors: a.connectors, gone: a.gone, hooks: a.hooks, before }, have, rx(M.recomputed), rx(M.connectors?.recomputed), M.source_marks);
     const rep = str(byIdn(attrsOf(have.files, M.target)).get('project_attributes_private_dynamic_cv2_install_report')?.value);
     if (M.contract !== false && !/["']?installed["']?\s*:\s*(true|True)/.test(rep)) d.bad.push('the contract report does not say "installed"');
     return told(d);
@@ -529,19 +544,21 @@ export default function promote({ api, archive, createZip, yaml, links, versions
     save(M.target, 'installed.json', JSON.stringify({ release: R.release, at: now().toISOString(), yes: f.live, row: f.row, copy: json(M.target, 'copy.json').file, gone, hooks: hooks(target.webhooks), connectors: d.c.plan.filter((p) => ['create', 'update', 'same'].includes(p.act)) }));
     await quiet(c, f.wait); // once more, right before the switch
     const t0 = now(), lap = (n) => log(`  ${((now() - t0) / 1000).toFixed(1).padStart(5)} s  ${n}`);
+    let built = true;
     try {
       const list = d.c.plan.filter((p) => p.act === 'update');
       if (f.whole) { await upload(c, image, d.b.projects); lap('the new agent is published'); await connect(c, list); lap('its connectors are set: it is complete'); } else {
-        await quick(c, { rows: d.b.rows, skip: rx(M.recomputed), connectors: list, learn: d.code.learn, activate, lap });
+        await quick(c, { rows: d.b.rows, skip: [], connectors: list, learn: d.code.learn, activate, lap });
       }
       await removeSettings(c, gone);
+      if (M.contract !== false) { built = await compile(c); lap(built ? 'the contract is built anew' : 'the contract was NOT built anew within two minutes'); }
       const n = await settle(c, d.b.rows, rx(M.recomputed)); lap(`settings at rest, ${n} put back after the start`);
     } catch (e) {
       log(`FAILED: ${e.message}. Bringing the copy back now.`);
       const ok = await restore(M.target, c, copy);
       stop(ok ? 'the switch failed, production is back as it was before' : 'the switch failed and the way back is not clean: read the list above and act now');
     }
-    const ok = await verify(M); lap('compared');
+    const ok = await verify(M) && built; lap('compared');
     log(ok ? 'DONE: production carries the tested agent.' : `NOT CLEAN: read the list. Way back: rollback ${M.target}.`);
     log('Row for the Implementation Log:');
     log(`  Production updated: release ${R.release} from ${M.source} on ${M.target}, ${now().toISOString().slice(0, 16).replace('T', ' ')} UTC, yes by ${f.live}. ${ok ? 'Compared: no difference' : 'Compared: differences, see the answer'}. Way back: ${json(M.target, 'copy.json').file}`);
@@ -690,8 +707,10 @@ async function platform() {
       }
     },
   };
+  // the event that builds the contract anew from the settings of the account
+  const install = (c) => c.post('/api/v1/events/connector', { event_idn: 'cv2_install', connector_idn: 'system', integration_idn: 'system', project_idn: 'naf' });
   return {
-    api, archive, versions, know, createZip: zip.createZip, yaml: createRequire(cli)('js-yaml'),
+    api, archive, versions, know, install, createZip: zip.createZip, yaml: createRequire(cli)('js-yaml'),
     client: async (idn) => api.makeClient(false, await auth.getValidAccessToken({ idn }), { idn }),
     links: async (c) => new Map(await Promise.all((await api.listProjects(c)).map(async (p) => [p.idn, JSON.stringify((await v2.listCustomerLinks(c, p.idn)).map((l) => [l.project_version_id, l.updated_at]))]))),
   };

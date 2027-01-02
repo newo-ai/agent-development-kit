@@ -22,8 +22,8 @@ function createZip(files) {
 }
 
 function world() {
-  const S = { idn: 'STG1', attrs: { greeting: 'Hi from STG1', number: '555-0100', mode: 'True', flag: ' ', project_attributes_private_dynamic_cv2_install_report: '{"installed": true}' }, projects: { core: 'new code', booking: 'b' }, know: [{ topic_name: 'Hours', topic_summary: 'tested facts', topic_facts: [] }, { topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0100', model: 'new' }, hooks: [] };
-  const P = { idn: 'PRD1', attrs: { greeting: 'Hello', number: '555-0199', mode: 'False', old_switch: '1', old_flag: ' ' }, projects: { core: 'old code', legacy: 'l' }, know: [{ topic_id: 'k1', topic_name: 'Hours', topic_summary: 'old facts', topic_facts: [] }, { topic_id: 'k2', topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0199', model: 'old' }, hooks: [{ idn: 'report', url: 'https://example.com/a' }] };
+  const S = { idn: 'STG1', attrs: { greeting: 'Hi from STG1', number: '555-0100', mode: 'True', flag: ' ', project_attributes_private_dynamic_cv2_install_report: '{"installed": true}', project_attributes_private_dynamic_greeting: 'built for the new one' }, projects: { core: 'new code', booking: 'b' }, know: [{ topic_name: 'Hours', topic_summary: 'tested facts', topic_facts: [] }, { topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0100', model: 'new' }, hooks: [] };
+  const P = { idn: 'PRD1', attrs: { greeting: 'Hello', number: '555-0199', mode: 'False', old_switch: '1', old_flag: ' ', project_attributes_private_dynamic_greeting: 'built for the old one' }, projects: { core: 'old code', legacy: 'l' }, know: [{ topic_id: 'k1', topic_name: 'Hours', topic_summary: 'old facts', topic_facts: [] }, { topic_id: 'k2', topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0199', model: 'old' }, hooks: [{ idn: 'report', url: 'https://example.com/a' }] };
   const acc = { STG1: S, PRD1: P }, writes = [], faults = {}, sessions = [], loaded = []; let clock = Date.parse('2027-01-01T10:00:00Z'), version = 1;
   const local = (id) => ({ type: 'local', data: { project_version_id: id } });
   const born = (a) => { a.lib ||= {}; a.runs = {}; for (const [p, code] of Object.entries(a.projects)) { version += 1; a.lib[`v${version}`] = { p, code }; a.runs[p] = local(`v${version}`); } };
@@ -78,6 +78,7 @@ function world() {
     add: async (c, id, list) => { writes.push(`articles +${list.length}`); version += 1; c.a.know = [...c.a.know, ...list.map((t, i) => ({ ...t, topic_id: `n${version}-${i}` }))]; },
     remove: async (c, id) => { writes.push('article -'); c.a.know = c.a.know.filter((t) => t.topic_id !== id); },
   };
+  const install = async (c) => { writes.push('install'); if (!faults.install) c.a.attrs.project_attributes_private_dynamic_cv2_install_report = JSON.stringify({ ran: new Date(clock).toISOString(), installed: true }); if (faults.leftover) c.a.attrs.project_attributes_private_dynamic_greeting = 'built for the old one'; };
   const client = async (idn) => ({
     a: acc[idn],
     get: async () => ({ data: { items: sessions } }),
@@ -85,8 +86,8 @@ function world() {
     delete: async (url) => { writes.push('remove'); delete acc[idn].attrs[url.split('/').pop()]; },
   });
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'move-')), said = [];
-  const run = promote({ api, archive, createZip, yaml, client, home, versions, know, links: async (c) => new Map(Object.entries(c.a.runs).map(([p, l]) => [p, l.data.project_version_id])), now: () => new Date(clock), sleep: async (ms) => { clock += ms; if (faults.hangup) { sessions.length = 0; } }, log: (m) => said.push(m), who: { computer: 'desk', user: 'u' } });
-  const M = { source: 'STG1', target: 'PRD1', replace: [['STG1', 'PRD1']], source_marks: ['STG1', '555-0100'], keep: ['number'], set: { mode: 'False' }, remove: ['old_.*'], knowledge: 'staging', drop_projects: ['legacy'], recomputed: [], connectors: { own_settings: ['.*phone_number.*'] } };
+  const run = promote({ api, archive, createZip, yaml, client, home, versions, know, install, links: async (c) => new Map(Object.entries(c.a.runs).map(([p, l]) => [p, l.data.project_version_id])), now: () => new Date(clock), sleep: async (ms) => { clock += ms; if (faults.hangup) { sessions.length = 0; } }, log: (m) => said.push(m), who: { computer: 'desk', user: 'u' } });
+  const M = { source: 'STG1', target: 'PRD1', replace: [['STG1', 'PRD1']], source_marks: ['STG1', '555-0100'], keep: ['number'], set: { mode: 'False' }, remove: ['old_.*'], knowledge: 'staging', drop_projects: ['legacy'], recomputed: ['.*_private_dynamic_.*'], connectors: { own_settings: ['.*phone_number.*'] } };
   const file = path.join(home, 'm.json'), put = (m) => fs.writeFileSync(file, JSON.stringify(m)); put(M);
   const yes = ['--confirm', 'PRD1', '--allow-live', 'the owner, today'], row = ['--row', 'https://docs.google.com/spreadsheets/d/x/edit#gid=2&range=A9:D9'];
   return { loaded, off, S, P, M, put, file, run, writes, said, faults, sessions, home, yes, row, tick: (min) => { clock += min * 60e3; }, go: (...a) => run([a[0], file, ...a.slice(1)]) };
@@ -124,6 +125,20 @@ test('the whole way: plan, copy, switch, and back', async () => {
   assert.ok(w.said.some((l) => /Production updated: .*Way back: PROD_PRD1_/.test(l)));
 });
 
+test('the texts that the agent builds come ahead, and a leftover of the earlier agent is a problem', async () => {
+  const w = await ready();
+  assert.equal(await w.go('switch', ...w.yes, ...w.row), true);
+  const at = (x) => w.writes.findIndex((y) => y.startsWith(x));
+  assert.ok(at('set project_attributes_private_dynamic_greeting') >= 0 && at('set project_attributes_private_dynamic_greeting') < at('activate') && at('activate') < at('install'));
+  assert.equal(w.P.attrs.project_attributes_private_dynamic_greeting, 'built for the new one');
+  assert.ok(w.said.some((l) => /written anew by the agent since its start: project_attributes_private_dynamic_cv2_install_report$/.test(l)));
+  const x = await ready(); x.faults.leftover = true;
+  assert.equal(await x.go('switch', ...x.yes, ...x.row), false);
+  assert.ok(x.said.some((l) => /dynamic_greeting still has the value of the earlier agent/.test(l)));
+  const z = await ready(); z.faults.install = true;
+  assert.equal(await z.go('switch', ...z.yes, ...z.row), false);
+  assert.ok(z.said.some((l) => /NOT built anew/.test(l)));
+});
 test('prepare changes nothing that runs', async () => {
   const w = world(), before = JSON.stringify([w.P.attrs, w.P.projects, w.P.runs, w.P.voice]);
   await w.go('plan');

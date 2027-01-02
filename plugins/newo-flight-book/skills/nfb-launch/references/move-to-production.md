@@ -26,7 +26,7 @@ What cannot be prepared by you (a key of the booking system, a restaurant or cli
 1. **The copy:** `backup <manifest> --by "<the person whose computer this is>"`. One zip: the projects with their code and knowledge, all settings, all connectors with their keys, the webhooks. The tool opens it again and compares it with the account.
 2. **Its row in the Flight Book, at once:** the tool prints it, you append it to the Implementation Log as it is: `Production copy: PROD_<IDN>_<date>_<time>Z.zip, … on the computer "<name>" of <person>, folder … Only <person> can bring it back`. Whoever needs the way back later sees whom to ask.
 3. **The "yes"** of the person in charge, for exactly this move: agent, IDN, release, test results, open defects, the way back. A yes for the last release is not one for this.
-4. **The button:** `switch <manifest> --confirm <IDN> --allow-live "<who, when>" --row "<link to the row of step 2>" --wait 30`. It waits for a free line, writes only the settings, connectors and articles that differ, activates the loaded versions, compares everything and prints the second row for the log. Choose a quiet hour. In a rehearsal the new agent ran 2 to 3 seconds after the start and everything was compared after 20; the way back took 4 seconds and was compared after 46.
+4. **The button:** `switch <manifest> --confirm <IDN> --allow-live "<who, when>" --row "<link to the row of step 2>" --wait 30`. It waits for a free line, writes only the settings, connectors and articles that differ, activates the loaded versions, has the agent build its contract anew, compares everything and prints the second row for the log. Choose a quiet hour. In rehearsals the new agent ran about 3 seconds after the start, its contract was rebuilt after 13 to 33 seconds and everything was compared within a minute; the way back took 4 to 7 seconds and was compared after 40 to 46.
 5. **Read its last lines.** `DONE`: one call to the real number, then read the first real calls. `NOT CLEAN`: read the list and decide at once: repair or `rollback`.
 
 `switch` refuses, and nothing is changed, when: the copy is missing, damaged, older than 60 minutes or not in the Flight Book; production was changed after the copy or after the plan; somebody is on the line; a point of the plan is open; the code is not loaded. Do not go around a refusal: do what it names.
@@ -49,4 +49,9 @@ A write that fails twice brings the earlier agent back by itself. It says so.
 - The platform replaces the whole list of a connector's settings and resets what is left out: the tool always sends the full list.
 - It never buys, moves or re-points a phone number. It prints names of settings, never values.
 - Afterwards: the Agents tab (roles and status), the go-live date in the Executive Summary.
-- Tested with chats during the switch: every one was answered. Not measured yet: what a caller hears who calls in those seconds. So it waits for a free line; do not promise more.
+- **What a caller hears who is on the line during the switch** (measured with a few test calls and chats on a test account; a small sample, so do not promise more):
+  - Loading the code ahead (`prepare`) is not heard.
+  - The call is not cut off, what the caller said before stays, and a booking that runs at that moment is made once.
+  - For about 40 seconds the agent reacts 2 to 4 seconds later than usual. It may ask "Are you still on the line?" without need or leave out a question.
+  - A call that runs keeps the facts it began with: a new price or new hours are heard from the next call on.
+  So the button waits for a free line. Do not force it into a call; when one starts in those seconds, nothing has to be repaired.
