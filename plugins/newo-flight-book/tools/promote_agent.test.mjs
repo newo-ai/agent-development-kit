@@ -22,15 +22,18 @@ function createZip(files) {
 }
 
 function world() {
-  const S = { idn: 'STG1', attrs: { greeting: 'Hi from STG1', number: '555-0100', mode: 'True', project_attributes_private_dynamic_cv2_install_report: '{"installed": true}' }, projects: { core: 'new code', booking: 'b' }, know: 'tested facts', voice: { phone_number: '555-0100', model: 'new' }, hooks: [] };
-  const P = { idn: 'PRD1', attrs: { greeting: 'Hello', number: '555-0199', mode: 'False', old_switch: '1' }, projects: { core: 'old code', legacy: 'l' }, know: 'old facts', voice: { phone_number: '555-0199', model: 'old' }, hooks: [{ idn: 'report', url: 'https://example.com/a' }] };
-  const acc = { STG1: S, PRD1: P }, writes = [], faults = {}, sessions = []; let clock = Date.parse('2027-01-01T10:00:00Z'), version = 1;
-  for (const a of Object.values(acc)) a.link = Object.fromEntries(Object.keys(a.projects).map((p) => [p, 0]));
+  const S = { idn: 'STG1', attrs: { greeting: 'Hi from STG1', number: '555-0100', mode: 'True', flag: ' ', project_attributes_private_dynamic_cv2_install_report: '{"installed": true}' }, projects: { core: 'new code', booking: 'b' }, know: [{ topic_name: 'Hours', topic_summary: 'tested facts', topic_facts: [] }, { topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0100', model: 'new' }, hooks: [] };
+  const P = { idn: 'PRD1', attrs: { greeting: 'Hello', number: '555-0199', mode: 'False', old_switch: '1', old_flag: ' ' }, projects: { core: 'old code', legacy: 'l' }, know: [{ topic_id: 'k1', topic_name: 'Hours', topic_summary: 'old facts', topic_facts: [] }, { topic_id: 'k2', topic_name: 'Parking', topic_summary: 'yes', topic_facts: [] }], voice: { phone_number: '555-0199', model: 'old' }, hooks: [{ idn: 'report', url: 'https://example.com/a' }] };
+  const acc = { STG1: S, PRD1: P }, writes = [], faults = {}, sessions = [], loaded = []; let clock = Date.parse('2027-01-01T10:00:00Z'), version = 1;
+  const local = (id) => ({ type: 'local', data: { project_version_id: id } });
+  const born = (a) => { a.lib ||= {}; a.runs = {}; for (const [p, code] of Object.entries(a.projects)) { version += 1; a.lib[`v${version}`] = { p, code }; a.runs[p] = local(`v${version}`); } };
+  for (const a of Object.values(acc)) { a.drafts = {}; born(a); }
+  const off = 'switched off by the move to production';
   const out = (a) => createZip([
-    { name: 'customer.yaml', data: Buffer.from(yaml.dump({ projects: Object.keys(a.projects).map((idn) => ({ idn, is_auto_update_enabled: false, version: { source: 'local' } })) })) },
+    { name: 'customer.yaml', data: Buffer.from(yaml.dump({ projects: Object.keys({ ...a.projects, ...a.drafts }).map((idn) => ({ idn, is_auto_update_enabled: false, version: { source: 'local' } })) })) },
     { name: `${a.idn}/attributes.yaml`, data: Buffer.from(yaml.dump({ attributes: Object.entries(a.attrs).map(([idn, value]) => ({ idn, value })) })) },
-    { name: `${a.idn}/akb/Agent.yaml`, data: Buffer.from(a.know) },
-    ...Object.entries(a.projects).map(([p, code]) => ({ name: `${a.idn}/${p}/flow.nsl`, data: Buffer.from(code) })),
+    { name: `${a.idn}/akb/Agent.yaml`, data: Buffer.from(yaml.dump(a.know.map(({ topic_id, ...t }) => t))) },
+    ...Object.entries({ ...a.projects, ...a.drafts }).map(([p, code]) => ({ name: `${a.idn}/${p}/${code === off ? 'project.yaml' : 'flow.nsl'}`, data: Buffer.from(code) })),
   ]);
   const api = {
     listIntegrations: async () => [{ id: 'i1', idn: 'voice' }, { id: 'i2', idn: 'timer' }],
@@ -38,6 +41,7 @@ function world() {
     createConnector: async (c, i, d) => { writes.push(`create ${d.connector_idn}`); c.a.timer = true; },
     listOutgoingWebhooks: async (c) => c.a.hooks, listIncomingWebhooks: async () => [],
     getCustomerAttributes: async (c) => ({ attributes: Object.entries(c.a.attrs).map(([idn, value]) => ({ id: idn, idn, value })) }),
+    createCustomerAttribute: async (c, a) => { writes.push(`new ${a.idn}`); c.a.attrs[a.idn] = a.value; },
     updateCustomerAttribute: async (c, a) => { writes.push(`set ${a.idn}`); c.a.attrs[a.idn] = a.value; },
   };
   const archive = {
@@ -45,12 +49,34 @@ function world() {
     importCustomerArchive: async (c, zip) => {
       writes.push('import');
       const f = unzip(zip), idn = c.a.idn;
-      c.a.projects = Object.fromEntries(yaml.load(f.get('customer.yaml')).projects.map((p) => [p.idn, f.get(`${idn}/${p.idn}/flow.nsl`).toString()]));
+      c.a.projects = Object.fromEntries(yaml.load(f.get('customer.yaml')).projects.map((p) => [p.idn, (f.get(`${idn}/${p.idn}/flow.nsl`) || off).toString()]));
+      c.a.drafts = {}; c.a.lib = {};
       for (const a of yaml.load(f.get(`${idn}/attributes.yaml`)).attributes) c.a.attrs[a.idn] = a.value;
-      c.a.know = f.get(`${idn}/akb/Agent.yaml`).toString();
-      version += 1; c.a.link = Object.fromEntries(Object.keys(c.a.projects).map((p) => [p, version]));
+      c.a.know = yaml.load(f.get(`${idn}/akb/Agent.yaml`)).map((t, i) => ({ ...t, topic_id: `i${version}-${i}` }));
+      born(c.a);
       if (faults.default) { c.a.attrs.greeting = 'a default of the first start'; faults.default = false; }
     },
+  };
+  const versions = {
+    active: async (c) => new Map(Object.entries(c.a.runs).sort()),
+    ready: async (c, l) => l.data.project_version_id in c.a.lib,
+    known: async () => {},
+    load: async (c, { idn, files }) => {
+      version += 1; const code = (files.get('flow.nsl') || off).toString(); loaded.push(`${idn}: ${code}`);
+      c.a.lib[`v${version}`] = { p: idn, code }; if (!(idn in c.a.projects)) c.a.drafts[idn] = code;
+      return local(`v${version}`);
+    },
+    activate: async (c, idn, l) => {
+      if (faults.activate > 0) { faults.activate -= 1; throw new Error('not now'); }
+      writes.push(`activate ${idn}`); c.a.runs[idn] = l; c.a.projects[idn] = c.a.lib[l.data.project_version_id].code; delete c.a.drafts[idn];
+      if (faults.default) { c.a.attrs.greeting = 'a default of the first start'; faults.default = false; }
+    },
+  };
+  const know = {
+    agents: async () => new Map([['Agent', 'p1']]),
+    articles: async (c) => c.a.know,
+    add: async (c, id, list) => { writes.push(`articles +${list.length}`); version += 1; c.a.know = [...c.a.know, ...list.map((t, i) => ({ ...t, topic_id: `n${version}-${i}` }))]; },
+    remove: async (c, id) => { writes.push('article -'); c.a.know = c.a.know.filter((t) => t.topic_id !== id); },
   };
   const client = async (idn) => ({
     a: acc[idn],
@@ -59,34 +85,94 @@ function world() {
     delete: async (url) => { writes.push('remove'); delete acc[idn].attrs[url.split('/').pop()]; },
   });
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'move-')), said = [];
-  const run = promote({ api, archive, createZip, yaml, client, home, links: async (c) => new Map(Object.entries(c.a.link)), now: () => new Date(clock), sleep: async (ms) => { clock += ms; if (faults.hangup) { sessions.length = 0; } }, log: (m) => said.push(m), who: { computer: 'desk', user: 'u' } });
+  const run = promote({ api, archive, createZip, yaml, client, home, versions, know, links: async (c) => new Map(Object.entries(c.a.runs).map(([p, l]) => [p, l.data.project_version_id])), now: () => new Date(clock), sleep: async (ms) => { clock += ms; if (faults.hangup) { sessions.length = 0; } }, log: (m) => said.push(m), who: { computer: 'desk', user: 'u' } });
   const M = { source: 'STG1', target: 'PRD1', replace: [['STG1', 'PRD1']], source_marks: ['STG1', '555-0100'], keep: ['number'], set: { mode: 'False' }, remove: ['old_.*'], knowledge: 'staging', drop_projects: ['legacy'], recomputed: [], connectors: { own_settings: ['.*phone_number.*'] } };
   const file = path.join(home, 'm.json'), put = (m) => fs.writeFileSync(file, JSON.stringify(m)); put(M);
   const yes = ['--confirm', 'PRD1', '--allow-live', 'the owner, today'], row = ['--row', 'https://docs.google.com/spreadsheets/d/x/edit#gid=2&range=A9:D9'];
-  return { S, P, M, put, file, run, writes, said, faults, sessions, home, yes, row, tick: (min) => { clock += min * 60e3; }, go: (...a) => run([a[0], file, ...a.slice(1)]) };
+  return { loaded, off, S, P, M, put, file, run, writes, said, faults, sessions, home, yes, row, tick: (min) => { clock += min * 60e3; }, go: (...a) => run([a[0], file, ...a.slice(1)]) };
 }
 const copyFile = (w) => { const d = path.join(w.home, '.newo/deploys/PRD1/promote'); return path.join(d, fs.readdirSync(d).find((n) => n.startsWith('PROD_'))); };
-const ready = async () => { const w = world(); await w.go('plan'); await w.go('backup', '--by', 'Ann'); return w; };
+const ready = async () => { const w = world(); await w.go('plan'); await w.go('prepare', ...w.yes); await w.go('backup', '--by', 'Ann'); return w; };
+const facts_ = (w) => w.P.know.map((t) => t.topic_summary).sort();
+const whole = (w) => ['switch', ...w.yes, ...w.row, '--whole'];
+const sort = (o) => Object.fromEntries(Object.entries(o).sort());
 
 test('the whole way: plan, copy, switch, and back', async () => {
   const w = await ready();
-  const before = JSON.stringify([w.P.attrs, w.P.projects, w.P.know, w.P.voice]);
+  const before = JSON.stringify([w.P.attrs, w.P.projects, w.P.voice]), facts = facts_(w);
   w.faults.default = true;
   assert.equal(await w.go('switch', ...w.yes, ...w.row), true);
-  assert.deepEqual(w.P.projects, { core: 'new code', booking: 'b' });
+  assert.ok(!w.writes.includes('import'));
+  assert.deepEqual(w.P.projects, { core: 'new code', booking: 'b', legacy: w.off });
+  assert.ok(w.writes.indexOf('set greeting') < w.writes.findIndex((x) => x.startsWith('activate')), 'the settings come first');
   assert.equal(w.P.attrs.greeting, 'Hi from PRD1');
   assert.equal(w.P.attrs.number, '555-0199');
   assert.equal(w.P.attrs.mode, 'False');
   assert.ok(!('old_switch' in w.P.attrs));
+  assert.equal(w.P.attrs.flag, ' ', 'a setting of one space is created too');
   assert.deepEqual(w.P.voice, { phone_number: '555-0199', model: 'new' });
-  assert.equal(w.P.know, 'tested facts');
+  assert.deepEqual(facts_(w), ['tested facts', 'yes']);
+  const at = (x) => w.writes.findIndex((y) => y.startsWith(x));
+  assert.ok(at('articles +1') < at('activate') && at('activate') < at('article -'), 'new articles before, old ones go after');
   assert.equal(await w.go('verify'), true);
   assert.equal(await w.run(['rollback', 'PRD1', ...w.yes]), true);
-  const sort = (o) => Object.fromEntries(Object.entries(o).sort());
-  const [a, ...rest] = JSON.parse(before);
-  assert.deepEqual([sort(w.P.attrs), w.P.projects, w.P.know, w.P.voice], [sort(a), ...rest]);
+  assert.ok(!w.writes.includes('import'));
+  const [a, projects, ...rest] = JSON.parse(before);
+  assert.deepEqual([sort(w.P.attrs), sort(w.P.projects), w.P.voice], [sort(a), sort({ ...projects, booking: w.off }), ...rest]);
+  assert.deepEqual(facts_(w), facts);
   assert.ok(w.said.some((l) => /Production copy: PROD_PRD1_.*"desk" of Ann/.test(l)));
   assert.ok(w.said.some((l) => /Production updated: .*Way back: PROD_PRD1_/.test(l)));
+});
+
+test('prepare changes nothing that runs', async () => {
+  const w = world(), before = JSON.stringify([w.P.attrs, w.P.projects, w.P.runs, w.P.voice]);
+  await w.go('plan');
+  await assert.rejects(w.go('prepare'), /allow-live/);
+  await w.go('prepare', ...w.yes);
+  assert.equal(JSON.stringify([w.P.attrs, w.P.projects, w.P.runs, w.P.voice]), before);
+  assert.deepEqual(w.writes, []);
+  assert.deepEqual(w.loaded, ['booking: b', 'core: new code', `legacy: ${w.off}`, `booking: ${w.off}`]);
+});
+test('no switch before the code is loaded, or when somebody took it away', async () => {
+  const w = world(); await w.go('plan'); await w.go('backup', '--by', 'Ann');
+  await assert.rejects(w.go('switch', ...w.yes, ...w.row), /not loaded yet; run prepare/);
+  await w.go('prepare', ...w.yes);
+  const id = Object.keys(w.P.lib).find((k) => w.P.lib[k].code === 'new code'); const kept = w.P.lib[id]; delete w.P.lib[id];
+  await assert.rejects(w.go('switch', ...w.yes, ...w.row), /run prepare again/);
+  assert.deepEqual(w.writes, []);
+  w.P.lib[id] = kept;
+  assert.equal(await w.go('switch', ...w.yes, ...w.row), true, 'a copy made before prepare is good: prepare changed nothing that runs');
+});
+test('the knowledge of production stays when the manifest says so', async () => {
+  const w = world(); w.put({ ...w.M, knowledge: 'production' });
+  await w.go('plan'); await w.go('prepare', ...w.yes); await w.go('backup', '--by', 'Ann');
+  assert.equal(await w.go('switch', ...w.yes, ...w.row), true);
+  assert.deepEqual(facts_(w), ['old facts', 'yes']);
+});
+test('very much changed knowledge needs the whole import, and comes back with the copy', async () => {
+  const w = world(); w.P.know = Array.from({ length: 61 }, (x, i) => ({ topic_id: `m${i}`, topic_name: `T${i}`, topic_summary: 'old', topic_facts: [] }));
+  await w.go('plan'); await w.go('backup', '--by', 'Ann');
+  await assert.rejects(w.go('prepare', ...w.yes), /61 articles .*--whole/);
+  await assert.rejects(w.go('switch', ...w.yes, ...w.row), /--whole/);
+  assert.deepEqual(w.writes, []);
+  assert.equal(await w.go(...whole(w)), true);
+  assert.deepEqual([facts_(w), w.P.projects], [['tested facts', 'yes'], { core: 'new code', booking: 'b' }]);
+  assert.equal(await w.run(['rollback', 'PRD1', ...w.yes]), true);
+  assert.deepEqual([w.P.know.length, w.P.projects.core, w.P.projects.legacy], [61, 'old code', 'l']);
+});
+test('a deleted version or project comes back from the zip, without what was only loaded', async () => {
+  const w = await ready();
+  await w.go('switch', ...w.yes, ...w.row);
+  for (const [k, v] of Object.entries(w.P.lib)) if (v.code === 'old code') delete w.P.lib[k];
+  assert.equal(await w.run(['rollback', 'PRD1', ...w.yes]), true);
+  assert.ok(w.writes.includes('import'));
+  assert.deepEqual(sort(w.P.projects), { core: 'old code', legacy: 'l' });
+});
+test('a version that cannot be activated brings the earlier agent back', async () => {
+  const w = await ready(); w.faults.activate = 9;
+  await assert.rejects(w.go('switch', ...w.yes, ...w.row), /production is back as it was before/);
+  assert.equal(w.P.projects.core, 'old code');
+  assert.equal(w.P.attrs.greeting, 'Hello');
 });
 
 for (const [name, change, why] of [
@@ -96,6 +182,7 @@ for (const [name, change, why] of [
   ['it is old', (w) => w.tick(61), /older than 60 minutes/],
   ['production changed after it', (w) => { w.P.attrs.greeting = 'edited'; }, /changed after the copy/],
   ['a connector changed after it', (w) => { w.P.voice.model = 'other'; }, /changed after the copy/],
+  ['an article changed after it', (w) => { w.P.know[0].topic_summary = 'edited'; }, /changed after the copy/],
   ['a webhook changed after it', (w) => { w.P.hooks = []; }, /changed after the copy/],
   ['it is not in the Flight Book', (w) => { w.row = []; }, /pass --row/],
 ]) {

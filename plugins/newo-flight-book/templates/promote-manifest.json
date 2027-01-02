@@ -32,7 +32,7 @@
   "project_attributes_private_account_initialization_status",
   "project_business_non_working_hour_escalation_phone",
   "project_attributes_setting_hipaa_mode_enabled",
-  "project_attributes_setting_email_send_information_(enabled|allowed_content|allowed_content_items)",
+  "project_attributes_setting_email_send_information_(enabled|allowed_content)",
   "project_attributes_setting_session_ended_report_criteria_compiled",
   "agent_creator_setting_(booking_email|email_sender_name)",
   "project_attributes_setting_transfer_call_timeout"
