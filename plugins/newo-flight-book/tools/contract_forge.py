@@ -53,6 +53,7 @@ DAY = re.compile(
     r"in (?:an?|a few|two|three|\d+) (?:hours?|days?|weeks?))\b", re.I)
 DAY_RULE = re.compile(r"weekday|calend[aá]r|kalender|calendrier|calendario|calendário|календар", re.I)
 UNSAID = re.compile(r"\b(say so|tell (?:them|the caller|the guest|the customer) so|explain that you can(?:not|'t))\b", re.I)
+EMPTY = re.compile(r"\b(?:write|give|put|record|use|say)\s+[\"'“«](none|unknown|null|undefined|n/a|na|tbd|-)[\"'”»]", re.I)  # the platform drops these words
 SILENCE = re.compile(
     r"(stay|remain|keep|be) (silent|quiet)|say nothing(?!\s+(?:of|about)\b)|do not (say anything|respond|reply)|"
     r"wait (silently|in silence|for the (transition|switch|next scenario))", re.I)
@@ -1159,6 +1160,10 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         if scenario.get("phases") and not name.startswith("_"):
             look("the layer replaces ALL steps of %s. Every template step you did not write again is gone; use \"slots\"" % name)
     own = json.dumps(layer, ensure_ascii=False) if layer else ""
+    for name, field in objects(layer, "fields").items():
+        for match in list(EMPTY.finditer(str(field.get("description", ""))))[:1]:
+            red("%s: the description orders the value \"%s\". The platform takes this word for an empty answer and drops it, so a gate that waits "
+                "for the field never opens. Write words that say it (\"has no insurance\"), or make it a yes/no field of its own" % (name, match.group(1)))
     for match in silences(own)[:5]:
         red("the layer orders silence (\"%s\"): a voice model says it aloud. Write what to say instead" % match.group(0))
     for said in dict.fromkeys(m.group(0).lower() for m in UNSAID.finditer(own)):
