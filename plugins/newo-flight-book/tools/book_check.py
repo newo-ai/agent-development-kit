@@ -270,6 +270,18 @@ def unchecked(log, last, steps):
     return lacks
 
 
+def uncopied(log):
+    """Updates of production without the row of their copy before them (nfb-launch, move-to-production.md): nobody would know who can bring the old agent back."""
+    copies, lacks = set(), []
+    for (r, _), (text, _) in sorted(log.items()):
+        copies.update(re.findall(r"Production copy: (PROD_\w+\.zip)", text))
+        for m in re.finditer(r"Production updated:(.*)", text, re.S):
+            named = re.search(r"Way back: (PROD_\w+\.zip)", m.group(1))
+            if not named or named.group(1) not in copies:
+                lacks.append("row %d: %s" % (r, "no row 'Production copy: %s' before it" % named.group(1) if named else "it does not name its copy ('Way back: PROD_....zip')"))
+    return lacks
+
+
 def unpaid(plan, header):
     """What the row 5.1a lacks once the agent exists. A link is written as an address, so that it can be read here."""
     row = next((r for (r, c), t in plan.items() if c == 1 and r > header and t[0] == PAYMENT), 0)
@@ -668,6 +680,8 @@ def check(sheets, report):
             lacks = unchecked(cells, last, steps)
             if lacks:
                 wrong.append("%s: do the check now (nfb-health-check)" % "; ".join(lacks))
+        if tab == "Implementation Log" and uncopied(cells):
+            wrong.append("production was updated without its copy: %s (nfb-launch/references/move-to-production.md)" % "; ".join(uncopied(cells)))
         if tab == "Implementation Log":
             rows = [(r, *(text(tab, r, c) for c in range(1, 5))) for r in sorted({r for r, _ in cells})]
             if tasks.waiting(rows):

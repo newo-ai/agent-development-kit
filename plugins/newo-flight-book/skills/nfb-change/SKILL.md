@@ -19,6 +19,8 @@ If `nfb-harness` is not loaded in this session, load it first: it holds the rule
 
 **The agent takes real calls and has a test copy?** Try the change on the copy first, without asking: `references/test-copy.md`. Ask before the live agent.
 
+**NO COPY, NO UPDATE. The change goes to a production account?** First a full copy of it on this computer and its row in the Implementation Log, also for one setting: `../nfb-launch/references/move-to-production.md`, "The day", steps 1 and 2.
+
 ## Steps
 
 1. **Write the change in one line:** old behaviour → new behaviour. If it goes against an agreed requirement, ask the user first. **The change repairs a defect?** First: has somebody solved it already (`../nfb-debug/references/mine-or-the-template.md`)?

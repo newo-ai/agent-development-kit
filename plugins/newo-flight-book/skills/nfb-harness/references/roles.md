@@ -18,7 +18,7 @@ An agent and its copies are a family. Everybody who opens the account, the Fligh
 | Work goes on while people call | **two:** PROD and STAGE | STAGE, tests, "yes", PROD |
 | The customer accepts every release | **three:** PROD, RC and STAGE | STAGE, our tests, RC, the customer's acceptance, PROD |
 
-One PROD and one RC for each agent, never two. A release goes to PROD in one of two ways: the accepted version is installed there, or the line of the business is switched to the RC account; then RC is renamed to PROD **in the same hour**, and the old PROD to RETIRED.
+One PROD and one RC for each agent, never two. A release goes to PROD in one of two ways: the accepted version is installed there (`../../nfb-launch/references/move-to-production.md`: a full copy of PROD first, then one button), or the line of the business is switched to the RC account; then RC is renamed to PROD **in the same hour**, and the old PROD to RETIRED.
 
 ## Where the role stands
 

@@ -120,5 +120,19 @@ class LiteralValues(unittest.TestCase):
         self.assertEqual(forge.bad_phones({"text": "My member number is 104 220 3381", "hidden": ""}), ["104 220 3381"])
 
 
+class CopyBeforeUpdate(unittest.TestCase):
+    ZIP = "PROD_ACC1_20270101_100000Z.zip"
+
+    def log(self, *rows):
+        return {(r, 4): (text, {}) for r, text in enumerate(rows, 3)}
+
+    def test_an_update_names_a_copy_that_was_made_before_it(self):
+        copy, update = "Production copy: %s, on the computer of Ann" % self.ZIP, "Production updated: release 7. Way back: %s" % self.ZIP
+        self.assertEqual(book_check.uncopied(self.log(copy, update)), [])
+        self.assertEqual(book_check.uncopied(self.log("x")), [])
+        self.assertIn("no row 'Production copy: %s' before it" % self.ZIP, book_check.uncopied(self.log(update, copy))[0])
+        self.assertIn("does not name its copy", book_check.uncopied(self.log(copy, "Production updated: one setting"))[0])
+
+
 if __name__ == "__main__":
     unittest.main()
