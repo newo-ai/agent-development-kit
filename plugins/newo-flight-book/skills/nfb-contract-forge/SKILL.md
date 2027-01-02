@@ -30,7 +30,7 @@ Work like an experienced architect: understand all dialogs first, then build the
 | S2 | **As in the base: touch nothing.** |
 | S3 | **The facts** of `base.json`: the value into the file, its source into `value_from`. |
 | S3a | **A value of the business that you add or change goes into `nouns`, once** (`references/parameters.md`). |
-| S4 | **Changed or new: rows 1 to 9 below for that dialog alone.** Find the part that carries it (`pieces` and `functions` in the card), change the smallest thing, and write the line into `changes` of `base.json`: path, because (`SDU-04` or `R-12`), what. Another sample of the same industry does this step already: take the shape from there. |
+| S4 | **Changed or new: rows 1 to 9 below for that dialog alone.** Find the part that carries it (`pieces` and `functions` in the card), change the smallest thing (row 3a holds here too), and write the line into `changes` of `base.json`: path, because (`SDU-04` or `R-12`), what. Another sample of the same industry does this step already: take the shape from there. |
 | S5 | **Left out:** take out its words and switch its tool off. Nothing else may still speak of it. |
 | S6 | Rows 4 and 5 once over all dialogs: does the change disturb a dialog that stayed? Then row 8a. |
 | S7 | `tools/samples.py check` (0 RED), then `tools/build.py layer`: it writes `contract/install.json` with the layer and its settings. |
@@ -55,6 +55,7 @@ The agent exists before you start row 1: its installed contract gives the real t
 | 2 | **Fields.** For each value: who says it, what the team does with it, required, asked or optional, the literal question, what a refusal gives. | `references/worksheet.md` |
 | 2a | **ONE PARAMETER, ONE PLACE.** A value the business sets (from how many guests, how many minutes, a fee, the team's hours, a link) is generalised into one entry of `nouns`; every step, description, gate, computed field and adapter uses its name. Decide `parameters` in the plan. | `references/parameters.md` |
 | 3 | **Actions and gates.** For each action: what must be true before it, what it returns, what the agent says for each result, how the model starts it. Take out every condition the action works without. **For everything that is sent out: which of the two kinds is it, does the same information go out twice, what does a refusal stop?** Tell the user once more, with your recommendation. **The requirements or an example agent send a lead in the middle of the call: explain kindly why the end is better, before you build it** (the reasons and the words are in the file). | `references/worksheet.md`, `references/two-kinds-of-sends.md` |
+| 3a | **DECIDE BY STATE, NEVER BY THE WORDS THAT WERE SAID.** No code, no adapter and no gate looks at the wording of the caller or of the agent: no regular expression, no word list, no "ends with", no comparison with a prepared line, in no language. An event or the state decides; where the meaning counts, the model gives it through an argument with fixed values. | `references/decide-by-state.md` |
 | 4 | **Count.** Is an action done twice in one call, for another person, order or address? Does a place in the memory get a second value while the first is still needed? | `references/repeating-actions.md` |
 | 5 | **Scenarios: the fewest that work.** Start from one. Each further one needs a reason. | `references/scenarios-and-seams.md` |
 | 6 | **Seams and silences.** At each line ask: who gives the agent its next turn? At each scenario change: what is carried over, what is said meanwhile? | `references/scenarios-and-seams.md` |
@@ -83,6 +84,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 ## Easy to get wrong
 
 - **Copying the Gates column.** Gates drawn in a dialog are often too early or invented. Derive each one from "what must be true before this action".
+- **A step that is recognised by its sentence.** "The call is over when the agent has said the goodbye line": a new closing, another language or one misheard word, and the line stays open. It is over because nothing is left to ask and the closing was given out: `references/decide-by-state.md`.
 - **One shared action, several purposes.** A field that a quote needs must not block a complaint sent with the same tool: use `only_when`.
 - **Your own version of a step the template already has.** A phone number, a text with a link, a message to the team, a transfer: take the template's way, and change only what a requirement asks for (`references/known-steps.md`).
 - **Two texts of one action that disagree.** The tool says "when all is known", the step says "after the yes": the model follows the one closest to the call. Put them side by side (`references/known-steps.md`, part 4).
@@ -114,6 +116,7 @@ Then the opposite question: what if this field, gate, tool or scenario were not 
 - [ ] On calls the agent says that it heard the request before a tool. In chats a lookup runs before the reply, and an action starts with its commit phrase. Only an emergency that the template orders first, and a case the owner wants silent, have their reason in the plan.
 - [ ] No dialog and no step asks for the number the caller rings from; a call without a number has its own words, with the country code (`tools/caller_number.py`, used by `check`, 0 RED).
 - [ ] Every value the business may change stands once in `nouns`, and nowhere written out (`tools/parameters.py`, 0 RED).
+- [ ] Nothing decides by the words of a line: `tools/speech_words.py` on the code of the account's own projects, 0 RED, and every condition of the layer holds against the three questions of `references/decide-by-state.md`.
 - [ ] Every action done twice in a call has a decision: second, list or message.
 - [ ] Every send has its kind, one place where the information goes, and a gate with: does it apply, was it sent already, was it refused.
 - [ ] The number of scenarios is written down with the reason for each one after the first.

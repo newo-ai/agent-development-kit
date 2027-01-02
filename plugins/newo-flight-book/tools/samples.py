@@ -38,6 +38,7 @@ import caller_number
 import chat_check
 import parameters
 import sound
+import speech_words
 
 LIBRARY = pathlib.Path(__file__).resolve().parent / "library"  # beside the tools: every way to install the harness brings it along
 FILES = ("layer.json", "settings.json", "routing_directory.json")
@@ -327,6 +328,7 @@ def findings(folder):
         (red if level == "RED" else look).append("one parameter, one place: " + line)
     for level, line in caller_number.in_contract(layer, account_settings(contract)):
         (red if level == "RED" else look).append("the caller's number: " + line)
+    look += ["decide by state: " + line for _, line in speech_words.in_layer(layer)]
     red += ["words before every tool: " + line for line in wordless(layer)]
     dialogs = contract / "dialogs.json"
     if dialogs.exists():
@@ -481,6 +483,7 @@ def sample_errors(folder, library=LIBRARY):
         red.append("sample.json: the voice is not the sound of the industry: %s" % json.dumps(sound.settings(card["industry"])))
     layer = load(folder / "contract" / "layer.json")
     red += ["words before every tool: " + line for line in wordless(layer)]
+    red += ["decide by state: " + line for _, line in speech_words.in_layer(layer)]
     red += ["one parameter, one place: " + line for level, line in parameters.check(layer) if level == "RED"]
     red += ["the caller's number: " + line for level, line in caller_number.in_contract(layer, account_settings(folder / "contract"))]
     table = load(folder / "contract" / "routing_directory.json") if (folder / "contract" / "routing_directory.json").exists() else None

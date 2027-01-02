@@ -199,6 +199,21 @@ class HealthTest(unittest.TestCase):
             for name in h.NO_ANALYSIS:
                 self.assertIn("was not read", said({name: "***"}, **how)[0])
 
+    def test_nothing_decides_by_the_words_that_were_said(self):
+        def said(code, layer=None):
+            change = {SET + "cv2_contract_org_layer": layer} if layer else {}
+            return [" ".join(f) for f in h.Health({**GOOD, **change}, CONNECTORS, [], code=code).run() if f[1].startswith("H57")]
+        line = '{% set t = act.arguments.get("transcript") %}{% if '
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIn("holds no .nsl code", said([folder])[0])
+            for condition, level in (('t.endswith("good day")', "RED H57"), ('status == "closing_done"', None)):
+                with open(os.path.join(folder, "EndSkill.nsl"), "w", encoding="utf-8") as f:
+                    f.write(line + condition + " %}")
+                self.assertEqual([level] if level else [], [f[:7] for f in said([folder])])
+        self.assertIn("was not given", said(None)[0])
+        self.assertEqual([], said([]))
+        self.assertIn("LOOK H57", said([], {"scenarios": {"scenario_end": {"applies_when": ['The caller says "that is all".']}}})[0])
+
     def test_people_who_talk_at_the_same_time_do_not_wait_for_each_other(self):
         self.assertEqual(self.look("H40"), [])
         for value in ("", "False"):
@@ -377,7 +392,7 @@ class HealthTest(unittest.TestCase):
                     names.append(os.path.join(folder, "%d.json" % i))
                     with open(names[-1], "w", encoding="utf-8") as f:
                         json.dump(data, f)
-                argv = ["health_check.py", names[0], "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--dialogs", sheet] if dialogs else []) + (["--calls"] + names[2:] if calls else [])
+                argv = ["health_check.py", names[0], "--code", "none", "--name", NAME, "--role", "STAGE"] + (["--book", book] if book else []) + (["--connectors", names[1]] if connectors else []) + (["--dialogs", sheet] if dialogs else []) + (["--calls"] + names[2:] if calls else [])
                 out = io.StringIO()
                 with mock.patch.object(sys, "argv", argv), contextlib.redirect_stdout(out):
                     code = h.main()

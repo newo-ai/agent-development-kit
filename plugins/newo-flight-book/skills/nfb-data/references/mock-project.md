@@ -93,7 +93,7 @@ newo.events.send_system(
 )
 ```
 
-Write the mock in NSL unless the project already uses Python.
+Write the mock in NSL unless the project already uses Python. **It decides by the values it gets and by the state, never by the wording of a line** (`../../nfb-contract-forge/references/decide-by-state.md`); `tools/speech_words.py mock/` shows 0 RED before the import.
 
 **What is checked.** In contract mode, in the sandbox chat: the agent says the result by itself for found, not found and error, 10 to 15 seconds after the caller's message. The mark is needed for it. **(to confirm)**: a phone call, the no-answer case on the platform, a second lookup after a corrected value, and the Python form.
 

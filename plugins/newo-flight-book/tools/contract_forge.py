@@ -31,6 +31,7 @@ import sys
 
 import caller_number
 import parameters
+import speech_words
 
 SWITCH_S = 3.0  # seconds a scenario change costs, measured 2.5 to 3.8
 STEP_MAX, SCENARIO_MAX = 1200, 6000  # characters
@@ -1236,6 +1237,7 @@ def check(plan, contract, dialogs, texts, report, layer, settings=None):
         red("the layer key %s is not read: its text never reaches the model" % key)
     if layer:
         out += parameters.check(layer, {**contract.data, "_texts": texts})
+        out += speech_words.in_layer(layer)
         for name, value in named(plan).items():
             if objects_or_plain(layer.get("nouns")).get(name) != value:
                 red("the parameter %s of the plan (%s) does not stand in \"nouns\" of the layer with this value" % (name, value))

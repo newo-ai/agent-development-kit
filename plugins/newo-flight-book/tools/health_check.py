@@ -6,7 +6,7 @@
                           [--contract-sha256 <contract_sha256>] [--industry "<in two words>"] [--no-sound R-12]
                           [--name "<name of the account on the platform>"] [--role <its role in the Agents tab>]
                           [--instructions sent1.json sent2.json ...] [--chat yes|no] [--dialogs dialogs.json] [--no-caller-id R-12]
-                          [--analysis R-12] [--new-agent]
+                          [--analysis R-12] [--new-agent] [--code <folder or .zip> ...|none]
 
   settings.json    {"<setting>": "<value>", ...} of the agent, all settings, hidden ones too (a list of {"idn", "value"} works as well).
                    newo_request shows every project_attributes_private_dynamic_ value as ***. Put in their place what get_agent_contract of
@@ -68,6 +68,7 @@ import parameters
 import roles
 import samples
 import sound
+import speech_words
 import stay_current
 from contract_forge import (CALENDAR, CHAT_VERSION, DAY, SCENARIO_MAX, SILENCE, STEP_MAX, UNSAID, Contract, finish, listed, load, load_object,
                             objects, parse_dialogs, silences, stored, unread_keys, unwrap, values, without_words)
@@ -150,12 +151,12 @@ def parsed(value):
 
 class Health:
     def __init__(self, settings, connectors, calls, events=None, silent=(), book="", industry="", no_sound="", name="", role="", instructions=(), web_chat=None,
-                 dialogs=None, no_caller_id="", analysis="", new_agent=False):
+                 dialogs=None, no_caller_id="", analysis="", new_agent=False, code=None):
         self.industry, self.no_sound, self.name, self.role = industry, no_sound, name, role
         self.settings, self.calls, self.events, self.silent, self.book = settings, calls, events, set(silent), book
         self.instructions = instructions
         self.dialogs, self.no_caller_id, self.unsure = dialogs, no_caller_id, []  # unsure: calls that ask for a number, and nobody noted whether one arrived
-        self.analysis, self.new_agent = analysis, new_agent
+        self.analysis, self.new_agent, self.code = analysis, new_agent, code  # code: the account's own projects; [] when there are none
         self.web_chat = web_chat  # what the Requirements say: True, False, or None when nobody gave it
         self.voice = {k: v for k, v in ((connectors or {}).get("voice") or {}).items() if k in VOICE}
         self.all, self.chat = (connectors or {}).get("all"), (connectors or {}).get("chat") or {}
@@ -497,6 +498,19 @@ class Health:
             self.unseen("H56", "%s was not read. Read it by its name" % CLOSE_AT_HANGUP)
         if self.on(CLOSE_AT_HANGUP) and self.seconds(AFTER_CALL, 60) > 0:  # 0: every call is a new conversation, on purpose
             finding("H56", "the session closes at the hang-up: a caller whose line dropped starts from zero. Set %s to False, and read it again after every install" % CLOSE_AT_HANGUP)
+
+    def by_state(self):
+        """H57: nothing decides by the wording of what was said, in the code of the account's own projects and in the conditions of its layer."""
+        if self.code is None:
+            self.unseen("H57", "the code of the account's own projects was not given (--code; none when it has only the template), so it is not checked for conditions on spoken words")
+        for path in self.code or ():
+            number, hits = speech_words.in_code(path)
+            if not number:
+                self.unseen("H57", "%s holds no .nsl code, so nothing was checked there" % path)
+            for name, line, expression in hits:
+                self.red("H57", "%s:%d decides by the words of a line: %s" % (name, line, expression))
+        for level, text in speech_words.in_layer(self.layer):
+            self.look("H57", text)
 
     def own_queue(self):
         if self.unread(OWN_QUEUE):
@@ -844,7 +858,7 @@ class Health:
         return "SILENT" in ((tool.get("answer_scheduling") or {}).get("when_result_has") or {}).values()
 
     def run(self):
-        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.own_number, self.texts_seen, self.layouts, self.actions, self.timings, self.after_the_call, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
+        for step in (self.who_is_who, self.installed, self.words, self.words_written, self.base_sample, self.one_place, self.own_number, self.texts_seen, self.layouts, self.actions, self.timings, self.after_the_call, self.by_state, self.own_queue, self.sound, self.languages, self.facts, self.chat_widget,
                      self.heard, self.letter_table, self.two_channels, self.chat_promises, self.chat_version, self.spoken):
             step()
         order = {"RED": 0, "LOOK": 1}
@@ -953,6 +967,7 @@ def main():
     parser.add_argument("--instructions", nargs="*", default=[])
     parser.add_argument("--dialogs")
     parser.add_argument("--no-caller-id", default="", metavar="REQUIREMENT")
+    parser.add_argument("--code", nargs="+", help="the code of the account's own projects, all except the template; none: it has no other project")
     parser.add_argument("--analysis", default="", metavar="REQUIREMENT", help="the requirement that asks for reports, summaries or statistics after the call")
     parser.add_argument("--new-agent", action="store_true", help="this project builds the agent now: the standards of a new agent are a RED")
     parser.add_argument("--chat", choices=("yes", "no"), help="do customers write to this agent in a web chat, by the Requirements?")
@@ -970,7 +985,7 @@ def main():
                     book_state.book_id(args.book) or args.book.strip() or book_state.load(args.agent).get("book", ""), args.industry, args.no_sound,
                     args.name.strip(), args.role.strip(), [load(p) for p in args.instructions],
                     {"yes": True, "no": False}.get(args.chat), parse_dialogs(load(args.dialogs)) if args.dialogs else None, args.no_caller_id.strip(),
-                    args.analysis.strip(), args.new_agent)
+                    args.analysis.strip(), args.new_agent, [] if args.code == ["none"] else args.code)
     found = health.run()
     code = finish(found, ". No known mistake found in the files.")
     print(OWED + "\n")

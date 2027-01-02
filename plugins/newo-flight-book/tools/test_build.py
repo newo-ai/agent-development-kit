@@ -202,6 +202,17 @@ class BuildTest(unittest.TestCase):
             given = next(c.args for c in tool.call_args_list if c.args[0] == "health_check.py")
             self.assertEqual(words, [x for x in given if x in ("--new-agent", "--analysis", "R-12")])
 
+    def test_the_health_check_reads_the_projects_beside_the_template(self):
+        self.assertEqual([], self.p.code())
+        self.p.path("code").mkdir(parents=True)
+        self.assertEqual(["none"], self.p.code())
+        self.p.path("mock").mkdir()
+        self.p.path("mock/HandleSkill.nsl").write_text("x", encoding="utf-8")
+        self.assertEqual([str(self.p.path("mock"))], self.p.code())
+        self.p.path("connection").mkdir()
+        self.p.path("connection/adapter.py").write_text("x", encoding="utf-8")
+        self.assertEqual([str(self.p.path("connection")), str(self.p.path("mock"))], self.p.code())
+
     def test_a_build_from_before_the_rule_keeps_its_analysis(self):
         self.start()
         self.command("start", "--name", "Mia")

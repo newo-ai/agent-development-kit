@@ -38,6 +38,7 @@ The questions fit every kind of agent: reception, support, sales, collections, b
 | G10 | Does a gate or a step want an exact date where the caller said a weekday? | The date is asked for again and again | A named day is complete (`known-steps.md`, "A day or a time") |
 | G11 | Does the agent offer two choices, and can the answer be just "yes"? | The agent picks one itself | A bare yes to two choices chooses none: ask which one |
 | G12 | Does one question hold the phone number and the details of the action? | The yes to the number starts the action | The question about the number stands alone; the read-back comes after it (part 3 of `known-steps.md`) |
+| G13 | Does a condition, a script or an adapter look at the wording of what the caller or the agent said (a regular expression, a word list, "ends with", a prepared line)? | It works in the test and not with another wording, a misheard word or a second language; the step hangs, for example the line stays open after the goodbye | The state or the event; the meaning through an argument of a tool (`decide-by-state.md`) |
 
 ## Tools
 

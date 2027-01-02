@@ -23,6 +23,7 @@ The state is worked out from files in the project folder, not from memory, so it
 Files, all in the project folder (saved answers may stay as they came):
   contract/dialogs.json     get_values of Sample Dialogs!A1:J          contract/plan.json    contract_forge.py read, then you
   contract/blocks.json      blocks.py pick, filled in                  contract/layer.json   build.py layer
+  connection/, mock/, code/  the account's own projects beside the template (.nsl, .zip), for H57; none: an empty code/
   platform/                 build.py read. The Newo CLI is not signed in: "read" names the requests and the file names
   sheet/text.json, sheet/look.json     the two reads of book_check.py, after the install
   runs/*.json               chat_run.py run; the grades come in with chat_run.py cells
@@ -151,6 +152,12 @@ class Project:
         """Was this agent made from a sample of the library (samples.py start)?"""
         return self.path("contract/base.json").exists()
 
+    def code(self):
+        """The account's own projects beside the template: a connection, a mock, code written for this agent. An empty code/ says: none.
+        A folder without .nsl goes along too: the check then says "not checked", never "none"."""
+        found = [str(self.path(name)) for name in ("connection", "mock", "code") if any(f.is_file() for f in self.path(name).rglob("*"))]
+        return found or (["none"] if self.path("code").is_dir() else [])
+
     def after_the_call(self):
         """A build that began with this rule: no analysis after a call, until a requirement asks for it."""
         asked = self.state.get("analysis")
@@ -255,6 +262,7 @@ def step_installed(p):
         *built,
         ("health_check.py", (files["settings"], *connectors, "--agent", p.state.get("idn") or "",
                              *(("--chat", "no" if p.state["channel"] == "voice" else "yes") if p.state.get("channel") else ()), *(("--book", p.state["book"]) if p.state.get("book") else ()),
+                             *(("--code", *p.code()) if p.code() else ()),
                              *(("--new-agent",) if p.state.get("analysis") else ()),
                              *(("--analysis", p.state["analysis"]) if p.state.get("analysis", "off") != "off" else ()))),
     )
